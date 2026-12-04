@@ -43,3 +43,6 @@ export const optionsFrom = (v: unknown): Option[] => {
     return [{label: optionalText(label) ?? value, value}];
   });
 };
+
+/** A resolved action, or undefined when there is none. */
+export const actionOf = (v: unknown): (() => void) | undefined => (typeof v === 'function' ? (v as () => void) : undefined);

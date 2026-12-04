@@ -95,22 +95,29 @@ Timeline for what-happened; EmptyState instead of an empty table/list.
 Every input: `label` (DynamicString), `value` (bound, typed below), `checks?`, `accessibility?`, and behaves like
 the basic inputs (write back on change; show validation). Descriptions say when to use it instead of a basic one.
 
-- **Switch** `value: DynamicBoolean` — an on/off setting that takes effect immediately (CheckBox is for agreeing or
-  selecting in a form).
+- **Switch** `value: DynamicBoolean`, `action?` — an on/off setting (CheckBox is for agreeing or selecting in a
+  form). Flipping it writes `value`, then fires `action` (the same write-then-send order as Pagination), so the
+  agent hears about a setting that applies at once; without an action the value is only sent with a Button's action.
 - **Select** `options: [{label, value}]`, `value: DynamicString`, `placeholder?` — one choice from a long list
   (> 6 options) as a dropdown; ChoicePicker for short lists. Use Chakra `NativeSelect` (accessible, testable).
 - **NumberInput** `value: DynamicNumber`, `min?`, `max?`, `step?` — an exact number with steppers (Slider for a
-  rough amount). Writes a number, never a string; empty writes nothing.
-- **PinInput** `value: DynamicString`, `length?` (default 6, 4–8), `mask?` — a short one-time code.
-- **SegmentedControl** `options: [{label, value}]` (2–5), `value: DynamicString` — switch between a few views or
-  modes; label optional here.
+  rough amount). Writes a number, never a string; an emptied field writes `null` (so a `required` check fails), a partial entry
+  (`-`, `1.`) writes nothing.
+- **PinInput** `value: DynamicString`, `length?` (default 6, 4–8), `mask?` — a short one-time code. The boxes are
+  kept in local state and the joined string is written; the boxes are rebuilt only from a model value the component
+  did not write itself, so an emptied middle box does not shift the later characters.
+- **SegmentedControl** `options: [{label, value}]` (2–5), `value: DynamicString`, `hideLabel?`, `action?` — switch
+  between a few views or modes. `label` is required like every input; `hideLabel` keeps it for assistive tech but
+  hides it on screen (Chakra `VisuallyHidden`). Choosing writes `value`, then fires `action`, so the agent can answer
+  a view switch with a new screen; without an action the choice is only sent with a Button's action.
 - **RatingGroup** `value: DynamicNumber`, `count?` (default 5) — a star rating.
 - **TagsInput** `value: DynamicStringList`, `placeholder?`, `max?` — a free-form list of short entries (labels,
-  emails).
+  emails). An entry left in the input is added on blur, and pasted text is added, up to `max`.
 - **Fieldset** `{legend, helperText?, children: ChildList, disabled?}` — groups related inputs under a heading.
 
 Instructions: use the basic inputs first; these are for the cases named above. Bind every input's value to the data
-model, and send it with a Button's action.
+model, and send it with a Button's action. Switch and SegmentedControl may also carry their own action, sent right
+after each change, for a change the agent should hear about at once.
 
 ### navigation — organising a big screen, offering several actions.
 

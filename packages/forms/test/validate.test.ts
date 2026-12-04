@@ -34,9 +34,9 @@ describe('apis', () => {
     const opts = (n: number) => Array.from({length: n}, (_, i) => ({label: `L${i}`, value: `v${i}`}));
     expect(schemaOf('PinInput').safeParse({label: 'Code', value: '', length: 3}).success).toBe(false);
     expect(schemaOf('PinInput').safeParse({label: 'Code', value: '', length: 8}).success).toBe(true);
-    expect(schemaOf('SegmentedControl').safeParse({options: opts(1), value: ''}).success).toBe(false);
-    expect(schemaOf('SegmentedControl').safeParse({options: opts(5), value: ''}).success).toBe(true);
-    expect(schemaOf('SegmentedControl').safeParse({options: opts(6), value: ''}).success).toBe(false);
+    expect(schemaOf('SegmentedControl').safeParse({label: 'View', options: opts(1), value: ''}).success).toBe(false);
+    expect(schemaOf('SegmentedControl').safeParse({label: 'View', options: opts(5), value: ''}).success).toBe(true);
+    expect(schemaOf('SegmentedControl').safeParse({label: 'View', options: opts(6), value: ''}).success).toBe(false);
     expect(schemaOf('RatingGroup').safeParse({label: 'Rate', value: 0, count: 11}).success).toBe(false);
   });
 });

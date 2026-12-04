@@ -22,7 +22,10 @@ export const SwitchApi = {
     .object({
       label: C.DynamicString.describe('What the setting turns on, e.g. "Email notifications".'),
       value: C.DynamicBoolean.describe(
-        'Bind it, e.g. {"@path": "/settings/notifications"}; true is on. Use a Switch for an on/off setting that takes effect immediately; use CheckBox for agreeing to something or ticking an item in a form that is submitted.',
+        'Bind it, e.g. {"@path": "/settings/notifications"}; true is on. Use a Switch for an on/off setting; use CheckBox for agreeing to something or ticking an item in a form that is submitted. Without an action, the new value is only sent with a Button\'s action.',
+      ),
+      action: C.Action.optional().describe(
+        'Sent each time the user flips the switch, after the new value is written, so you hear about the change at once (a setting that applies immediately). Put the value in its context, e.g. {"event": {"name": "updateSetting", "context": {"notifications": {"@path": "/settings/notifications"}}}}.',
       ),
       checks,
       accessibility,
@@ -84,13 +87,19 @@ export const SegmentedControlApi = {
   name: 'SegmentedControl',
   schema: z
     .object({
-      label: C.DynamicString.optional().describe('What is being switched, e.g. "Billing period". Optional.'),
+      label: C.DynamicString.describe('What is being switched, e.g. "Billing period". Always give one: it names the control for screen readers even when hidden.'),
+      hideLabel: z.boolean().optional().describe('true hides the label on screen but keeps it for screen readers, for a control whose purpose is obvious from its options (a view switcher above a list).'),
       options: z
         .array(option)
         .min(2)
         .max(5)
         .describe('2 to 5 short choices shown side by side, e.g. "Monthly" / "Yearly". Use it to switch between a few views or modes; use ChoicePicker for answering a question in a form.'),
-      value: C.DynamicString.describe('Bind it, e.g. {"@path": "/view/period"}; it holds the chosen option\'s value.'),
+      value: C.DynamicString.describe(
+        'Bind it, e.g. {"@path": "/view/period"}; it holds the chosen option\'s value. Without an action, the choice is only sent with a Button\'s action.',
+      ),
+      action: C.Action.optional().describe(
+        'Sent each time the user picks an option, after the new value is written, so you hear about the change at once (a view switch you answer with a new screen). Put the value in its context, e.g. {"event": {"name": "showView", "context": {"view": {"@path": "/view/period"}}}}.',
+      ),
       checks,
       accessibility,
     })
@@ -118,7 +127,7 @@ export const TagsInputApi = {
     .object({
       label: C.DynamicString.describe('What the entries are, e.g. "Labels" or "Invite by email".'),
       value: C.DynamicStringList.describe(
-        'Bind it, e.g. {"@path": "/ticket/labels"}; the list of entries is written there as an array of strings. The user types an entry and presses Enter. Use TagsInput for a free-form list of short entries; use ChoicePicker when the choices are known in advance.',
+        'Bind it, e.g. {"@path": "/ticket/labels"}; the list of entries is written there as an array of strings. The user types an entry and presses Enter; an entry left in the box is added when the user moves on. Use TagsInput for a free-form list of short entries; use ChoicePicker when the choices are known in advance.',
       ),
       placeholder: C.DynamicString.optional().describe('Shown in the empty input, e.g. "Add a label".'),
       max: z.number().int().min(1).optional().describe('The most entries allowed.'),

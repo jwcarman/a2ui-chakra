@@ -44,7 +44,7 @@
     ]
   },
   {
-    "title": "View switcher without a label",
+    "title": "View switcher with a hidden label",
     "messages": [
       {
         "version": "1.0",
@@ -55,6 +55,8 @@
             {
               "id": "root",
               "component": "SegmentedControl",
+              "label": "Ticket view",
+              "hideLabel": true,
               "options": [
                 {
                   "label": "Open",
@@ -71,6 +73,16 @@
               ],
               "value": {
                 "@path": "/tickets/view"
+              },
+              "action": {
+                "event": {
+                  "name": "showTickets",
+                  "context": {
+                    "view": {
+                      "@path": "/tickets/view"
+                    }
+                  }
+                }
               }
             }
           ]

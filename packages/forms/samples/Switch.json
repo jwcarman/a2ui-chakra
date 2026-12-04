@@ -22,6 +22,16 @@
               "label": "Email notifications",
               "value": {
                 "@path": "/settings/email"
+              },
+              "action": {
+                "event": {
+                  "name": "updateSetting",
+                  "context": {
+                    "email": {
+                      "@path": "/settings/email"
+                    }
+                  }
+                }
               }
             },
             {
@@ -30,6 +40,16 @@
               "label": "Text message alerts",
               "value": {
                 "@path": "/settings/sms"
+              },
+              "action": {
+                "event": {
+                  "name": "updateSetting",
+                  "context": {
+                    "sms": {
+                      "@path": "/settings/sms"
+                    }
+                  }
+                }
               }
             }
           ]

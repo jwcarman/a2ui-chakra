@@ -2,7 +2,7 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {z} from 'zod';
-import {act, cleanup, screen, waitFor} from '@testing-library/react';
+import {act, cleanup, fireEvent, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {createChakraCatalog} from '@jwcarman/a2ui-chakra';
 import {defineCatalog} from '@jwcarman/a2ui-chakra/catalog';
@@ -35,6 +35,19 @@ function modelValue(processor: ReturnType<typeof renderMessages>['processor'], p
 /** A `required` check on `path`, failing with `message`. */
 const required = (path: string, message: string) => [{condition: {'@call': 'required', args: {value: {'@path': path}}}, message}];
 
+const event = (name: string, context?: Record<string, unknown>) => ({event: context ? {name, context} : {name}});
+
+/** Records the bound value at `path` at the moment each action leaves the surface. */
+function valuesWhenSent(processor: ReturnType<typeof renderMessages>['processor'], path: string): unknown[] {
+  const seen: unknown[] = [];
+  const s = processor.model.surfacesMap.get('s1');
+  if (!s) throw new Error('surface s1 missing');
+  s.onAction.subscribe(() => {
+    seen.push(s.dataModel.get(path));
+  });
+  return seen;
+}
+
 describe('Switch', () => {
   it('shows the bound state and writes a boolean when toggled', async () => {
     const {processor} = mount([{id: 'root', component: 'Switch', label: 'Email notifications', value: {'@path': '/on'}}], {on: true});
@@ -44,6 +57,25 @@ describe('Switch', () => {
     expect(modelValue(processor, '/on')).toBe(false);
     await userEvent.click(box);
     expect(modelValue(processor, '/on')).toBe(true);
+  });
+
+  it('writes the value first, then sends the action with the new value in its context', async () => {
+    const {processor, actions} = mount(
+      [{id: 'root', component: 'Switch', label: 'Dark mode', value: {'@path': '/dark'}, action: event('applySetting', {dark: {'@path': '/dark'}})}],
+      {dark: false},
+    );
+    const seen = valuesWhenSent(processor, '/dark');
+    await userEvent.click(screen.getByLabelText('Dark mode'));
+    expect(seen).toEqual([true]);
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({name: 'applySetting', context: {dark: true}});
+  });
+
+  it('sends nothing without an action', async () => {
+    const {processor, actions} = mount([{id: 'root', component: 'Switch', label: 'Dark mode', value: {'@path': '/dark'}}], {dark: false});
+    await userEvent.click(screen.getByLabelText('Dark mode'));
+    expect(modelValue(processor, '/dark')).toBe(true);
+    expect(actions).toHaveLength(0);
   });
 
   it('reads anything but true as off', () => {
@@ -126,13 +158,26 @@ describe('NumberInput', () => {
     expect(modelValue(processor, '/qty')).toBe(12);
   });
 
-  it('writes nothing for an empty field', async () => {
-    const {processor} = mount([{id: 'root', component: 'NumberInput', label: 'Quantity', value: {'@path': '/qty'}}], {qty: 3});
+  it('clears the value in the data model when the field is emptied, so a required check fails', async () => {
+    const {processor} = mount([{id: 'root', component: 'NumberInput', label: 'Quantity', value: {'@path': '/qty'}, checks: required('/qty', 'Enter a quantity.')}], {qty: 3});
     const input = screen.getByLabelText('Quantity') as HTMLInputElement;
     expect(input.value).toBe('3');
+    expect(screen.queryByText('Enter a quantity.')).toBeNull();
     await userEvent.clear(input);
     expect(input.value).toBe('');
-    expect(modelValue(processor, '/qty')).toBe(3);
+    expect(modelValue(processor, '/qty') ?? null).toBeNull();
+    await waitFor(() => expect(screen.getByText('Enter a quantity.')).toBeTruthy());
+  });
+
+  it('writes nothing for a partial entry, and keeps showing it', async () => {
+    const {processor} = mount([{id: 'root', component: 'NumberInput', label: 'Quantity', value: {'@path': '/qty'}}], {qty: 3});
+    const input = screen.getByLabelText('Quantity') as HTMLInputElement;
+    await userEvent.clear(input);
+    await userEvent.type(input, '-');
+    expect(input.value).toBe('-');
+    expect(modelValue(processor, '/qty') ?? null).toBeNull();
+    await userEvent.type(input, '4');
+    expect(modelValue(processor, '/qty')).toBe(-4);
   });
 
   it('steps by step and stops at max', async () => {
@@ -190,6 +235,29 @@ describe('PinInput', () => {
     expect(modelValue(processor, '/code')).toBe('1234ab');
   });
 
+  it('keeps the later characters in place when a middle box is cleared', async () => {
+    const {processor} = mount([{id: 'root', component: 'PinInput', label: 'Code', value: {'@path': '/code'}}], {code: ''});
+    await userEvent.click(boxes()[0]!);
+    await userEvent.keyboard('123456');
+    expect(modelValue(processor, '/code')).toBe('123456');
+    // Empty box 3 the way an input method or autofill does: a plain input of '' (Backspace and Delete are handled by
+    // Chakra's pin input itself, which closes the gap on purpose).
+    await userEvent.click(boxes()[2]!);
+    fireEvent.input(boxes()[2]!, {target: {value: ''}});
+    await waitFor(() => expect(modelValue(processor, '/code')).toBe('12456'));
+    await act(async () => {});
+    expect(boxes().map(b => b.value)).toEqual(['1', '2', '', '4', '5', '6']);
+    expect(boxes()[3]!.value).toBe('4');
+  });
+
+  it('shows a new code from the data model', async () => {
+    const {processor} = mount([{id: 'root', component: 'PinInput', label: 'Code', length: 4, value: {'@path': '/code'}}], {code: '12'});
+    act(() => {
+      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/code', value: '9876'}}]);
+    });
+    await waitFor(() => expect(boxes().map(b => b.value)).toEqual(['9', '8', '7', '6']));
+  });
+
   it('shows the bound code, one character per box', () => {
     mount([{id: 'root', component: 'PinInput', label: 'Code', length: 4, value: {'@path': '/code'}}], {code: '987'});
     expect(boxes().map(b => (b as HTMLInputElement).value)).toEqual(['9', '8', '7', '']);
@@ -229,15 +297,46 @@ describe('SegmentedControl', () => {
     expect(modelValue(processor, '/period')).toBe('yearly');
   });
 
-  it('works without a label and with no option chosen', () => {
-    mount([{id: 'root', component: 'SegmentedControl', options, value: {'@path': '/period'}}], {period: 'weekly'});
-    expect(screen.getByRole('radiogroup')).toBeTruthy();
-    expect(screen.queryByText('Billing period')).toBeNull();
+  it('keeps a hidden label as the accessible name, and shows no option chosen for an unknown value', () => {
+    mount([{id: 'root', component: 'SegmentedControl', label: 'Ticket view', hideLabel: true, options, value: {'@path': '/period'}}], {period: 'weekly'});
+    expect(screen.getByRole('radiogroup', {name: 'Ticket view'})).toBeTruthy();
+    const label = screen.getByText('Ticket view');
+    // Chakra's VisuallyHidden clips the label to a 1px box rather than removing it.
+    expect(getComputedStyle(label).position).toBe('absolute');
+    expect(getComputedStyle(label).width).toBe('1px');
     expect(screen.getAllByRole('radio').some(r => (r as HTMLInputElement).checked)).toBe(false);
   });
 
+  it('shows the label by default', () => {
+    mount([{id: 'root', component: 'SegmentedControl', label: 'Billing period', options, value: {'@path': '/period'}}], {period: 'monthly'});
+    expect(getComputedStyle(screen.getByText('Billing period')).position).not.toBe('absolute');
+  });
+
+  it('requires a label', () => {
+    expect(forms.apis.find(a => a.name === 'SegmentedControl')!.schema.safeParse({options, value: 'monthly'}).success).toBe(false);
+  });
+
+  it('writes the value first, then sends the action with the new value in its context', async () => {
+    const {processor, actions} = mount(
+      [{id: 'root', component: 'SegmentedControl', label: 'Billing period', options, value: {'@path': '/period'}, action: event('showPeriod', {period: {'@path': '/period'}})}],
+      {period: 'monthly'},
+    );
+    const seen = valuesWhenSent(processor, '/period');
+    await userEvent.click(screen.getByText('Yearly'));
+    expect(seen).toEqual(['yearly']);
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({name: 'showPeriod', context: {period: 'yearly'}});
+  });
+
+  it('sends nothing without an action', async () => {
+    const {processor, actions} = mount([{id: 'root', component: 'SegmentedControl', label: 'Billing period', options, value: {'@path': '/period'}}], {period: 'monthly'});
+    await userEvent.click(screen.getByText('Yearly'));
+    expect(modelValue(processor, '/period')).toBe('yearly');
+    expect(actions).toHaveLength(0);
+  });
+
   it('shows the message of a failing check', () => {
-    mount([{id: 'root', component: 'SegmentedControl', options, value: {'@path': '/period'}, checks: required('/period', 'Choose a period.')}], {period: ''});
+    mount([{id: 'root', component: 'SegmentedControl', label: 'Billing period', options, value: {'@path': '/period'}, checks: required('/period', 'Choose a period.')}], {period: ''});
     expect(screen.getByText('Choose a period.')).toBeTruthy();
   });
 });
@@ -287,6 +386,35 @@ describe('TagsInput', () => {
     expect(modelValue(processor, '/labels')).toEqual(['billing', 'urgent']);
     await userEvent.click(screen.getByRole('button', {name: 'Delete tag billing', hidden: true}));
     expect(modelValue(processor, '/labels')).toEqual(['urgent']);
+  });
+
+  // A TagsInput followed by another field, so focus has somewhere to go.
+  const withNext = (tags: Record<string, unknown>) => [
+    {id: 'root', component: 'Column', children: ['tags', 'next']},
+    {id: 'tags', component: 'TagsInput', ...tags},
+    {id: 'next', component: 'TextField', label: 'Note', value: {'@path': '/note'}},
+  ];
+
+  it('adds a typed entry that was not confirmed with Enter when focus moves on', async () => {
+    const {processor} = mount(withNext({label: 'Labels', value: {'@path': '/labels'}}), {labels: ['billing']});
+    await userEvent.type(screen.getByLabelText('Labels'), 'urgent');
+    await userEvent.click(screen.getByLabelText('Note'));
+    await waitFor(() => expect(modelValue(processor, '/labels')).toEqual(['billing', 'urgent']));
+  });
+
+  it('adds a pasted entry', async () => {
+    const {processor} = mount([{id: 'root', component: 'TagsInput', label: 'Labels', value: {'@path': '/labels'}}], {labels: []});
+    await userEvent.click(screen.getByLabelText('Labels'));
+    await userEvent.paste('refund');
+    await waitFor(() => expect(modelValue(processor, '/labels')).toEqual(['refund']));
+  });
+
+  it('does not add past max when focus moves on', async () => {
+    const {processor} = mount(withNext({label: 'Emails', max: 1, value: {'@path': '/emails'}}), {emails: ['a@example.com']});
+    await userEvent.type(screen.getByLabelText('Emails'), 'b@example.com');
+    await userEvent.click(screen.getByLabelText('Note'));
+    await act(async () => {});
+    expect(modelValue(processor, '/emails')).toEqual(['a@example.com']);
   });
 
   it('stops adding at max', async () => {
