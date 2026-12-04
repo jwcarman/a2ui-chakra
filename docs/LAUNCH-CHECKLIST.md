@@ -3,10 +3,12 @@
 Steps 1 and 2 are done: the repo is public at https://github.com/jwcarman/a2ui-chakra and the gallery deploys to
 <https://jwcarman.github.io/a2ui-chakra/> on every push to `main`. Nothing is on npm yet.
 
-The packages, in release order (data and the collections after it peer-depend on the core):
+The packages, in release order (charts peer-depends on the core):
 
-`@jwcarman/a2ui-chakra`, `@jwcarman/a2ui-chakra-data`, `@jwcarman/a2ui-chakra-charts`, `@jwcarman/a2ui-chakra-status`,
-`@jwcarman/a2ui-chakra-content`, `@jwcarman/a2ui-chakra-forms`, `@jwcarman/a2ui-chakra-navigation`
+`@jwcarman/a2ui-chakra`, `@jwcarman/a2ui-chakra-charts`
+
+The 0.1 collection packages (`@jwcarman/a2ui-chakra-data`, `-status`, `-content`, `-forms`, `-navigation`) are retired
+in 0.2: they get no new release, only an npm deprecation notice pointing at `@jwcarman/a2ui-chakra`.
 
 1. ~~Create the public GitHub repo and push.~~ Done.
 2. ~~Enable GitHub Pages.~~ Done.

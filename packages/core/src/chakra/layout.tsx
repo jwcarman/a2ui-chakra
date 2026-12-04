@@ -5,10 +5,11 @@ import {ResolvedBinding} from '@a2ui/web_core';
 import type {ComponentNode} from '@a2ui/web_core';
 import {Accordion, Box, Card, Flex, Grid, Separator, Span, Tabs} from '@chakra-ui/react';
 import {AccordionApi, CardApi, ColumnApi, DividerApi, GridApi, RowApi, TabsApi} from '../catalog/chakra/layout';
-import {many, one} from '../basic/layout';
-import type {Kid} from '../basic/layout';
+import {many, one} from './children';
+import type {Kid} from './children';
 import {readList} from './lists';
 import {ContainerShell} from './shells';
+import type {ViewProps} from './view';
 
 // Layout components of the Chakra catalog.
 
@@ -36,14 +37,20 @@ function WeightedChild({node, axis, children}: Readonly<{node: ComponentNode; ax
   );
 }
 
-/** Adds weight handling to a Row or Column implementation; `axis` is the way its children are laid out. */
-function withWeight(base: ReactComponentImplementation, axis: 'row' | 'column'): ReactComponentImplementation {
+/**
+ * Adds weight handling to a layout implementation; `axisOf` says which way its children are laid out, from its
+ * resolved props (the basic catalog's List reads its `direction`).
+ */
+export function withWeight(base: ReactComponentImplementation, axisOf: (props: Record<string, unknown>) => 'row' | 'column'): ReactComponentImplementation {
   const BaseView = base.view;
   if (!BaseView) throw new Error(`${base.name} has no node view`);
   const View = ({node, buildChild}: NodeViewProps) => {
+    const resolved = useSignalValue(node.props) as Record<string, unknown> | undefined;
+    const direction = resolved?.direction instanceof ResolvedBinding ? (resolved.direction.value as unknown) : resolved?.direction;
+    const axis = axisOf({direction});
     const build = useCallback<NodeBuildChild>(
       (child, basePath) => (typeof child === 'string' ? buildChild(child, basePath) : <WeightedChild node={child} axis={axis}>{buildChild(child, basePath)}</WeightedChild>),
-      [buildChild],
+      [buildChild, axis],
     );
     return <BaseView node={node} buildChild={build} />;
   };
@@ -51,17 +58,50 @@ function withWeight(base: ReactComponentImplementation, axis: 'row' | 'column'):
   return {...base, view: View};
 }
 
-export const ChakraColumn = withWeight(createComponentImplementation(ColumnApi, ({props, buildChild}) => (
-  <Flex data-a2ui-layout="" direction="column" gap={gapToken(props.gap)} justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']}>
-    {many(props.children, buildChild)}
-  </Flex>
-)), 'column');
+type LinearLayoutProps = Readonly<{
+  direction: 'row' | 'column';
+  /** A row that scrolls sideways instead of wrapping onto more lines. */
+  scroll?: boolean;
+  gap?: unknown;
+  justify?: unknown;
+  align?: unknown;
+  children: ReactNode;
+}>;
 
-export const ChakraRow = withWeight(createComponentImplementation(RowApi, ({props, buildChild}) => (
-  <Flex data-a2ui-layout="" direction="row" gap={gapToken(props.gap)} justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']} wrap="wrap">
+/** The flex container Row and Column render: a row wraps onto more lines unless it scrolls. */
+export function LinearLayout({direction, scroll, gap, justify, align, children}: LinearLayoutProps) {
+  const row = direction === 'row';
+  const scrolls = row && scroll === true;
+  return (
+    <Flex
+      data-a2ui-layout=""
+      direction={direction}
+      gap={gapToken(gap)}
+      justify={JUSTIFY[String(justify ?? 'start')]}
+      align={ALIGN[String(align ?? 'stretch')]}
+      wrap={row && !scrolls ? 'wrap' : 'nowrap'}
+      overflowX={scrolls ? 'auto' : undefined}
+    >
+      {children}
+    </Flex>
+  );
+}
+
+export const ColumnView = ({props, buildChild}: ViewProps) => (
+  <LinearLayout direction="column" gap={props.gap} justify={props.justify} align={props.align}>
     {many(props.children, buildChild)}
-  </Flex>
-)), 'row');
+  </LinearLayout>
+);
+
+export const RowView = ({props, buildChild}: ViewProps) => (
+  <LinearLayout direction="row" gap={props.gap} justify={props.justify} align={props.align}>
+    {many(props.children, buildChild)}
+  </LinearLayout>
+);
+
+export const ChakraColumn = withWeight(createComponentImplementation(ColumnApi, ColumnView), () => 'column');
+
+export const ChakraRow = withWeight(createComponentImplementation(RowApi, RowView), () => 'row');
 
 /** The grid track gap as CSS: the same spacing token the gap renders with. */
 const gapVar = (gap: unknown): string => `var(--chakra-spacing-${gapToken(gap)})`;
@@ -87,7 +127,7 @@ export const ChakraGrid = createComponentImplementation(GridApi, ({props, buildC
   );
 });
 
-export const ChakraCard = createComponentImplementation(CardApi, ({props, buildChild}) => (
+export const CardView = ({props, buildChild}: ViewProps) => (
   <Card.Root variant="outline">
     <Card.Body>
       <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
@@ -95,9 +135,13 @@ export const ChakraCard = createComponentImplementation(CardApi, ({props, buildC
       </ContainerShell>
     </Card.Body>
   </Card.Root>
-));
+);
 
-export const ChakraDivider = createComponentImplementation(DividerApi, ({props}) => <Separator orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'} />);
+export const ChakraCard = createComponentImplementation(CardApi, CardView);
+
+export const DividerView = ({props}: ViewProps) => <Separator orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'} />;
+
+export const ChakraDivider = createComponentImplementation(DividerApi, DividerView);
 
 type Section = {title: string; child: string | {id: string; basePath?: string}};
 
@@ -121,7 +165,7 @@ function sectionsOf(items: unknown): Section[] {
   });
 }
 
-export const ChakraTabs = createComponentImplementation(TabsApi, ({props, buildChild}) => {
+export const TabsView = ({props, buildChild}: ViewProps) => {
   const sections = sectionsOf(props.items);
   return (
     <Tabs.Root defaultValue={sections[0] ? childKey(sections[0]) : undefined}>
@@ -139,7 +183,9 @@ export const ChakraTabs = createComponentImplementation(TabsApi, ({props, buildC
       ))}
     </Tabs.Root>
   );
-});
+};
+
+export const ChakraTabs = createComponentImplementation(TabsApi, TabsView);
 
 /** Sections the user expands. One open at a time unless `multiple`; an open section can be closed again. */
 export const ChakraAccordion = createComponentImplementation(AccordionApi, ({props, buildChild}) => (

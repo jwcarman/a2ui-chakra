@@ -46,27 +46,3 @@ export function assertUniqueNames(sources: {name: string; apis: {name: string}[]
     }
   }
 }
-
-/**
- * Builds a catalog definition: the basic catalog plus the collections' components, the agent instructions, and a
- * combined validator. Throws when two collections (or a collection and the basic catalog) define the same component.
- */
-export function defineCatalog(opts: {id: string; collections: Collection[]; instructions?: string}): CatalogDefinition {
-  assertUniqueNames([{name: 'basic', apis: [...basicCatalog.components.keys()].map(name => ({name}))}, ...opts.collections]);
-  const apis = opts.collections.flatMap(c => c.apis);
-  const instructions = [
-    ...(basicCatalog.instructions ? [basicCatalog.instructions] : []),
-    `Use catalog "${opts.id}" for every surface.`,
-    ...opts.collections.flatMap(c => (c.instructions ? [c.instructions] : [])),
-    ...(opts.instructions ? [opts.instructions] : []),
-  ].join('\n');
-  const catalog = basicCatalog.derive({
-    catalogId: opts.id,
-    components: [...basicCatalog.components.keys(), ...apis],
-    functions: [...basicCatalog.functions.keys()],
-    instructions,
-  });
-  const validate: Validator = (components, dataModel) =>
-    opts.collections.flatMap(c => c.validate?.(components, dataModel) ?? []);
-  return {id: opts.id, collections: opts.collections, catalog, instructions, validate};
-}

@@ -2,15 +2,40 @@
 
 ## Unreleased
 
-- `@jwcarman/a2ui-chakra`: an opt-in `layout` collection with **Grid**: like items (tiles, cards) in even columns, at
-  most `columns` (2-4), fewer when the grid's own container is narrow. Add `layout` to `defineCatalog` and `layoutUi`
-  to `createChakraCatalog`; without them a catalog has the 18 basic components as before.
-- `@jwcarman/a2ui-chakra-status`: **Alert**, a message about the screen or the user's last action, toned info, good,
-  warning or bad.
-- `@jwcarman/a2ui-chakra-data`: Insight's description now says it is for a finding about the data shown (Alert covers
-  other messages).
-- Design: the A2UI basic catalog is treated as a starting point, not a contract. Later releases may reshape basic
-  components where a Chakra-shaped design is more useful; the A2UI protocol itself is unchanged.
+Breaking: 0.2.0 replaces the basic-catalog-plus-collections setup with one Chakra catalog. Apps change their setup
+once; agents that speak the stock basic catalog keep working.
+
+- **One Chakra catalog** in `@jwcarman/a2ui-chakra`. Its components follow one rulebook: the same prop names
+  (`title`, `description`, `label`, `value`, `items`, `options`, `data`, `actions`), `tone` is
+  `neutral | info | success | warning | error`, `size` and `gap` are `sm | md | lg`, `format` is
+  `integer | decimal | currency | percent | compact` (`percent` reads a fraction), every list prop is a literal array
+  or a `{"@path"}` binding, every input takes `label`, a bound `value`, `description`, `disabled`, `@checks`,
+  `@accessibility` and an `action` sent after each change, and every component takes `weight`. A rules test fails the
+  build when a component breaks a rule.
+  - Families: **layout** (Row, Column, Grid, Card, Tabs, Accordion, Divider), **text** (Heading, Text, Link,
+    Blockquote, CodeBlock, Image, Avatar, Icon, QrCode, Video, Audio, DataList), **inputs** (TextField, NumberInput,
+    Slider, DateTimeInput, Checkbox, Switch, PinInput, Rating, TagsInput, RadioGroup, Select, SegmentedControl,
+    CheckboxGroup, Fieldset, Button, Menu), **overlays** (Dialog, Drawer), **navigation** (Breadcrumb, Pagination),
+    **status** (Badge, Alert, Progress, Steps, Timeline, EmptyState), **data** (Stat, DataTable).
+  - Setup: `defineChakraCatalog({id, exclude?, extensions?, instructions?})` from `@jwcarman/a2ui-chakra/catalog`
+    (shared by the agent server and the browser), then `createChakraCatalog(def, uis)` in the browser.
+- **The basic catalog is an adapter.** `createBasicCatalog()` renders the stock basic catalog id with its 18
+  components, instructions and functions, each an adapter onto a Chakra catalog component, so the two look and behave
+  the same. Visible changes for basic surfaces: ChoicePicker is a RadioGroup or CheckboxGroup (chips are the
+  CheckboxGroup's chips); a horizontal List scrolls instead of wrapping; Modal is a Dialog; `TextField` with
+  `variant: "number"` is a NumberInput and writes numbers, not text; the Image `avatar` variant is an Avatar; Image
+  sizes come from the Chakra Image's three sizes.
+- **Removed from `@jwcarman/a2ui-chakra`:** `defineCatalog` (use `defineChakraCatalog`), `createChakraCatalog()`
+  with no definition (use `createBasicCatalog()`; `createChakraCatalog` now requires a Chakra catalog definition),
+  `BASIC_IMPLEMENTATIONS`, and the opt-in `layout` collection (`layout`, `GridApi`, `layoutUi`, `ChakraGrid`): Grid is
+  in the layout family. `renderMessages` from `./testing` renders with `createBasicCatalog()` unless given a catalog.
+- **Retired packages:** `@jwcarman/a2ui-chakra-data`, `-status`, `-content`, `-forms` and `-navigation` get no 0.2.0;
+  their components are in the Chakra catalog. Renamed or merged on the way: Insight is gone (use Alert), RatingGroup
+  is Rating, Modal is Dialog, and the old tone words (`good`, `bad`, `danger` and the like) are the five tones above.
+- `@jwcarman/a2ui-chakra-charts` is an extension of the Chakra catalog:
+  `defineChakraCatalog({id, extensions: [charts]})` and `createChakraCatalog(def, [chartsUi])`. Charts name the fields
+  they read (`x`, plus `y` or `series: [{key, label}]`) instead of requiring fixed field names; Chart is split into
+  BarChart and DonutChart; every chart has the same Chart/Table toggle, and the bar/donut and line/area swaps are gone.
 
 ## 0.1.1
 

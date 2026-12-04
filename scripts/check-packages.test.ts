@@ -1,4 +1,4 @@
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe, expect, it} from 'vitest';
 
@@ -15,7 +15,7 @@ type Manifest = {
 };
 
 const root = resolve(import.meta.dirname, '..');
-const PACKAGES = ['core', 'data', 'charts', 'status', 'content', 'forms', 'navigation'];
+const PACKAGES = ['core', 'charts'];
 
 const manifest = (dir: string): Manifest => JSON.parse(readFileSync(resolve(root, 'packages', dir, 'package.json'), 'utf8')) as Manifest;
 
@@ -54,7 +54,11 @@ describe('dependency boundaries', () => {
     expect(declared).not.toContain('@chakra-ui/charts');
   });
 
-  it.each(['data', 'charts', 'status', 'content', 'forms', 'navigation'])('%s peer-depends on the core', dir => {
-    expect(manifest(dir).peerDependencies['@jwcarman/a2ui-chakra']).toBe('^0.1.0');
+  it('charts peer-depends on the core', () => {
+    expect(manifest('charts').peerDependencies['@jwcarman/a2ui-chakra']).toBe('^0.1.0');
+  });
+
+  it('ships only the core and charts: the retired collection packages are gone', () => {
+    expect(readdirSync(resolve(root, 'packages')).sort()).toEqual(['charts', 'core']);
   });
 });

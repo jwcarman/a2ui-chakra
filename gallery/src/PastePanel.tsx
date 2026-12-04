@@ -35,7 +35,7 @@ export function PastePanel({initialText, onAction}: Readonly<{initialText: strin
           placeholder='[{"version":"1.0","createSurface":{...}}, {"version":"1.0","updateDataModel":{...}}]'
         />
         <Field.HelperText>
-          A JSON array of A2UI v1.0 messages. Use the basic catalog id, or the gallery's id for the data and chart components.
+          A JSON array of A2UI v1.0 messages. Use the gallery's catalog id for the Chakra catalog and the charts, or the basic catalog id.
         </Field.HelperText>
       </Field.Root>
       <HStack>

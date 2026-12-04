@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Build packages
-        run: npm run build -w packages/core -w packages/data -w packages/charts -w packages/status -w packages/content -w packages/forms -w packages/navigation
+        run: npm run build -w packages/core -w packages/charts
       - name: Build gallery
         run: npm run build -w gallery
       - uses: actions/upload-pages-artifact@v3

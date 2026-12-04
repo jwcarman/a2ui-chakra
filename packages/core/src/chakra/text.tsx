@@ -8,24 +8,29 @@ import {Markdown} from './markdown';
 import {readList} from './lists';
 import {paletteFor} from './tone';
 import {CodeCopyButton} from './copy-button';
+import type {ViewProps} from './view';
 
 // Text and media components of the Chakra catalog.
 
 const HEADING = {1: {as: 'h1', size: '3xl'}, 2: {as: 'h2', size: '2xl'}, 3: {as: 'h3', size: 'xl'}} as const;
 
-export const ChakraHeading = createComponentImplementation(HeadingApi, ({props}) => {
+export const HeadingView = ({props}: ViewProps) => {
   const level: 1 | 2 | 3 = props.level === 1 || props.level === 3 ? props.level : 2;
   return <Heading {...HEADING[level]}>{toText(props.text)}</Heading>;
-});
+};
+
+export const ChakraHeading = createComponentImplementation(HeadingApi, HeadingView);
 
 const toneColor = (tone: unknown): string | undefined => (tone === undefined || tone === 'neutral' ? undefined : `${paletteFor(String(tone))}.fg`);
 const TEXT_SIZE: Record<string, string> = {sm: 'sm', md: 'md', lg: 'lg'};
 
-export const ChakraText = createComponentImplementation(TextApi, ({props}) => (
+export const TextView = ({props}: ViewProps) => (
   <Text as="div" fontSize={TEXT_SIZE[String(props.size)] ?? 'md'} color={toneColor(props.tone)}>
     <Markdown text={toText(props.text)} />
   </Text>
-));
+);
+
+export const ChakraText = createComponentImplementation(TextApi, TextView);
 
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
@@ -95,15 +100,17 @@ export const ChakraCodeBlock = createComponentImplementation(CodeBlockApi, ({pro
 const IMAGE_BOX: Record<string, string> = {sm: '24', md: '48', lg: '72'};
 const FIT: Record<string, string> = {contain: 'contain', cover: 'cover', fill: 'fill', none: 'none', scaleDown: 'scale-down'};
 
-export const ChakraImage = createComponentImplementation(ImageApi, ({props}) => (
-  <Image src={toText(props.url)} alt={toText(props.alt)} objectFit={FIT[String(props.fit)] ?? 'fill'} boxSize={IMAGE_BOX[String(props.size)] ?? '48'} />
-));
+export const ImageView = ({props, accessibilityRef}: ViewProps) => (
+  <Image ref={accessibilityRef} src={toText(props.url)} alt={toText(props.alt)} objectFit={FIT[String(props.fit)] ?? 'fill'} boxSize={IMAGE_BOX[String(props.size)] ?? '48'} />
+);
+
+export const ChakraImage = createComponentImplementation(ImageApi, ImageView);
 
 type ChakraSize = 'sm' | 'md' | 'lg';
 const sizeFor = (size: unknown): ChakraSize => (size === 'sm' || size === 'lg' ? size : 'md');
 
 /** A person or organisation: the image when there is one, otherwise their initials. */
-export const ChakraAvatar = createComponentImplementation(AvatarApi, ({props}) => {
+export const AvatarView = ({props}: ViewProps) => {
   const name = toText(props.name);
   const url = typeof props.url === 'string' && props.url !== '' ? props.url : undefined;
   return (
@@ -112,11 +119,13 @@ export const ChakraAvatar = createComponentImplementation(AvatarApi, ({props}) =
       {url ? <Avatar.Image src={url} alt={name} /> : null}
     </Avatar.Root>
   );
-});
+};
+
+export const ChakraAvatar = createComponentImplementation(AvatarApi, AvatarView);
 
 const ICON_PX: Record<ChakraSize, number> = {sm: 16, md: 20, lg: 28};
 
-export const ChakraIcon = createComponentImplementation(IconApi, ({props}) => {
+export const IconView = ({props}: ViewProps) => {
   const icons = useA2uiTheme().icons;
   const name = typeof props.name === 'string' ? props.name : '';
   const Glyph = Object.hasOwn(icons, name) ? ((icons as Partial<Record<string, IconComponent>>)[name] ?? icons.fallback) : icons.fallback;
@@ -126,7 +135,9 @@ export const ChakraIcon = createComponentImplementation(IconApi, ({props}) => {
       <Glyph aria-label={name || undefined} aria-hidden={name ? undefined : true} size={ICON_PX[sizeFor(props.size)]} />
     </Box>
   );
-});
+};
+
+export const ChakraIcon = createComponentImplementation(IconApi, IconView);
 
 /**
  * A scannable code for a URL or short text. Always dark modules on a light ground with a quiet zone, even in dark
@@ -142,11 +153,13 @@ export const ChakraQrCode = createComponentImplementation(QrCodeApi, ({props}) =
   </Box>
 ));
 
-export const ChakraVideo = createComponentImplementation(VideoApi, ({props}) => (
+export const VideoView = ({props}: ViewProps) => (
   <chakra.video controls src={toText(props.url)} poster={props.poster ? toText(props.poster) : undefined} rounded="md" width="full" />
-));
+);
 
-export const ChakraAudio = createComponentImplementation(AudioApi, ({props}) => (
+export const ChakraVideo = createComponentImplementation(VideoApi, VideoView);
+
+export const AudioView = ({props}: ViewProps) => (
   <Flex direction="column" gap="1">
     {props.title ? (
       <Text fontSize="sm" color="fg.muted">
@@ -155,7 +168,9 @@ export const ChakraAudio = createComponentImplementation(AudioApi, ({props}) => 
     ) : null}
     <chakra.audio controls src={toText(props.url)} width="full" rounded="md" />
   </Flex>
-));
+);
+
+export const ChakraAudio = createComponentImplementation(AudioApi, AudioView);
 
 type Fact = {label: string; value: unknown};
 const isFact = (v: unknown): v is Fact => {

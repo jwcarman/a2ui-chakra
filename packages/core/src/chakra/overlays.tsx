@@ -5,9 +5,10 @@ import {Box, Button, Dialog, Drawer, Flex, Portal} from '@chakra-ui/react';
 import type {ButtonProps} from '@chakra-ui/react';
 import {LuX} from 'react-icons/lu';
 import {DialogApi, DrawerApi} from '../catalog/chakra/overlays';
-import {many, one} from '../basic/layout';
-import type {Build, Kid} from '../basic/layout';
+import {many, one} from './children';
+import type {Build, Kid} from './children';
 import {optionalText} from './inputs/shared';
+import type {ViewProps} from './view';
 
 // Dialog and Drawer stay closed until their trigger (a Button elsewhere in the surface) is pressed. The trigger is
 // rendered in place; the overlay itself renders in a portal.
@@ -35,7 +36,7 @@ function footerOf(actions: unknown, buildChild: Build, onPress: () => void): Rea
 }
 
 /** A centred window over the page. */
-export const ChakraDialog = createComponentImplementation(DialogApi, ({props, buildChild}) => {
+export const DialogView = ({props, buildChild}: ViewProps) => {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const titleText = textOrNothing(props.title);
@@ -70,7 +71,9 @@ export const ChakraDialog = createComponentImplementation(DialogApi, ({props, bu
       </Dialog.Root>
     </>
   );
-});
+};
+
+export const ChakraDialog = createComponentImplementation(DialogApi, DialogView);
 
 const PLACEMENTS = new Set(['start', 'end', 'bottom']);
 

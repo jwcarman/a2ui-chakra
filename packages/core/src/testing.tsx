@@ -7,7 +7,7 @@ import type {Catalog as WebCatalog, ProcessableMessagePayload} from '@a2ui/web_c
 import {renderMarkdown} from '@a2ui/markdown-it';
 import {A2uiChakraProvider} from './provider';
 import type {A2uiChakraProviderProps} from './provider';
-import {createChakraCatalog} from './create-catalog';
+import {createBasicCatalog} from './create-catalog';
 import type {A2uiComponent} from './catalog/define';
 import {BASIC_CATALOG_ID} from './catalog/define';
 
@@ -20,15 +20,15 @@ export function surface(components: A2uiComponent[], data: Record<string, unknow
 }
 
 /**
- * Mounts the provider and a message processor, feeds it `messages`, and renders every surface. `actions` collects
- * what the user triggers. Markdown is wired to `@a2ui/markdown-it`.
+ * Mounts the provider and a message processor (the basic catalog unless `opts.catalog` is given), feeds it `messages`,
+ * and renders every surface. `actions` collects what the user triggers. Markdown is wired to `@a2ui/markdown-it`.
  */
 export function renderMessages(
   messages: unknown[],
   opts: {catalog?: WebCatalog<ReactCatalogComponent>; theme?: Omit<A2uiChakraProviderProps, 'children'>} = {},
 ): {actions: unknown[]; processor: MessageProcessor} & RenderResult {
   const actions: unknown[] = [];
-  const processor = new MessageProcessor<ReactCatalogComponent>([opts.catalog ?? createChakraCatalog()], a => {
+  const processor = new MessageProcessor<ReactCatalogComponent>([opts.catalog ?? createBasicCatalog()], a => {
     actions.push(a);
   });
   processor.processMessages(messages as ProcessableMessagePayload);

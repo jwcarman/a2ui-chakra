@@ -1,5 +1,9 @@
 # Next collections: status, content, forms, navigation — design
 
+> **Superseded (2026-12-04).** These collections were folded into the one Chakra catalog in `@jwcarman/a2ui-chakra`
+> (see [the Chakra catalog design](superpowers/specs/2026-12-04-chakra-catalog-design.md)); the
+> `@jwcarman/a2ui-chakra-status`, `-content`, `-forms` and `-navigation` packages are retired. Kept as the 0.1 record.
+
 Follows `docs/design.md`. Its anti-goals and constraints hold for every collection here: the protocol stays A2UI's
 (the basic components themselves are a starting point, not a contract; revised 2026-12-04), model-facing text has no app-specific (analytics) wording, there is no hard-coded styling a
 Chakra theme can't override, any subset of collections composes, and nothing is suppressed (no `eslint-disable`,

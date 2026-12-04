@@ -1,5 +1,8 @@
 # a2ui-chakra Implementation Plan
 
+> **Historical (0.1).** The `defineCatalog` path and the data collection package this plan built were retired in 0.2:
+> see [the Chakra catalog design](superpowers/specs/2026-12-04-chakra-catalog-design.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A new public library, `jwcarman/a2ui-chakra`, that renders A2UI v1.0 screens with Chakra UI: a core for the basic catalog plus opt-in collections (charts, data), with a gallery site.

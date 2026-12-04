@@ -1,27 +1,33 @@
 # a2ui-chakra
 
-A [Chakra UI](https://chakra-ui.com) renderer for [A2UI](https://a2ui.org) v1.0. Any A2UI agent can drive a
-Chakra-styled interface with no agent-side changes: the core renders the complete v1.0 basic catalog, and optional
-collections add layout, charts, data, status, content, forms and navigation components.
+A [Chakra UI](https://chakra-ui.com) renderer for [A2UI](https://a2ui.org) v1.0. One Chakra catalog whose components
+follow one set of rules (the same prop names, tones, sizes, number formats and data binding everywhere), plus the
+stock A2UI basic catalog, which still renders through adapters onto the same Chakra components.
 
 | Package | What it is |
 |---|---|
-| `@jwcarman/a2ui-chakra` | Core: the 18 basic components, `A2uiChakraProvider`, `createA2uiSystem`, `createChakraCatalog`, `defineCatalog`, and the opt-in `layout` collection (Grid) |
-| `@jwcarman/a2ui-chakra-data` | Collection: Stat, Insight, DataTable |
-| `@jwcarman/a2ui-chakra-charts` | Collection: Chart (bar, donut), LineChart, AreaChart, Sparkline, BarList, BarSegment, ScatterChart, RadarChart |
-| `@jwcarman/a2ui-chakra-status` | Collection: Badge, Progress, Steps, Timeline, EmptyState, Alert |
-| `@jwcarman/a2ui-chakra-content` | Collection: Avatar, Blockquote, CodeBlock, Link, DataList, QrCode |
-| `@jwcarman/a2ui-chakra-forms` | Collection: Switch, Select, NumberInput, PinInput, SegmentedControl, RatingGroup, TagsInput, Fieldset |
-| `@jwcarman/a2ui-chakra-navigation` | Collection: Accordion, Breadcrumb, Pagination, Menu, Drawer |
+| `@jwcarman/a2ui-chakra` | The Chakra catalog (layout, text, inputs, overlays, navigation, status and data families), `A2uiChakraProvider`, `createA2uiSystem`, `defineChakraCatalog`, `createChakraCatalog`, `createBasicCatalog` |
+| `@jwcarman/a2ui-chakra-charts` | The charts extension: BarChart, DonutChart, LineChart, AreaChart, BarList, BarSegment, ScatterChart, RadarChart, Sparkline (the only part that needs Recharts) |
+
+The collection packages `@jwcarman/a2ui-chakra-data`, `-status`, `-content`, `-forms` and `-navigation` are retired:
+their components are in the Chakra catalog.
 
 Live gallery: <https://jwcarman.github.io/a2ui-chakra/>
 
 ## Quick start
 
-Core only, which draws the stock basic catalog, so any agent that speaks it works unchanged.
-
 ```sh
 npm install @jwcarman/a2ui-chakra @a2ui/react @a2ui/web_core @chakra-ui/react @emotion/react react-icons zod
+```
+
+An A2UI surface draws from exactly one catalog, named by an id. Your app names it; the browser and the agent server
+build it from the same definition, so they cannot drift.
+
+```ts
+// catalog.ts: shared by the browser and the agent server (React-free)
+import {defineChakraCatalog} from '@jwcarman/a2ui-chakra/catalog';
+
+export const catalogDef = defineChakraCatalog({id: 'https://myapp.example/catalog/v1'});
 ```
 
 ```tsx
@@ -29,9 +35,10 @@ import {MessageProcessor} from '@a2ui/web_core/v1_0';
 import {A2uiSurface} from '@a2ui/react';
 import type {ReactCatalogComponent} from '@a2ui/react';
 import {A2uiChakraProvider, createChakraCatalog} from '@jwcarman/a2ui-chakra';
+import {catalogDef} from './catalog';
 
 const onAction = (action: unknown) => { /* send the user's action back to the agent */ };
-const processor = new MessageProcessor<ReactCatalogComponent>([createChakraCatalog()], onAction);
+const processor = new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(catalogDef)], onAction);
 
 <A2uiChakraProvider accent="teal">
   {Array.from(processor.model.surfacesMap.values()).map(surface => (
@@ -49,45 +56,53 @@ follow Chakra's semantic tokens.
 Text is Markdown, rendered by an app-supplied renderer exactly as with the stock catalog: wrap the surface in
 `MarkdownContext.Provider` from `@a2ui/react` (for example with `renderMarkdown` from `@a2ui/markdown-it`).
 
-## Adding collections
+## The Chakra catalog
 
-An A2UI surface draws from exactly one catalog, so "basic + charts + data" must be one catalog with one id. Your
-app names it and lists the collections; the browser and the agent server build it from the same definition, so they
-cannot drift.
-
-```ts
-// catalog.ts: shared by the browser and the agent server (React-free)
-import {defineCatalog} from '@jwcarman/a2ui-chakra/catalog';
-import {charts} from '@jwcarman/a2ui-chakra-charts/catalog';
-import {data} from '@jwcarman/a2ui-chakra-data/catalog';
-
-export const myCatalog = defineCatalog({id: 'https://myapp.example/catalog/v1', collections: [charts, data]});
-```
+`defineChakraCatalog({id, exclude?, extensions?, instructions?})` includes every family unless `exclude` leaves some
+out (`'layout' | 'text' | 'inputs' | 'overlays' | 'navigation' | 'status' | 'data'`) to shrink the prompt.
+`extensions` is how charts, or an app's own components, join. The definition carries the agent instructions (one
+conventions paragraph, then one per family and extension), a combined `validate` and the derived `catalog`. It keeps
+the basic catalog's functions (formatting, `required` and the other checks), not its components.
 
 Agent server (imports only `./catalog` entry points, never React). `@a2ui/agent` is the A2UI agent SDK:
 
 ```ts
 import {A2uiGenerator, CatalogConfig} from '@a2ui/agent';
 
-new A2uiGenerator([new CatalogConfig(myCatalog.catalog)]);
-myCatalog.validate(components, dataModel);   // every collection's row-shape check, returns problem strings
+new A2uiGenerator([new CatalogConfig(catalogDef.catalog)]);
+catalogDef.validate(components, dataModel);   // the field checks of tables and charts, returns problem strings
 ```
 
-Browser:
+### Charts
 
 ```ts
+// catalog.ts
+import {defineChakraCatalog} from '@jwcarman/a2ui-chakra/catalog';
+import {charts} from '@jwcarman/a2ui-chakra-charts/catalog';
+export const catalogDef = defineChakraCatalog({id: 'https://myapp.example/catalog/v1', extensions: [charts]});
+
+// browser
 import {createChakraCatalog} from '@jwcarman/a2ui-chakra';
 import {chartsUi} from '@jwcarman/a2ui-chakra-charts';
-import {dataUi} from '@jwcarman/a2ui-chakra-data';
-
-const processor = new MessageProcessor([createChakraCatalog(myCatalog, [dataUi, chartsUi])], onAction);
+const catalog = createChakraCatalog(catalogDef, [chartsUi]);
 ```
 
-Core ships one collection of its own, `layout` (Grid: like items in even columns that fit the container). It is
-opt-in like the others: `layout` from `@jwcarman/a2ui-chakra/catalog`, `layoutUi` from `@jwcarman/a2ui-chakra`.
+`createChakraCatalog` pairs each extension component with its implementation and throws if one is missing.
+`defineChakraCatalog` throws, naming both, if two families or extensions define the same component.
 
-`createChakraCatalog` pairs each collection component with its implementation and throws if one is missing.
-`defineCatalog` throws, naming both, if two collections define the same component or one redefines a basic component.
+## The basic catalog
+
+`createBasicCatalog()` renders the stock A2UI basic catalog under its own id (`BASIC_CATALOG_ID`): its 18 components,
+instructions and functions, so an agent that speaks the basic catalog works unchanged. Each basic component is an
+adapter onto a Chakra catalog component, so both catalogs look and behave the same. For example Button renders the
+Chakra Button with its child inside (`primary` is solid, `borderless` ghost, the default outline); ChoicePicker is a
+RadioGroup or a CheckboxGroup (chips are CheckboxGroup's chips); a horizontal List is a Row that scrolls; Modal is a
+Dialog without a title; `TextField` with `variant: "number"` is a NumberInput and writes numbers. Register it beside a
+Chakra catalog to render surfaces written for either:
+
+```ts
+new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(catalogDef), createBasicCatalog()], onAction);
+```
 
 ## Theming
 
@@ -102,7 +117,7 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 - `accent`: the Chakra palette behind primary buttons, selected tabs and focus rings.
 - `system`: your own Chakra system. `createA2uiSystem(overrides)` is Chakra's `defaultConfig` plus your overrides.
 - `locale` / `currency`: number formatting goes through `Intl.NumberFormat` (default: the browser locale, `USD`).
-  The `int`, `currency`, `pct` and `decimal1` format names are unchanged; `pct` always takes a fraction.
+  Every `format` prop is `integer`, `decimal`, `currency`, `percent` (a fraction: 0.25 is 25%) or `compact`.
 - `chartColors`: series colors, as Chakra color tokens.
 - Keep `icons` and `chartColors` stable references (module constants or `useMemo`). Inline literals are new objects on
   every render and re-create the theme each time.
@@ -125,14 +140,13 @@ const ICONS = {star: LuStar, fallback: MyDotIcon};   // module constant: keep th
 <A2uiChakraProvider icons={ICONS}>...</A2uiChakraProvider>
 ```
 
-## Adding a collection
+## Adding components
 
-1. Create `packages/<name>` with `src/catalog/` (zod component APIs with model-facing `.describe()` text,
-   `instructions` for the model, an optional `validate`) exported as a `Collection`, and `src/index.ts` with the
-   Chakra implementations exported as a `CollectionUi` (`{name, implementations}`, matched by name).
-   Expose them as the `.` and `./catalog` entry points.
-2. Add sample A2UI messages for each component to the gallery; they double as test fixtures.
-3. Add the package to the root `workspaces` list (after the core, before the gallery) and to `release.yml`'s publish steps.
+An app adds its own components as an extension: a `Collection` (`{name, apis, instructions?, validate?}`, zod APIs
+with model-facing `.describe()` text) passed to `defineChakraCatalog({extensions})`, and a `CollectionUi`
+(`{name, implementations}`, matched by name) passed to `createChakraCatalog`. `checkRules` from
+`@jwcarman/a2ui-chakra/testing` checks an extension's APIs against the catalog's rules; the charts package is the
+worked example.
 
 ## Development
 

@@ -1,10 +1,10 @@
-import {useContext} from 'react';
+import {useContext, type ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Button, Fieldset, Menu, Portal, Stack} from '@chakra-ui/react';
 import {LuChevronDown} from 'react-icons/lu';
 import {ButtonApi, FieldsetApi, MenuApi} from '../../catalog/chakra/inputs';
-import {many} from '../../basic/layout';
-import type {Kid} from '../../basic/layout';
+import {many} from '../children';
+import type {Kid} from '../children';
 import {keyed, toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
 import type {IconComponent} from '../../icons';
@@ -40,25 +40,48 @@ export const ChakraFieldset = createComponentImplementation(FieldsetApi, ({props
   );
 });
 
-/** A button that sends its action. `disabled` blocks it; the tone picks the colour palette. */
-export const ChakraButton = createComponentImplementation(ButtonApi, ({props}) => {
-  const Glyph = useIcon(props.icon);
-  const tone = props.tone ?? 'neutral';
+type ButtonShellProps = Readonly<{
+  variant?: unknown;
+  tone?: unknown;
+  size?: unknown;
+  disabled?: boolean;
+  onClick: () => void;
+  buttonRef?: (element: Element | null) => void;
+  children: ReactNode;
+}>;
+
+const BUTTON_VARIANT: Record<string, 'solid' | 'outline' | 'ghost'> = {solid: 'solid', outline: 'outline', ghost: 'ghost'};
+
+/** The one Button look: the variant (outline by default), the tone's palette, the size, and long labels that wrap. */
+export function ButtonShell({variant, tone, size, disabled, onClick, buttonRef, children}: ButtonShellProps) {
+  const look = BUTTON_VARIANT[String(variant)] ?? 'outline';
+  const palette = typeof tone === 'string' ? tone : 'neutral';
   return (
     <Button
-      variant={props.variant ?? 'outline'}
-      colorPalette={tone === 'neutral' && props.variant === 'solid' ? undefined : paletteFor(tone)}
-      size={BUTTON_SIZE[String(props.size)] ?? 'md'}
-      disabled={props.disabled === true}
-      onClick={() => actionOf(props.action)?.()}
+      ref={buttonRef}
+      variant={look}
+      colorPalette={palette === 'neutral' && look === 'solid' ? undefined : paletteFor(palette)}
+      size={BUTTON_SIZE[String(size)] ?? 'md'}
+      disabled={disabled === true}
+      onClick={onClick}
       whiteSpace="normal" // long labels wrap instead of running off a narrow screen
       textAlign="start"
       maxW="100%"
       alignSelf="flex-start" // a Button is as wide as its label, even inside a Column that stretches its children
     >
+      {children}
+    </Button>
+  );
+}
+
+/** A button that sends its action. `disabled` blocks it; the tone picks the colour palette. */
+export const ChakraButton = createComponentImplementation(ButtonApi, ({props, accessibilityRef}) => {
+  const Glyph = useIcon(props.icon);
+  return (
+    <ButtonShell variant={props.variant} tone={props.tone} size={props.size} disabled={props.disabled === true} onClick={() => actionOf(props.action)?.()} buttonRef={accessibilityRef}>
       {Glyph ? <Glyph aria-hidden size={16} /> : null}
       {toText(props.label)}
-    </Button>
+    </ButtonShell>
   );
 });
 

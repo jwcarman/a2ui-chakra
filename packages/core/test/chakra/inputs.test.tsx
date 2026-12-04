@@ -218,6 +218,12 @@ describe('TextField', () => {
     expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Ada');
     expect(screen.getByLabelText('Name').getAttribute('type')).toBe('text');
   });
+
+  it('puts @accessibility on the input itself: its label names it and its description is announced', async () => {
+    mount([{id: 'root', component: 'TextField', label: 'Name', value: '', '@accessibility': {label: 'Full name', description: 'As on your passport'}}]);
+    const input = await screen.findByRole('textbox', {name: 'Full name'});
+    expect(input.getAttribute('aria-description')).toContain('As on your passport');
+  });
 });
 
 describe('NumberInput', () => {

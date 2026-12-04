@@ -6,11 +6,12 @@ import {useFormatter} from '../../format';
 import {useA2uiTheme} from '../../theme';
 import {toText} from '../../text';
 import {InputShell, useDisabled, useInputValue} from '../shells';
+import type {ViewProps} from '../view';
 import {clampInt, optionalText, refAs, toNumber, toStringList} from './shared';
 
 // The inputs that take typed or dragged values. Each one renders through InputShell and writes through useInputValue.
 
-export const ChakraTextField = createComponentImplementation(TextFieldApi, ({props}) => {
+export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const common = {
@@ -20,11 +21,13 @@ export const ChakraTextField = createComponentImplementation(TextFieldApi, ({pro
     onChange: (e: {target: {value: string}}) => write(e.target.value),
   };
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (props.type === 'multiline' ? <Textarea ref={refAs(ref)} {...common} /> : <Input ref={refAs(ref)} {...common} type={props.type ?? 'text'} />)}
     </InputShell>
   );
-});
+};
+
+export const ChakraTextField = createComponentImplementation(TextFieldApi, TextFieldView);
 
 /** The Intl options of each `format`; the currency comes from the provider. */
 const formatOptions = (format: unknown, currency: string): Intl.NumberFormatOptions | undefined => {
@@ -45,7 +48,7 @@ const formatOptions = (format: unknown, currency: string): Intl.NumberFormatOpti
 };
 
 /** An exact number with steppers. Writes a number, never text; an emptied field writes null, a partial entry ("-", "1.") nothing. */
-export const ChakraNumberInput = createComponentImplementation(NumberInputApi, ({props}) => {
+export const NumberInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {locale, currency} = useA2uiTheme();
   const {value, write} = useInputValue(props);
@@ -66,7 +69,7 @@ export const ChakraNumberInput = createComponentImplementation(NumberInputApi, (
     }
   }
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <NumberInput.Root
           value={text}
@@ -94,9 +97,11 @@ export const ChakraNumberInput = createComponentImplementation(NumberInputApi, (
       )}
     </InputShell>
   );
-});
+};
 
-export const ChakraSlider = createComponentImplementation(SliderApi, ({props}) => {
+export const ChakraNumberInput = createComponentImplementation(NumberInputApi, NumberInputView);
+
+export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const formatter = useFormatter();
   const {value, write} = useInputValue(props);
@@ -104,7 +109,7 @@ export const ChakraSlider = createComponentImplementation(SliderApi, ({props}) =
   const current = toNumber(value) ?? min;
   const label = toText(props.label);
   return (
-    <InputShell {...props} label={props.showValue === true ? undefined : props.label}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={props.showValue === true ? undefined : props.label}>
       {() => (
         <Slider.Root
           min={min}
@@ -131,7 +136,9 @@ export const ChakraSlider = createComponentImplementation(SliderApi, ({props}) =
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraSlider = createComponentImplementation(SliderApi, SliderView);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -163,12 +170,12 @@ function displayValue(type: InputKind, value: unknown): string {
 
 const KIND: Record<string, InputKind> = {date: 'date', time: 'time', datetime: 'datetime-local'};
 
-export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputApi, ({props}) => {
+export const DateTimeInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const type = KIND[String(props.type)] ?? 'date';
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <Input
           ref={refAs(ref)}
@@ -182,7 +189,9 @@ export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputAp
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputApi, DateTimeInputView);
 
 /** The positions of the boxes, 0 to length - 1. */
 const slotsOf = (length: number): number[] => Array.from({length}, (_, slot) => slot);
@@ -197,7 +206,7 @@ const boxesOf = (code: string): string[] => [...code];
  * cannot show, and rebuilding from it would shift the later characters left. A value from the data model replaces the
  * boxes only when it is not the string this component wrote itself (the agent, or another input, changed it).
  */
-export const ChakraPinInput = createComponentImplementation(PinInputApi, ({props}) => {
+export const PinInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const length = clampInt(props.length, 4, 8, 6);
   const {value, write} = useInputValue(props);
@@ -211,7 +220,7 @@ export const ChakraPinInput = createComponentImplementation(PinInputApi, ({props
   }
   const shown = slotsOf(length).map(slot => boxes[slot] ?? '');
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <PinInput.Root
           count={length}
@@ -238,15 +247,17 @@ export const ChakraPinInput = createComponentImplementation(PinInputApi, ({props
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraPinInput = createComponentImplementation(PinInputApi, PinInputView);
 
 /** A star rating. Writes the number of stars chosen. */
-export const ChakraRating = createComponentImplementation(RatingApi, ({props}) => {
+export const RatingView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const count = clampInt(props.count, 1, 10, 5);
   const {value, write} = useInputValue(props);
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <RatingGroup.Root count={count} value={toNumber(value) ?? 0} disabled={off} aria-label={toText(props.label)} onValueChange={e => write(e.value)}>
           <RatingGroup.HiddenInput />
@@ -257,15 +268,17 @@ export const ChakraRating = createComponentImplementation(RatingApi, ({props}) =
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraRating = createComponentImplementation(RatingApi, RatingView);
 
 /** A free-form list of short entries. Writes the list of strings; an entry left in the input is added when it loses focus. */
-export const ChakraTagsInput = createComponentImplementation(TagsInputApi, ({props}) => {
+export const TagsInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (
     // Chakra points the field's label at the hidden input, so the label sits inside the TagsInput, where it names the typing box.
-    <InputShell {...props} label={undefined}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
       {ref => (
         <TagsInput.Root value={toStringList(value)} max={toNumber(props.max)} blurBehavior="add" addOnPaste disabled={off} onValueChange={e => write(e.value)}>
           <TagsInput.Label>{props.label}</TagsInput.Label>
@@ -278,4 +291,6 @@ export const ChakraTagsInput = createComponentImplementation(TagsInputApi, ({pro
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraTagsInput = createComponentImplementation(TagsInputApi, TagsInputView);

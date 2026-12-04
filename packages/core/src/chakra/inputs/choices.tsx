@@ -4,6 +4,7 @@ import {Button, Checkbox, CheckboxGroup, Flex, NativeSelect, RadioGroup, Segment
 import {CheckboxApi, CheckboxGroupApi, RadioGroupApi, SegmentedControlApi, SelectApi, SwitchApi} from '../../catalog/chakra/inputs';
 import {toText} from '../../text';
 import {InputShell, useDisabled, useInputValue} from '../shells';
+import type {ViewProps} from '../view';
 import {optionalText, optionsFrom, refAs, toStringList} from './shared';
 
 // The inputs that pick from a few fixed answers. Each one renders through InputShell and writes through useInputValue.
@@ -11,11 +12,11 @@ import {optionalText, optionsFrom, refAs, toStringList} from './shared';
 // A tick box or a switch carries its own label beside the control, so the shell's label above it is left out.
 
 /** A yes or no answer. Writes a boolean. */
-export const ChakraCheckbox = createComponentImplementation(CheckboxApi, ({props}) => {
+export const CheckboxView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (
-    <InputShell {...props} label={undefined}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
       {ref => (
         <Checkbox.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked === true)}>
           <Checkbox.HiddenInput ref={refAs(ref)} />
@@ -25,14 +26,16 @@ export const ChakraCheckbox = createComponentImplementation(CheckboxApi, ({props
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraCheckbox = createComponentImplementation(CheckboxApi, CheckboxView);
 
 /** An on/off setting. Writes a boolean. */
-export const ChakraSwitch = createComponentImplementation(SwitchApi, ({props}) => {
+export const SwitchView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (
-    <InputShell {...props} label={undefined}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
       {ref => (
         <Switch.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked)}>
           <Switch.HiddenInput ref={refAs(ref)} />
@@ -44,16 +47,18 @@ export const ChakraSwitch = createComponentImplementation(SwitchApi, ({props}) =
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraSwitch = createComponentImplementation(SwitchApi, SwitchView);
 
 /** One choice from a few, all visible. Writes the chosen option's value. */
-export const ChakraRadioGroup = createComponentImplementation(RadioGroupApi, ({props}) => {
+export const RadioGroupView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const current = toText(value);
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {() => (
         <RadioGroup.Root value={options.some(o => o.value === current) ? current : null} disabled={off} aria-label={toText(props.label)} onValueChange={e => write(e.value ?? '')}>
           <Flex direction="column" gap="2">
@@ -76,10 +81,12 @@ export const ChakraRadioGroup = createComponentImplementation(RadioGroupApi, ({p
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraRadioGroup = createComponentImplementation(RadioGroupApi, RadioGroupView);
 
 /** One choice from a long list, as a native dropdown. Writes the chosen option's value. */
-export const ChakraSelect = createComponentImplementation(SelectApi, ({props}) => {
+export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
@@ -88,7 +95,7 @@ export const ChakraSelect = createComponentImplementation(SelectApi, ({props}) =
   // Without a matching option the browser would show the first one as chosen while nothing is in the data model.
   const blank = placeholder !== undefined || !options.some(o => o.value === current);
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <NativeSelect.Root disabled={off}>
           <NativeSelect.Field ref={refAs(ref)} value={current} onChange={e => write(e.currentTarget.value)}>
@@ -104,16 +111,18 @@ export const ChakraSelect = createComponentImplementation(SelectApi, ({props}) =
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraSelect = createComponentImplementation(SelectApi, SelectView);
 
 /** A few views or modes side by side. Writes the chosen option's value. */
-export const ChakraSegmentedControl = createComponentImplementation(SegmentedControlApi, ({props}) => {
+export const SegmentedControlView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const current = toText(value);
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <SegmentGroup.Root
           ref={refAs(ref)}
@@ -135,10 +144,12 @@ export const ChakraSegmentedControl = createComponentImplementation(SegmentedCon
       )}
     </InputShell>
   );
-});
+};
+
+export const ChakraSegmentedControl = createComponentImplementation(SegmentedControlApi, SegmentedControlView);
 
 /** Any number of choices from a list: ticked boxes, or toggle chips. Writes the array of chosen values. */
-export const ChakraCheckboxGroup = createComponentImplementation(CheckboxGroupApi, ({props}) => {
+export const CheckboxGroupView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
   const off = useDisabled(props.disabled);
   const uid = useId();
   const {value, write} = useInputValue(props);
@@ -147,7 +158,7 @@ export const ChakraCheckboxGroup = createComponentImplementation(CheckboxGroupAp
   const selected = toStringList(value).filter(v => known.has(v));
   const toggle = (v: string) => write(selected.includes(v) ? selected.filter(s => s !== v) : [...selected, v]);
   return (
-    <InputShell {...props}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {() =>
         props.variant === 'chips' ? (
           <Wrap role="group" aria-label={toText(props.label)}>
@@ -183,4 +194,6 @@ export const ChakraCheckboxGroup = createComponentImplementation(CheckboxGroupAp
       }
     </InputShell>
   );
-});
+};
+
+export const ChakraCheckboxGroup = createComponentImplementation(CheckboxGroupApi, CheckboxGroupView);

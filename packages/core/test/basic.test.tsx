@@ -1,9 +1,11 @@
 import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {act, cleanup, screen, waitFor} from '@testing-library/react';
+import {act, cleanup, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {basicCatalog} from '@a2ui/web_core/v1_0';
+import {defineChakraCatalog} from '../src/catalog/index';
+import {createChakraCatalog} from '../src/create-catalog';
 import {renderMessages, surface} from '../src/testing';
 import type {IconComponent} from '../src/icons';
 
@@ -166,7 +168,6 @@ describe('input components write to the data model', () => {
 
 describe('input variants', () => {
   it.each([
-    ['number', 'number'],
     ['obscured', 'password'],
     ['shortText', 'text'],
   ])('TextField %s renders an input of type %s', (variant, type) => {
@@ -316,5 +317,137 @@ describe('Text', () => {
       processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/msg', value: 'second'}}] as never);
     });
     expect(await screen.findByText('second')).toBeTruthy();
+  });
+});
+
+describe('basic adapter onto the Chakra components', () => {
+  const CHAKRA_ID = 'https://example.test/basic-adapter/chakra/v1';
+  const chakraCatalog = createChakraCatalog(defineChakraCatalog({id: CHAKRA_ID}));
+
+  // Emotion names a class after its styles, so the same Chakra Button shell with the same variant gets the same class.
+  it.each([
+    ['primary', 'solid'],
+    ['borderless', 'ghost'],
+    ['default', 'outline'],
+  ])('Button %s renders the Chakra Button shell with the %s variant, the child inside', async (variant, chakraVariant) => {
+    renderMessages(
+      surface([
+        {id: 'root', component: 'Button', variant, child: 't', action: {event: {name: 'go'}}},
+        {id: 't', component: 'Text', text: 'Go'},
+      ]),
+    );
+    const basicClass = (await screen.findByRole('button', {name: 'Go'})).className;
+    cleanup();
+    renderMessages(surface([{id: 'root', component: 'Button', label: 'Go', variant: chakraVariant}], {}, CHAKRA_ID), {catalog: chakraCatalog});
+    expect(screen.getByRole('button', {name: 'Go'}).className).toBe(basicClass);
+  });
+
+  it('Button is disabled while one of its checks fails', async () => {
+    renderMessages(
+      surface(
+        [
+          {id: 'root', component: 'Button', child: 't', action: {event: {name: 'go'}}, '@checks': [{condition: {'@call': 'required', args: {value: {'@path': '/name'}}}, message: 'Name is required'}]},
+          {id: 't', component: 'Text', text: 'Go'},
+        ],
+        {name: ''},
+      ),
+    );
+    expect((await screen.findByRole('button', {name: 'Go'})).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('ChoicePicker mutuallyExclusive renders a RadioGroup', async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
+    renderMessages(surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'mutuallyExclusive', options, value: ['b']}]));
+    const group = await screen.findByRole('radiogroup', {name: 'Pick'});
+    expect(within(group).getAllByRole('radio')).toHaveLength(2);
+    expect((within(group).getByRole('radio', {name: 'Beta'}) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('ChoicePicker multipleSelection renders a CheckboxGroup', async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
+    renderMessages(surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'multipleSelection', options, value: ['a']}]));
+    expect((await screen.findByRole('checkbox', {name: 'Alpha'}) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', {name: 'Beta'}) as HTMLInputElement).checked).toBe(false);
+  });
+
+  it("ChoicePicker displayStyle chips renders CheckboxGroup's chips", async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
+    renderMessages(surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'multipleSelection', displayStyle: 'chips', options, value: ['a']}]));
+    const chips = within(await screen.findByRole('group', {name: 'Pick'})).getAllByRole('button');
+    expect(chips.map(c => [c.textContent, c.getAttribute('aria-pressed')])).toEqual([
+      ['Alpha', 'true'],
+      ['Beta', 'false'],
+    ]);
+  });
+
+  it('ChoicePicker keeps a choice the filter hides when another is picked', async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
+    const {processor} = renderMessages(
+      surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'multipleSelection', filterable: true, options, value: {'@path': '/p'}}], {p: ['a']}),
+    );
+    await userEvent.type(screen.getByPlaceholderText('Filter…'), 'be');
+    await userEvent.click(screen.getByText('Beta'));
+    expect(modelValue(processor, '/p')).toEqual(['a', 'b']);
+  });
+
+  it('List direction horizontal is a Row that scrolls instead of wrapping', async () => {
+    const {container} = renderMessages(
+      surface([
+        {id: 'root', component: 'List', direction: 'horizontal', children: ['a', 'b']},
+        {id: 'a', component: 'Text', text: 'Alpha'},
+        {id: 'b', component: 'Text', text: 'Beta'},
+      ]),
+    );
+    await screen.findByText('Alpha');
+    const style = getComputedStyle(container.querySelector('[data-a2ui-layout]') as HTMLElement);
+    expect(style.flexDirection).toBe('row');
+    expect(style.flexWrap).toBe('nowrap');
+    expect(style.overflowX).toBe('auto');
+  });
+
+  it('List is a Column by default', async () => {
+    const {container} = renderMessages(
+      surface([
+        {id: 'root', component: 'List', children: ['a']},
+        {id: 'a', component: 'Text', text: 'Alpha'},
+      ]),
+    );
+    await screen.findByText('Alpha');
+    expect(getComputedStyle(container.querySelector('[data-a2ui-layout]') as HTMLElement).flexDirection).toBe('column');
+  });
+
+  it('TextField number is a NumberInput that writes numbers', async () => {
+    const {processor} = renderMessages(surface([{id: 'root', component: 'TextField', label: 'Amount', variant: 'number', value: {'@path': '/n'}}], {n: ''}));
+    const input = screen.getByLabelText('Amount') as HTMLInputElement;
+    expect(input.inputMode).toBe('decimal');
+    await userEvent.type(input, '42');
+    expect(modelValue(processor, '/n')).toBe(42);
+  });
+
+  it('Text caption is Text at size sm', async () => {
+    // Text renders a div holding the markdown box that holds the paragraph.
+    const textClass = async () => (await screen.findByText('Small print')).parentElement?.parentElement?.className;
+    renderMessages(surface([{id: 'root', component: 'Text', variant: 'caption', text: 'Small print'}]));
+    const caption = await textClass();
+    cleanup();
+    renderMessages(surface([{id: 'root', component: 'Text', text: 'Small print', size: 'sm'}], {}, CHAKRA_ID), {catalog: chakraCatalog});
+    expect(caption).toBe(await textClass());
+    cleanup();
+    renderMessages(surface([{id: 'root', component: 'Text', text: 'Small print'}]));
+    expect(await textClass()).not.toBe(caption);
+  });
+
+  it('Modal is a Dialog without a title', async () => {
+    renderMessages(
+      surface([
+        {id: 'root', component: 'Modal', trigger: 'open', content: 'body'},
+        {id: 'open', component: 'Text', text: 'Open it'},
+        {id: 'body', component: 'Text', text: 'Inside'},
+      ]),
+    );
+    await userEvent.click(await screen.findByText('Open it'));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByRole('heading')).toBeNull();
+    expect(within(dialog).getByText('Inside')).toBeTruthy();
   });
 });

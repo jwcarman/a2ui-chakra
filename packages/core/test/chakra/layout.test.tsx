@@ -146,6 +146,20 @@ describe('Grid', () => {
     const {container} = mount([{id: 'root', component: 'Grid', children: ['t0']}, ...texts(1)]);
     expect(gridOf(container).dataset.columns).toBe('2');
   });
+
+  it('caps the columns with a container-sized auto-fill template', () => {
+    const {container} = mount([{id: 'root', component: 'Grid', columns: 4, children: ['t0']}, ...texts(1)]);
+    expect(gridOf(container).dataset.columns).toBe('4');
+    const css = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules].map(rule => rule.cssText)).join('\n');
+    expect(css).toContain('repeat(auto-fill, minmax(max(14rem, calc((100% - 3 * var(--chakra-spacing-3)) / 4)), 1fr))');
+  });
+
+  it('rejects columns outside 2-4 in the schema', () => {
+    const schema = FAMILIES.layout.apis.find(a => a.name === 'Grid')!.schema;
+    expect(schema.safeParse({children: [], columns: 3}).success).toBe(true);
+    expect(schema.safeParse({children: [], columns: 5}).success).toBe(false);
+    expect(schema.safeParse({children: [], columns: 1}).success).toBe(false);
+  });
 });
 
 describe('Card', () => {

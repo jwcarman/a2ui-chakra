@@ -1,8 +1,8 @@
 import {createContext, useContext} from 'react';
 import type {ReactNode, Ref} from 'react';
 import {Box, Field, Flex, Heading, Text} from '@chakra-ui/react';
-import {many} from '../basic/layout';
-import type {Build, Kid} from '../basic/layout';
+import {many} from './children';
+import type {Build, Kid} from './children';
 
 /** True inside a disabled Fieldset: Chakra's own controls (a slider's thumb, say) are not native form controls, so the native `<fieldset disabled>` does not reach them. */
 export const FieldsetDisabledContext = createContext(false);

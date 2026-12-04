@@ -1,7 +1,11 @@
 # a2ui-chakra: a Chakra UI renderer for A2UI — design
 
 Date: 2026-12-03
-Status: draft, awaiting approval
+Status: approved for 0.1; **superseded in part for 0.2** by
+[the Chakra catalog design](superpowers/specs/2026-12-04-chakra-catalog-design.md): the library is now one Chakra
+catalog (core) plus the charts extension, the basic catalog renders through adapters onto the Chakra components, and
+the data, status, content, forms and navigation collection packages are retired. The packaging, catalog-id and quick
+start sections below describe 0.2; the rest is the 0.1 record.
 
 Calls marked *(my call)* were made by Claude, not decided by James; check those while reading.
 
@@ -98,9 +102,8 @@ the library means adding a package. Cost: more packages to release, handled by r
 
 | Package | Contents | Dependencies (peer) |
 |---|---|---|
-| `@jwcarman/a2ui-chakra` | Core: basic-catalog implementations, `A2uiChakraProvider`, `createA2uiSystem`, theme hooks, `defineCatalog()` / `createChakraCatalog()` (below), formatting helpers collections share | React, Chakra, Emotion, `@a2ui/react`, `@a2ui/web_core`, `react-icons`, `zod` |
-| `@jwcarman/a2ui-chakra-charts` | The charts collection | core, `@chakra-ui/charts`, `recharts` |
-| `@jwcarman/a2ui-chakra-data` | The data collection (Stat, Insight, DataTable) | core |
+| `@jwcarman/a2ui-chakra` | Core: the Chakra catalog (every family), the basic catalog's adapters, `A2uiChakraProvider`, `createA2uiSystem`, theme hooks, `defineChakraCatalog()` / `createChakraCatalog()` / `createBasicCatalog()` (below), formatting helpers extensions share | React, Chakra, Emotion, `@a2ui/react`, `@a2ui/web_core`, `react-icons`, `zod` |
+| `@jwcarman/a2ui-chakra-charts` | The charts extension | core, `@chakra-ui/charts`, `recharts` |
 
 Each package has two entry points, the split Acme already uses:
 
@@ -108,7 +111,7 @@ Each package has two entry points, the split Acme already uses:
 - `./catalog` — React-free: the zod component APIs (whose `.describe()` text is what the model reads), the
   collection's instructions for the model, and its row-shape validator. Agent servers import only this.
 
-The core's `./catalog` exports the collection type and `defineCatalog()`. Packages ship compiled ESM + `.d.ts`
+The core's `./catalog` exports the collection type and `defineChakraCatalog()`. Packages ship compiled ESM + `.d.ts`
 in `dist/` (today the code ships raw `.ts`, which only works inside a workspace). All packages share one version
 and are released together *(my call)*.
 
@@ -129,23 +132,22 @@ type Collection = {
 An A2UI surface draws from exactly one catalog, so "basic + charts + data" must be one catalog with one id.
 The library cannot publish a fixed id for every combination, so:
 
-- **Core alone**: the stock basic catalog id from `@a2ui/web_core`, unchanged. Any agent works, nothing to
-  configure on the agent side.
-- **Core + collections**: the **app names its own catalog** and lists the collections; browser and agent server
+- **The basic catalog**: the stock basic catalog id from `@a2ui/web_core`, unchanged, rendered by
+  `createBasicCatalog()`. Any agent that speaks it works, nothing to configure on the agent side.
+- **The Chakra catalog (with or without extensions)**: the **app names its own catalog**; browser and agent server
   build it from the same definition, so they cannot drift. This is how Acme works today, and how A2UI custom
   catalogs are normally used (the agent is the app's own and is given the schema).
 
 ```ts
 // catalog.ts — shared by browser and agent server (React-free)
-import {defineCatalog} from '@jwcarman/a2ui-chakra/catalog';
+import {defineChakraCatalog} from '@jwcarman/a2ui-chakra/catalog';
 import {charts} from '@jwcarman/a2ui-chakra-charts/catalog';
-import {data} from '@jwcarman/a2ui-chakra-data/catalog';
-export const myCatalog = defineCatalog({id: 'https://myapp.example/catalog/v1', collections: [charts, data]});
+export const myCatalog = defineChakraCatalog({id: 'https://myapp.example/catalog/v1', extensions: [charts]});
 ```
 
 Agent server: `new A2uiGenerator([new CatalogConfig(myCatalog.catalog)])`; `myCatalog.validate(components, model)`
-runs every collection's validator. Browser: `createChakraCatalog(myCatalog, [chartsUi, dataUi])` pairs each
-API with its implementation and fails fast if one is missing.
+runs every family's and extension's validator. Browser: `createChakraCatalog(myCatalog, [chartsUi])` pairs each
+extension API with its implementation and fails fast if one is missing.
 
 Because the app owns the id, the app owns its versioning. The basic half always comes from whatever
 `@a2ui/web_core` the app has installed. No catalog JSON is hosted by this project.
@@ -205,12 +207,13 @@ tokens, the inherited `colorPalette`, and the chart color list.
 import {MessageProcessor} from '@a2ui/web_core';
 import {A2uiSurface} from '@a2ui/react';
 import {A2uiChakraProvider, createChakraCatalog} from '@jwcarman/a2ui-chakra';
+import {myCatalog} from './catalog';
 
-const processor = new MessageProcessor([createChakraCatalog()], onAction);   // core only: stock basic id
+const processor = new MessageProcessor([createChakraCatalog(myCatalog)], onAction);
 <A2uiChakraProvider accent="teal"><A2uiSurface surface={surface} /></A2uiChakraProvider>
 ```
 
-Then a second section: adding collections with a shared `catalog.ts`, as above.
+Then the charts extension, and the basic catalog (`createBasicCatalog()`) for agents that speak it.
 
 ### Gallery site
 

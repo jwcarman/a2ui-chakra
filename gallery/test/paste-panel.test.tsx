@@ -72,7 +72,7 @@ describe('PastePanel', () => {
     expect(screen.getByText('Hello from the paste panel')).toBeTruthy();
   });
 
-  it('renders the gallery catalog components', () => {
+  it('renders the gallery catalog (Chakra) components', () => {
     mount();
     paste(surface(GALLERY_CATALOG_ID, [{id: 'root', component: 'Stat', label: 'Revenue', value: {'@path': '/v'}}], {v: '$1,000'}));
     expect(screen.queryByRole('alert')).toBeNull();
