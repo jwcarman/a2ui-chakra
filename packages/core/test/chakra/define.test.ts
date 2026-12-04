@@ -2,7 +2,8 @@
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
 import {basicCatalog, CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {ALL_FAMILIES, CONVENTIONS, FAMILIES, defineChakraCatalog, defineContainer, defineInput, isContainerApi, isInputApi, isListOf, listOf} from '../../src/catalog/index';
+import {ALL_FAMILIES, CONVENTIONS, FAMILIES, defineChakraCatalog, defineContainer, defineInput, listOf} from '../../src/catalog/index';
+import {isContainerApi, isInputApi, isListOf} from '../../src/catalog/chakra/rules';
 
 const probe = (name: string) => ({name, schema: z.object({label: z.string()})});
 

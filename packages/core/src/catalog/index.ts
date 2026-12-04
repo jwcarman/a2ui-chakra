@@ -13,12 +13,6 @@ export {
   defineChakraCatalog,
   defineContainer,
   defineInput,
-  isContainerApi,
-  isInputApi,
-  isListOf,
-  isSharedEnum,
-  isSharedWeight,
-  unwrapSchema,
   listOf,
 } from './chakra/index';
 export type {ChakraCatalogDefinition, Family, FamilyDef, Format, Size, Tone} from './chakra/index';

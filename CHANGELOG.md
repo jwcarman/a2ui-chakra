@@ -39,6 +39,11 @@ once; agents that speak the stock basic catalog keep working.
   with no definition (use `createBasicCatalog()`; `createChakraCatalog` now requires a Chakra catalog definition),
   `BASIC_IMPLEMENTATIONS`, and the opt-in `layout` collection (`layout`, `GridApi`, `layoutUi`, `ChakraGrid`): Grid is
   in the layout family. `renderMessages` from `./testing` renders with `createBasicCatalog()` unless given a catalog.
+- **Removed from the public API before it became a contract:** the 0.1 format names `int`, `pct` and `decimal1`
+  (`NumberFormat` is now exactly the five catalog formats: use `integer`, `percent` and `decimal`); `Formatter.nice`,
+  which nothing called; and the rule-checking internals `isSharedEnum`, `isSharedWeight`, `isListOf`, `unwrapSchema`,
+  `isInputApi` and `isContainerApi`, which were exported from `./catalog` by accident (`checkRules` in `./testing`
+  is the public check). `./catalog` exports the extension-author API the core README lists.
 - **Retired packages:** `@jwcarman/a2ui-chakra-data`, `-status`, `-content`, `-forms` and `-navigation` get no 0.2.0;
   their components are in the Chakra catalog. Renamed or merged on the way: Insight is gone (use Alert), RatingGroup
   is Rating, Modal is Dialog, and the old tone words (`good`, `bad`, `danger` and the like) are the five tones above.

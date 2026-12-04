@@ -1,5 +1,6 @@
 import {z} from 'zod';
-import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, isSharedWeight, unwrapSchema} from './catalog/index';
+// The rule-checking helpers are internal: they come from the rules module, not the public `./catalog` entry.
+import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, isSharedWeight, unwrapSchema} from './catalog/chakra/rules';
 import type {ComponentApi} from './catalog/index';
 
 const SHARED_ENUMS: Record<string, z.ZodTypeAny> = {tone: TONE, size: SIZE, gap: SIZE, format: FORMAT, orientation: ORIENTATION};

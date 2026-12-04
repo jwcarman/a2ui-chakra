@@ -2,33 +2,24 @@ import {createContext, useContext, useMemo} from 'react';
 import type {Format} from './catalog/chakra/rules';
 import {toText} from './text';
 
-/** The catalog's five formats, plus the older `int`, `pct` and `decimal1`, which stay until the old components go. */
-export type NumberFormat = Format | 'int' | 'pct' | 'decimal1';
+/** How a number is shown: the catalog's five formats. */
+export type NumberFormat = Format;
 
 export type Formatter = {
   /** Display-only formatting: the value itself is never altered. Non-numbers are shown as text, null/undefined as ''. */
   format(v: unknown, f?: NumberFormat): string;
-  /** Compact display of a number: whole when large or integral, else one decimal. */
-  nice(n: number, unit?: string, suffix?: string): string;
 };
 
 export function createFormatter({locale, currency}: {locale?: string; currency: string}): Formatter {
-  const int = new Intl.NumberFormat(locale, {maximumFractionDigits: 0});
   const formats: Record<NumberFormat, Intl.NumberFormat> = {
-    int,
+    integer: new Intl.NumberFormat(locale, {maximumFractionDigits: 0}),
     currency: new Intl.NumberFormat(locale, {style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 0}),
-    pct: new Intl.NumberFormat(locale, {style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1}),
-    decimal1: new Intl.NumberFormat(locale, {minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false}),
-    integer: int,
     decimal: new Intl.NumberFormat(locale, {maximumFractionDigits: 2}),
     percent: new Intl.NumberFormat(locale, {style: 'percent', maximumFractionDigits: 1}),
     compact: new Intl.NumberFormat(locale, {notation: 'compact', maximumFractionDigits: 1}),
   };
-  const oneDecimal = formats.decimal1;
   return {
     format: (v, f) => (typeof v === 'number' && f && Object.hasOwn(formats, f) ? formats[f].format(v) : toText(v)),
-    nice: (n, unit = '', suffix = '') =>
-      `${unit}${Number.isInteger(n) || Math.abs(n) >= 100 ? int.format(n) : oneDecimal.format(n)}${suffix}`,
   };
 }
 
