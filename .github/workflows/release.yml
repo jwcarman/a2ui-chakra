@@ -1,0 +1,28 @@
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or newer
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # Trusted publishing (OIDC): no NPM_TOKEN. Order matters: data and charts peer-depend on the core.
+      - run: npm publish --provenance --access public -w packages/core
+      - run: npm publish --provenance --access public -w packages/data
+      - run: npm publish --provenance --access public -w packages/charts

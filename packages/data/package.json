@@ -4,8 +4,19 @@
   "description": "Stat, Insight and DataTable components for A2UI v1.0, rendered with Chakra UI",
   "license": "Apache-2.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jwcarman/a2ui-chakra",
+    "directory": "packages/data"
+  },
+  "homepage": "https://jwcarman.github.io/a2ui-chakra/",
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     ".": {
