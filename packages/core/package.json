@@ -6,7 +6,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jwcarman/a2ui-chakra",
+    "url": "git+https://github.com/jwcarman/a2ui-chakra.git",
     "directory": "packages/core"
   },
   "homepage": "https://jwcarman.github.io/a2ui-chakra/",

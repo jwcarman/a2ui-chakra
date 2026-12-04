@@ -25,7 +25,7 @@ describe.each(PACKAGES)('packages/%s', dir => {
   it('has the shared publishing metadata', () => {
     expect(pkg.version).toBe('0.1.0');
     expect(pkg.license).toBe('Apache-2.0');
-    expect(pkg.repository.url).toBe('https://github.com/jwcarman/a2ui-chakra');
+    expect(pkg.repository.url).toBe('git+https://github.com/jwcarman/a2ui-chakra.git');
     expect(pkg.publishConfig.access).toBe('public');
     expect(pkg.files).toEqual(['dist', 'README.md', 'LICENSE']);
   });

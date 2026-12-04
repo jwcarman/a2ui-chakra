@@ -1,10 +1,31 @@
 # Launch checklist (James)
 
-Nothing here has been done for you: no repo exists on GitHub, nothing is pushed, enabled or published.
+Steps 1 and 2 are done: the repo is public at https://github.com/jwcarman/a2ui-chakra and the gallery deploys to
+<https://jwcarman.github.io/a2ui-chakra/> on every push to `main`. Nothing is on npm yet.
 
-1. **Create the public GitHub repo** `jwcarman/a2ui-chakra` and push the code (CI runs on the push; the Pages workflow triggers on pushes to `main`, so push to that branch name: `git push origin initial-implementation:main`, or run the workflow by hand).
-2. **Enable GitHub Pages**: repo Settings > Pages > Source: GitHub Actions. Run the "Gallery" workflow (workflow_dispatch) if it has not deployed.
+The packages, in release order (data and the collections after it peer-depend on the core):
+
+`@jwcarman/a2ui-chakra`, `@jwcarman/a2ui-chakra-data`, `@jwcarman/a2ui-chakra-charts`, `@jwcarman/a2ui-chakra-status`,
+`@jwcarman/a2ui-chakra-content`, `@jwcarman/a2ui-chakra-forms`, `@jwcarman/a2ui-chakra-navigation`
+
+1. ~~Create the public GitHub repo and push.~~ Done.
+2. ~~Enable GitHub Pages.~~ Done.
 3. **Confirm the `@jwcarman` npm scope** exists and that you own it (npm user or org).
-4. **Configure trusted publishing** on npmjs.com for each of the three packages: `@jwcarman/a2ui-chakra`, `@jwcarman/a2ui-chakra-data`, `@jwcarman/a2ui-chakra-charts`. A package must exist on npm before it can be configured, so publish a placeholder once by hand for each, at version `0.0.0` (or a prerelease such as `0.0.0-placeholder.0` on a non-`latest` dist-tag, e.g. `npm publish --tag placeholder`). Never publish `0.1.0` by hand: it would collide with the release in step 5. Then on npmjs.com open the package > Settings > Trusted Publisher > GitHub Actions and enter: owner `jwcarman`, repository `a2ui-chakra`, workflow `release.yml`, environment blank.
-5. **Create the GitHub Release `v0.1.0`** (tag `v0.1.0`, publish it). That triggers `release.yml`, which builds, tests and publishes core, then data, then charts, with provenance.
-6. **Verify**: the three packages on npm at 0.1.0 (with provenance badges), and the gallery at <https://jwcarman.github.io/a2ui-chakra/>.
+4. **Publish placeholders.** npm only lets you configure trusted publishing on a package that already exists. From the
+   repo root, logged in (`npm login`):
+
+   ```bash
+   scripts/publish-placeholders.sh --dry-run
+   scripts/publish-placeholders.sh
+   ```
+
+   It publishes `0.0.0-placeholder.0` on the `placeholder` dist-tag (a package.json and a README, no code) for every
+   package not yet on npm, and skips the rest, so it is also the step for any future collection. Never publish `0.1.0`
+   by hand: it would collide with the release in step 6.
+5. **Configure trusted publishing** for each package on npmjs.com: package > Settings > Trusted Publisher > GitHub
+   Actions, with owner `jwcarman`, repository `a2ui-chakra`, workflow `release.yml`, environment blank.
+6. **Create the GitHub Release `v0.1.0`** (tag `v0.1.0`, publish it). That triggers `release.yml`, which builds, tests
+   and publishes every package in the order above, with provenance, using OIDC (no npm token).
+7. **Verify**: every package on npm at 0.1.0 with a provenance badge, and `latest` pointing at 0.1.0 rather than the
+   placeholder (`npm view @jwcarman/a2ui-chakra dist-tags`). Optionally deprecate the placeholders:
+   `npm deprecate @jwcarman/a2ui-chakra@0.0.0-placeholder.0 "Placeholder; use 0.1.0 or later"` (once per package).
