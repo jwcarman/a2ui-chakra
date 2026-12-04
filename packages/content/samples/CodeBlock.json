@@ -1,0 +1,43 @@
+[
+  {
+    "title": "Titled configuration",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/content/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "CodeBlock",
+              "title": "settings.json",
+              "language": "json",
+              "code": "{\n  \"notifications\": true,\n  \"theme\": \"dark\"\n}"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "Command",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/content/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "CodeBlock",
+              "language": "bash",
+              "code": "npm install @jwcarman/a2ui-chakra-content"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

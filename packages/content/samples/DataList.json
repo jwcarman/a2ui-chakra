@@ -1,0 +1,83 @@
+[
+  {
+    "title": "Order facts",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/content/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataList",
+              "items": [
+                {
+                  "label": "Order",
+                  "value": "#1042"
+                },
+                {
+                  "label": "Status",
+                  "value": "Shipped"
+                },
+                {
+                  "label": "Placed",
+                  "value": "Mar 5, 2026"
+                },
+                {
+                  "label": "Total",
+                  "value": "$84.20"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "Bound and vertical",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/content/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataList",
+              "orientation": "vertical",
+              "items": {
+                "@path": "/person"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "person": [
+              {
+                "label": "Name",
+                "value": "Maria Lopez"
+              },
+              {
+                "label": "Team",
+                "value": "Fulfilment"
+              },
+              {
+                "label": "Open tasks",
+                "value": 3
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

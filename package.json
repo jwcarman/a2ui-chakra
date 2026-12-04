@@ -9,6 +9,7 @@
     "packages/data",
     "packages/charts",
     "packages/status",
+    "packages/content",
     "gallery"
   ],
   "engines": {

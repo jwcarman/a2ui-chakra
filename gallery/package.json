@@ -19,6 +19,7 @@
     "@emotion/react": "^11.14.0",
     "@jwcarman/a2ui-chakra": "0.1.0",
     "@jwcarman/a2ui-chakra-charts": "0.1.0",
+    "@jwcarman/a2ui-chakra-content": "0.1.0",
     "@jwcarman/a2ui-chakra-data": "0.1.0",
     "@jwcarman/a2ui-chakra-status": "0.1.0",
     "next-themes": "^0.4.6",

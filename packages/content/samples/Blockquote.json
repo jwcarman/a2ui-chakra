@@ -1,0 +1,41 @@
+[
+  {
+    "title": "With attribution",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/content/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Blockquote",
+              "text": "Arrived a day early and well packed. Will order again.",
+              "cite": "Maria Lopez, customer review"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "Without attribution",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/content/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Blockquote",
+              "text": "Measure twice, cut once."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

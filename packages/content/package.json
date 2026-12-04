@@ -1,0 +1,46 @@
+{
+  "name": "@jwcarman/a2ui-chakra-content",
+  "version": "0.1.0",
+  "description": "Avatar, Blockquote, CodeBlock, Link, DataList and QrCode components for A2UI v1.0, rendered with Chakra UI",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jwcarman/a2ui-chakra",
+    "directory": "packages/content"
+  },
+  "homepage": "https://jwcarman.github.io/a2ui-chakra/",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog/index.d.ts",
+      "import": "./dist/catalog/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "peerDependencies": {
+    "@a2ui/react": "^0.17.0",
+    "@a2ui/web_core": "^0.17.0",
+    "@chakra-ui/react": "^3.38.0",
+    "@emotion/react": "^11",
+    "@jwcarman/a2ui-chakra": "^0.1.0",
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19",
+    "react-icons": "^5",
+    "zod": "^3.25.76"
+  }
+}
