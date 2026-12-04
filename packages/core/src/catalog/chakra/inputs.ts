@@ -143,8 +143,8 @@ export const FieldsetApi = {
   schema: z
     .object({
       title: C.DynamicString.describe('The heading of the group, e.g. "Shipping address".'),
-      description: C.DynamicString.optional().describe('One short sentence under the title that explains the group.'),
       children: C.ChildList.describe('The ids of the related inputs to group, in order.'),
+      description: C.DynamicString.optional().describe('One short sentence under the title that explains the group.'),
       disabled: C.DynamicBoolean.optional().describe('true makes every input in the group read-only.'),
       ...COMMON,
     })

@@ -87,7 +87,7 @@ describe('rule primitives', () => {
 
   it('defineContainer adds the shared container props', () => {
     const api = defineContainer('Box', {}, 'd');
-    expect(Object.keys((api.schema as z.ZodObject<z.ZodRawShape>).shape)).toEqual(['title', 'description', 'child', 'actions', 'weight']);
+    expect(Object.keys((api.schema as z.ZodObject<z.ZodRawShape>).shape)).toEqual(['child', 'title', 'description', 'actions', 'weight']);
     expect(api.schema.safeParse({child: 'c'}).success).toBe(true);
     expect(api.schema.safeParse({}).success).toBe(false);
     expect(isContainerApi(api)).toBe(true);

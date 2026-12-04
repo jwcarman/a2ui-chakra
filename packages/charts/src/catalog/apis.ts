@@ -23,11 +23,11 @@ export const BarChartApi = {
   name: 'BarChart',
   schema: z
     .object({
-      title: TITLE,
-      description: DESCRIPTION,
       data: DATA('/byRegion'),
       x: X('Field of each row that names the category, e.g. "region".'),
       series: SERIES(4),
+      title: TITLE,
+      description: DESCRIPTION,
       stacked: z.boolean().optional().describe('True to stack the series so each bar is their total.'),
       orientation: ORIENTATION.optional().describe('"vertical" draws columns (default); "horizontal" draws bars from the left, best for long names.'),
       format: FORMAT_OF('values'),
@@ -41,11 +41,11 @@ export const DonutChartApi = {
   name: 'DonutChart',
   schema: z
     .object({
-      title: TITLE,
-      description: DESCRIPTION,
       data: DATA('/share'),
       x: X('Field of each row that names the slice.'),
       y: Y('Field of each row that holds the slice size, a number that is not negative.'),
+      title: TITLE,
+      description: DESCRIPTION,
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -57,11 +57,11 @@ export const LineChartApi = {
   name: 'LineChart',
   schema: z
     .object({
-      title: TITLE,
-      description: DESCRIPTION,
       data: DATA('/trend'),
       x: X('Field of each row for the horizontal axis, in order, e.g. "month".'),
       series: SERIES(3),
+      title: TITLE,
+      description: DESCRIPTION,
       normalize: z.boolean().optional().describe('True to index every line to 100 at its first point, so measures on different scales can be compared by trend. The table still shows the real values.'),
       format: FORMAT_OF('values'),
       ...COMMON,
@@ -74,11 +74,11 @@ export const AreaChartApi = {
   name: 'AreaChart',
   schema: z
     .object({
-      title: TITLE,
-      description: DESCRIPTION,
       data: DATA('/trend'),
       x: X('Field of each row for the horizontal axis, in order, e.g. "month".'),
       series: SERIES(3),
+      title: TITLE,
+      description: DESCRIPTION,
       stacked: z.boolean().optional().describe('True to stack the series so the top edge is their total: use it for how a total is made up over time.'),
       format: FORMAT_OF('values'),
       ...COMMON,
@@ -91,11 +91,11 @@ export const BarListApi = {
   name: 'BarList',
   schema: z
     .object({
-      title: TITLE,
-      description: DESCRIPTION,
       data: DATA('/top'),
       x: X('Field of each row that names the item.'),
       y: Y('Field of each row that holds the item\'s number. Items are shown largest first; 15 or fewer.'),
+      title: TITLE,
+      description: DESCRIPTION,
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -107,11 +107,11 @@ export const BarSegmentApi = {
   name: 'BarSegment',
   schema: z
     .object({
-      title: TITLE,
-      description: DESCRIPTION,
       data: DATA('/mix'),
       x: X('Field of each row that names the part.'),
       y: Y('Field of each row that holds the part\'s size, a number that is not negative. 2 to 6 parts.'),
+      title: TITLE,
+      description: DESCRIPTION,
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -123,11 +123,11 @@ export const ScatterChartApi = {
   name: 'ScatterChart',
   schema: z
     .object({
-      title: TITLE,
-      description: DESCRIPTION,
       data: DATA('/points'),
       x: X('Field of each row with the number on the horizontal axis.'),
       y: Y('Field of each row with the number on the vertical axis.'),
+      title: TITLE,
+      description: DESCRIPTION,
       pointLabel: z.string().optional().describe('Field of each row that names its point (shown on hover), e.g. "name".'),
       xFormat: FORMAT_OF('x values'),
       format: FORMAT_OF('y values'),
@@ -141,11 +141,11 @@ export const RadarChartApi = {
   name: 'RadarChart',
   schema: z
     .object({
-      title: TITLE,
-      description: DESCRIPTION,
       data: DATA('/profile'),
       x: X('Field of each row that names the spoke, e.g. "skill".'),
       series: SERIES(3),
+      title: TITLE,
+      description: DESCRIPTION,
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -157,11 +157,11 @@ export const SparklineApi = {
   name: 'Sparkline',
   schema: z
     .object({
+      data: DATA('/spark'),
+      y: Y('Field of each row that holds the number to draw.'),
       title: TITLE,
       description: DESCRIPTION,
-      data: DATA('/spark'),
       x: z.string().optional().describe('Field of each row that orders the points, e.g. "month"; shown in the table.'),
-      y: Y('Field of each row that holds the number to draw.'),
       tone: TONE.optional().describe('Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral".'),
       format: FORMAT_OF('values'),
       ...COMMON,

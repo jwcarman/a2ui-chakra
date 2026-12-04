@@ -2,7 +2,7 @@
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {COMMON, FORMAT, ORIENTATION, SIZE, TONE, WEIGHT, defineInput, listOf} from '../../src/catalog/index';
+import {COMMON, FORMAT, ORIENTATION, SIZE, TONE, WEIGHT, defineContainer, defineInput, listOf} from '../../src/catalog/index';
 import {checkRules} from '../../src/rules';
 
 const api = (name: string, shape: z.ZodRawShape, describe: string | null = 'A probe component.') => {
@@ -91,6 +91,28 @@ describe('checkRules', () => {
     expect(checkRules([api('Probe', {[prop]: list.optional().describe('L.')})])).toEqual([]);
     expect(checkRules([api('Probe', {[prop]: list.describe('L.').optional()})])).toEqual([]);
     expect(checkRules([api('Probe', {[prop]: list.describe('L.')})])).toEqual([]);
+  });
+
+  describe('prop order: required first, then optional, weight last', () => {
+    // Agents may call a component positionally, in prop order, so a required prop after an optional one is filled by
+    // the wrong argument: BarList("Top items", $/top, "name", "count") would put the rows into the description.
+    it('flags a required prop that follows an optional one', () => {
+      const broken = api('Probe', {title: text.optional(), data: listOf(z.object({a: z.string()})).describe('Rows.')});
+      expect(checkRules([broken])).toEqual(['Probe: required "data" follows optional "title"; required props come first']);
+    });
+    it('accepts required props first and optional ones after', () => {
+      expect(checkRules([api('Probe', {data: listOf(z.object({a: z.string()})).describe('Rows.'), title: text.optional()})])).toEqual([]);
+    });
+    it('defineInput puts a required extra right after value, and optional extras after action', () => {
+      const probe = defineInput('Probe', text, {min: z.number().optional().describe('Min.'), max: z.number().describe('Max.')}, 'A probe input.');
+      expect(Object.keys(probe.schema.shape)).toEqual(['label', 'value', 'max', 'description', 'disabled', '@checks', '@accessibility', 'action', 'min', 'weight']);
+      expect(checkRules([probe])).toEqual([]);
+    });
+    it('defineContainer puts child and required extras before its optional props', () => {
+      const probe = defineContainer('Probe', {trigger: C.ComponentId.describe('Trigger.'), placement: text.optional()}, 'A probe container.');
+      expect(Object.keys(probe.schema.shape)).toEqual(['child', 'trigger', 'title', 'description', 'actions', 'placement', 'weight']);
+      expect(checkRules([probe])).toEqual([]);
+    });
   });
 
   describe('the shared weight', () => {

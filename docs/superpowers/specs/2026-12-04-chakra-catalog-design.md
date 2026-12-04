@@ -87,6 +87,14 @@ navigation), and each batch chose its own conventions. A review of all 54 compon
   child with a weight grows by that factor (weight 2 takes twice the space of weight 1); elsewhere it is ignored.
   It comes from one shared schema, as in A2UI's basic catalog.
 
+### Prop order (added 2026-12-04, final review)
+
+Agents may call a component positionally (`@a2ui/agent`'s Express format maps arguments to props in schema key
+order), so key order is API. **Required props come first, optional props follow, and `weight` is always last.**
+`defineInput` and `defineContainer` place props this way, and the rules test fails a component whose required prop
+follows an optional one. Button keeps `action` second (`label, action?, ...`), which the rule allows. The prop lists
+below are in this order.
+
 ### Data
 
 - Every `items`, `options` and `data` prop is either a literal array or `{"@path": ...}` read from the data model.
@@ -97,14 +105,15 @@ navigation), and each batch chose its own conventions. A review of all 54 compon
 
 ### Inputs all work alike
 
-Every input takes `label` (required), `value` (bound; written back on change), `description?`, `disabled?`,
-`@checks?`, `@accessibility?`, and an optional `action` that fires after each change (write, then send). Every
+Every input takes `label` (required), `value` (bound; written back on change), then any required props of its own
+(Slider's `max`, a choice input's `options`), then `description?`, `disabled?`, `@checks?`, `@accessibility?`, and
+an optional `action` that fires after each change (write, then send), then its own optional props. Every
 input renders the same way: label above, helper text (`description`) below, and the first check error replaces the
 helper text while the input is invalid.
 
 ### Containers share one shape
 
-Card, Dialog and Drawer take `title?, description?, child, actions?`; overlays add `trigger`. EmptyState takes
+Card, Dialog and Drawer take `child, title?, description?, actions?`; overlays add `trigger` after `child`. EmptyState takes
 `title, description?, icon?, actions?`.
 
 ### Looks
@@ -142,7 +151,7 @@ One module in core, used by every component:
 | Row | `children, gap?, align?, justify?` |
 | Column | `children, gap?, align?, justify?` |
 | Grid | `children, columns?: 2–4, gap?` |
-| Card | `title?, description?, child, actions?` |
+| Card | `child, title?, description?, actions?` |
 | Tabs | `items: [{title, child}]` |
 | Accordion | `items: [{title, child}], multiple?` |
 | Divider | `orientation?` |
@@ -172,28 +181,28 @@ List is dropped (Row and Column template over data lists).
 |---|---|
 | TextField | `value: string, placeholder?, type?: text\|email\|password\|multiline` |
 | NumberInput | `value: number, min?, max?, step?, format?` |
-| Slider | `value: number, min?, max, step?, showValue?` |
+| Slider | `value: number, max, min?, step?, showValue?` |
 | DateTimeInput | `value: string, type?: date\|time\|datetime, min?, max?` |
 | Checkbox | `value: boolean` |
 | Switch | `value: boolean` |
 | PinInput | `value: string, length?, mask?` |
 | Rating | `value: number, count?` |
 | TagsInput | `value: string[], placeholder?, max?` |
-| RadioGroup | `options, value: string` (one, few, all visible) |
-| Select | `options, value: string, placeholder?` (one, long list) |
-| SegmentedControl | `options, value: string` (2–5 views or modes) |
-| CheckboxGroup | `options, value: string[], variant?: list\|chips` |
+| RadioGroup | `value: string, options` (one, few, all visible) |
+| Select | `value: string, options, placeholder?` (one, long list) |
+| SegmentedControl | `value: string, options` (2–5 views or modes) |
+| CheckboxGroup | `value: string[], options, variant?: list\|chips` |
 
-Options are `[{label, value, description?}]`. Also: **Fieldset** `title, description?, children, disabled?`;
-**Button** `label, icon?, variant?, tone?, size?, disabled?, action`; **Menu** `label, items: [{label, icon?,
+Options are `[{label, value, description?}]`. Also: **Fieldset** `title, children, description?, disabled?`;
+**Button** `label, action?, icon?, variant?, tone?, size?, disabled?`; **Menu** `label, items: [{label, icon?,
 tone?, action}]`.
 
 ### Overlays and navigation
 
 | Component | Props |
 |---|---|
-| Dialog | `trigger, title, description?, child, actions?` |
-| Drawer | `trigger, title, description?, child, actions?, placement?: start\|end\|bottom` |
+| Dialog | `child, trigger, title?, description?, actions?` |
+| Drawer | `child, trigger, title?, description?, actions?, placement?: start\|end\|bottom` |
 | Breadcrumb | `items: [{label, action?}]` (last item is the current page) |
 | Pagination | `value` (page, written back), `total, pageSize?, action?` |
 
@@ -213,13 +222,13 @@ tone?, action}]`.
 | Component | Props |
 |---|---|
 | Stat | `label, value, format?, description?, change?, trend?: up\|down\|flat, tone?` |
-| DataTable | `title?, data, columns: [{key, label, align?, format?}], highlightRow?` |
+| DataTable | `data, columns: [{key, label, align?, format?}], title?, highlightRow?` |
 
 Insight is removed; Alert covers it.
 
 ### Charts (`@jwcarman/a2ui-chakra-charts`)
 
-All take `title?, description?, data, format?`.
+All take `data`, then their required fields, then `title?, description?`, their optional fields and `format?`.
 
 Every chart has the same **Chart / Table** toggle in the same place (decided with James): the viewer can always see
 the numbers behind a chart, and the table uses the chart's own fields and `format`. The bar↔donut and line↔area

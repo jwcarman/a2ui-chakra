@@ -38,9 +38,9 @@ export const DataTableApi = {
   name: 'DataTable',
   schema: z
     .object({
-      title: C.DynamicString.optional().describe('Title shown above the table.'),
       data: listOf(z.record(z.string(), z.unknown())).describe('The rows, 15 or fewer: an array of objects keyed by column key, or a binding like {"@path": "/orders"} to such an array in the data model.'),
       columns: z.array(COLUMN).describe('The columns, in display order. Every key must be a field of the rows.'),
+      title: C.DynamicString.optional().describe('Title shown above the table.'),
       highlightRow: z.number().optional().describe('Zero-based index of the row to emphasise.'),
       ...COMMON,
     })

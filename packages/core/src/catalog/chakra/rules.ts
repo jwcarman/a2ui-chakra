@@ -78,6 +78,16 @@ export function isListOf(schema: z.ZodTypeAny): boolean {
   return options.length === 2 && options[0] instanceof z.ZodArray && options[1] === C.DataBinding;
 }
 
+/**
+ * The shape with its required props first and its optional props after, each group in its given order, and `weight`
+ * last. Agents may call a component positionally, in prop order, so no required prop may follow an optional one.
+ */
+function requiredFirst<S extends z.ZodRawShape>(shape: S): S {
+  const keys = Object.keys(shape).filter(k => k !== 'weight');
+  const ordered = [...keys.filter(k => !shape[k]!.isOptional()), ...keys.filter(k => shape[k]!.isOptional()), ...('weight' in shape ? ['weight'] : [])];
+  return Object.fromEntries(ordered.map(k => [k, shape[k]])) as S;
+}
+
 const inputs = new WeakSet<ComponentApi>();
 const containers = new WeakSet<ComponentApi>();
 
@@ -87,12 +97,16 @@ export const isInputApi = (api: ComponentApi): boolean => inputs.has(api);
 /** True for an API made by `defineContainer`. */
 export const isContainerApi = (api: ComponentApi): boolean => containers.has(api);
 
-/** An input: `label` (required), a bound `value`, `description`, `disabled`, `@checks`, `@accessibility` and `action`, plus `extra`. */
+/**
+ * An input: `label` (required), a bound `value`, `description`, `disabled`, `@checks`, `@accessibility` and `action`, plus
+ * `extra`. Required props come first: `label`, `value`, then `extra`'s required props; the optional ones follow, then
+ * `extra`'s optional props, and `weight` last.
+ */
 export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(name: string, valueSchema: V, extra: E, describe: string) {
   const api = {
     name,
     schema: z
-      .object({
+      .object(requiredFirst({
         label: C.DynamicString.describe('What the input is for, shown above it, e.g. "Email".'),
         value: valueSchema,
         description: C.DynamicString.optional().describe('Helper text shown below the input; the first check error replaces it while the input is invalid.'),
@@ -102,7 +116,7 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(nam
         action: C.Action.optional().describe('Sent after each change, once the new value is written.'),
         ...extra,
         ...COMMON,
-      })
+      }))
       .strict()
       .describe(describe),
   };
@@ -110,19 +124,23 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(nam
   return api;
 }
 
-/** A container: `title`, `description`, one `child`, and `actions` (ids of Buttons), plus `extra`. */
+/**
+ * A container: `title`, `description`, one `child`, and `actions` (ids of Buttons), plus `extra`. Required props come
+ * first: `child`, then `extra`'s required props; then the optional `title`, `description`, `actions`, `extra`'s optional
+ * props, and `weight` last.
+ */
 export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E, describe: string) {
   const api = {
     name,
     schema: z
-      .object({
+      .object(requiredFirst({
         title: C.DynamicString.optional().describe('Heading of the container.'),
         description: C.DynamicString.optional().describe('Supporting text under the title.'),
         child: C.ComponentId.describe('Id of the one component shown inside.'),
         actions: C.ChildList.optional().describe('Ids of Buttons shown as the container\'s actions.'),
         ...extra,
         ...COMMON,
-      })
+      }))
       .strict()
       .describe(describe),
   };

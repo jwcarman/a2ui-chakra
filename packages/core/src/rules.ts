@@ -38,6 +38,16 @@ function checkApi(api: ComponentApi, charts: boolean): string[] {
   // Agents may call a component positionally, in prop order: weight goes last (as in the basic catalog) so it is never filled first.
   else if (props.at(-1) !== 'weight') problems.push(`${name}: "weight" must be the last prop`);
 
+  // Agents may call a component positionally, in prop order: a required prop after an optional one gets the wrong argument.
+  // `weight` has its own rule (last), so it is left out here.
+  const ordered = props.filter(p => p !== 'weight');
+  const firstOptional = ordered.find(p => shape[p]!.isOptional());
+  if (firstOptional !== undefined) {
+    for (const prop of ordered.slice(ordered.indexOf(firstOptional) + 1)) {
+      if (!shape[prop]!.isOptional()) problems.push(`${name}: required "${prop}" follows optional "${firstOptional}"; required props come first`);
+    }
+  }
+
   for (const [prop, schema] of Object.entries(shape)) {
     const shared = SHARED_ENUMS[prop];
     if (shared && !isSharedEnum(schema, shared)) problems.push(`${name}: "${prop}" is not the shared ${prop === 'gap' ? 'size' : prop} enum`);

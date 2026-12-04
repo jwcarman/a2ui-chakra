@@ -13,6 +13,14 @@ once; agents that speak the stock basic catalog keep working.
   `@accessibility` and an `action` sent after each change, and every component takes `weight` as its last prop (as in
   the basic catalog, so an agent calling a component positionally never fills it first). A rules test fails the build
   when a component breaks a rule.
+  - **Prop order is part of the API.** An agent may call a component positionally (`@a2ui/agent`'s Express format maps
+    arguments to props in schema order), so in every component the required props come first, the optional props
+    follow, and `weight` is last. Button takes `label, action?, ...`, so `Button("Save", action)` works. A chart takes
+    `data`, its required fields, then `title?` and `description?`: `BarList($/top, "name", "count", "Top items")`.
+    An input takes `label, value`, its own required props (`options`, Slider's `max`), then `description?`,
+    `disabled?`, `@checks?`, `@accessibility?`, `action?` and its own optional props. Card, Dialog and Drawer take
+    `child` (and `trigger`) before `title?`; DataTable takes `data, columns, title?`; Fieldset takes
+    `title, children, description?`. The JSON wire shape is unaffected.
   - Families: **layout** (Row, Column, Grid, Card, Tabs, Accordion, Divider), **text** (Heading, Text, Link,
     Blockquote, CodeBlock, Image, Avatar, Icon, QrCode, Video, Audio, DataList), **inputs** (TextField, NumberInput,
     Slider, DateTimeInput, Checkbox, Switch, PinInput, Rating, TagsInput, RadioGroup, Select, SegmentedControl,
