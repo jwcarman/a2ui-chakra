@@ -1,0 +1,169 @@
+[
+  {
+    "title": "Orders by region",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "BarChart",
+              "title": "Orders by region",
+              "description": "Last quarter",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "region",
+              "series": [
+                {
+                  "key": "orders",
+                  "label": "Orders"
+                }
+              ],
+              "format": "integer"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": [
+              {
+                "region": "North",
+                "orders": 4200,
+                "returned": 310
+              },
+              {
+                "region": "South",
+                "orders": 3100,
+                "returned": 220
+              },
+              {
+                "region": "East",
+                "orders": 2600,
+                "returned": 180
+              },
+              {
+                "region": "West",
+                "orders": 1900,
+                "returned": 140
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Stacked, horizontal",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "BarChart",
+              "title": "Orders and returns",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "region",
+              "series": [
+                {
+                  "key": "orders",
+                  "label": "Orders"
+                },
+                {
+                  "key": "returned",
+                  "label": "Returned"
+                }
+              ],
+              "stacked": true,
+              "orientation": "horizontal"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": [
+              {
+                "region": "North",
+                "orders": 4200,
+                "returned": 310
+              },
+              {
+                "region": "South",
+                "orders": 3100,
+                "returned": 220
+              },
+              {
+                "region": "East",
+                "orders": 2600,
+                "returned": 180
+              },
+              {
+                "region": "West",
+                "orders": 1900,
+                "returned": 140
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Data not yet bound",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "BarChart",
+              "title": "Orders by region",
+              "description": "Last quarter",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "region",
+              "series": [
+                {
+                  "key": "orders",
+                  "label": "Orders"
+                }
+              ],
+              "format": "integer"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

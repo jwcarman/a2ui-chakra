@@ -9,7 +9,7 @@ export type Group = {label: string; components: ComponentEntry[]};
 
 const files = import.meta.glob<Sample[]>(['../../packages/*/samples/*.json', '../../packages/core/samples/layout/*.json', '../../packages/core/samples/chakra/*.json'], {eager: true, import: 'default'});
 
-// `dir` is the samples folder under packages/. Only Core's samples use the basic catalog id.
+// `dir` is the samples folder under packages/.
 const CHAKRA_DIR = 'core/samples/chakra';
 
 const GROUPS = [
@@ -46,6 +46,12 @@ function toCatalog(catalogId: string): (message: unknown) => unknown {
   };
 }
 
+/** Core's samples use the basic catalog id and the charts the Chakra catalog's; the older collection packages use the gallery's. */
+function catalogFor(dir: string): string | undefined {
+  if (dir === 'core/samples') return undefined;
+  return dir === 'charts/samples' ? GALLERY_CHAKRA_CATALOG_ID : GALLERY_CATALOG_ID;
+}
+
 function entries(dir: string, catalogId: string | undefined, only?: Set<string>): ComponentEntry[] {
   const prefix = `../../packages/${dir}/`;
   return Object.entries(files)
@@ -64,7 +70,7 @@ function entries(dir: string, catalogId: string | undefined, only?: Set<string>)
 
 /** Every component with samples, grouped: Core, Layout, one group per collection package, then one per Chakra catalog family. */
 export const SAMPLE_GROUPS: Group[] = [
-  ...GROUPS.map(g => ({label: g.label, components: entries(g.dir, g.dir === 'core/samples' ? undefined : GALLERY_CATALOG_ID)})),
+  ...GROUPS.map(g => ({label: g.label, components: entries(g.dir, catalogFor(g.dir))})),
   ...CHAKRA_GROUPS.map(g => ({label: g.label, components: entries(CHAKRA_DIR, GALLERY_CHAKRA_CATALOG_ID, new Set(FAMILIES[g.family].apis.map(a => a.name)))})),
 ];
 

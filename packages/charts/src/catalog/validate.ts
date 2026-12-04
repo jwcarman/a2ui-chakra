@@ -3,54 +3,38 @@ import type {A2uiComponent, Validator} from '@jwcarman/a2ui-chakra/catalog';
 
 type Row = Record<string, unknown>;
 const isObject = (v: unknown): v is Row => v != null && typeof v === 'object';
-const finite = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
-const seriesKeys = (c: A2uiComponent) => (Array.isArray(c.series) ? (c.series as unknown[]) : []).flatMap(s => (isObject(s) && typeof s.key === 'string' ? [s.key] : []));
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
+const unique = (keys: string[]) => [...new Set(keys)];
 
-/** What a chart check sees: the component, its bound rows, and the start of every problem message. */
-type Bound = {c: A2uiComponent; rows: unknown[]; first: Row; name: string; have: string};
-/** A problem with a chart's rows, or undefined when they fit. */
-type Check = (b: Bound) => string | undefined;
+const CHARTS = new Set(['BarChart', 'DonutChart', 'LineChart', 'AreaChart', 'BarList', 'BarSegment', 'ScatterChart', 'RadarChart', 'Sparkline']);
 
-const every = (rows: unknown[], test: (r: Row) => boolean) => rows.every(r => isObject(r) && test(r));
+const seriesKeys = (c: A2uiComponent): string[] =>
+  (Array.isArray(c.series) ? (c.series as unknown[]) : []).flatMap(s => (isObject(s) && typeof s.key === 'string' ? [s.key] : []));
 
-const labelValueRows: Check = ({c, rows, name, have}) =>
-  every(rows, r => 'label' in r && finite(r.value)) ? undefined : `${name}, but its rows have fields [${have}]: ${c.component} rows must be {label, value} with a numeric value`;
+/** The fields a chart reads: the category, the number fields, and which format applies to which number fields. */
+function fieldsOf(c: A2uiComponent) {
+  const x = str(c.x);
+  const scatter = c.component === 'ScatterChart';
+  const y = str(c.y);
+  const numbers = unique([...(scatter && x ? [x] : []), ...(y ? [y] : []), ...seriesKeys(c)]);
+  const shown = unique([...(y ? [y] : []), ...seriesKeys(c)]);
+  return {
+    named: unique([...(x ? [x] : []), ...numbers]),
+    numbers,
+    formats: [
+      {format: c.format, fields: shown},
+      ...(scatter && x ? [{format: c.xFormat, fields: [x]}] : []),
+    ],
+  };
+}
 
-/** Every series key, and the category field named by the component's `field` property, must be fields of the rows. */
-const seriesRows = (field: 'x' | 'axis'): Check => ({c, first, name, have}) => {
-  const lost = [String(c[field]), ...seriesKeys(c)].filter(k => !(k in first));
-  return lost.length ? `${name}, but its rows have fields [${have}] and are missing ${lost.join(', ')} (${field} and every series key must be fields)` : undefined;
-};
-
-const sparklineRows: Check = ({c, rows, name, have}) => {
-  const y = typeof c.y === 'string' ? c.y : 'value';
-  return every(rows, r => finite(r[y])) ? undefined : `${name}, but its rows have fields [${have}] and need a numeric "${y}" field`;
-};
-
-const scatterRows: Check = ({c, rows, name, have}) => {
-  const x = String(c.x);
-  const y = String(c.y);
-  return every(rows, r => finite(r[x]) && finite(r[y])) ? undefined : `${name}, but its rows have fields [${have}]: every row needs numeric "${x}" and "${y}" fields (x and y must be fields)`;
-};
-
-const CHECKS = new Map<string, Check>([
-  ['Chart', labelValueRows],
-  ['BarList', labelValueRows],
-  ['BarSegment', labelValueRows],
-  ['LineChart', seriesRows('x')],
-  ['AreaChart', seriesRows('x')],
-  ['Sparkline', sparklineRows],
-  ['ScatterChart', scatterRows],
-  ['RadarChart', seriesRows('axis')],
-]);
-
-/** Checks that every chart's bound rows exist and have the fields that chart reads. */
+/** Checks that every chart's bound rows exist, have the fields it names, hold numbers where numbers are drawn, and fit a percent format. */
 export const validate: Validator = (components: A2uiComponent[], dataModel: unknown) => {
   const out: string[] = [];
   for (const c of components) {
-    const check = CHECKS.get(c.component);
     const ref = isObject(c.data) ? c.data['@path'] : undefined;
-    if (!check || typeof ref !== 'string' || !ref) continue;
+    if (!CHARTS.has(c.component) || typeof ref !== 'string' || !ref) continue;
     const name = `${c.component} "${c.id}" reads ${ref}`;
     const rows = rowsAt(dataModel, ref);
     if (!Array.isArray(rows) || rows.length === 0) {
@@ -58,8 +42,19 @@ export const validate: Validator = (components: A2uiComponent[], dataModel: unkn
       continue;
     }
     const first = isObject(rows[0]) ? rows[0] : {};
-    const problem = check({c, rows, first, name, have: Object.keys(first).join(', ')});
-    if (problem) out.push(problem);
+    const have = Object.keys(first).join(', ');
+    const {named, numbers, formats} = fieldsOf(c);
+    const objects = rows.filter(isObject);
+    const missing = named.filter(k => !(k in first));
+    if (missing.length) out.push(`${name}, but its rows have fields [${have}] and no ${missing.join(', ')} (x, y and every series key must be fields)`);
+    const notNumbers = numbers.filter(k => k in first && !(objects.length === rows.length && objects.every(r => finite(r[k]))));
+    if (notNumbers.length) out.push(`${name}, but ${notNumbers.join(', ')} is not a number in every row (rows have fields [${have}]; y and every series key must hold numbers)`);
+    for (const {format, fields} of formats) {
+      const values = fields.flatMap(k => objects.map(r => r[k])).filter(finite);
+      if (format === 'percent' && values.length > 0 && values.every(v => v > 1)) {
+        out.push(`${name}, but format is "percent" and every value of ${fields.join(', ')} is above 1: percent reads fractions; 0.25 means 25%`);
+      }
+    }
   }
   return out;
 };

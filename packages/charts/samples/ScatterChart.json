@@ -1,6 +1,6 @@
 [
   {
-    "title": "With data",
+    "title": "Two measures",
     "messages": [
       {
         "version": "1.0",
@@ -11,16 +11,13 @@
             {
               "id": "root",
               "component": "ScatterChart",
-              "title": "Visits vs signup rate",
+              "title": "Orders against returns",
               "data": {
                 "@path": "/d"
               },
-              "x": "visits",
-              "y": "rate",
-              "pointLabel": "name",
-              "xLabel": "Visits",
-              "yLabel": "Signup rate",
-              "yFormat": "pct"
+              "x": "orders",
+              "y": "returned",
+              "pointLabel": "region"
             }
           ]
         }
@@ -33,19 +30,24 @@
           "value": {
             "d": [
               {
-                "name": "A",
-                "visits": 1200,
-                "rate": 0.08
+                "region": "North",
+                "orders": 4200,
+                "returned": 310
               },
               {
-                "name": "B",
-                "visits": 3400,
-                "rate": 0.05
+                "region": "South",
+                "orders": 3100,
+                "returned": 220
               },
               {
-                "name": "C",
-                "visits": 2100,
-                "rate": 0.11
+                "region": "East",
+                "orders": 2600,
+                "returned": 180
+              },
+              {
+                "region": "West",
+                "orders": 1900,
+                "returned": 140
               }
             ]
           }
@@ -65,16 +67,13 @@
             {
               "id": "root",
               "component": "ScatterChart",
-              "title": "Visits vs signup rate",
+              "title": "Orders against returns",
               "data": {
                 "@path": "/d"
               },
-              "x": "visits",
-              "y": "rate",
-              "pointLabel": "name",
-              "xLabel": "Visits",
-              "yLabel": "Signup rate",
-              "yFormat": "pct"
+              "x": "orders",
+              "y": "returned",
+              "pointLabel": "region"
             }
           ]
         }

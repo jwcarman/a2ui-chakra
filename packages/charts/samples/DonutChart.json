@@ -1,6 +1,6 @@
 [
   {
-    "title": "With data",
+    "title": "Share of tasks",
     "messages": [
       {
         "version": "1.0",
@@ -10,13 +10,13 @@
           "components": [
             {
               "id": "root",
-              "component": "Chart",
-              "kind": "bar",
-              "title": "Sales by region",
+              "component": "DonutChart",
+              "title": "Tasks by status",
               "data": {
                 "@path": "/d"
               },
-              "unit": "$"
+              "x": "status",
+              "y": "count"
             }
           ]
         }
@@ -29,20 +29,20 @@
           "value": {
             "d": [
               {
-                "label": "North",
-                "value": 4200
+                "status": "Open",
+                "count": 48
               },
               {
-                "label": "South",
-                "value": 3100
+                "status": "In progress",
+                "count": 31
               },
               {
-                "label": "East",
-                "value": 2600
+                "status": "Done",
+                "count": 112
               },
               {
-                "label": "West",
-                "value": 1900
+                "status": "Blocked",
+                "count": 9
               }
             ]
           }
@@ -61,13 +61,13 @@
           "components": [
             {
               "id": "root",
-              "component": "Chart",
-              "kind": "bar",
-              "title": "Sales by region",
+              "component": "DonutChart",
+              "title": "Tasks by status",
               "data": {
                 "@path": "/d"
               },
-              "unit": "$"
+              "x": "status",
+              "y": "count"
             }
           ]
         }

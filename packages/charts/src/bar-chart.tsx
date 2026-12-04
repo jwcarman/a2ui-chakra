@@ -1,0 +1,55 @@
+import {createComponentImplementation} from '@a2ui/react';
+import {Chart, useChart} from '@chakra-ui/charts';
+import {Bar, BarChart as RechartsBarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis} from 'recharts';
+import {axisLabel, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
+import {BarChartApi} from './catalog/apis';
+import {ChartFrame} from './chart-frame';
+import {DEFAULT_FORMAT, Waiting, cap, colorAt, isPending, rowsOf, seriesData, seriesOf, textOf} from './common';
+
+/** Bars comparing categories, one per series, optionally stacked, as columns or (horizontal) as ranked bars. */
+export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props}) => {
+  const {chartColors} = useA2uiTheme();
+  const {format} = useFormatter();
+  const rows = rowsOf(props.data);
+  const series = seriesOf(props.series, 4);
+  const {x} = props;
+  const f = props.format ?? DEFAULT_FORMAT;
+  const fmt = (v: unknown) => format(v, f);
+  const horizontal = props.orientation === 'horizontal';
+  const data = seriesData(rows, x, series);
+  const chart = useChart({data, series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label, stackId: props.stacked ? 'a' : undefined}))});
+  const title = textOf(props.title);
+  if (isPending(props.data)) return <Waiting title={title} />;
+  const labelled = series.length === 1 && !props.stacked;
+  const label = labelled ? {position: horizontal ? ('right' as const) : ('top' as const), formatter: fmt, fontSize: 'var(--chakra-font-sizes-xs)', fill: chart.color('fg')} : false;
+  const grid = chart.color('border.muted');
+  return (
+    <ChartFrame
+      title={title}
+      description={textOf(props.description)}
+      table={{columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: f}))], rows: data}}
+    >
+      <Chart.Root chart={chart} h={horizontal ? `${Math.max(160, data.length * 36 * Math.max(1, props.stacked ? 1 : series.length))}px` : '280px'}>
+        <RechartsBarChart responsive data={chart.data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{left: 8, right: horizontal ? 56 : 16}}>
+          <CartesianGrid stroke={grid} horizontal={!horizontal} vertical={horizontal} />
+          {horizontal ? (
+            <>
+              <XAxis type="number" axisLine={false} tickLine={false} tickFormatter={fmt} />
+              <YAxis type="category" dataKey={chart.key(x)} axisLine={false} tickLine={false} width={120} interval={0} tickFormatter={axisLabel} />
+            </>
+          ) : (
+            <>
+              <XAxis type="category" dataKey={chart.key(x)} axisLine={false} tickLine={false} tickFormatter={axisLabel} />
+              <YAxis type="number" axisLine={false} tickLine={false} tickFormatter={fmt} width={64} />
+            </>
+          )}
+          <Tooltip cursor={{fill: chart.color('bg.muted')}} animationDuration={100} content={<Chart.Tooltip />} />
+          {chart.series.map(s => (
+            <Bar key={String(s.name)} isAnimationActive={false} dataKey={chart.key(String(s.name))} stackId={s.stackId} fill={chart.color(s.color)} radius={props.stacked ? 0 : 4} label={label} />
+          ))}
+          {series.length > 1 ? <Legend content={<Chart.Legend />} /> : null}
+        </RechartsBarChart>
+      </Chart.Root>
+    </ChartFrame>
+  );
+});

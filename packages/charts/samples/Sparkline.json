@@ -1,6 +1,6 @@
 [
   {
-    "title": "With data",
+    "title": "Trend",
     "messages": [
       {
         "version": "1.0",
@@ -11,11 +11,13 @@
             {
               "id": "root",
               "component": "Sparkline",
+              "title": "Orders",
               "data": {
                 "@path": "/d"
               },
-              "y": "revenue",
-              "tone": "good"
+              "x": "month",
+              "y": "orders",
+              "tone": "success"
             }
           ]
         }
@@ -29,23 +31,33 @@
             "d": [
               {
                 "month": "2026-01",
-                "revenue": 9100,
-                "cost": 6200
+                "orders": 120,
+                "returned": 9,
+                "share": 0.31
               },
               {
                 "month": "2026-02",
-                "revenue": 9800,
-                "cost": 6400
+                "orders": 150,
+                "returned": 12,
+                "share": 0.34
               },
               {
                 "month": "2026-03",
-                "revenue": 10400,
-                "cost": 6900
+                "orders": 170,
+                "returned": 11,
+                "share": 0.36
               },
               {
                 "month": "2026-04",
-                "revenue": 11200,
-                "cost": 7000
+                "orders": 210,
+                "returned": 15,
+                "share": 0.41
+              },
+              {
+                "month": "2026-05",
+                "orders": 240,
+                "returned": 14,
+                "share": 0.45
               }
             ]
           }
@@ -65,11 +77,13 @@
             {
               "id": "root",
               "component": "Sparkline",
+              "title": "Orders",
               "data": {
                 "@path": "/d"
               },
-              "y": "revenue",
-              "tone": "good"
+              "x": "month",
+              "y": "orders",
+              "tone": "success"
             }
           ]
         }

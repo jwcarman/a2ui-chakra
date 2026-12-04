@@ -5,14 +5,14 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {createChakraCatalog} from '@jwcarman/a2ui-chakra';
-import {defineCatalog} from '@jwcarman/a2ui-chakra/catalog';
+import {defineChakraCatalog} from '@jwcarman/a2ui-chakra/catalog';
 import {renderMessages, surface} from '@jwcarman/a2ui-chakra/testing';
 import {charts} from '../src/catalog';
 import {chartsUi} from '../src';
 
 afterEach(cleanup);
 
-const def = defineCatalog({id: 'https://example.test/charts/v1', collections: [charts]});
+const def = defineChakraCatalog({id: 'https://example.test/charts/v1', extensions: [charts]});
 const catalog = createChakraCatalog(def, [chartsUi]);
 const mount = (components: Parameters<typeof surface>[0], model: Record<string, unknown> = {}, theme = {}) =>
   renderMessages(surface(components, model, def.id), {catalog, theme});
@@ -20,14 +20,15 @@ const mount = (components: Parameters<typeof surface>[0], model: Record<string, 
 const data = {'@path': '/d'};
 const series = [{key: 'a', label: 'Alpha'}];
 const components: Record<string, Record<string, unknown>> = {
-  Chart: {kind: 'bar'},
+  BarChart: {x: 'm', series},
+  DonutChart: {x: 'm', y: 'a'},
   LineChart: {x: 'm', series},
   AreaChart: {x: 'm', series},
-  Sparkline: {},
-  BarList: {},
-  BarSegment: {},
+  Sparkline: {y: 'a'},
+  BarList: {x: 'm', y: 'a'},
+  BarSegment: {x: 'm', y: 'a'},
   ScatterChart: {x: 'a', y: 'b'},
-  RadarChart: {axis: 'k', series},
+  RadarChart: {x: 'm', series},
 };
 
 describe.each(Object.entries(components))('%s', (name, props) => {
@@ -37,12 +38,12 @@ describe.each(Object.entries(components))('%s', (name, props) => {
     const {container, processor} = mount([comp]);
     expect(container.querySelector('[aria-busy]')).not.toBeNull();
     await act(async () => {
-      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/d', value: [{label: 'x', value: 1, m: '2025-01', a: 1, b: 2, k: 'k'}]}}] as never);
+      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/d', value: [{m: '2025-01', a: 1, b: 2}]}}] as never);
     });
     expect(container.querySelector('[aria-busy]')).toBeNull();
   });
 
-  it.each([['a string', 'oops'], ['an object', {a: 1}], ['malformed rows', [null, 'x', {label: 'x', value: NaN, m: '1', a: NaN, b: NaN, k: 'k'}, {}]]])(
+  it.each([['a string', 'oops'], ['an object', {a: 1}], ['malformed rows', [null, 'x', {m: '1', a: NaN, b: NaN}, {}]]])(
     'renders without throwing when the data is %s',
     (_n, value) => {
       const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -50,49 +51,77 @@ describe.each(Object.entries(components))('%s', (name, props) => {
       spy.mockRestore();
     },
   );
+
+  it('reads whatever field names it is given, with a Chart/Table toggle on top', async () => {
+    mount([{...comp, title: 'Orders', description: 'By week', format: 'currency', ...(name === 'Sparkline' ? {x: 'w'} : {}), ...renamed(name)}], {d: [{w: 'Mon', sales: 1234, items: 3}, {w: 'Tue', sales: 2345, items: 5}]});
+    expect(screen.getByText('Orders')).toBeTruthy();
+    expect(screen.getByText('By week')).toBeTruthy();
+    expect(screen.getByText('Chart')).toBeTruthy();
+    await userEvent.click(screen.getByText('Table'));
+    expect(screen.getByRole('table')).toBeTruthy();
+  });
 });
 
-describe('view switcher', () => {
-  it('Chart bar offers Bars and Table; Table shows formatted values', async () => {
-    mount([{id: 'root', component: 'Chart', kind: 'bar', unit: '$', data}], {d: [{label: 'A', value: 1234}]});
-    expect(screen.getByText('Bars')).toBeTruthy();
-    expect(screen.queryByText('Donut')).toBeNull();
-    await userEvent.click(screen.getByText('Table'));
-    expect(screen.getByText('A')).toBeTruthy();
-    expect(screen.getByText('$1,234')).toBeTruthy();
-  });
+/** The same chart pointed at differently named fields. */
+function renamed(name: string): Record<string, unknown> {
+  const s = [{key: 'sales', label: 'Sales'}];
+  switch (name) {
+    case 'BarChart':
+    case 'LineChart':
+    case 'AreaChart':
+    case 'RadarChart':
+      return {x: 'w', series: s};
+    case 'ScatterChart':
+      return {x: 'items', y: 'sales'};
+    default:
+      return {x: 'w', y: 'sales'};
+  }
+}
 
-  it('Chart donut also offers Donut', () => {
-    mount([{id: 'root', component: 'Chart', kind: 'donut', data}], {d: [{label: 'A', value: 1}]});
-    for (const v of ['Donut', 'Bars', 'Table']) expect(screen.getByText(v)).toBeTruthy();
-  });
-
-  it('LineChart offers Line, Area and Table; Table uses the provider currency', async () => {
-    mount(
-      [{id: 'root', component: 'LineChart', x: 'm', series, format: 'currency', data}],
-      {d: [{m: '2025-03', a: 1234}]},
-      {currency: 'GBP', locale: 'en-GB'},
+describe('Chart/Table toggle', () => {
+  it('switches to a table of formatted cells and back', async () => {
+    const {container} = mount(
+      [{id: 'root', component: 'BarChart', x: 'w', series: [{key: 'sales', label: 'Sales'}, {key: 'share', label: 'Share'}], data}],
+      {d: [{w: 'Mon', sales: 1234, share: 0.25}]},
     );
-    for (const v of ['Line', 'Area', 'Table']) expect(screen.getByText(v)).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+    await userEvent.click(screen.getByText('Table'));
+    expect(screen.getByText('Mon')).toBeTruthy();
+    expect(screen.getByText('1,234')).toBeTruthy();
+    expect(screen.getByText('0.25')).toBeTruthy();
+    expect(container.querySelector('.recharts-wrapper')).toBeNull();
+    await userEvent.click(screen.getByText('Chart'));
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(container.querySelector('.recharts-responsive-container, .recharts-wrapper, svg')).not.toBeNull();
+  });
+
+  it('formats table cells with the chart format and the provider currency', async () => {
+    mount([{id: 'root', component: 'LineChart', x: 'm', series, format: 'currency', data}], {d: [{m: '2025-03', a: 1234}]}, {currency: 'GBP', locale: 'en-GB'});
     await userEvent.click(screen.getByText('Table'));
     expect(screen.getByText('£1,234')).toBeTruthy();
     expect(screen.getByText('Mar 25')).toBeTruthy();
+    expect(screen.getByText('M')).toBeTruthy();
+    expect(screen.getByText('Alpha')).toBeTruthy();
   });
 
-  it('a normalized LineChart table uses the provider locale', async () => {
-    mount(
-      [{id: 'root', component: 'LineChart', x: 'm', series, normalize: true, data}],
-      {d: [{m: '2025-01', a: 3}, {m: '2025-02', a: 4.5}]},
-      {locale: 'de-DE'},
-    );
+  it('shows percent cells as percentages', async () => {
+    mount([{id: 'root', component: 'DonutChart', x: 'k', y: 'n', format: 'percent', data}], {d: [{k: 'Open', n: 0.25}]});
     await userEvent.click(screen.getByText('Table'));
-    expect(screen.getByText('150,0')).toBeTruthy();
+    expect(screen.getAllByText('25%').length).toBeGreaterThan(0);
   });
 
-  it('a stacked AreaChart does not offer Line', () => {
-    mount([{id: 'root', component: 'AreaChart', x: 'm', series, stacked: true, data}], {d: [{m: '1', a: 1}]});
-    expect(screen.queryByText('Line')).toBeNull();
-    expect(screen.getByText('Table')).toBeTruthy();
+  it('a normalized LineChart table still shows the real values', async () => {
+    mount([{id: 'root', component: 'LineChart', x: 'm', series, normalize: true, data}], {d: [{m: '2025-01', a: 3}, {m: '2025-02', a: 4.5}]});
+    await userEvent.click(screen.getByText('Table'));
+    expect(screen.getByText('4.5')).toBeTruthy();
+  });
+
+  it('a ScatterChart table has the point name, x with xFormat, and y with format', async () => {
+    mount([{id: 'root', component: 'ScatterChart', x: 'share', y: 'cost', pointLabel: 'name', xFormat: 'percent', format: 'currency', data}], {d: [{name: 'Store 1', share: 0.4, cost: 1500}]});
+    await userEvent.click(screen.getByText('Table'));
+    expect(screen.getByText('Store 1')).toBeTruthy();
+    expect(screen.getByText('40%')).toBeTruthy();
+    expect(screen.getByText('$1,500')).toBeTruthy();
   });
 });
 

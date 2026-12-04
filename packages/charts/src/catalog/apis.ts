@@ -1,129 +1,171 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import {COMMON, FORMAT, ORIENTATION, TONE, listOf} from '@jwcarman/a2ui-chakra/catalog';
 
 // What an agent may put on a screen. Only Zod schemas live here (no React), so an agent server can import this entry
-// point. The `.describe()` text is the model's documentation: it ends up in the prompt.
+// point. The `.describe()` text is the model's documentation: it ends up in the prompt. Every chart names the fields of
+// its rows (`x`, plus `y` or `series`), so no chart needs rows with fixed field names.
 
-const FORMAT = z.enum(['int', 'currency', 'pct', 'decimal1']);
+const TITLE = C.DynamicString.optional().describe('Title shown above the chart.');
+const DESCRIPTION = C.DynamicString.optional().describe('Supporting text under the title, e.g. what the figures cover.');
+const DATA = (example: string) =>
+  listOf(z.record(z.string(), z.unknown())).describe(`The rows, one per category or point: an array of objects, or a binding like {"@path": "${example}"} to such an array in the data model.`);
+const FORMAT_OF = (what: string) => FORMAT.optional().describe(`How ${what} are shown. "percent" reads fractions: 0.25 is shown as 25%.`);
+const X = (what: string) => z.string().describe(what);
+const Y = (what: string) => z.string().describe(what);
 const SERIES = (max: number) =>
   z
-    .array(z.object({key: z.string(), label: z.string()}).strict())
+    .array(z.object({key: z.string().describe('The field of each row that holds this number.'), label: z.string().describe('Legend and column name for this series.')}).strict())
     .max(max)
-    .describe(`The measures to draw (at most ${max}): the row key and a legend label for each.`);
+    .describe(`The number fields to draw (at most ${max}): the row field and a label for each.`);
 
-export const ChartApi = {
-  name: 'Chart',
+export const BarChartApi = {
+  name: 'BarChart',
   schema: z
     .object({
-      kind: z.enum(['bar', 'donut']).describe('"bar" to compare categories (ranked), "donut" for share of a whole (6 slices or fewer).'),
-      title: C.DynamicString.optional().describe('Title shown above the chart.'),
-      data: C.DynamicValue.describe('A binding like {"@path": "/byCategory"} to an array of {label, value} (numbers) in the data model. 12 bars or fewer.'),
-      unit: z.string().optional().describe('Prefix shown before values, e.g. "$". Use "" for counts; for a percentage, multiply by 100 and set suffix "%".'),
-      suffix: z.string().optional().describe('Text after values, e.g. "%".'),
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/byRegion'),
+      x: X('Field of each row that names the category, e.g. "region".'),
+      series: SERIES(4),
+      stacked: z.boolean().optional().describe('True to stack the series so each bar is their total.'),
+      orientation: ORIENTATION.optional().describe('"vertical" draws columns (default); "horizontal" draws bars from the left, best for long names.'),
+      format: FORMAT_OF('values'),
     })
-    .strict(),
+    .strict()
+    .describe('Bars comparing categories, with one or more series.'),
+};
+
+export const DonutChartApi = {
+  name: 'DonutChart',
+  schema: z
+    .object({
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/share'),
+      x: X('Field of each row that names the slice.'),
+      y: Y('Field of each row that holds the slice size, a number that is not negative.'),
+      format: FORMAT_OF('values'),
+    })
+    .strict()
+    .describe('A ring showing how one whole splits into 6 slices or fewer.'),
 };
 
 export const LineChartApi = {
   name: 'LineChart',
   schema: z
     .object({
-      title: C.DynamicString.optional().describe('Title shown above the chart.'),
-      data: C.DynamicValue.describe(
-        'A binding like {"@path": "/trend"} to an array of row objects in time order, e.g. [{month: "2026-01", visits: 1200, signups: 90}, ...]. One row per x value.',
-      ),
-      x: z.string().describe('Key of the x-axis field in each row, e.g. "month".'),
-      series: z
-        .array(z.object({key: z.string(), label: z.string()}).strict())
-        .describe('One or two lines to draw: the row key and a legend label for each.'),
-      normalize: z
-        .boolean()
-        .optional()
-        .describe('true to index every line to 100 at the first point, so two metrics with different units can be compared by trend. Use it when plotting two different units together.'),
-      format: FORMAT.optional().describe('How y values are shown. "pct" expects fractions (0.08 = 8%). Ignored when normalize is true.'),
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/trend'),
+      x: X('Field of each row for the horizontal axis, in order, e.g. "month".'),
+      series: SERIES(3),
+      normalize: z.boolean().optional().describe('True to index every line to 100 at its first point, so measures on different scales can be compared by trend. The table still shows the real values.'),
+      format: FORMAT_OF('values'),
     })
-    .strict(),
+    .strict()
+    .describe('Lines showing how one to three numbers change across an ordered field such as time.'),
 };
 
 export const AreaChartApi = {
   name: 'AreaChart',
   schema: z
     .object({
-      title: C.DynamicString.optional().describe('Title shown above the chart.'),
-      data: C.DynamicValue.describe('A binding like {"@path": "/trend"} to an array of row objects in time order, one row per x value.'),
-      x: z.string().describe('Key of the x-axis field in each row, e.g. "month".'),
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/trend'),
+      x: X('Field of each row for the horizontal axis, in order, e.g. "month".'),
       series: SERIES(3),
-      stacked: z
-        .boolean()
-        .optional()
-        .describe('true to stack the series so the top edge is their total: use for how a total is made up over time. Omit for one series, or series that should be compared separately.'),
-      format: FORMAT.optional().describe('How y values are shown. "pct" expects fractions (0.08 = 8%).'),
+      stacked: z.boolean().optional().describe('True to stack the series so the top edge is their total: use it for how a total is made up over time.'),
+      format: FORMAT_OF('values'),
     })
-    .strict(),
-};
-
-export const SparklineApi = {
-  name: 'Sparkline',
-  schema: z
-    .object({
-      data: C.DynamicValue.describe('A binding like {"@path": "/spark"} to an array of row objects in time order.'),
-      y: z.string().optional().describe('Key of the numeric field in each row. Default "value".'),
-      tone: z.enum(['neutral', 'good', 'bad']).optional().describe('Line color: "good" when the trend is favourable, "bad" when not, else omit.'),
-    })
-    .strict(),
+    .strict()
+    .describe('Filled areas showing how numbers change across an ordered field such as time, optionally stacked.'),
 };
 
 export const BarListApi = {
   name: 'BarList',
   schema: z
     .object({
-      title: C.DynamicString.optional().describe('Title shown above the list.'),
-      data: C.DynamicValue.describe(
-        'A binding like {"@path": "/top"} to an array of {label, value} (numbers) in the data model. Up to 15 items; they are shown sorted by value, largest first.',
-      ),
-      unit: z.string().optional().describe('Prefix shown before values, e.g. "$". Use "" for counts.'),
-      suffix: z.string().optional().describe('Text after values, e.g. "%".'),
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/top'),
+      x: X('Field of each row that names the item.'),
+      y: Y('Field of each row that holds the item\'s number. Items are shown largest first; 15 or fewer.'),
+      format: FORMAT_OF('values'),
     })
-    .strict(),
+    .strict()
+    .describe('A ranking: items with a bar each, largest first.'),
 };
 
 export const BarSegmentApi = {
   name: 'BarSegment',
   schema: z
     .object({
-      title: C.DynamicString.optional().describe('Title shown above the bar.'),
-      data: C.DynamicValue.describe('A binding like {"@path": "/mix"} to an array of {label, value} (numbers, not negative) in the data model: the parts of one whole. 2 to 6 parts.'),
-      unit: z.string().optional().describe('Prefix shown before values, e.g. "$". Use "" for counts.'),
-      suffix: z.string().optional().describe('Text after values, e.g. "%".'),
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/mix'),
+      x: X('Field of each row that names the part.'),
+      y: Y('Field of each row that holds the part\'s size, a number that is not negative. 2 to 6 parts.'),
+      format: FORMAT_OF('values'),
     })
-    .strict(),
+    .strict()
+    .describe('One bar split into the parts of a whole, with a legend of each value and share.'),
 };
 
 export const ScatterChartApi = {
   name: 'ScatterChart',
   schema: z
     .object({
-      title: C.DynamicString.optional().describe('Title shown above the chart.'),
-      data: C.DynamicValue.describe('A binding like {"@path": "/points"} to an array of row objects, one per point, in the data model.'),
-      x: z.string().describe('Key of the numeric field on the horizontal axis.'),
-      y: z.string().describe('Key of the numeric field on the vertical axis.'),
-      pointLabel: z.string().optional().describe('Key of a text field that names each point (shown on hover), e.g. "category".'),
-      xLabel: z.string().optional().describe('Horizontal axis title, e.g. "Visits".'),
-      yLabel: z.string().optional().describe('Vertical axis title, e.g. "Signups".'),
-      xFormat: FORMAT.optional().describe('How x values are shown. "pct" expects fractions (0.08 = 8%).'),
-      yFormat: FORMAT.optional().describe('How y values are shown. "pct" expects fractions (0.08 = 8%).'),
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/points'),
+      x: X('Field of each row with the number on the horizontal axis.'),
+      y: Y('Field of each row with the number on the vertical axis.'),
+      pointLabel: z.string().optional().describe('Field of each row that names its point (shown on hover), e.g. "name".'),
+      xFormat: FORMAT_OF('x values'),
+      format: FORMAT_OF('y values'),
     })
-    .strict(),
+    .strict()
+    .describe('Points on two number axes, to see whether two measures move together.'),
 };
 
 export const RadarChartApi = {
   name: 'RadarChart',
   schema: z
     .object({
-      title: C.DynamicString.optional().describe('Title shown above the chart.'),
-      data: C.DynamicValue.describe('A binding like {"@path": "/profile"} to an array of row objects, one per spoke, in the data model. All measures must be on the same scale.'),
-      axis: z.string().describe('Key of the text field that names each spoke, e.g. "metric".'),
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/profile'),
+      x: X('Field of each row that names the spoke, e.g. "skill".'),
       series: SERIES(3),
+      format: FORMAT_OF('values'),
     })
-    .strict(),
+    .strict()
+    .describe('Up to three series compared across 4 to 8 spokes that share one scale.'),
+};
+
+export const SparklineApi = {
+  name: 'Sparkline',
+  schema: z
+    .object({
+      ...COMMON,
+      title: TITLE,
+      description: DESCRIPTION,
+      data: DATA('/spark'),
+      x: z.string().optional().describe('Field of each row that orders the points, e.g. "month"; shown in the table.'),
+      y: Y('Field of each row that holds the number to draw.'),
+      tone: TONE.optional().describe('Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral".'),
+      format: FORMAT_OF('values'),
+    })
+    .strict()
+    .describe('A tiny trend line with no axes, for next to a headline number.'),
 };

@@ -1,6 +1,6 @@
 [
   {
-    "title": "With data",
+    "title": "Ranking",
     "messages": [
       {
         "version": "1.0",
@@ -11,11 +11,13 @@
             {
               "id": "root",
               "component": "BarList",
-              "title": "Top regions",
+              "title": "Biggest regions",
               "data": {
                 "@path": "/d"
               },
-              "unit": "$"
+              "x": "region",
+              "y": "orders",
+              "format": "compact"
             }
           ]
         }
@@ -28,20 +30,24 @@
           "value": {
             "d": [
               {
-                "label": "North",
-                "value": 4200
+                "region": "North",
+                "orders": 4200,
+                "returned": 310
               },
               {
-                "label": "South",
-                "value": 3100
+                "region": "South",
+                "orders": 3100,
+                "returned": 220
               },
               {
-                "label": "East",
-                "value": 2600
+                "region": "East",
+                "orders": 2600,
+                "returned": 180
               },
               {
-                "label": "West",
-                "value": 1900
+                "region": "West",
+                "orders": 1900,
+                "returned": 140
               }
             ]
           }
@@ -61,11 +67,13 @@
             {
               "id": "root",
               "component": "BarList",
-              "title": "Top regions",
+              "title": "Biggest regions",
               "data": {
                 "@path": "/d"
               },
-              "unit": "$"
+              "x": "region",
+              "y": "orders",
+              "format": "compact"
             }
           ]
         }

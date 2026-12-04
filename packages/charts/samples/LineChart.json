@@ -1,6 +1,6 @@
 [
   {
-    "title": "With data",
+    "title": "Two lines",
     "messages": [
       {
         "version": "1.0",
@@ -11,22 +11,21 @@
             {
               "id": "root",
               "component": "LineChart",
-              "title": "Revenue and cost",
+              "title": "Orders and returns",
               "data": {
                 "@path": "/d"
               },
               "x": "month",
               "series": [
                 {
-                  "key": "revenue",
-                  "label": "Revenue"
+                  "key": "orders",
+                  "label": "Orders"
                 },
                 {
-                  "key": "cost",
-                  "label": "Cost"
+                  "key": "returned",
+                  "label": "Returned"
                 }
-              ],
-              "format": "currency"
+              ]
             }
           ]
         }
@@ -40,23 +39,108 @@
             "d": [
               {
                 "month": "2026-01",
-                "revenue": 9100,
-                "cost": 6200
+                "orders": 120,
+                "returned": 9,
+                "share": 0.31
               },
               {
                 "month": "2026-02",
-                "revenue": 9800,
-                "cost": 6400
+                "orders": 150,
+                "returned": 12,
+                "share": 0.34
               },
               {
                 "month": "2026-03",
-                "revenue": 10400,
-                "cost": 6900
+                "orders": 170,
+                "returned": 11,
+                "share": 0.36
               },
               {
                 "month": "2026-04",
-                "revenue": 11200,
-                "cost": 7000
+                "orders": 210,
+                "returned": 15,
+                "share": 0.41
+              },
+              {
+                "month": "2026-05",
+                "orders": 240,
+                "returned": 14,
+                "share": 0.45
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Normalized",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "LineChart",
+              "title": "Growth since January",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "month",
+              "series": [
+                {
+                  "key": "orders",
+                  "label": "Orders"
+                },
+                {
+                  "key": "returned",
+                  "label": "Returned"
+                }
+              ],
+              "normalize": true
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": [
+              {
+                "month": "2026-01",
+                "orders": 120,
+                "returned": 9,
+                "share": 0.31
+              },
+              {
+                "month": "2026-02",
+                "orders": 150,
+                "returned": 12,
+                "share": 0.34
+              },
+              {
+                "month": "2026-03",
+                "orders": 170,
+                "returned": 11,
+                "share": 0.36
+              },
+              {
+                "month": "2026-04",
+                "orders": 210,
+                "returned": 15,
+                "share": 0.41
+              },
+              {
+                "month": "2026-05",
+                "orders": 240,
+                "returned": 14,
+                "share": 0.45
               }
             ]
           }
@@ -76,22 +160,21 @@
             {
               "id": "root",
               "component": "LineChart",
-              "title": "Revenue and cost",
+              "title": "Orders and returns",
               "data": {
                 "@path": "/d"
               },
               "x": "month",
               "series": [
                 {
-                  "key": "revenue",
-                  "label": "Revenue"
+                  "key": "orders",
+                  "label": "Orders"
                 },
                 {
-                  "key": "cost",
-                  "label": "Cost"
+                  "key": "returned",
+                  "label": "Returned"
                 }
-              ],
-              "format": "currency"
+              ]
             }
           ]
         }

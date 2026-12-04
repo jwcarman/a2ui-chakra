@@ -18,15 +18,15 @@ import {navigation} from '@jwcarman/a2ui-chakra-navigation/catalog';
 
 export const GALLERY_CATALOG_ID = 'https://jwcarman.github.io/a2ui-chakra/gallery/v1';
 
-/** The Chakra catalog (every family, no basic components): its own id, so samples written for it render beside the older groups. */
+/** The Chakra catalog (every family plus the charts extension, no basic components): its own id, so samples written for it render beside the older groups. */
 export const GALLERY_CHAKRA_CATALOG_ID = 'https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1';
 
-const chakraDefinition = defineChakraCatalog({id: GALLERY_CHAKRA_CATALOG_ID});
+const chakraDefinition = defineChakraCatalog({id: GALLERY_CHAKRA_CATALOG_ID, extensions: [charts]});
 
-const galleryDefinition = defineCatalog({id: GALLERY_CATALOG_ID, collections: [layout, data, charts, status, content, forms, navigation]});
+const galleryDefinition = defineCatalog({id: GALLERY_CATALOG_ID, collections: [layout, data, status, content, forms, navigation]});
 
-/** The basic catalog (`BASIC_CATALOG_ID`), the gallery's catalog (basic + layout + data + charts + status + content + forms + navigation) and the Chakra catalog, so each id renders. */
-const CATALOGS = [createChakraCatalog(), createChakraCatalog(galleryDefinition, [layoutUi, dataUi, chartsUi, statusUi, contentUi, formsUi, navigationUi]), createChakraCatalog(chakraDefinition)];
+/** The basic catalog (`BASIC_CATALOG_ID`), the gallery's catalog (basic + layout + data + status + content + forms + navigation) and the Chakra catalog, so each id renders. */
+const CATALOGS = [createChakraCatalog(), createChakraCatalog(galleryDefinition, [layoutUi, dataUi, statusUi, contentUi, formsUi, navigationUi]), createChakraCatalog(chakraDefinition, [chartsUi])];
 
 export type ActionListener = (action: unknown) => void;
 

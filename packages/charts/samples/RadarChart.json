@@ -1,6 +1,6 @@
 [
   {
-    "title": "With data",
+    "title": "Two series",
     "messages": [
       {
         "version": "1.0",
@@ -15,17 +15,18 @@
               "data": {
                 "@path": "/d"
               },
-              "axis": "metric",
+              "x": "skill",
               "series": [
                 {
-                  "key": "a",
+                  "key": "alpha",
                   "label": "Team A"
                 },
                 {
-                  "key": "b",
+                  "key": "beta",
                   "label": "Team B"
                 }
-              ]
+              ],
+              "format": "integer"
             }
           ]
         }
@@ -38,24 +39,29 @@
           "value": {
             "d": [
               {
-                "metric": "Speed",
-                "a": 8,
-                "b": 6
+                "skill": "Speed",
+                "alpha": 8,
+                "beta": 6
               },
               {
-                "metric": "Quality",
-                "a": 7,
-                "b": 9
+                "skill": "Quality",
+                "alpha": 7,
+                "beta": 9
               },
               {
-                "metric": "Cost",
-                "a": 5,
-                "b": 7
+                "skill": "Cost",
+                "alpha": 5,
+                "beta": 7
               },
               {
-                "metric": "Support",
-                "a": 9,
-                "b": 6
+                "skill": "Reach",
+                "alpha": 9,
+                "beta": 4
+              },
+              {
+                "skill": "Support",
+                "alpha": 6,
+                "beta": 8
               }
             ]
           }
@@ -79,17 +85,18 @@
               "data": {
                 "@path": "/d"
               },
-              "axis": "metric",
+              "x": "skill",
               "series": [
                 {
-                  "key": "a",
+                  "key": "alpha",
                   "label": "Team A"
                 },
                 {
-                  "key": "b",
+                  "key": "beta",
                   "label": "Team B"
                 }
-              ]
+              ],
+              "format": "integer"
             }
           ]
         }

@@ -1,6 +1,6 @@
 [
   {
-    "title": "With data",
+    "title": "Stacked",
     "messages": [
       {
         "version": "1.0",
@@ -11,23 +11,23 @@
             {
               "id": "root",
               "component": "AreaChart",
-              "title": "Revenue and cost",
+              "title": "Orders by month",
+              "description": "Orders and returns, stacked",
               "data": {
                 "@path": "/d"
               },
               "x": "month",
               "series": [
                 {
-                  "key": "revenue",
-                  "label": "Revenue"
+                  "key": "orders",
+                  "label": "Orders"
                 },
                 {
-                  "key": "cost",
-                  "label": "Cost"
+                  "key": "returned",
+                  "label": "Returned"
                 }
               ],
-              "stacked": true,
-              "format": "currency"
+              "stacked": true
             }
           ]
         }
@@ -41,23 +41,33 @@
             "d": [
               {
                 "month": "2026-01",
-                "revenue": 9100,
-                "cost": 6200
+                "orders": 120,
+                "returned": 9,
+                "share": 0.31
               },
               {
                 "month": "2026-02",
-                "revenue": 9800,
-                "cost": 6400
+                "orders": 150,
+                "returned": 12,
+                "share": 0.34
               },
               {
                 "month": "2026-03",
-                "revenue": 10400,
-                "cost": 6900
+                "orders": 170,
+                "returned": 11,
+                "share": 0.36
               },
               {
                 "month": "2026-04",
-                "revenue": 11200,
-                "cost": 7000
+                "orders": 210,
+                "returned": 15,
+                "share": 0.41
+              },
+              {
+                "month": "2026-05",
+                "orders": 240,
+                "returned": 14,
+                "share": 0.45
               }
             ]
           }
@@ -77,23 +87,23 @@
             {
               "id": "root",
               "component": "AreaChart",
-              "title": "Revenue and cost",
+              "title": "Orders by month",
+              "description": "Orders and returns, stacked",
               "data": {
                 "@path": "/d"
               },
               "x": "month",
               "series": [
                 {
-                  "key": "revenue",
-                  "label": "Revenue"
+                  "key": "orders",
+                  "label": "Orders"
                 },
                 {
-                  "key": "cost",
-                  "label": "Cost"
+                  "key": "returned",
+                  "label": "Returned"
                 }
               ],
-              "stacked": true,
-              "format": "currency"
+              "stacked": true
             }
           ]
         }

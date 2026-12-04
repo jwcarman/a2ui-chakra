@@ -11,7 +11,7 @@ describe('gallery samples', () => {
     expect(names('Core')).not.toContain('Grid');
     expect(names('Layout')).toEqual(['Grid']);
     expect(names('Data')).toEqual(['DataTable', 'Insight', 'Stat']);
-    expect(names('Charts')).toContain('Sparkline');
+    expect(names('Charts')).toEqual(['AreaChart', 'BarChart', 'BarList', 'BarSegment', 'DonutChart', 'LineChart', 'RadarChart', 'ScatterChart', 'Sparkline']);
     expect(names('Status')).toEqual(['Alert', 'Badge', 'EmptyState', 'Progress', 'Steps', 'Timeline']);
     expect(names('Content')).toEqual(['Avatar', 'Blockquote', 'CodeBlock', 'DataList', 'Link', 'QrCode']);
     expect(names('Forms')).toEqual(['Fieldset', 'NumberInput', 'PinInput', 'RatingGroup', 'SegmentedControl', 'Select', 'Switch', 'TagsInput']);
@@ -33,6 +33,11 @@ describe('gallery samples', () => {
     const catalogOf = (route: string) => (findComponent(route)?.samples[0]?.messages[0] as {createSurface: {catalogId: string}}).createSurface.catalogId;
     expect(catalogOf('Text')).toBe(BASIC_CATALOG_ID);
     expect(catalogOf('chakra/Text')).toBe(GALLERY_CHAKRA_CATALOG_ID);
+  });
+
+  it('renders the Charts group through the Chakra catalog', () => {
+    const charts = SAMPLE_GROUPS.find(g => g.label === 'Charts')?.components ?? [];
+    for (const c of charts) expect((c.samples[0]?.messages[0] as {createSurface: {catalogId: string}}).createSurface.catalogId, c.name).toBe(GALLERY_CHAKRA_CATALOG_ID);
   });
 
   it('processes every sample without error', () => {
