@@ -1,0 +1,415 @@
+[
+  {
+    "title": "Every catalog icon",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "icon0",
+              "component": "Icon",
+              "name": "accountCircle"
+            },
+            {
+              "id": "icon1",
+              "component": "Icon",
+              "name": "add"
+            },
+            {
+              "id": "icon2",
+              "component": "Icon",
+              "name": "arrowBack"
+            },
+            {
+              "id": "icon3",
+              "component": "Icon",
+              "name": "arrowForward"
+            },
+            {
+              "id": "icon4",
+              "component": "Icon",
+              "name": "attachFile"
+            },
+            {
+              "id": "icon5",
+              "component": "Icon",
+              "name": "calendarToday"
+            },
+            {
+              "id": "icon6",
+              "component": "Icon",
+              "name": "call"
+            },
+            {
+              "id": "icon7",
+              "component": "Icon",
+              "name": "camera"
+            },
+            {
+              "id": "icon8",
+              "component": "Icon",
+              "name": "check"
+            },
+            {
+              "id": "icon9",
+              "component": "Icon",
+              "name": "close"
+            },
+            {
+              "id": "icon10",
+              "component": "Icon",
+              "name": "delete"
+            },
+            {
+              "id": "icon11",
+              "component": "Icon",
+              "name": "download"
+            },
+            {
+              "id": "icon12",
+              "component": "Icon",
+              "name": "edit"
+            },
+            {
+              "id": "icon13",
+              "component": "Icon",
+              "name": "event"
+            },
+            {
+              "id": "icon14",
+              "component": "Icon",
+              "name": "error"
+            },
+            {
+              "id": "icon15",
+              "component": "Icon",
+              "name": "fastForward"
+            },
+            {
+              "id": "icon16",
+              "component": "Icon",
+              "name": "favorite"
+            },
+            {
+              "id": "icon17",
+              "component": "Icon",
+              "name": "favoriteOff"
+            },
+            {
+              "id": "icon18",
+              "component": "Icon",
+              "name": "folder"
+            },
+            {
+              "id": "icon19",
+              "component": "Icon",
+              "name": "help"
+            },
+            {
+              "id": "icon20",
+              "component": "Icon",
+              "name": "home"
+            },
+            {
+              "id": "icon21",
+              "component": "Icon",
+              "name": "info"
+            },
+            {
+              "id": "icon22",
+              "component": "Icon",
+              "name": "locationOn"
+            },
+            {
+              "id": "icon23",
+              "component": "Icon",
+              "name": "lock"
+            },
+            {
+              "id": "icon24",
+              "component": "Icon",
+              "name": "lockOpen"
+            },
+            {
+              "id": "icon25",
+              "component": "Icon",
+              "name": "mail"
+            },
+            {
+              "id": "icon26",
+              "component": "Icon",
+              "name": "menu"
+            },
+            {
+              "id": "icon27",
+              "component": "Icon",
+              "name": "moreVert"
+            },
+            {
+              "id": "icon28",
+              "component": "Icon",
+              "name": "moreHoriz"
+            },
+            {
+              "id": "icon29",
+              "component": "Icon",
+              "name": "notificationsOff"
+            },
+            {
+              "id": "icon30",
+              "component": "Icon",
+              "name": "notifications"
+            },
+            {
+              "id": "icon31",
+              "component": "Icon",
+              "name": "pause"
+            },
+            {
+              "id": "icon32",
+              "component": "Icon",
+              "name": "payment"
+            },
+            {
+              "id": "icon33",
+              "component": "Icon",
+              "name": "person"
+            },
+            {
+              "id": "icon34",
+              "component": "Icon",
+              "name": "phone"
+            },
+            {
+              "id": "icon35",
+              "component": "Icon",
+              "name": "photo"
+            },
+            {
+              "id": "icon36",
+              "component": "Icon",
+              "name": "play"
+            },
+            {
+              "id": "icon37",
+              "component": "Icon",
+              "name": "print"
+            },
+            {
+              "id": "icon38",
+              "component": "Icon",
+              "name": "refresh"
+            },
+            {
+              "id": "icon39",
+              "component": "Icon",
+              "name": "rewind"
+            },
+            {
+              "id": "icon40",
+              "component": "Icon",
+              "name": "search"
+            },
+            {
+              "id": "icon41",
+              "component": "Icon",
+              "name": "send"
+            },
+            {
+              "id": "icon42",
+              "component": "Icon",
+              "name": "settings"
+            },
+            {
+              "id": "icon43",
+              "component": "Icon",
+              "name": "share"
+            },
+            {
+              "id": "icon44",
+              "component": "Icon",
+              "name": "shoppingCart"
+            },
+            {
+              "id": "icon45",
+              "component": "Icon",
+              "name": "skipNext"
+            },
+            {
+              "id": "icon46",
+              "component": "Icon",
+              "name": "skipPrevious"
+            },
+            {
+              "id": "icon47",
+              "component": "Icon",
+              "name": "star"
+            },
+            {
+              "id": "icon48",
+              "component": "Icon",
+              "name": "starHalf"
+            },
+            {
+              "id": "icon49",
+              "component": "Icon",
+              "name": "starOff"
+            },
+            {
+              "id": "icon50",
+              "component": "Icon",
+              "name": "stop"
+            },
+            {
+              "id": "icon51",
+              "component": "Icon",
+              "name": "upload"
+            },
+            {
+              "id": "icon52",
+              "component": "Icon",
+              "name": "visibility"
+            },
+            {
+              "id": "icon53",
+              "component": "Icon",
+              "name": "visibilityOff"
+            },
+            {
+              "id": "icon54",
+              "component": "Icon",
+              "name": "volumeDown"
+            },
+            {
+              "id": "icon55",
+              "component": "Icon",
+              "name": "volumeMute"
+            },
+            {
+              "id": "icon56",
+              "component": "Icon",
+              "name": "volumeOff"
+            },
+            {
+              "id": "icon57",
+              "component": "Icon",
+              "name": "volumeUp"
+            },
+            {
+              "id": "icon58",
+              "component": "Icon",
+              "name": "warning"
+            },
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "icon0",
+                "icon1",
+                "icon2",
+                "icon3",
+                "icon4",
+                "icon5",
+                "icon6",
+                "icon7",
+                "icon8",
+                "icon9",
+                "icon10",
+                "icon11",
+                "icon12",
+                "icon13",
+                "icon14",
+                "icon15",
+                "icon16",
+                "icon17",
+                "icon18",
+                "icon19",
+                "icon20",
+                "icon21",
+                "icon22",
+                "icon23",
+                "icon24",
+                "icon25",
+                "icon26",
+                "icon27",
+                "icon28",
+                "icon29",
+                "icon30",
+                "icon31",
+                "icon32",
+                "icon33",
+                "icon34",
+                "icon35",
+                "icon36",
+                "icon37",
+                "icon38",
+                "icon39",
+                "icon40",
+                "icon41",
+                "icon42",
+                "icon43",
+                "icon44",
+                "icon45",
+                "icon46",
+                "icon47",
+                "icon48",
+                "icon49",
+                "icon50",
+                "icon51",
+                "icon52",
+                "icon53",
+                "icon54",
+                "icon55",
+                "icon56",
+                "icon57",
+                "icon58"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Unknown bound name falls back",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Icon",
+              "name": {
+                "@path": "/icon"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "icon": "notARealIcon"
+          }
+        }
+      }
+    ]
+  }
+]

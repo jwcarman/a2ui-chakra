@@ -54,8 +54,12 @@ describe('catalog entry is React-free', () => {
     expect(files.length).toBeGreaterThan(0);
     for (const f of files) {
       const src = readFileSync(join(dir, f), 'utf8');
-      expect(src, f).not.toMatch(/from\s+['"](react|react-dom|@a2ui\/react|@chakra-ui\/[^'"]*|react-icons[^'"]*)['"]/);
-      expect(src, f).not.toMatch(/from\s+['"]\.\.?\/(?!define)/);
+      // every module specifier: `from 'x'`, side-effect `import 'x'`, dynamic `import('x')`, `require('x')`
+      const specifiers = [...src.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g)].map(m => m[1] ?? '');
+      for (const spec of specifiers) {
+        expect(spec, f).not.toMatch(/^(react|react-dom|@a2ui\/react|@chakra-ui\/.*|react-icons.*)(\/.*)?$/);
+        expect(spec, f).not.toMatch(/^\.\.?\/(?!define)/);
+      }
     }
   });
 });

@@ -1,0 +1,48 @@
+[
+  {
+    "title": "Two tabs",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Tabs",
+              "tabs": [
+                {
+                  "title": "Overview",
+                  "child": "a"
+                },
+                {
+                  "title": "Details",
+                  "child": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Overview content"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Details content"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

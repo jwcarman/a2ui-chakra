@@ -1,0 +1,48 @@
+[
+  {
+    "title": "Card around a column",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Card",
+              "child": "col"
+            },
+            {
+              "id": "col",
+              "component": "Column",
+              "children": [
+                "t",
+                "d"
+              ]
+            },
+            {
+              "id": "t",
+              "component": "Text",
+              "text": "**Card title**"
+            },
+            {
+              "id": "d",
+              "component": "Text",
+              "text": "Supporting text",
+              "variant": "caption"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

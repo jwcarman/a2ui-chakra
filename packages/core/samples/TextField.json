@@ -1,0 +1,125 @@
+[
+  {
+    "title": "Every variant",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "f0",
+              "component": "TextField",
+              "label": "Field shortText",
+              "variant": "shortText",
+              "value": {
+                "@path": "/shortText"
+              },
+              "placeholder": "Type here"
+            },
+            {
+              "id": "f1",
+              "component": "TextField",
+              "label": "Field longText",
+              "variant": "longText",
+              "value": {
+                "@path": "/longText"
+              },
+              "placeholder": "Type here"
+            },
+            {
+              "id": "f2",
+              "component": "TextField",
+              "label": "Field number",
+              "variant": "number",
+              "value": {
+                "@path": "/number"
+              },
+              "placeholder": "Type here"
+            },
+            {
+              "id": "f3",
+              "component": "TextField",
+              "label": "Field obscured",
+              "variant": "obscured",
+              "value": {
+                "@path": "/obscured"
+              },
+              "placeholder": "Type here"
+            },
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "f0",
+                "f1",
+                "f2",
+                "f3"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "shortText": "",
+            "longText": "",
+            "number": "",
+            "obscured": ""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "With a validation check",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "TextField",
+              "label": "Email",
+              "value": {
+                "@path": "/email"
+              },
+              "checks": [
+                {
+                  "condition": {
+                    "call": "email",
+                    "args": {
+                      "value": {
+                        "@path": "/email"
+                      }
+                    },
+                    "returnType": "boolean"
+                  },
+                  "message": "Enter a valid email"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "email": "nope"
+          }
+        }
+      }
+    ]
+  }
+]

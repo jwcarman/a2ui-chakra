@@ -1,0 +1,201 @@
+[
+  {
+    "title": "Multiple selection as checkboxes",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ChoicePicker",
+              "label": "Pick some",
+              "variant": "multipleSelection",
+              "displayStyle": "checkbox",
+              "options": [
+                {
+                  "label": "Alpha",
+                  "value": "a"
+                },
+                {
+                  "label": "Beta",
+                  "value": "b"
+                },
+                {
+                  "label": "Gamma",
+                  "value": "c"
+                }
+              ],
+              "value": {
+                "@path": "/picked"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "picked": [
+              "a"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Mutually exclusive as radios",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ChoicePicker",
+              "label": "Pick one",
+              "variant": "mutuallyExclusive",
+              "displayStyle": "checkbox",
+              "options": [
+                {
+                  "label": "Alpha",
+                  "value": "a"
+                },
+                {
+                  "label": "Beta",
+                  "value": "b"
+                },
+                {
+                  "label": "Gamma",
+                  "value": "c"
+                }
+              ],
+              "value": {
+                "@path": "/picked"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "picked": [
+              "b"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Chips, filterable",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ChoicePicker",
+              "label": "Chips",
+              "variant": "multipleSelection",
+              "displayStyle": "chips",
+              "filterable": true,
+              "options": [
+                {
+                  "label": "Alpha",
+                  "value": "a"
+                },
+                {
+                  "label": "Beta",
+                  "value": "b"
+                },
+                {
+                  "label": "Gamma",
+                  "value": "c"
+                }
+              ],
+              "value": {
+                "@path": "/picked"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "picked": []
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Mutually exclusive chips",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ChoicePicker",
+              "label": "One chip",
+              "variant": "mutuallyExclusive",
+              "displayStyle": "chips",
+              "options": [
+                {
+                  "label": "Alpha",
+                  "value": "a"
+                },
+                {
+                  "label": "Beta",
+                  "value": "b"
+                },
+                {
+                  "label": "Gamma",
+                  "value": "c"
+                }
+              ],
+              "value": {
+                "@path": "/picked"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "picked": [
+              "c"
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

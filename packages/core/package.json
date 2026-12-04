@@ -1,5 +1,5 @@
 {
-  "name": "a2ui-chakra",
+  "name": "@jwcarman/a2ui-chakra",
   "version": "0.1.0",
   "description": "Chakra UI renderer for A2UI v1.0",
   "license": "Apache-2.0",
@@ -23,7 +23,7 @@
   },
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "peerDependencies": {
     "@a2ui/react": "^0.17.0",

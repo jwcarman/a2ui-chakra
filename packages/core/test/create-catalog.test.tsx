@@ -1,14 +1,18 @@
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
 import {BASIC_CATALOG_ID, defineCatalog} from '../src/catalog/index';
-import {BASIC_IMPLEMENTATIONS} from '../src/basic/index';
+import {basicCatalog} from '@a2ui/web_core/v1_0';
+import {screen} from '@testing-library/react';
 import {createChakraCatalog} from '../src/index';
+import {renderMessages, surface} from '../src/testing';
 
 describe('createChakraCatalog', () => {
   it('defaults to the basic catalog with every basic implementation', () => {
     const catalog = createChakraCatalog();
     expect(catalog.id).toBe(BASIC_CATALOG_ID);
-    expect(catalog.components.size).toBe(BASIC_IMPLEMENTATIONS.length);
+    const names = [...catalog.components.keys()].sort();
+    expect(names).toEqual([...basicCatalog.components.keys()].sort());
+    expect(names).toHaveLength(18);
   });
 
   it('throws when a collection component has no implementation', () => {
@@ -16,5 +20,10 @@ describe('createChakraCatalog', () => {
     expect(() => createChakraCatalog(def, [])).toThrow('No implementation for "Stat" (collection "a")');
   });
 
-  it.todo('renderMessages shows Text with markdown: Hello and <strong>there</strong> (Task 4)');
+  it('renders Text with markdown', async () => {
+    renderMessages(surface([{id: 'root', component: 'Text', text: 'Hello **there**'}]));
+    const strong = await screen.findByText('there');
+    expect(strong.tagName).toBe('STRONG');
+    expect(strong.parentElement?.textContent).toContain('Hello there');
+  });
 });

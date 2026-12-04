@@ -1,0 +1,151 @@
+[
+  {
+    "title": "Every fit",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "i0",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Fit contain",
+              "fit": "contain",
+              "variant": "smallFeature"
+            },
+            {
+              "id": "i1",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Fit cover",
+              "fit": "cover",
+              "variant": "smallFeature"
+            },
+            {
+              "id": "i2",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Fit fill",
+              "fit": "fill",
+              "variant": "smallFeature"
+            },
+            {
+              "id": "i3",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Fit none",
+              "fit": "none",
+              "variant": "smallFeature"
+            },
+            {
+              "id": "i4",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Fit scaleDown",
+              "fit": "scaleDown",
+              "variant": "smallFeature"
+            },
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "i0",
+                "i1",
+                "i2",
+                "i3",
+                "i4"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Every variant",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "i0",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Variant icon",
+              "variant": "icon"
+            },
+            {
+              "id": "i1",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Variant avatar",
+              "variant": "avatar"
+            },
+            {
+              "id": "i2",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Variant smallFeature",
+              "variant": "smallFeature"
+            },
+            {
+              "id": "i3",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Variant mediumFeature",
+              "variant": "mediumFeature"
+            },
+            {
+              "id": "i4",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Variant largeFeature",
+              "variant": "largeFeature"
+            },
+            {
+              "id": "i5",
+              "component": "Image",
+              "url": "https://example.com/photo.jpg",
+              "description": "Variant header",
+              "variant": "header"
+            },
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "i0",
+                "i1",
+                "i2",
+                "i3",
+                "i4",
+                "i5"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

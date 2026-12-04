@@ -1,0 +1,210 @@
+import {readdirSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {act, cleanup, screen, waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {basicCatalog} from '@a2ui/web_core/v1_0';
+import {renderMessages, surface} from '../src/testing';
+import type {IconComponent} from '../src/icons';
+
+afterEach(cleanup);
+
+type Sample = {title: string; messages: unknown[]};
+const samplesDir = join(import.meta.dirname, '../samples');
+const sampleFiles = readdirSync(samplesDir).filter(f => f.endsWith('.json')).sort();
+const readSamples = (file: string): Sample[] => JSON.parse(readFileSync(join(samplesDir, file), 'utf8')) as Sample[];
+
+/** The value of `path` in surface s1's data model, read through the processor. */
+function modelValue(processor: ReturnType<typeof renderMessages>['processor'], path: string): unknown {
+  const s = processor.model.surfacesMap.get('s1');
+  if (!s) throw new Error('surface s1 missing');
+  return s.dataModel.get(path);
+}
+
+/** Present in the document and not inside a `hidden` region. */
+const shown = (el: HTMLElement | null) => el != null && el.closest('[hidden]') === null && getComputedStyle(el).display !== 'none';
+
+describe('samples', () => {
+  it('has one sample file per basic component', () => {
+    expect(sampleFiles.map(f => f.replace(/\.json$/, ''))).toEqual([...basicCatalog.components.keys()].sort());
+  });
+
+  describe('render without throwing or console errors', () => {
+    let errorSpy: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+    afterEach(() => errorSpy.mockRestore());
+
+    const cases = sampleFiles.flatMap(f => readSamples(f).map(s => [`${f} / ${s.title}`, s.messages] as const));
+    it.each(cases)('%s', (_name, messages) => {
+      expect(() => renderMessages(messages)).not.toThrow();
+      expect(errorSpy.mock.calls).toEqual([]);
+    });
+  });
+
+  it('every sample has a title and messages, and every enum value of every prop appears in some sample', () => {
+    // Collect the enum values of a zod (v3) schema node.
+    const enumValues = (node: unknown): string[] => {
+      const def = (node as {_def?: Record<string, unknown>})?._def;
+      if (!def) return [];
+      if (Array.isArray(def.values)) return def.values as string[];
+      if (Array.isArray(def.options)) return (def.options as unknown[]).flatMap(enumValues);
+      return [...enumValues(def.innerType), ...enumValues(def.schema)];
+    };
+    for (const [name, api] of basicCatalog.components) {
+      const samples = readSamples(`${name}.json`);
+      expect(samples.length, name).toBeGreaterThan(0);
+      const used = new Map<string, Set<unknown>>();
+      for (const sample of samples) {
+        expect(typeof sample.title, name).toBe('string');
+        expect(Array.isArray(sample.messages), name).toBe(true);
+        for (const m of sample.messages as {createSurface?: {components: Record<string, unknown>[]}}[]) {
+          for (const c of m.createSurface?.components ?? []) {
+            if (c.component !== name) continue;
+            for (const [k, v] of Object.entries(c)) used.set(k, (used.get(k) ?? new Set()).add(v));
+          }
+        }
+      }
+      const shape = (api.schema as unknown as {shape: Record<string, unknown>}).shape;
+      for (const [prop, node] of Object.entries(shape)) {
+        for (const value of enumValues(node)) expect(used.get(prop)?.has(value), `${name}.${prop}=${value}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('Button', () => {
+  it('dispatches its action event with context', async () => {
+    const {actions} = renderMessages(
+      surface([
+        {id: 'root', component: 'Button', child: 't', action: {event: {name: 'ask', context: {q: 'hi'}}}},
+        {id: 't', component: 'Text', text: 'Go'},
+      ]),
+    );
+    await userEvent.click(await screen.findByRole('button', {name: 'Go'}));
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({name: 'ask', context: {q: 'hi'}});
+  });
+});
+
+describe('input components write to the data model', () => {
+  it('TextField', async () => {
+    const {processor} = renderMessages(surface([{id: 'root', component: 'TextField', label: 'Name', value: {'@path': '/name'}}], {name: ''}));
+    await userEvent.type(screen.getByLabelText('Name'), 'Ada');
+    expect(modelValue(processor, '/name')).toBe('Ada');
+  });
+
+  it('CheckBox', async () => {
+    const {processor} = renderMessages(surface([{id: 'root', component: 'CheckBox', label: 'Agree', value: {'@path': '/agree'}}], {agree: false}));
+    await userEvent.click(screen.getByLabelText('Agree'));
+    expect(modelValue(processor, '/agree')).toBe(true);
+  });
+
+  it('ChoicePicker (multiple selection)', async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}, {label: 'Gamma', value: 'c'}];
+    const {processor} = renderMessages(
+      surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'multipleSelection', options, value: {'@path': '/picked'}}], {picked: []}),
+    );
+    await userEvent.click(await screen.findByText('Alpha'));
+    await userEvent.click(screen.getByText('Gamma'));
+    expect(modelValue(processor, '/picked')).toEqual(['a', 'c']);
+  });
+
+  it('ChoicePicker (mutually exclusive)', async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
+    const {processor} = renderMessages(
+      surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'mutuallyExclusive', options, value: {'@path': '/picked'}}], {picked: ['a']}),
+    );
+    await userEvent.click(await screen.findByText('Beta'));
+    expect(modelValue(processor, '/picked')).toEqual(['b']);
+  });
+
+  it('Slider (keyboard)', async () => {
+    const {processor} = renderMessages(
+      surface([{id: 'root', component: 'Slider', label: 'Level', min: 0, max: 100, steps: 10, value: {'@path': '/level'}}], {level: 0}),
+    );
+    const thumb = screen.getByRole('slider', {hidden: true});
+    thumb.focus();
+    for (let i = 0; i < 4; i++) await userEvent.keyboard('{ArrowRight}');
+    expect(modelValue(processor, '/level')).toBe(40);
+  });
+
+  it('DateTimeInput', async () => {
+    const {processor} = renderMessages(surface([{id: 'root', component: 'DateTimeInput', label: 'When', enableDate: true, value: {'@path': '/when'}}], {when: ''}));
+    await userEvent.type(screen.getByLabelText('When'), '2026-12-03');
+    expect(modelValue(processor, '/when')).toBe('2026-12-03');
+  });
+});
+
+describe('Tabs', () => {
+  it('shows the second tab child when its trigger is clicked', async () => {
+    renderMessages(
+      surface([
+        {id: 'root', component: 'Tabs', tabs: [{title: 'One', child: 'a'}, {title: 'Two', child: 'b'}]},
+        {id: 'a', component: 'Text', text: 'First body'},
+        {id: 'b', component: 'Text', text: 'Second body'},
+      ]),
+    );
+    // jsdom never fires the exit animation's `animationend`, so an inactive panel stays mounted: assert the panel state.
+    const panelState = (text: string) => screen.getByText(text).closest('[role="tabpanel"]')?.getAttribute('data-state');
+    await screen.findByText('First body');
+    expect(panelState('First body')).toBe('open');
+    expect(panelState('Second body')).toBe('closed');
+    await userEvent.click(screen.getByRole('tab', {name: 'Two'}));
+    await waitFor(() => expect(panelState('Second body')).toBe('open'));
+    expect(panelState('First body')).toBe('closed');
+  });
+});
+
+describe('Modal', () => {
+  it('hides its content until the trigger is clicked, and the close button hides it again', async () => {
+    renderMessages(
+      surface([
+        {id: 'root', component: 'Modal', trigger: 'open', content: 'body'},
+        {id: 'open', component: 'Text', text: 'Open it'},
+        {id: 'body', component: 'Text', text: 'Secret content'},
+      ]),
+    );
+    expect(shown(screen.queryByText('Secret content'))).toBe(false);
+    await userEvent.click(await screen.findByText('Open it'));
+    await waitFor(() => expect(shown(screen.queryByText('Secret content'))).toBe(true));
+    expect(screen.getByRole('dialog').getAttribute('data-state')).toBe('open');
+    await userEvent.click(screen.getByRole('button', {name: 'Close'}));
+    // jsdom never fires the exit animation's `animationend`, so Chakra keeps the closed dialog mounted: assert its state.
+    await waitFor(() => expect(screen.getByRole('dialog', {hidden: true}).getAttribute('data-state')).toBe('closed'));
+  });
+});
+
+describe('Icon', () => {
+  // The catalog schema rejects unknown literal names at createSurface, so an unknown name reaches the component
+  // through a data binding, or as the schema's other form, an SVG path object. Both draw the fallback.
+  it.each([
+    ['a bound name that is not in the catalog', {'@path': '/icon'}, {icon: 'noSuchIcon'}],
+    ['an SVG path instead of a name', {path: 'M0 0h24v24H0z'}, {}],
+  ])('renders the fallback icon for %s, without error', (_label, name, data) => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const Fallback: IconComponent = () => <svg data-testid="fallback-icon" />;
+    renderMessages(surface([{id: 'root', component: 'Icon', name}], data), {theme: {icons: {fallback: Fallback}}});
+    expect(screen.getByTestId('fallback-icon')).toBeTruthy();
+    expect(errorSpy.mock.calls).toEqual([]);
+    errorSpy.mockRestore();
+  });
+
+  it('draws from the provider icon set', () => {
+    const TestStar: IconComponent = () => <svg data-testid="test-star" />;
+    renderMessages(surface([{id: 'root', component: 'Icon', name: 'star'}]), {theme: {icons: {star: TestStar}}});
+    expect(screen.getByTestId('test-star')).toBeTruthy();
+  });
+});
+
+describe('Text', () => {
+  it('re-renders when its bound data changes', async () => {
+    const {processor} = renderMessages(surface([{id: 'root', component: 'Text', text: {'@path': '/msg'}}], {msg: 'first'}));
+    expect(await screen.findByText('first')).toBeTruthy();
+    act(() => {
+      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/msg', value: 'second'}}] as never);
+    });
+    expect(await screen.findByText('second')).toBeTruthy();
+  });
+});

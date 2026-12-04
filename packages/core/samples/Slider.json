@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Slider with steps",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Slider",
+              "label": "Volume",
+              "min": 0,
+              "max": 100,
+              "steps": 10,
+              "value": {
+                "@path": "/level"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "level": 30
+          }
+        }
+      }
+    ]
+  }
+]

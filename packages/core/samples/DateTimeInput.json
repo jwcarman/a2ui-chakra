@@ -1,0 +1,104 @@
+[
+  {
+    "title": "Date only",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "DateTimeInput",
+              "label": "Date",
+              "enableDate": true,
+              "value": {
+                "@path": "/when"
+              },
+              "min": "2026-01-01",
+              "max": "2026-12-31"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "when": "2026-12-03"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Time only",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "DateTimeInput",
+              "label": "Time",
+              "enableTime": true,
+              "value": {
+                "@path": "/when"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "when": "09:30"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Date and time",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "DateTimeInput",
+              "label": "Date and time",
+              "enableDate": true,
+              "enableTime": true,
+              "value": {
+                "@path": "/when"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "when": "2026-12-03T09:30"
+          }
+        }
+      }
+    ]
+  }
+]

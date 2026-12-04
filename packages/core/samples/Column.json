@@ -1,0 +1,255 @@
+[
+  {
+    "title": "Every justify",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "First"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Second"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Third"
+            },
+            {
+              "id": "g0",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "justify": "start"
+            },
+            {
+              "id": "g1",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "justify": "center"
+            },
+            {
+              "id": "g2",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "justify": "end"
+            },
+            {
+              "id": "g3",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "justify": "spaceBetween"
+            },
+            {
+              "id": "g4",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "justify": "spaceAround"
+            },
+            {
+              "id": "g5",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "justify": "spaceEvenly"
+            },
+            {
+              "id": "g6",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "justify": "stretch"
+            },
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "g0",
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Every align",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "First"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Second"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Third"
+            },
+            {
+              "id": "g0",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "align": "start"
+            },
+            {
+              "id": "g1",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "align": "center"
+            },
+            {
+              "id": "g2",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "align": "end"
+            },
+            {
+              "id": "g3",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "align": "stretch"
+            },
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "g0",
+                "g1",
+                "g2",
+                "g3"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Templated children from a list",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": {
+                "componentId": "item",
+                "path": "/items"
+              }
+            },
+            {
+              "id": "item",
+              "component": "Text",
+              "text": {
+                "@path": "name"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "items": [
+              {
+                "name": "One"
+              },
+              {
+                "name": "Two"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

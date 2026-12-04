@@ -1,0 +1,203 @@
+[
+  {
+    "title": "Every direction",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "First"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Second"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Third"
+            },
+            {
+              "id": "v",
+              "component": "List",
+              "direction": "vertical",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "h",
+              "component": "List",
+              "direction": "horizontal",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "v",
+                "h"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Every align",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "First"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Second"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Third"
+            },
+            {
+              "id": "g0",
+              "component": "List",
+              "align": "start",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "g1",
+              "component": "List",
+              "align": "center",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "g2",
+              "component": "List",
+              "align": "end",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "g3",
+              "component": "List",
+              "align": "stretch",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "g0",
+                "g1",
+                "g2",
+                "g3"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Templated rows",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "List",
+              "children": {
+                "componentId": "row",
+                "path": "/rows"
+              }
+            },
+            {
+              "id": "row",
+              "component": "Text",
+              "text": {
+                "@path": "label"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "rows": [
+              {
+                "label": "Row 1"
+              },
+              {
+                "label": "Row 2"
+              },
+              {
+                "label": "Row 3"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

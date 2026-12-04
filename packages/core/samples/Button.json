@@ -1,0 +1,144 @@
+[
+  {
+    "title": "Every variant",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "l1",
+              "component": "Text",
+              "text": "Default"
+            },
+            {
+              "id": "l2",
+              "component": "Text",
+              "text": "Primary"
+            },
+            {
+              "id": "l3",
+              "component": "Text",
+              "text": "Borderless"
+            },
+            {
+              "id": "b0",
+              "component": "Button",
+              "variant": "default",
+              "child": "l1",
+              "action": {
+                "event": {
+                  "name": "press",
+                  "context": {
+                    "variant": "default"
+                  }
+                }
+              }
+            },
+            {
+              "id": "b1",
+              "component": "Button",
+              "variant": "primary",
+              "child": "l2",
+              "action": {
+                "event": {
+                  "name": "press",
+                  "context": {
+                    "variant": "primary"
+                  }
+                }
+              }
+            },
+            {
+              "id": "b2",
+              "component": "Button",
+              "variant": "borderless",
+              "child": "l3",
+              "action": {
+                "event": {
+                  "name": "press",
+                  "context": {
+                    "variant": "borderless"
+                  }
+                }
+              }
+            },
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "b0",
+                "b1",
+                "b2"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Disabled by a failing check",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "l",
+              "component": "Text",
+              "text": "Submit"
+            },
+            {
+              "id": "root",
+              "component": "Button",
+              "child": "l",
+              "variant": "primary",
+              "action": {
+                "event": {
+                  "name": "submit"
+                }
+              },
+              "checks": [
+                {
+                  "condition": {
+                    "call": "required",
+                    "args": {
+                      "value": {
+                        "@path": "/name"
+                      }
+                    },
+                    "returnType": "boolean"
+                  },
+                  "message": "Name is required"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "name": ""
+          }
+        }
+      }
+    ]
+  }
+]

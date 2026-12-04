@@ -1,0 +1,51 @@
+[
+  {
+    "title": "Trigger and content",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Modal",
+              "trigger": "open",
+              "content": "body"
+            },
+            {
+              "id": "open",
+              "component": "Button",
+              "child": "lbl",
+              "variant": "primary",
+              "action": {
+                "event": {
+                  "name": "noop"
+                }
+              }
+            },
+            {
+              "id": "lbl",
+              "component": "Text",
+              "text": "Open dialog"
+            },
+            {
+              "id": "body",
+              "component": "Text",
+              "text": "Content shown inside the dialog"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

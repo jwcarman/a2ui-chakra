@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Bound checkbox",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "CheckBox",
+              "label": "I agree to the terms",
+              "value": {
+                "@path": "/agree"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "agree": false
+          }
+        }
+      }
+    ]
+  }
+]
