@@ -21,35 +21,35 @@ const JUSTIFY: Record<string, string> = {
 const ALIGN: Record<string, string> = {start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch'};
 
 // ---- layout -----------------------------------------------------------------
-export const Column = createComponentImplementation(ColumnApi, ({props, buildChild}) => (
+export const ChakraColumn = createComponentImplementation(ColumnApi, ({props, buildChild}) => (
   <Flex direction="column" gap="3" justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']}>
     {many(props.children, buildChild)}
   </Flex>
 ));
 
-export const Row = createComponentImplementation(RowApi, ({props, buildChild}) => (
+export const ChakraRow = createComponentImplementation(RowApi, ({props, buildChild}) => (
   <Flex direction="row" gap="3" justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']} wrap="wrap">
     {many(props.children, buildChild)}
   </Flex>
 ));
 
-export const List = createComponentImplementation(ListApi, ({props, buildChild}) => (
+export const ChakraList = createComponentImplementation(ListApi, ({props, buildChild}) => (
   <Flex direction={props.direction === 'horizontal' ? 'row' : 'column'} gap="3" align={ALIGN[props.align ?? 'stretch']} overflow={props.direction === 'horizontal' ? 'auto' : undefined}>
     {many(props.children, buildChild)}
   </Flex>
 ));
 
-export const CardC = createComponentImplementation(CardApi, ({props, buildChild}) => (
+export const ChakraCard = createComponentImplementation(CardApi, ({props, buildChild}) => (
   <Card.Root variant="outline">
     <Card.Body>{one(props.child as Kid, buildChild)}</Card.Body>
   </Card.Root>
 ));
 
-export const Divider = createComponentImplementation(DividerApi, ({props}) => (
+export const ChakraDivider = createComponentImplementation(DividerApi, ({props}) => (
   <Separator orientation={props.axis === 'vertical' ? 'vertical' : 'horizontal'} />
 ));
 
-export const TabsC = createComponentImplementation(TabsApi, ({props, buildChild}) => {
+export const ChakraTabs = createComponentImplementation(TabsApi, ({props, buildChild}) => {
   const tabs = (props.tabs ?? []) as {title: string; child: Kid}[];
   return (
     <Tabs.Root defaultValue="0">
@@ -61,7 +61,7 @@ export const TabsC = createComponentImplementation(TabsApi, ({props, buildChild}
   );
 });
 
-export const Modal = createComponentImplementation(ModalApi, ({props, buildChild}) => {
+export const ChakraModal = createComponentImplementation(ModalApi, ({props, buildChild}) => {
   const [open, setOpen] = useState(false);
   return (
     <>

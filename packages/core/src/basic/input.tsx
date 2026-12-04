@@ -6,7 +6,7 @@ import {Button, Checkbox, CheckboxGroup, Field, Flex, Input, RadioGroup, Slider,
 import {one, type Kid} from './layout';
 
 // ---- input ------------------------------------------------------------------
-export const ButtonC = createComponentImplementation(ButtonApi, ({props, buildChild}) => (
+export const ChakraButton = createComponentImplementation(ButtonApi, ({props, buildChild}) => (
   <Button
     variant={props.variant === 'primary' ? 'solid' : props.variant === 'borderless' ? 'ghost' : 'outline'}
     colorPalette={props.variant === 'primary' ? undefined : 'gray'}
@@ -21,7 +21,7 @@ export const ButtonC = createComponentImplementation(ButtonApi, ({props, buildCh
 
 const errors = (e?: string[]) => (e?.length ? <Field.ErrorText>{e.join(' ')}</Field.ErrorText> : null);
 
-export const TextField = createComponentImplementation(TextFieldApi, ({props, accessibilityRef, validationErrorsRef}) => {
+export const ChakraTextField = createComponentImplementation(TextFieldApi, ({props, accessibilityRef, validationErrorsRef}) => {
   const common = {
     value: String(props.value ?? ''),
     placeholder: props.placeholder ? String(props.placeholder) : undefined,
@@ -40,7 +40,7 @@ export const TextField = createComponentImplementation(TextFieldApi, ({props, ac
   );
 });
 
-export const CheckBox = createComponentImplementation(CheckBoxApi, ({props, accessibilityRef}) => (
+export const ChakraCheckBox = createComponentImplementation(CheckBoxApi, ({props, accessibilityRef}) => (
   <Field.Root invalid={props.isValid === false}>
     <Checkbox.Root checked={!!props.value} onCheckedChange={e => props.setValue?.(e.checked === true)}>
       <Checkbox.HiddenInput ref={accessibilityRef} />
@@ -51,7 +51,7 @@ export const CheckBox = createComponentImplementation(CheckBoxApi, ({props, acce
   </Field.Root>
 ));
 
-export const ChoicePicker = createComponentImplementation(ChoicePickerApi, ({props}) => {
+export const ChakraChoicePicker = createComponentImplementation(ChoicePickerApi, ({props}) => {
   const [filter, setFilter] = useState('');
   const uid = useId();
   const options = ((props.options ?? []) as {label: string; value: string}[]).filter(o => !filter || String(o.label).toLowerCase().includes(filter.toLowerCase()));
@@ -100,7 +100,7 @@ export const ChoicePicker = createComponentImplementation(ChoicePickerApi, ({pro
   );
 });
 
-export const SliderC = createComponentImplementation(SliderApi, ({props}) => {
+export const ChakraSlider = createComponentImplementation(SliderApi, ({props}) => {
   const min = props.min ?? 0, max = props.max;
   const value = Number(props.value ?? min);
   return (
@@ -114,7 +114,7 @@ export const SliderC = createComponentImplementation(SliderApi, ({props}) => {
   );
 });
 
-export const DateTimeInput = createComponentImplementation(DateTimeInputApi, ({props, accessibilityRef}) => {
+export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputApi, ({props, accessibilityRef}) => {
   const type = props.enableDate && props.enableTime ? 'datetime-local' : props.enableTime ? 'time' : 'date';
   return (
     <Field.Root invalid={props.isValid === false}>

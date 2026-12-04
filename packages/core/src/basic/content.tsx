@@ -41,7 +41,7 @@ function Markdown({text}: {text: string}) {
   return html == null ? null : <Box css={markdownStyles} dangerouslySetInnerHTML={{__html: html}} />;
 }
 
-export const TextC = createComponentImplementation(TextApi, ({props}) => (
+export const ChakraText = createComponentImplementation(TextApi, ({props}) => (
   <Text as="div" fontSize={props.variant === 'caption' ? 'sm' : 'md'} color={props.variant === 'caption' ? 'fg.muted' : undefined}>
     <Markdown text={String(props.text ?? '')} />
   </Text>
@@ -56,11 +56,11 @@ const IMAGE_SIZE: Record<string, Record<string, string>> = {
   header: {width: 'full', maxH: '64'},
 };
 const FIT: Record<string, string> = {contain: 'contain', cover: 'cover', fill: 'fill', none: 'none', scaleDown: 'scale-down'};
-export const ImageC = createComponentImplementation(ImageApi, ({props}) => (
+export const ChakraImage = createComponentImplementation(ImageApi, ({props}) => (
   <Image src={String(props.url ?? '')} alt={String(props.description ?? '')} objectFit={FIT[props.fit ?? 'fill']} {...IMAGE_SIZE[props.variant ?? 'mediumFeature']} />
 ));
 
-export const IconC = createComponentImplementation(IconApi, ({props}) => {
+export const ChakraIcon = createComponentImplementation(IconApi, ({props}) => {
   // An icon is a name from the catalog's list, or an SVG path the agent supplied; only names are drawn here.
   const name = typeof props.name === 'string' ? props.name : '';
   const icons = useA2uiTheme().icons;
@@ -68,11 +68,11 @@ export const IconC = createComponentImplementation(IconApi, ({props}) => {
   return <Glyph aria-label={name || undefined} aria-hidden={name ? undefined : true} size={20} />;
 });
 
-export const Video = createComponentImplementation(VideoApi, ({props}) => (
+export const ChakraVideo = createComponentImplementation(VideoApi, ({props}) => (
   <video controls src={String(props.url ?? '')} poster={props.posterUrl ? String(props.posterUrl) : undefined} style={{width: '100%', borderRadius: 6}} />
 ));
 
-export const AudioPlayer = createComponentImplementation(AudioPlayerApi, ({props}) => (
+export const ChakraAudioPlayer = createComponentImplementation(AudioPlayerApi, ({props}) => (
   <Flex direction="column" gap="1">
     {props.description ? <Text fontSize="sm" color="fg.muted">{String(props.description)}</Text> : null}
     <audio controls src={String(props.url ?? '')} style={{width: '100%'}} />

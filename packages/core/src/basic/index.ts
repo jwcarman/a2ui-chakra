@@ -1,9 +1,10 @@
 import type {ReactComponentImplementation} from '@a2ui/react';
-import {AudioPlayer, IconC, ImageC, TextC, Video} from './content';
-import {ButtonC, CheckBox, ChoicePicker, DateTimeInput, SliderC, TextField} from './input';
-import {CardC, Column, Divider, List, Modal, Row, TabsC} from './layout';
+import {ChakraAudioPlayer, ChakraIcon, ChakraImage, ChakraText, ChakraVideo} from './content';
+import {ChakraButton, ChakraCheckBox, ChakraChoicePicker, ChakraDateTimeInput, ChakraSlider, ChakraTextField} from './input';
+import {ChakraCard, ChakraColumn, ChakraDivider, ChakraList, ChakraModal, ChakraRow, ChakraTabs} from './layout';
 
 /** The Chakra implementations of the basic catalog's 18 components. Each carries its API's name, which is how the catalog matches it. */
 export const BASIC_IMPLEMENTATIONS: ReactComponentImplementation[] = [
-  Column, Row, List, CardC, Divider, TabsC, Modal, TextC, ImageC, IconC, Video, AudioPlayer, ButtonC, TextField, CheckBox, ChoicePicker, SliderC, DateTimeInput,
+  ChakraColumn, ChakraRow, ChakraList, ChakraCard, ChakraDivider, ChakraTabs, ChakraModal, ChakraText, ChakraImage, ChakraIcon, ChakraVideo, ChakraAudioPlayer,
+  ChakraButton, ChakraTextField, ChakraCheckBox, ChakraChoicePicker, ChakraSlider, ChakraDateTimeInput,
 ];
