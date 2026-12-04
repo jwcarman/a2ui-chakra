@@ -5,7 +5,7 @@ import {LuChevronLeft, LuChevronRight} from 'react-icons/lu';
 import {BreadcrumbApi, PaginationApi} from '../catalog/chakra/navigation';
 import {keyed, toText} from '../text';
 import {useInputValue} from './shells';
-import {clampInt, objects, toNumber} from './inputs/shared';
+import {clampInt, objects, sendItemAction, toNumber} from './inputs/shared';
 
 type Crumb = {label: string; action?: unknown};
 
@@ -29,12 +29,7 @@ export const ChakraBreadcrumb = createComponentImplementation(BreadcrumbApi, ({p
     const label = toText(i.label).trim();
     return label ? [{label, action: i.action}] : [];
   });
-  // The binder does not resolve an action nested inside an `items` list, so the item's action is sent through the
-  // component's context, which resolves its data paths from the item's own place in the data model.
-  const send = (action: unknown) => {
-    if (typeof action === 'function') (action as () => void)();
-    else if (action != null && typeof action === 'object') void context.dispatchAction(action as Record<string, unknown>);
-  };
+  const send = (action: unknown) => void sendItemAction(context, action);
   const last = crumbs.length - 1;
   return (
     <Breadcrumb.Root>

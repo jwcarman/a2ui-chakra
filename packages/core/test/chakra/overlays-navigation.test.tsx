@@ -190,6 +190,21 @@ describe('Breadcrumb', () => {
     expect(actions[1]).toMatchObject({name: 'home'});
   });
 
+  it('runs an item\'s function call, such as openUrl, and sends nothing to the agent', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      const withCall = [{label: 'Docs', action: {functionCall: {call: 'openUrl', args: {url: 'https://example.com/docs'}}}}, {label: 'Here'}];
+      const {actions} = mount([{id: 'root', component: 'Breadcrumb', items: withCall}]);
+      expect(open).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole('button', {name: 'Docs'}));
+      await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+      expect(open.mock.calls[0]?.[0]).toBe('https://example.com/docs');
+      expect(actions).toHaveLength(0);
+    } finally {
+      open.mockRestore();
+    }
+  });
+
   it('shows an earlier item without an action as plain text', () => {
     mount([{id: 'root', component: 'Breadcrumb', items: [{label: 'Shop'}, {label: 'Cart'}]}]);
     expect(screen.queryByRole('button')).toBeNull();

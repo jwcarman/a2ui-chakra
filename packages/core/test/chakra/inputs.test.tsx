@@ -592,6 +592,22 @@ describe('Menu', () => {
     expect(actions[0]).toMatchObject({name: 'cancel', context: {id: '1042'}});
   });
 
+  it('runs an item\'s function call, such as openUrl, and sends nothing to the agent', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      const withCall = [{label: 'Open order', action: {functionCall: {call: 'openUrl', args: {url: 'https://example.com/orders/1042'}}}}];
+      const {actions} = mount([{id: 'root', component: 'Menu', label: 'Actions', items: withCall}]);
+      expect(open).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole('button', {name: 'Actions'}));
+      await userEvent.click(await screen.findByRole('menuitem', {name: /Open order/}));
+      await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+      expect(open.mock.calls[0]?.[0]).toBe('https://example.com/orders/1042');
+      expect(actions).toHaveLength(0);
+    } finally {
+      open.mockRestore();
+    }
+  });
+
   it('reads items from a binding and skips malformed entries', async () => {
     mount([{id: 'root', component: 'Menu', label: 'More', items: {'@path': '/items'}}], {items: [null, {label: ''}, 4, {label: 'Archive'}]});
     await userEvent.click(screen.getByRole('button', {name: 'More'}));

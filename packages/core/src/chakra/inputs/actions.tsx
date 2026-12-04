@@ -10,7 +10,7 @@ import {useA2uiTheme} from '../../theme';
 import type {IconComponent} from '../../icons';
 import {FieldsetDisabledContext} from '../shells';
 import {paletteFor} from '../tone';
-import {actionOf, objects, optionalText} from './shared';
+import {actionOf, objects, optionalText, sendItemAction} from './shared';
 
 // Fieldset groups inputs; Button and Menu send actions. They belong to the inputs family, but have no value to write.
 
@@ -100,12 +100,7 @@ export const ChakraMenu = createComponentImplementation(MenuApi, ({props, contex
     }),
   );
   const byValue = new Map(entries.map(({key, item}) => [key, item]));
-  // The binder does not resolve an action nested inside an `items` list, so the item's action is sent through the
-  // component's context, which resolves its data paths from the item's own place in the data model.
-  const send = (action: unknown) => {
-    if (typeof action === 'function') (action as () => void)();
-    else if (action != null && typeof action === 'object') void context.dispatchAction(action as Record<string, unknown>);
-  };
+  const send = (action: unknown) => void sendItemAction(context, action);
   return (
     <Menu.Root onSelect={d => send(byValue.get(d.value)?.action)}>
       <Menu.Trigger asChild>

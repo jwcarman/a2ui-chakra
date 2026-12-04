@@ -1,4 +1,5 @@
 import type {Ref} from 'react';
+import type {ComponentContext} from '@a2ui/web_core/v1_0';
 import {toText} from '../../text';
 
 // Literal props are checked against the schemas before they get here, but a bound value comes straight from the data
@@ -54,3 +55,31 @@ export const actionOf = (v: unknown): (() => void) | undefined => (typeof v === 
 
 /** The shell hands every control the one `accessibilityRef`; this types it for the element the control renders. */
 export const refAs = <T extends HTMLElement>(ref: Ref<HTMLElement> | undefined): Ref<T> | undefined => ref as Ref<T> | undefined;
+
+/** What `sendItemAction` needs from a component's context: its data context and its dispatch. */
+type ItemActionContext = Pick<ComponentContext, 'dataContext' | 'dispatchAction'>;
+
+const isThenable = (v: unknown): v is PromiseLike<unknown> => v != null && typeof (v as {then?: unknown}).then === 'function';
+
+/**
+ * Runs the action of an item in an `items` list (a Menu item, a Breadcrumb item) the way the binder runs a Button's:
+ * the binder does not turn an action nested inside a list into a closure, so this resolves it through the component's
+ * data context with user activation. A function call (such as openUrl) runs there and sends nothing; an event is
+ * resolved (its context read from the data model) and then sent to the agent.
+ *
+ * Known debt: this sends through `context.dispatchAction`. @a2ui/react 0.16 deprecated the `context` prop; when we move
+ * to @a2ui/react 0.18, swap this one helper to the `view` + `useA2uiSurface()` route.
+ */
+export async function sendItemAction(context: ItemActionContext, action: unknown): Promise<void> {
+  if (typeof action === 'function') {
+    await (action as () => unknown)();
+    return;
+  }
+  if (action == null || typeof action !== 'object' || Array.isArray(action)) return;
+  const raw = action as Record<string, unknown>;
+  const isFunctionCall = (raw.functionCall != null && typeof raw.functionCall === 'object') || 'call' in raw || '@call' in raw;
+  let resolved: unknown = context.dataContext.resolveAction(raw, {userActivation: true});
+  if (isThenable(resolved)) resolved = await resolved;
+  if (isFunctionCall || resolved == null || typeof resolved !== 'object') return;
+  await context.dispatchAction(resolved as Record<string, unknown>);
+}
