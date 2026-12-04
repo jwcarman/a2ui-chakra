@@ -10,7 +10,6 @@ export const StatApi = {
   name: 'Stat',
   schema: z
     .object({
-      ...COMMON,
       label: C.DynamicString.describe('Short caption above the value, e.g. "Open orders".'),
       value: z
         .union([C.DynamicString, C.DynamicNumber])
@@ -20,6 +19,7 @@ export const StatApi = {
       change: C.DynamicString.optional().describe('A short comparison with its own figure, shown with an arrow under the value: "vs 1,110 last year", "+12.4% vs 2024". Never a single word like "up", and do not repeat the value. Set trend with it.'),
       trend: z.enum(['up', 'down', 'flat']).optional().describe('Arrow direction for change. Its colour follows tone: up with tone "success" is green, down with tone "error" is red.'),
       tone: TONE.optional().describe('Colours the value and the change: "success" for an improving figure, "error" for a worsening one, "warning" for one needing attention. Default "neutral".'),
+      ...COMMON,
     })
     .strict()
     .describe('One headline number with a label, for a row of key figures.'),
@@ -38,11 +38,11 @@ export const DataTableApi = {
   name: 'DataTable',
   schema: z
     .object({
-      ...COMMON,
       title: C.DynamicString.optional().describe('Title shown above the table.'),
       data: listOf(z.record(z.string(), z.unknown())).describe('The rows, 15 or fewer: an array of objects keyed by column key, or a binding like {"@path": "/orders"} to such an array in the data model.'),
       columns: z.array(COLUMN).describe('The columns, in display order. Every key must be a field of the rows.'),
       highlightRow: z.number().optional().describe('Zero-based index of the row to emphasise.'),
+      ...COMMON,
     })
     .strict()
     .describe('Rows of records shown as a table, with formatted columns.'),

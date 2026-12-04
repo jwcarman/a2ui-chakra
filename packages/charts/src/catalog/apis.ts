@@ -23,7 +23,6 @@ export const BarChartApi = {
   name: 'BarChart',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/byRegion'),
@@ -32,6 +31,7 @@ export const BarChartApi = {
       stacked: z.boolean().optional().describe('True to stack the series so each bar is their total.'),
       orientation: ORIENTATION.optional().describe('"vertical" draws columns (default); "horizontal" draws bars from the left, best for long names.'),
       format: FORMAT_OF('values'),
+      ...COMMON,
     })
     .strict()
     .describe('Bars comparing categories, with one or more series.'),
@@ -41,13 +41,13 @@ export const DonutChartApi = {
   name: 'DonutChart',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/share'),
       x: X('Field of each row that names the slice.'),
       y: Y('Field of each row that holds the slice size, a number that is not negative.'),
       format: FORMAT_OF('values'),
+      ...COMMON,
     })
     .strict()
     .describe('A ring showing how one whole splits into 6 slices or fewer.'),
@@ -57,7 +57,6 @@ export const LineChartApi = {
   name: 'LineChart',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/trend'),
@@ -65,6 +64,7 @@ export const LineChartApi = {
       series: SERIES(3),
       normalize: z.boolean().optional().describe('True to index every line to 100 at its first point, so measures on different scales can be compared by trend. The table still shows the real values.'),
       format: FORMAT_OF('values'),
+      ...COMMON,
     })
     .strict()
     .describe('Lines showing how one to three numbers change across an ordered field such as time.'),
@@ -74,7 +74,6 @@ export const AreaChartApi = {
   name: 'AreaChart',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/trend'),
@@ -82,6 +81,7 @@ export const AreaChartApi = {
       series: SERIES(3),
       stacked: z.boolean().optional().describe('True to stack the series so the top edge is their total: use it for how a total is made up over time.'),
       format: FORMAT_OF('values'),
+      ...COMMON,
     })
     .strict()
     .describe('Filled areas showing how numbers change across an ordered field such as time, optionally stacked.'),
@@ -91,13 +91,13 @@ export const BarListApi = {
   name: 'BarList',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/top'),
       x: X('Field of each row that names the item.'),
       y: Y('Field of each row that holds the item\'s number. Items are shown largest first; 15 or fewer.'),
       format: FORMAT_OF('values'),
+      ...COMMON,
     })
     .strict()
     .describe('A ranking: items with a bar each, largest first.'),
@@ -107,13 +107,13 @@ export const BarSegmentApi = {
   name: 'BarSegment',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/mix'),
       x: X('Field of each row that names the part.'),
       y: Y('Field of each row that holds the part\'s size, a number that is not negative. 2 to 6 parts.'),
       format: FORMAT_OF('values'),
+      ...COMMON,
     })
     .strict()
     .describe('One bar split into the parts of a whole, with a legend of each value and share.'),
@@ -123,7 +123,6 @@ export const ScatterChartApi = {
   name: 'ScatterChart',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/points'),
@@ -132,6 +131,7 @@ export const ScatterChartApi = {
       pointLabel: z.string().optional().describe('Field of each row that names its point (shown on hover), e.g. "name".'),
       xFormat: FORMAT_OF('x values'),
       format: FORMAT_OF('y values'),
+      ...COMMON,
     })
     .strict()
     .describe('Points on two number axes, to see whether two measures move together.'),
@@ -141,13 +141,13 @@ export const RadarChartApi = {
   name: 'RadarChart',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/profile'),
       x: X('Field of each row that names the spoke, e.g. "skill".'),
       series: SERIES(3),
       format: FORMAT_OF('values'),
+      ...COMMON,
     })
     .strict()
     .describe('Up to three series compared across 4 to 8 spokes that share one scale.'),
@@ -157,7 +157,6 @@ export const SparklineApi = {
   name: 'Sparkline',
   schema: z
     .object({
-      ...COMMON,
       title: TITLE,
       description: DESCRIPTION,
       data: DATA('/spark'),
@@ -165,6 +164,7 @@ export const SparklineApi = {
       y: Y('Field of each row that holds the number to draw.'),
       tone: TONE.optional().describe('Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral".'),
       format: FORMAT_OF('values'),
+      ...COMMON,
     })
     .strict()
     .describe('A tiny trend line with no axes, for next to a headline number.'),

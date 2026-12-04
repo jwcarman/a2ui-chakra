@@ -35,6 +35,8 @@ function checkApi(api: ComponentApi, charts: boolean): string[] {
 
   if (!shape.weight) problems.push(`${name}: the component needs the shared "weight"`);
   else if (!isSharedWeight(shape.weight)) problems.push(`${name}: "weight" is not the shared weight`);
+  // Agents may call a component positionally, in prop order: weight goes last (as in the basic catalog) so it is never filled first.
+  else if (props.at(-1) !== 'weight') problems.push(`${name}: "weight" must be the last prop`);
 
   for (const [prop, schema] of Object.entries(shape)) {
     const shared = SHARED_ENUMS[prop];

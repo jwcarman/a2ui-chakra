@@ -100,8 +100,8 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(nam
         '@checks': z.array(C.CheckRule).optional().describe('Validation checks. Put the error message in each check.'),
         '@accessibility': C.AccessibilityAttributes.optional(),
         action: C.Action.optional().describe('Sent after each change, once the new value is written.'),
-        ...COMMON,
         ...extra,
+        ...COMMON,
       })
       .strict()
       .describe(describe),
@@ -120,8 +120,8 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
         description: C.DynamicString.optional().describe('Supporting text under the title.'),
         child: C.ComponentId.describe('Id of the one component shown inside.'),
         actions: C.ChildList.optional().describe('Ids of Buttons shown as the container\'s actions.'),
-        ...COMMON,
         ...extra,
+        ...COMMON,
       })
       .strict()
       .describe(describe),

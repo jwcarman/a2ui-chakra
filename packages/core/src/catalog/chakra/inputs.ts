@@ -142,11 +142,11 @@ export const FieldsetApi = {
   name: 'Fieldset',
   schema: z
     .object({
-      ...COMMON,
       title: C.DynamicString.describe('The heading of the group, e.g. "Shipping address".'),
       description: C.DynamicString.optional().describe('One short sentence under the title that explains the group.'),
       children: C.ChildList.describe('The ids of the related inputs to group, in order.'),
       disabled: C.DynamicBoolean.optional().describe('true makes every input in the group read-only.'),
+      ...COMMON,
     })
     .strict()
     .describe('Related inputs grouped under a title.'),
@@ -156,7 +156,6 @@ export const ButtonApi = {
   name: 'Button',
   schema: z
     .object({
-      ...COMMON,
       label: C.DynamicString.describe('What pressing it does, a short phrase, e.g. "Save".'),
       icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
       variant: z.enum(['solid', 'outline', 'ghost']).optional().describe('"solid" for the main action, "outline" (default) or "ghost" for a quiet one.'),
@@ -164,6 +163,7 @@ export const ButtonApi = {
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       disabled: C.DynamicBoolean.optional().describe('True to make the button unusable.'),
       action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out only on a Button that is the trigger of a Dialog or Drawer, which opens the overlay by itself.'),
+      ...COMMON,
     })
     .strict()
     .describe('A button that sends an action when pressed.'),
@@ -182,9 +182,9 @@ export const MenuApi = {
   name: 'Menu',
   schema: z
     .object({
-      ...COMMON,
       label: C.DynamicString.describe('The text of the button that opens the menu, e.g. "Actions".'),
       items: listOf(MENU_ITEM).describe('The actions, 8 or fewer, in order, each {"label", "icon"?, "tone"?, "action"}.'),
+      ...COMMON,
     })
     .strict()
     .describe('Several actions behind one button.'),

@@ -16,11 +16,11 @@ export const RowApi = {
   name: 'Row',
   schema: z
     .object({
-      ...COMMON,
       children: C.ChildList.describe('The children, side by side: ids of components, or a template that makes one child per item of a data list.'),
       gap: GAP,
       align: ALIGN,
       justify: JUSTIFY,
+      ...COMMON,
     })
     .strict()
     .describe('Arranges its children in a horizontal row that wraps when it runs out of space.'),
@@ -30,11 +30,11 @@ export const ColumnApi = {
   name: 'Column',
   schema: z
     .object({
-      ...COMMON,
       children: C.ChildList.describe('The children, stacked top to bottom: ids of components, or a template that makes one child per item of a data list.'),
       gap: GAP,
       align: ALIGN,
       justify: JUSTIFY,
+      ...COMMON,
     })
     .strict()
     .describe('Stacks its children vertically.'),
@@ -44,13 +44,13 @@ export const GridApi = {
   name: 'Grid',
   schema: z
     .object({
-      ...COMMON,
       children: C.ChildList.describe('The items, all of the same kind: tiles, cards, short summaries.'),
       columns: z
         .union([z.literal(2), z.literal(3), z.literal(4)])
         .optional()
         .describe('The most columns to use, 2 to 4 (default 2). The grid uses fewer when the space is narrow, down to one.'),
       gap: GAP,
+      ...COMMON,
     })
     .strict()
     .describe('Lays out like items in even columns.'),
@@ -69,8 +69,8 @@ export const TabsApi = {
   name: 'Tabs',
   schema: z
     .object({
-      ...COMMON,
       items: listOf(SECTION).describe('The tabs, each {"title", "child"}, or a binding like {"@path": "/tabs"} to such an array. Each child id is used once.'),
+      ...COMMON,
     })
     .strict()
     .describe('Shows one section at a time, chosen from a row of tab headings.'),
@@ -80,9 +80,9 @@ export const AccordionApi = {
   name: 'Accordion',
   schema: z
     .object({
-      ...COMMON,
       items: listOf(SECTION).describe('The sections, each {"title", "child"}, or a binding like {"@path": "/sections"} to such an array. Each child id is used once.'),
       multiple: z.boolean().optional().describe('true lets several sections be open at once; by default opening one closes the others.'),
+      ...COMMON,
     })
     .strict()
     .describe('Sections the user expands and collapses, all closed at first.'),
@@ -92,8 +92,8 @@ export const DividerApi = {
   name: 'Divider',
   schema: z
     .object({
-      ...COMMON,
       orientation: ORIENTATION.optional().describe('"horizontal" (default) separates things above and below; "vertical" separates things side by side.'),
+      ...COMMON,
     })
     .strict()
     .describe('A thin line between groups of content.'),

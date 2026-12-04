@@ -10,8 +10,9 @@ once; agents that speak the stock basic catalog keep working.
   `neutral | info | success | warning | error`, `size` and `gap` are `sm | md | lg`, `format` is
   `integer | decimal | currency | percent | compact` (`percent` reads a fraction), every list prop is a literal array
   or a `{"@path"}` binding, every input takes `label`, a bound `value`, `description`, `disabled`, `@checks`,
-  `@accessibility` and an `action` sent after each change, and every component takes `weight`. A rules test fails the
-  build when a component breaks a rule.
+  `@accessibility` and an `action` sent after each change, and every component takes `weight` as its last prop (as in
+  the basic catalog, so an agent calling a component positionally never fills it first). A rules test fails the build
+  when a component breaks a rule.
   - Families: **layout** (Row, Column, Grid, Card, Tabs, Accordion, Divider), **text** (Heading, Text, Link,
     Blockquote, CodeBlock, Image, Avatar, Icon, QrCode, Video, Audio, DataList), **inputs** (TextField, NumberInput,
     Slider, DateTimeInput, Checkbox, Switch, PinInput, Rating, TagsInput, RadioGroup, Select, SegmentedControl,

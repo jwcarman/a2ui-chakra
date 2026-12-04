@@ -16,8 +16,8 @@ export const BreadcrumbApi = {
   name: 'Breadcrumb',
   schema: z
     .object({
-      ...COMMON,
       items: listOf(CRUMB).describe('The trail from the top down, each {"label", "action"?}, or a binding like {"@path": "/trail"} to such an array. The last item is the current page and is not pressable.'),
+      ...COMMON,
     })
     .strict()
     .describe('The trail of pages that leads to the current one.'),
@@ -27,11 +27,11 @@ export const PaginationApi = {
   name: 'Pagination',
   schema: z
     .object({
-      ...COMMON,
       value: C.DynamicNumber.describe('The current page, starting at 1. Bind it to the data model, e.g. {"@path": "/page"}; the page chosen is written there.'),
       total: C.DynamicNumber.describe('How many items there are in all, not how many pages. Nothing shows when there are none.'),
       pageSize: z.number().positive().optional().describe('How many items are on one page; default 10.'),
       action: C.Action.optional().describe('Sent after a page is chosen, once the new page is written.'),
+      ...COMMON,
     })
     .strict()
     .describe('Page-by-page navigation through a long list that is served one page at a time.'),

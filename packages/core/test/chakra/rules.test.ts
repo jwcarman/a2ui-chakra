@@ -6,7 +6,7 @@ import {COMMON, FORMAT, ORIENTATION, SIZE, TONE, WEIGHT, defineInput, listOf} fr
 import {checkRules} from '../../src/rules';
 
 const api = (name: string, shape: z.ZodRawShape, describe: string | null = 'A probe component.') => {
-  const schema = z.object({...COMMON, ...shape}).strict();
+  const schema = z.object({...shape, ...COMMON}).strict();
   return {name, schema: describe === null ? schema : schema.describe(describe)};
 };
 const text = C.DynamicString.describe('Some text.');
@@ -100,6 +100,9 @@ describe('checkRules', () => {
     });
     it('flags a fresh z.number() weight', () => {
       expect(checkRules([bare({weight: z.number().positive().optional().describe('W.')})])).toEqual([expect.stringContaining('not the shared weight')]);
+    });
+    it('flags a weight that is not the last prop, since positional calls would fill it first', () => {
+      expect(checkRules([bare({weight: WEIGHT, title: text})])).toEqual([expect.stringContaining('"weight" must be the last prop')]);
     });
     it('accepts the shared weight in either wrapper order', () => {
       expect(checkRules([bare({weight: WEIGHT})])).toEqual([]);

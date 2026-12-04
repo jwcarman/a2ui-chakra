@@ -24,9 +24,9 @@ export const HeadingApi = {
   name: 'Heading',
   schema: z
     .object({
-      ...COMMON,
       text: C.DynamicString.describe('The heading words, a short phrase.'),
       level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional().describe('1 (largest, one per surface), 2 (default) or 3 (smallest).'),
+      ...COMMON,
     })
     .strict()
     .describe('A heading that titles a section or a whole surface.'),
@@ -36,10 +36,10 @@ export const TextApi = {
   name: 'Text',
   schema: z
     .object({
-      ...COMMON,
       text: C.DynamicString.describe('The text to show. Simple Markdown works: bold, italics, lists and inline code.'),
       size: SIZE.optional().describe('"sm" for fine print, "md" (default) or "lg" for emphasis.'),
       tone: TONE.optional().describe('Colours the text; default "neutral".'),
+      ...COMMON,
     })
     .strict()
     .describe('A paragraph or line of text.'),
@@ -49,11 +49,11 @@ export const LinkApi = {
   name: 'Link',
   schema: z
     .object({
-      ...COMMON,
       text: C.DynamicString.describe('What the link says, a few words, e.g. "Track this order".'),
       url: C.DynamicString.describe(
         'An absolute http, https or mailto address. An http or https link opens in a new tab. Any other kind of address is shown as plain text, not a link. To move around inside the app, use a Button with an action instead.',
       ),
+      ...COMMON,
     })
     .strict()
     .describe('A pointer to an external page.'),
@@ -63,9 +63,9 @@ export const BlockquoteApi = {
   name: 'Blockquote',
   schema: z
     .object({
-      ...COMMON,
       text: C.DynamicString.describe('The quoted words, one to three sentences. Use Text for your own prose.'),
       source: C.DynamicString.optional().describe('Who said it or where it comes from, e.g. "Maria Lopez, customer review".'),
+      ...COMMON,
     })
     .strict()
     .describe('Words someone else said or wrote, with an optional attribution.'),
@@ -75,10 +75,10 @@ export const CodeBlockApi = {
   name: 'CodeBlock',
   schema: z
     .object({
-      ...COMMON,
       code: C.DynamicString.describe('Preformatted text shown exactly as written in a monospace font: code, a command or a configuration file. 60 lines or fewer.'),
       language: C.DynamicString.optional().describe('A label such as "json" or "bash", shown above the code. There is no syntax highlighting.'),
       title: C.DynamicString.optional().describe('A short heading, such as a file name: "settings.json".'),
+      ...COMMON,
     })
     .strict()
     .describe('Code, a command or a configuration file, kept exactly as written, with a copy button.'),
@@ -88,11 +88,11 @@ export const ImageApi = {
   name: 'Image',
   schema: z
     .object({
-      ...COMMON,
       url: C.DynamicString.describe('The address of the image.'),
       alt: C.DynamicString.describe('What the image shows, for people who cannot see it.'),
       fit: z.enum(['contain', 'cover', 'fill', 'none', 'scaleDown']).optional().describe('How the image fills its box (default "fill").'),
       size: SIZE.optional().describe('The box the image fills: "sm", "md" (default) or "lg".'),
+      ...COMMON,
     })
     .strict()
     .describe('A picture that is content. Use Avatar for a person or organisation.'),
@@ -102,10 +102,10 @@ export const AvatarApi = {
   name: 'Avatar',
   schema: z
     .object({
-      ...COMMON,
       name: C.DynamicString.describe('Who or what this is, e.g. "Maria Lopez" or "Acme Shipping". Its initials show when there is no image.'),
       url: C.DynamicString.optional().describe('The address of a photo or logo. Leave it out to show initials.'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
+      ...COMMON,
     })
     .strict()
     .describe('A person or organisation, as a picture or initials.'),
@@ -115,10 +115,10 @@ export const IconApi = {
   name: 'Icon',
   schema: z
     .object({
-      ...COMMON,
       name: z.union([iconNames, C.DataBinding]).describe('An icon name from the shared list, e.g. "star", or a binding to one.'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       tone: TONE.optional().describe('Colours the icon; default "neutral".'),
+      ...COMMON,
     })
     .strict()
     .describe('A small symbol.'),
@@ -128,9 +128,9 @@ export const QrCodeApi = {
   name: 'QrCode',
   schema: z
     .object({
-      ...COMMON,
       value: C.DynamicString.describe('What the code holds: a URL or short text, 300 characters or fewer. A phone camera scans it.'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
+      ...COMMON,
     })
     .strict()
     .describe('A scannable code for a URL or short text.'),
@@ -140,9 +140,9 @@ export const VideoApi = {
   name: 'Video',
   schema: z
     .object({
-      ...COMMON,
       url: C.DynamicString.describe('The address of the video.'),
       poster: C.DynamicString.optional().describe('The address of an image shown before the video plays.'),
+      ...COMMON,
     })
     .strict()
     .describe('A video player with controls.'),
@@ -152,9 +152,9 @@ export const AudioApi = {
   name: 'Audio',
   schema: z
     .object({
-      ...COMMON,
       url: C.DynamicString.describe('The address of the audio.'),
       title: C.DynamicString.optional().describe('A short name shown above the player, e.g. "Team call, Tuesday".'),
+      ...COMMON,
     })
     .strict()
     .describe('An audio player with controls.'),
@@ -171,11 +171,11 @@ export const DataListApi = {
   name: 'DataList',
   schema: z
     .object({
-      ...COMMON,
       items: listOf(FACT).describe(
         'Facts about one thing as an array of {"label": "Status", "value": "Shipped"} objects, or a binding like {"@path": "/order/fields"} to such an array. 12 or fewer. Use a table for many records of the same shape.',
       ),
       orientation: ORIENTATION.optional().describe('"horizontal" (default) puts each label beside its value; "vertical" stacks them.'),
+      ...COMMON,
     })
     .strict()
     .describe('Labelled facts about one thing, instead of several lines of Text.'),
