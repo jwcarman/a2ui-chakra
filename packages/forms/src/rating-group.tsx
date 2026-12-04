@@ -9,7 +9,8 @@ export const ChakraRatingGroup = createComponentImplementation(RatingGroupApi, (
   const count = clampInt(props.count, 1, 10, 5);
   return (
     <InputField isValid={props.isValid} validationErrors={props.validationErrors} validationErrorsRef={validationErrorsRef}>
-      <RatingGroup.Root count={count} value={toNumber(props.value) ?? 0} onValueChange={e => props.setValue?.(e.value)}>
+      <RatingGroup.Root count={count} value={toNumber(props.value) ?? 0} onValueChange={e => props.setValue?.(e.value)}
+        display="flex" flexDirection="column" alignItems="flex-start" gap="1.5">
         <RatingGroup.Label>{props.label}</RatingGroup.Label>
         <RatingGroup.HiddenInput />
         <RatingGroup.Control ref={accessibilityRef}>

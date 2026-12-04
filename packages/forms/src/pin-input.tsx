@@ -15,7 +15,8 @@ export const ChakraPinInput = createComponentImplementation(PinInputApi, ({props
   const value = slotsOf(length).map(slot => chars[slot] ?? '');
   return (
     <InputField isValid={props.isValid} validationErrors={props.validationErrors} validationErrorsRef={validationErrorsRef}>
-      <PinInput.Root count={length} value={value} mask={props.mask === true} type="alphanumeric" otp onValueChange={e => props.setValue?.(e.valueAsString)}>
+      <PinInput.Root count={length} value={value} mask={props.mask === true} type="alphanumeric" otp onValueChange={e => props.setValue?.(e.valueAsString)}
+        display="flex" flexDirection="column" alignItems="flex-start" gap="1.5">
         <PinInput.Label>{props.label}</PinInput.Label>
         <PinInput.HiddenInput />
         <PinInput.Control ref={accessibilityRef}>
