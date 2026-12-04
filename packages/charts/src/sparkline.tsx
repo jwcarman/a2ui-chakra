@@ -1,15 +1,15 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {Chart, useChart} from '@chakra-ui/charts';
 import {Area, AreaChart as RechartsAreaChart, YAxis} from 'recharts';
+import {useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {SparklineApi} from './catalog/apis';
-import {rowsOf} from './common';
-
-const TONE: Record<string, string> = {neutral: 'blue.solid', good: 'green.solid', bad: 'red.solid'};
+import {colorAt, rowsOf} from './common';
 
 /** A tiny trend line with no axes. While its rows are unset it is an empty box of the same size. */
 export const ChakraSparkline = createComponentImplementation(SparklineApi, ({props}) => {
   const y = props.y ?? 'value';
-  const color = TONE[props.tone ?? 'neutral'] ?? 'blue.solid';
+  const {chartColors} = useA2uiTheme();
+  const color = props.tone === 'good' ? 'fg.success' : props.tone === 'bad' ? 'fg.error' : colorAt(chartColors, 0);
   const data = rowsOf(props.data)
     .map((r, i) => ({i, value: Number(r[y])}))
     .filter(d => Number.isFinite(d.value));

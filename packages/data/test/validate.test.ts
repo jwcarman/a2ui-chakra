@@ -48,6 +48,7 @@ describe('apis', () => {
   it('mention no SQL or @result in descriptions', () => {
     expect(src).not.toMatch(/sql|@result/i);
     expect(data.instructions ?? '').not.toMatch(/sql|@result/i);
+    expect(data.instructions ?? '').not.toMatch(/partial-year|spend|revenue/i);
   });
   it('are named Stat, Insight and DataTable', () => {
     expect(data.apis.map(a => a.name)).toEqual(['Stat', 'Insight', 'DataTable']);

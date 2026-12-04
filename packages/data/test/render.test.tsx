@@ -42,14 +42,14 @@ describe('Stat', () => {
 describe('Insight', () => {
   it('renders a warning alert with title and text', () => {
     mount([{id: 'root', component: 'Insight', title: 'Partial year', text: 'Only 3 months of data.', tone: 'warning'}]);
-    const alert = screen.getByRole('alert');
+    const alert = screen.getByRole('status');
     expect(within(alert).getByText('Partial year')).toBeTruthy();
     expect(within(alert).getByText('Only 3 months of data.')).toBeTruthy();
     // Chakra keeps the status in context, not the DOM: the tone shows as a different indicator icon and palette.
     const warningLook = alert.innerHTML + alert.className;
     cleanup();
     mount([{id: 'root', component: 'Insight', title: 'Partial year', text: 'Only 3 months of data.', tone: 'info'}]);
-    const info = screen.getByRole('alert');
+    const info = screen.getByRole('status');
     expect(info.innerHTML + info.className).not.toBe(warningLook);
   });
 });

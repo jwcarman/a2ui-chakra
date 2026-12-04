@@ -4,7 +4,7 @@ import {Chart, useChart} from '@chakra-ui/charts';
 import {Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, Tooltip, XAxis, YAxis} from 'recharts';
 import {useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {ChartApi} from './catalog/apis';
-import {Waiting, isPending, labelled} from './common';
+import {Waiting, colorAt, isPending, labelled} from './common';
 import {PlainTable} from './plain-table';
 import {Switchable} from './switchable';
 import type {View} from './switchable';
@@ -16,8 +16,8 @@ export const ChakraChart = createComponentImplementation(ChartApi, ({props}) => 
   const donutKind = props.kind === 'donut';
   // The agent writes these rows; skip any that are not {label, value} instead of crashing the whole page.
   // One color for ranked bars (the length is the message); a donut needs a color per slice to tell them apart.
-  const data = labelled(props.data).map((d, i) => ({...d, color: donutKind ? (chartColors[i % chartColors.length] ?? 'blue.solid') : (chartColors[0] ?? 'blue.solid')}));
-  const chart = useChart({data, series: [{name: 'value', color: chartColors[0] ?? 'blue.solid'}]});
+  const data = labelled(props.data).map((d, i) => ({...d, color: donutKind ? colorAt(chartColors, i) : colorAt(chartColors, 0)}));
+  const chart = useChart({data, series: [{name: 'value', color: colorAt(chartColors, 0)}]});
   const fmt = (n: number) => nice(n, props.unit, props.suffix);
   const title = props.title ? String(props.title) : undefined;
   if (isPending(props.data)) return <Waiting title={title} h="200px" />;
@@ -54,7 +54,7 @@ export const ChakraChart = createComponentImplementation(ChartApi, ({props}) => 
         <XAxis type="number" domain={[(min: number) => Math.min(0, min), 'auto']} axisLine={false} tickLine={false} tickFormatter={fmt} />
         <YAxis type="category" dataKey={chart.key('label')} axisLine={false} tickLine={false} width={120} interval={0} />
         <Tooltip cursor={{fill: chart.color('bg.muted')}} animationDuration={100} content={<Chart.Tooltip hideLabel />} />
-        <Bar dataKey={chart.key('value')} isAnimationActive={false} radius={4} label={{position: 'right', formatter: (v: unknown) => fmt(Number(v)), fontSize: 12, fill: chart.color('fg')}}>
+        <Bar dataKey={chart.key('value')} isAnimationActive={false} radius={4} label={{position: 'right', formatter: (v: unknown) => fmt(Number(v)), fontSize: 'var(--chakra-font-sizes-xs)', fill: chart.color('fg')}}>
           {chart.data.map((d, i) => (
             <Cell key={i} fill={chart.color(d.color)} />
           ))}

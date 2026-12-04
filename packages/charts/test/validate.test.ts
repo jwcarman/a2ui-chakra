@@ -51,6 +51,10 @@ describe('apis', () => {
     expect(src).not.toMatch(/sql|@result/i);
     expect(charts.instructions ?? '').not.toMatch(/sql|@result/i);
   });
+  it('use neutral examples, not analytics wording', () => {
+    const index = readFileSync(join(import.meta.dirname, '../src/catalog/index.ts'), 'utf8');
+    for (const text of [src, index, charts.instructions ?? '']) expect(text).not.toMatch(/ad spend|return rate|returns|spend/i);
+  });
   it('are named as the collection promises', () => {
     expect(charts.apis.map(a => a.name)).toEqual(['Chart', 'LineChart', 'AreaChart', 'Sparkline', 'BarList', 'BarSegment', 'ScatterChart', 'RadarChart']);
   });

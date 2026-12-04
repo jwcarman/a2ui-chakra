@@ -4,7 +4,7 @@ import {Chart, useChart} from '@chakra-ui/charts';
 import {Area, AreaChart as RechartsAreaChart, CartesianGrid, Legend, Line, LineChart as RechartsLineChart, Tooltip, XAxis, YAxis} from 'recharts';
 import {axisLabel, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {AreaChartApi, LineChartApi} from './catalog/apis';
-import {Waiting, finite, isPending, rowsOf, seriesOf} from './common';
+import {Waiting, colorAt, finite, isPending, rowsOf, seriesOf} from './common';
 import {PlainTable, cap} from './plain-table';
 import {Switchable} from './switchable';
 import type {View} from './switchable';
@@ -28,7 +28,7 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
     }
     return o;
   });
-  const chart = useChart({data, series: series.map((s, i) => ({name: s.key, color: chartColors[i % chartColors.length] ?? 'blue.solid', label: s.label}))});
+  const chart = useChart({data, series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label}))});
   const yfmt = (v: number) => (norm ? String(Math.round(v)) : format(v, props.format ?? 'int'));
   const title = props.title ? String(props.title) : undefined;
   if (isPending(props.data)) return <Waiting title={title} />;
@@ -70,7 +70,7 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
   const table = (
     <PlainTable
       cols={[{label: cap(x)}, ...series.map(s => ({label: s.label, num: true}))]}
-      rows={data.map(r => [axisLabel(r[x]), ...series.map(s => blank(r[s.key], n => (norm ? n.toFixed(1) : format(n, props.format ?? 'int'))))])}
+      rows={data.map(r => [axisLabel(r[x]), ...series.map(s => blank(r[s.key], n => (norm ? format(n, 'decimal1') : format(n, props.format ?? 'int'))))])}
     />
   );
   const views: View[] = [
@@ -91,7 +91,7 @@ export const ChakraAreaChart = createComponentImplementation(AreaChartApi, ({pro
   const data = rows.map(r => ({[x]: r[x], ...Object.fromEntries(series.map(s => [s.key, Number(r[s.key])]))}));
   const chart = useChart({
     data,
-    series: series.map((s, i) => ({name: s.key, color: chartColors[i % chartColors.length] ?? 'blue.solid', label: s.label, stackId: props.stacked ? 'a' : undefined})),
+    series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label, stackId: props.stacked ? 'a' : undefined})),
   });
   const title = props.title ? String(props.title) : undefined;
   if (isPending(props.data)) return <Waiting title={title} />;

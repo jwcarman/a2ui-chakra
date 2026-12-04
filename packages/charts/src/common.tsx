@@ -45,3 +45,6 @@ export const Titled = ({title, children}: {title?: string; children: ReactNode})
     {children}
   </Box>
 );
+
+/** The theme's chart color for series `i`, cycling; a semantic token if the theme supplies none. */
+export const colorAt = (colors: readonly string[], i: number): string => colors[i % colors.length] ?? 'fg.muted';

@@ -6,7 +6,7 @@ const STATUS: Record<string, 'info' | 'success' | 'warning' | 'error'> = {info: 
 
 /** One callout for the most important finding or caution. */
 export const ChakraInsight = createComponentImplementation(InsightApi, ({props}) => (
-  <Alert.Root role="alert" status={STATUS[props.tone ?? 'info']} variant="subtle" rounded="md" alignItems="flex-start">
+  <Alert.Root role="status" status={STATUS[props.tone ?? 'info']} variant="subtle" rounded="md" alignItems="flex-start">
     <Alert.Indicator />
     <Alert.Content>
       <Alert.Title>{String(props.title ?? '')}</Alert.Title>

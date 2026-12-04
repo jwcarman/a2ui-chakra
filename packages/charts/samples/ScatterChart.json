@@ -11,15 +11,15 @@
             {
               "id": "root",
               "component": "ScatterChart",
-              "title": "Spend vs return rate",
+              "title": "Visits vs signup rate",
               "data": {
                 "@path": "/d"
               },
-              "x": "spend",
+              "x": "visits",
               "y": "rate",
               "pointLabel": "name",
-              "xLabel": "Spend",
-              "yLabel": "Return rate",
+              "xLabel": "Visits",
+              "yLabel": "Signup rate",
               "yFormat": "pct"
             }
           ]
@@ -34,17 +34,17 @@
             "d": [
               {
                 "name": "A",
-                "spend": 1200,
+                "visits": 1200,
                 "rate": 0.08
               },
               {
                 "name": "B",
-                "spend": 3400,
+                "visits": 3400,
                 "rate": 0.05
               },
               {
                 "name": "C",
-                "spend": 2100,
+                "visits": 2100,
                 "rate": 0.11
               }
             ]
@@ -65,15 +65,15 @@
             {
               "id": "root",
               "component": "ScatterChart",
-              "title": "Spend vs return rate",
+              "title": "Visits vs signup rate",
               "data": {
                 "@path": "/d"
               },
-              "x": "spend",
+              "x": "visits",
               "y": "rate",
               "pointLabel": "name",
-              "xLabel": "Spend",
-              "yLabel": "Return rate",
+              "xLabel": "Visits",
+              "yLabel": "Signup rate",
               "yFormat": "pct"
             }
           ]

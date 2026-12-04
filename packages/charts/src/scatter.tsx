@@ -4,7 +4,7 @@ import {Chart, useChart} from '@chakra-ui/charts';
 import {CartesianGrid, Scatter, ScatterChart as RechartsScatterChart, Tooltip, XAxis, YAxis} from 'recharts';
 import {useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {ScatterChartApi} from './catalog/apis';
-import {Titled, Waiting, finite, isPending, rowsOf} from './common';
+import {Titled, Waiting, colorAt, finite, isPending, rowsOf} from './common';
 import type {Row} from './common';
 
 /** Points on two numeric axes. Rows without a numeric x and y are skipped. */
@@ -12,7 +12,7 @@ export const ChakraScatterChart = createComponentImplementation(ScatterChartApi,
   const {chartColors} = useA2uiTheme();
   const {format} = useFormatter();
   const {x, y} = props;
-  const color = chartColors[0] ?? 'blue.solid';
+  const color = colorAt(chartColors, 0);
   const data = rowsOf(props.data).filter(r => finite(r[x]) && finite(r[y]));
   const chart = useChart({data, series: [{name: y, color}]});
   const xf = (v: number) => format(v, props.xFormat ?? 'int');

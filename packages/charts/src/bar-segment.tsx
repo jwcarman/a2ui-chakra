@@ -2,7 +2,7 @@ import {createComponentImplementation} from '@a2ui/react';
 import {BarSegment, useChart} from '@chakra-ui/charts';
 import {useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {BarSegmentApi} from './catalog/apis';
-import {Titled, Waiting, isPending, labelled} from './common';
+import {Titled, Waiting, colorAt, isPending, labelled} from './common';
 
 /** One bar split into its parts, with a legend showing each value and share. */
 export const ChakraBarSegment = createComponentImplementation(BarSegmentApi, ({props}) => {
@@ -10,7 +10,7 @@ export const ChakraBarSegment = createComponentImplementation(BarSegmentApi, ({p
   const {nice} = useFormatter();
   const data = labelled(props.data)
     .filter(d => d.value >= 0)
-    .map((d, i) => ({name: d.label, value: d.value, color: chartColors[i % chartColors.length] ?? 'blue.solid'}));
+    .map((d, i) => ({name: d.label, value: d.value, color: colorAt(chartColors, i)}));
   const chart = useChart<BarSegment.Data>({data});
   const fmt = (n: number) => nice(n, props.unit, props.suffix);
   const title = props.title ? String(props.title) : undefined;

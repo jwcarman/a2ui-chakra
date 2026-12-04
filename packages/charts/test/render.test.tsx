@@ -79,6 +79,16 @@ describe('view switcher', () => {
     expect(screen.getByText('Mar 25')).toBeTruthy();
   });
 
+  it('a normalized LineChart table uses the provider locale', async () => {
+    mount(
+      [{id: 'root', component: 'LineChart', x: 'm', series, normalize: true, data}],
+      {d: [{m: '2025-01', a: 3}, {m: '2025-02', a: 4.5}]},
+      {locale: 'de-DE'},
+    );
+    await userEvent.click(screen.getByText('Table'));
+    expect(screen.getByText('150,0')).toBeTruthy();
+  });
+
   it('a stacked AreaChart does not offer Line', () => {
     mount([{id: 'root', component: 'AreaChart', x: 'm', series, stacked: true, data}], {d: [{m: '1', a: 1}]});
     expect(screen.queryByText('Line')).toBeNull();
@@ -106,5 +116,17 @@ describe('samples', () => {
     await act(async () => {});
     expect(spy.mock.calls).toEqual([]);
     spy.mockRestore();
+  });
+});
+
+describe('theme use', () => {
+  const src = (f: string) => readFileSync(join(import.meta.dirname, '../src', f), 'utf8');
+  const files = readdirSync(join(import.meta.dirname, '../src')).filter(f => /\.tsx?$/.test(f));
+
+  it('hard-codes no color palette fallback and no pixel font size', () => {
+    for (const f of files) {
+      expect(src(f), f).not.toMatch(/\b(blue|green|red)\.solid\b/);
+      expect(src(f), f).not.toMatch(/fontSize:\s*\d/);
+    }
   });
 });

@@ -3,7 +3,7 @@ import {Chart, useChart} from '@chakra-ui/charts';
 import {Legend, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart as RechartsRadarChart, Tooltip} from 'recharts';
 import {useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {RadarChartApi} from './catalog/apis';
-import {Titled, Waiting, isPending, rowsOf, seriesOf} from './common';
+import {Titled, Waiting, colorAt, isPending, rowsOf, seriesOf} from './common';
 
 /** Up to three series compared across the spokes named by `axis`, all on one scale. */
 export const ChakraRadarChart = createComponentImplementation(RadarChartApi, ({props}) => {
@@ -11,7 +11,7 @@ export const ChakraRadarChart = createComponentImplementation(RadarChartApi, ({p
   const series = seriesOf(props.series, 3);
   const axis = props.axis;
   const data = rowsOf(props.data).map(r => ({[axis]: String(r[axis] ?? ''), ...Object.fromEntries(series.map(s => [s.key, Number(r[s.key])]))}));
-  const chart = useChart({data, series: series.map((s, i) => ({name: s.key, color: chartColors[i % chartColors.length] ?? 'blue.solid', label: s.label}))});
+  const chart = useChart({data, series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label}))});
   const title = props.title ? String(props.title) : undefined;
   if (isPending(props.data)) return <Waiting title={title} h="320px" />;
   return (

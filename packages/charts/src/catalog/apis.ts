@@ -30,7 +30,7 @@ export const LineChartApi = {
     .object({
       title: C.DynamicString.optional().describe('Title shown above the chart.'),
       data: C.DynamicValue.describe(
-        'A binding like {"@path": "/trend"} to an array of row objects in time order, e.g. [{month: "2026-01", returns: 0.08, spend: 9100}, ...]. One row per x value.',
+        'A binding like {"@path": "/trend"} to an array of row objects in time order, e.g. [{month: "2026-01", visits: 1200, signups: 90}, ...]. One row per x value.',
       ),
       x: z.string().describe('Key of the x-axis field in each row, e.g. "month".'),
       series: z
@@ -108,8 +108,8 @@ export const ScatterChartApi = {
       x: z.string().describe('Key of the numeric field on the horizontal axis.'),
       y: z.string().describe('Key of the numeric field on the vertical axis.'),
       pointLabel: z.string().optional().describe('Key of a text field that names each point (shown on hover), e.g. "category".'),
-      xLabel: z.string().optional().describe('Horizontal axis title, e.g. "Ad spend".'),
-      yLabel: z.string().optional().describe('Vertical axis title, e.g. "Return rate".'),
+      xLabel: z.string().optional().describe('Horizontal axis title, e.g. "Visits".'),
+      yLabel: z.string().optional().describe('Vertical axis title, e.g. "Signups".'),
       xFormat: FORMAT.optional().describe('How x values are shown. "pct" expects fractions (0.08 = 8%).'),
       yFormat: FORMAT.optional().describe('How y values are shown. "pct" expects fractions (0.08 = 8%).'),
     })
