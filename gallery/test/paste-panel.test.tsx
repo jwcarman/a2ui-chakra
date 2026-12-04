@@ -1,16 +1,30 @@
-import {afterEach, describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import type {ComponentProps} from 'react';
 import {A2uiChakraProvider} from '@jwcarman/a2ui-chakra';
 import {BASIC_CATALOG_ID} from '@jwcarman/a2ui-chakra/catalog';
 import {PastePanel, parseMessages} from '../src/PastePanel';
 import {GALLERY_CATALOG_ID} from '../src/catalog';
 
-afterEach(cleanup);
+// Forces a render-time throw for surface "boom", standing in for a component that crashes while rendering.
+vi.mock('@a2ui/react', async importOriginal => {
+  const original = await importOriginal<typeof import('@a2ui/react')>();
+  const A2uiSurface = (props: ComponentProps<typeof original.A2uiSurface>) => {
+    if (props.surface.id === 'boom') throw new Error('Component exploded while rendering');
+    return <original.A2uiSurface {...props} />;
+  };
+  return {...original, A2uiSurface};
+});
 
-const surface = (catalogId: string, components: unknown[], value: unknown = {}) =>
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+const surface = (catalogId: string, components: unknown[], value: unknown = {}, surfaceId = 'p') =>
   JSON.stringify([
-    {version: '1.0', createSurface: {surfaceId: 'p', catalogId, components}},
-    {version: '1.0', updateDataModel: {surfaceId: 'p', path: '/', value}},
+    {version: '1.0', createSurface: {surfaceId, catalogId, components}},
+    {version: '1.0', updateDataModel: {surfaceId, path: '/', value}},
   ]);
 
 const mount = () =>
@@ -64,5 +78,19 @@ describe('PastePanel', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByText('Revenue')).toBeTruthy();
     expect(screen.getByText('$1,000')).toBeTruthy();
+  });
+
+  it('shows a render-time error, then renders a valid paste', () => {
+    // React and the boundary report the caught error on the console; keep the test output clean and check they did.
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    mount();
+    paste(surface(BASIC_CATALOG_ID, [{id: 'root', component: 'Text', text: 'Never shown'}], {}, 'boom'));
+    expect(screen.getByRole('alert').textContent).toContain('Component exploded while rendering');
+    expect(warn).toHaveBeenCalled();
+
+    paste(surface(BASIC_CATALOG_ID, [{id: 'root', component: 'Text', text: 'Rendered after the crash'}]));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Rendered after the crash')).toBeTruthy();
   });
 });

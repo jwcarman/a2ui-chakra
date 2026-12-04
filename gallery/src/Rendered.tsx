@@ -29,12 +29,15 @@ class Boundary extends Component<{children: ReactNode}, {error?: string}> {
   }
 }
 
+let renders = 0;
+
 /** Renders `messages` in their own message processor, or the error that processing them raised. */
 export function Rendered({messages, onAction}: {messages: unknown[]; onAction: ActionListener}) {
-  const result = useMemo(() => processMessages(messages, onAction), [messages, onAction]);
+  // A new id per processed result remounts the boundary, so an earlier render error doesn't outlive its messages.
+  const {result, id} = useMemo(() => ({result: processMessages(messages, onAction), id: ++renders}), [messages, onAction]);
   if (result.error !== undefined) return <ErrorNotice message={result.error} />;
   return (
-    <Boundary>
+    <Boundary key={id}>
       <Stack gap="4">
         {Array.from(result.processor.model.surfacesMap.values()).map(s => (
           <A2uiSurface key={s.id} surface={s} />
