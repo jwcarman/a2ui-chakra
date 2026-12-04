@@ -4,12 +4,12 @@ import type {ActionListener} from './catalog';
 import type {ComponentEntry, Sample} from './samples';
 
 /** One component's samples, each rendered live in its own message processor. */
-export function ComponentPage({entry, group, onAction, onEdit}: {
+export function ComponentPage({entry, group, onAction, onEdit}: Readonly<{
   entry: ComponentEntry;
   group: string;
   onAction: ActionListener;
   onEdit: (sample: Sample) => void;
-}) {
+}>) {
   return (
     <Stack gap="6">
       <Stack gap="1">

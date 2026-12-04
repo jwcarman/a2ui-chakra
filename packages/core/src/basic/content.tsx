@@ -27,7 +27,7 @@ const markdownStyles = {
   '& th, & td': {border: '1px solid', borderColor: 'border', paddingBlock: '1', paddingInline: '2'},
 };
 
-function Markdown({text}: {text: string}) {
+function Markdown({text}: Readonly<{text: string}>) {
   const Custom = useContext(MarkdownComponentContext);
   const render = useMarkdownRenderer();
   const [html, setHtml] = useState<string>();

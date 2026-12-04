@@ -12,7 +12,11 @@ import {LuX} from 'react-icons/lu';
 // A child reference is an id, or {id, basePath} for the items of a templated list.
 export type Kid = string | {id: string; basePath?: string};
 export type Build = (id: string, basePath?: string) => ReactNode;
-export const one = (c: Kid | undefined, build: Build) => (c == null ? null : typeof c === 'string' ? build(c) : build(c.id, c.basePath));
+export const kidId = (c: Kid): string => (typeof c === 'string' ? c : c.id);
+export function one(c: Kid | undefined, build: Build): ReactNode {
+  if (c == null) return null;
+  return typeof c === 'string' ? build(c) : build(c.id, c.basePath);
+}
 export const many = (list: unknown, build: Build) =>
   (Array.isArray(list) ? (list as Kid[]) : []).map(c => (
     <Fragment key={typeof c === 'string' ? c : `${c.basePath ?? ''}/${c.id}`}>{one(c, build)}</Fragment>
@@ -21,11 +25,11 @@ export const many = (list: unknown, build: Build) =>
 // A child's `weight` is a property of the child's own component, but only its parent knows it sits in a flex
 // container. Row, Column and List therefore render through the node-based `view` of @a2ui/react, which hands the
 // parent each child as a live node, and wrap a weighted child in a flex item that grows by that factor.
-function WeightedChild({node, axis, children}: {node: ComponentNode; axis: 'row' | 'column'; children: ReactNode}) {
+function WeightedChild({node, axis, children}: Readonly<{node: ComponentNode; axis: 'row' | 'column'; children: ReactNode}>) {
   const resolved = useSignalValue(node.props) as Record<string, unknown> | undefined;
   const raw = resolved?.weight;
   const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
-  if (typeof weight !== 'number' || !(weight > 0)) return <>{children}</>;
+  if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) return <>{children}</>;
   return <Box flexGrow={weight} flexBasis="0" minW={axis === 'row' ? '0' : undefined} minH={axis === 'column' ? '0' : undefined}>{children}</Box>;
 }
 
@@ -86,9 +90,9 @@ export const ChakraTabs = createComponentImplementation(TabsApi, ({props, buildC
   return (
     <Tabs.Root defaultValue="0">
       <Tabs.List>
-        {tabs.map((t, i) => <Tabs.Trigger key={i} value={String(i)}>{t.title}</Tabs.Trigger>)}
+        {tabs.map((t, i) => <Tabs.Trigger key={kidId(t.child)} value={String(i)}>{t.title}</Tabs.Trigger>)}
       </Tabs.List>
-      {tabs.map((t, i) => <Tabs.Content key={i} value={String(i)}>{one(t.child, buildChild)}</Tabs.Content>)}
+      {tabs.map((t, i) => <Tabs.Content key={kidId(t.child)} value={String(i)}>{one(t.child, buildChild)}</Tabs.Content>)}
     </Tabs.Root>
   );
 });

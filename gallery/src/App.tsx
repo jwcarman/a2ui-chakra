@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useState, type ReactNode} from 'react';
 import {Box, Code, Container, Flex, Heading, HStack, Link, Stack, Text} from '@chakra-ui/react';
 import {MarkdownContext} from '@a2ui/react';
 import {renderMarkdown} from '@a2ui/markdown-it';
@@ -23,7 +23,7 @@ function useRoute(): string {
   return route;
 }
 
-function NavLink({route, current, children}: {route: string; current: string; children: string}) {
+function NavLink({route, current, children}: Readonly<{route: string; current: string; children: string}>) {
   const active = route === current;
   return (
     <Link
@@ -45,7 +45,7 @@ function NavLink({route, current, children}: {route: string; current: string; ch
   );
 }
 
-function Sidebar({current}: {current: string}) {
+function Sidebar({current}: Readonly<{current: string}>) {
   return (
     <Stack as="nav" aria-label="Components" gap="5">
       <NavLink route={PASTE_ROUTE} current={current}>Paste your own</NavLink>
@@ -61,7 +61,7 @@ function Sidebar({current}: {current: string}) {
   );
 }
 
-function LastAction({action}: {action: unknown}) {
+function LastAction({action}: Readonly<{action: unknown}>) {
   return (
     <HStack gap="2" align="start" textStyle="xs" color="fg.muted" aria-live="polite">
       <Text flexShrink={0}>Last action:</Text>
@@ -87,6 +87,19 @@ export function App() {
 
   const group = SAMPLE_GROUPS.find(g => g.components.some(c => c.name === route));
   const entry = findComponent(route);
+  let page: ReactNode;
+  if (route === PASTE_ROUTE) {
+    page = (
+      <Stack gap="6">
+        <Heading as="h1" size="2xl">Paste your own</Heading>
+        <PastePanel key={paste.version} initialText={paste.text} onAction={onAction} />
+      </Stack>
+    );
+  } else if (entry && group) {
+    page = <ComponentPage key={entry.name} entry={entry} group={group.label} onAction={onAction} onEdit={onEdit} />;
+  } else {
+    page = <Text>No component named “{route}”.</Text>;
+  }
 
   return (
     <A2uiChakraProvider accent={settings.accent} locale={settings.locale || undefined} currency={settings.currency}>
@@ -110,16 +123,7 @@ export function App() {
               </Box>
               <Stack as="main" flex="1" minW="0" gap="6">
                 <LastAction action={lastAction} />
-                {route === PASTE_ROUTE ? (
-                  <Stack gap="6">
-                    <Heading as="h1" size="2xl">Paste your own</Heading>
-                    <PastePanel key={paste.version} initialText={paste.text} onAction={onAction} />
-                  </Stack>
-                ) : entry && group ? (
-                  <ComponentPage key={entry.name} entry={entry} group={group.label} onAction={onAction} onEdit={onEdit} />
-                ) : (
-                  <Text>No component named “{route}”.</Text>
-                )}
+                {page}
               </Stack>
             </Flex>
           </Container>

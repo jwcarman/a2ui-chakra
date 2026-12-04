@@ -2,7 +2,7 @@ import {createComponentImplementation} from '@a2ui/react';
 import {Box, Text} from '@chakra-ui/react';
 import {Chart, useChart} from '@chakra-ui/charts';
 import {CartesianGrid, Scatter, ScatterChart as RechartsScatterChart, Tooltip, XAxis, YAxis} from 'recharts';
-import {useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
+import {toText, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {ScatterChartApi} from './catalog/apis';
 import {Titled, Waiting, colorAt, finite, isPending, rowsOf} from './common';
 import type {Row} from './common';
@@ -54,7 +54,7 @@ export const ChakraScatterChart = createComponentImplementation(ScatterChartApi,
               const name = props.pointLabel ? p[props.pointLabel] : undefined;
               return (
                 <Box bg="bg.panel" borderWidth="1px" rounded="md" shadow="md" px="3" py="2" fontSize="sm">
-                  {name != null ? <Text fontWeight="semibold">{String(name)}</Text> : null}
+                  {name != null ? <Text fontWeight="semibold">{toText(name)}</Text> : null}
                   <Text>
                     {props.xLabel ?? x}: {xf(Number(p[x]))}
                   </Text>

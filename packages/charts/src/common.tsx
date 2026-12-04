@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import {Box, Heading, Skeleton} from '@chakra-ui/react';
+import {toText} from '@jwcarman/a2ui-chakra';
 
 export type Row = Record<string, unknown>;
 export type SeriesDef = {key: string; label: string};
@@ -17,7 +18,7 @@ export const seriesOf = (v: unknown, max: number): SeriesDef[] =>
 
 /** {label, value} rows with a finite numeric value; the rest are skipped. */
 export const labelled = (v: unknown): {label: string; value: number}[] =>
-  rowsOf(v).flatMap(d => (typeof d.value === 'number' && Number.isFinite(d.value) ? [{label: String(d.label ?? ''), value: d.value}] : []));
+  rowsOf(v).flatMap(d => (typeof d.value === 'number' && Number.isFinite(d.value) ? [{label: toText(d.label), value: d.value}] : []));
 
 export const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
