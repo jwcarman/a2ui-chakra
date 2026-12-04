@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 - **Button takes `@checks`.** While any check fails the button is disabled and shows that check's message under it,
   so a form's submit can wait for valid fields (asked for by a2ui-schema-form's Chakra binding). The rules check no

@@ -1,6 +1,6 @@
 {
   "name": "@jwcarman/a2ui-chakra-charts",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Chart components for A2UI v1.0, rendered with Chakra UI Charts",
   "license": "Apache-2.0",
   "type": "module",
