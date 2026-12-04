@@ -22,7 +22,7 @@ export const ChakraMenu = createComponentImplementation(MenuApi, ({props}) => {
   return (
     <Menu.Root onSelect={d => byValue.get(d.value)?.action?.()}>
       <Menu.Trigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" alignSelf="flex-start">
           {toText(props.label)}
           <LuChevronDown />
         </Button>
