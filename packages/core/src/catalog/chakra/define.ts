@@ -6,6 +6,7 @@ import {LAYOUT_APIS, LAYOUT_INSTRUCTIONS} from './layout';
 import {NAVIGATION_APIS, NAVIGATION_INSTRUCTIONS} from './navigation';
 import {OVERLAYS_APIS, OVERLAYS_INSTRUCTIONS} from './overlays';
 import {CONVENTIONS} from './rules';
+import {STATUS_APIS, STATUS_INSTRUCTIONS} from './status';
 import {TEXT_APIS, TEXT_INSTRUCTIONS, validateText} from './text';
 
 export type Family = 'layout' | 'text' | 'inputs' | 'overlays' | 'navigation' | 'status' | 'data';
@@ -23,7 +24,7 @@ export const FAMILIES: Record<Family, FamilyDef> = {
   inputs: {name: 'inputs', apis: INPUTS_APIS, instructions: INPUTS_INSTRUCTIONS},
   overlays: {name: 'overlays', apis: OVERLAYS_APIS, instructions: OVERLAYS_INSTRUCTIONS},
   navigation: {name: 'navigation', apis: NAVIGATION_APIS, instructions: NAVIGATION_INSTRUCTIONS},
-  status: {name: 'status', apis: [], instructions: ''},
+  status: {name: 'status', apis: STATUS_APIS, instructions: STATUS_INSTRUCTIONS},
   data: {name: 'data', apis: [], instructions: ''},
 };
 

@@ -1,0 +1,87 @@
+[
+  {
+    "title": "Saved",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Alert",
+              "title": "Your changes were saved.",
+              "description": "They apply to new orders.",
+              "tone": "success"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Before an irreversible step",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Alert",
+              "title": "This cannot be undone.",
+              "description": "Cancelling the order refunds the customer.",
+              "tone": "warning"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Default is info",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Alert",
+              "title": "Orders sync every hour."
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

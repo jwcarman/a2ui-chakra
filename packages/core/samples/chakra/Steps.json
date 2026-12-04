@@ -1,0 +1,89 @@
+[
+  {
+    "title": "Second step of four",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Steps",
+              "items": [
+                {
+                  "title": "Cart"
+                },
+                {
+                  "title": "Shipping",
+                  "description": "Where to deliver"
+                },
+                {
+                  "title": "Payment"
+                },
+                {
+                  "title": "Confirm"
+                }
+              ],
+              "value": 1
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "From the data model",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Steps",
+              "items": {
+                "@path": "/stages"
+              },
+              "value": {
+                "@path": "/step"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "stages": [
+              {
+                "title": "Placed"
+              },
+              {
+                "title": "Packed"
+              },
+              {
+                "title": "Delivered"
+              }
+            ],
+            "step": 3
+          }
+        }
+      }
+    ]
+  }
+]

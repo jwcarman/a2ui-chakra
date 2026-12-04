@@ -4,6 +4,7 @@ import {INPUTS_UI} from './inputs/index';
 import {LAYOUT_UI} from './layout';
 import {NAVIGATION_UI} from './navigation';
 import {OVERLAYS_UI} from './overlays';
+import {STATUS_UI} from './status';
 import {TEXT_UI} from './text';
 
 export {paletteFor} from './tone';
@@ -17,6 +18,6 @@ export const FAMILY_UI: Record<Family, ReactComponentImplementation[]> = {
   inputs: INPUTS_UI,
   overlays: OVERLAYS_UI,
   navigation: NAVIGATION_UI,
-  status: [],
+  status: STATUS_UI,
   data: [],
 };

@@ -1,0 +1,89 @@
+[
+  {
+    "title": "An order's events",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Timeline",
+              "items": [
+                {
+                  "title": "Order placed",
+                  "time": "Mar 5, 9:12 AM",
+                  "tone": "info"
+                },
+                {
+                  "title": "Shipped",
+                  "description": "Left the warehouse.",
+                  "time": "Mar 6",
+                  "tone": "success"
+                },
+                {
+                  "title": "Delivery attempted",
+                  "description": "No one was home.",
+                  "tone": "warning"
+                },
+                {
+                  "title": "Delivered"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "From the data model",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Timeline",
+              "items": {
+                "@path": "/events"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "events": [
+              {
+                "title": "Account created",
+                "time": "Jan 2"
+              },
+              {
+                "title": "Payment failed",
+                "tone": "error"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

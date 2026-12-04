@@ -233,8 +233,8 @@ describe('samples', () => {
   const samples = files.flatMap(f => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as Sample[]).map(s => [`${f} / ${s.title}`, s.messages] as const));
   const toThisCatalog = (m: unknown) => (typeof m === 'object' && m !== null && 'createSurface' in m ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}} : m);
 
-  it('has a sample file for every layout, text, inputs, overlays and navigation component', () => {
-    const names = [...FAMILIES.layout.apis, ...FAMILIES.text.apis, ...FAMILIES.inputs.apis, ...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis].map(a => a.name).sort();
+  it('has a sample file for every layout, text, inputs, overlays, navigation and status component', () => {
+    const names = [...FAMILIES.layout.apis, ...FAMILIES.text.apis, ...FAMILIES.inputs.apis, ...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis, ...FAMILIES.status.apis].map(a => a.name).sort();
     expect(files.map(f => f.replace(/\.json$/, ''))).toEqual(names);
   });
 

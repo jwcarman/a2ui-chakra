@@ -1,0 +1,116 @@
+[
+  {
+    "title": "Order states",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "gap": "sm"
+            },
+            {
+              "id": "a",
+              "component": "Badge",
+              "text": "Shipped",
+              "tone": "success",
+              "icon": "check"
+            },
+            {
+              "id": "b",
+              "component": "Badge",
+              "text": "Overdue",
+              "tone": "error"
+            },
+            {
+              "id": "c",
+              "component": "Badge",
+              "text": "Draft"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Every tone",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "gap": "sm"
+            },
+            {
+              "id": "a",
+              "component": "Badge",
+              "text": "neutral",
+              "tone": "neutral"
+            },
+            {
+              "id": "b",
+              "component": "Badge",
+              "text": "info",
+              "tone": "info"
+            },
+            {
+              "id": "c",
+              "component": "Badge",
+              "text": "success",
+              "tone": "success"
+            },
+            {
+              "id": "d",
+              "component": "Badge",
+              "text": "warning",
+              "tone": "warning"
+            },
+            {
+              "id": "e",
+              "component": "Badge",
+              "text": "error",
+              "tone": "error"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]
