@@ -43,7 +43,7 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
               <YAxis type="number" axisLine={false} tickLine={false} tickFormatter={fmt} width={64} />
             </>
           )}
-          <Tooltip cursor={{fill: chart.color('bg.muted')}} animationDuration={100} content={<Chart.Tooltip />} />
+          <Tooltip cursor={{fill: chart.color('bg.muted')}} animationDuration={100} content={<Chart.Tooltip formatter={fmt} />} />
           {chart.series.map(s => (
             <Bar key={String(s.name)} isAnimationActive={false} dataKey={chart.key(String(s.name))} stackId={s.stackId} fill={chart.color(s.color)} radius={props.stacked ? 0 : 4} label={label} />
           ))}

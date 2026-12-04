@@ -32,7 +32,7 @@ export const ChakraAreaChart = createComponentImplementation(AreaChartApi, ({pro
           <CartesianGrid stroke={chart.color('border.muted')} vertical={false} />
           <XAxis dataKey={chart.key(x)} axisLine={false} tickLine={false} tickFormatter={axisLabel} />
           <YAxis axisLine={false} tickLine={false} tickFormatter={v => format(v, f)} width={64} />
-          <Tooltip animationDuration={100} cursor={false} content={<Chart.Tooltip />} />
+          <Tooltip animationDuration={100} cursor={false} content={<Chart.Tooltip formatter={(v: unknown) => format(v, f)} />} />
           {chart.series.map(s => (
             <Area
               key={String(s.name)}

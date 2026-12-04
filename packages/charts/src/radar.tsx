@@ -28,7 +28,7 @@ export const ChakraRadarChart = createComponentImplementation(RadarChartApi, ({p
           <PolarGrid stroke={chart.color('border')} />
           <PolarAngleAxis dataKey={chart.key(x)} />
           <PolarRadiusAxis tickFormatter={v => format(v, f)} />
-          <Tooltip animationDuration={100} content={<Chart.Tooltip />} />
+          <Tooltip animationDuration={100} content={<Chart.Tooltip formatter={(v: unknown) => format(v, f)} />} />
           {chart.series.map(s => (
             <Radar key={String(s.name)} isAnimationActive={false} dataKey={chart.key(String(s.name))} stroke={chart.color(s.color)} fill={chart.color(s.color)} fillOpacity={0.25} />
           ))}

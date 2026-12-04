@@ -30,7 +30,7 @@ export const ChakraDonutChart = createComponentImplementation(DonutChartApi, ({p
       <Flex gap="6" align="center" wrap="wrap">
         <Chart.Root boxSize="48" chart={chart}>
           <PieChart responsive>
-            <Tooltip cursor={false} animationDuration={100} content={<Chart.Tooltip hideLabel />} />
+            <Tooltip cursor={false} animationDuration={100} content={<Chart.Tooltip hideLabel formatter={(v: unknown) => format(v, f)} />} />
             <Pie
               data={chart.data}
               dataKey={chart.key('value')}

@@ -27,6 +27,13 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
     : real;
   const chart = useChart({data, series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label}))});
   const yfmt = (v: unknown) => format(v, norm ? 'integer' : f);
+  // The tooltip shows the real value in the chart's format, like the table. A normalized line draws v / base * 100, so
+  // the tooltip reverses that with the base of the series it names (by label, which is what the tooltip passes).
+  const baseOf = new Map(series.map(s => [s.label, Number(real[0]?.[s.key]) || 1]));
+  const tipfmt = (v: unknown, name: unknown) => {
+    const base = norm ? baseOf.get(String(name)) : undefined;
+    return format(base !== undefined && finite(v) ? (v / 100) * base : v, f);
+  };
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} />;
   return (
@@ -45,7 +52,7 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
           <CartesianGrid stroke={chart.color('border.muted')} vertical={false} />
           <XAxis dataKey={chart.key(x)} axisLine={false} tickLine={false} tickFormatter={axisLabel} />
           <YAxis axisLine={false} tickLine={false} domain={['auto', 'auto']} tickFormatter={yfmt} width={64} />
-          <Tooltip animationDuration={100} cursor={false} content={<Chart.Tooltip />} />
+          <Tooltip animationDuration={100} cursor={false} content={<Chart.Tooltip formatter={tipfmt} />} />
           {chart.series.map(s => (
             <Line key={String(s.name)} isAnimationActive={false} dataKey={chart.key(String(s.name))} stroke={chart.color(s.color)} strokeWidth={2.5} dot={{r: 3, fill: chart.color(s.color)}} />
           ))}

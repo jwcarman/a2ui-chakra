@@ -77,6 +77,61 @@ describe('drawn charts', () => {
     }
   });
 
+  /** Moves the mouse over the chart until Recharts shows its tooltip, and returns the tooltip's text. */
+  const hover = async (container: HTMLElement, target = '.recharts-wrapper') => {
+    const wrapper = container.querySelector<HTMLElement>('.recharts-wrapper');
+    const el = container.querySelector<HTMLElement>(target);
+    expect(wrapper).not.toBeNull();
+    expect(el).not.toBeNull();
+    // jsdom has no layout: give the wrapper a box so Recharts can map the pointer to a category.
+    wrapper!.getBoundingClientRect = () => ({x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON: () => ({})}) as DOMRect;
+    for (let i = 0; i < 5; i++) {
+      await act(async () => {
+        fireEvent.mouseEnter(el!, {clientX: 300 + i, clientY: 150});
+        fireEvent.mouseOver(el!, {clientX: 300 + i, clientY: 150});
+        fireEvent.mouseMove(el!, {clientX: 300 + i, clientY: 150});
+        await new Promise(r => setTimeout(r, 40));
+      });
+    }
+    return container.querySelector('.recharts-tooltip-wrapper')?.textContent ?? '';
+  };
+
+  const rates = [{month: '2025-01', rate: 0.087}, {month: '2025-02', rate: 0.091}, {month: '2025-03', rate: 0.095}];
+
+  it('formats a LineChart tooltip with the chart format, as on the axis', async () => {
+    const {container} = mount({component: 'LineChart', x: 'month', series: [{key: 'rate', label: 'Return rate'}], format: 'percent', data: {'@path': '/d'}}, {d: rates});
+    await settle();
+    const tip = await hover(container);
+    expect(tip).toMatch(/Return rate\s*9(\.\d)?%/);
+    expect(tip).not.toContain('0.0');
+  });
+
+  it('shows the real value, not the index, in a normalized LineChart tooltip', async () => {
+    const {container} = mount({component: 'LineChart', x: 'month', series: [{key: 'rate', label: 'Return rate'}], format: 'percent', normalize: true, data: {'@path': '/d'}}, {d: rates});
+    await settle();
+    const tip = await hover(container);
+    expect(tip).toMatch(/Return rate\s*9(\.\d)?%/);
+    expect(tip).not.toContain('105');
+  });
+
+  it('formats AreaChart, BarChart and RadarChart tooltips with the chart format', async () => {
+    const money = [{region: 'North', sales: 4200}, {region: 'South', sales: 3100}, {region: 'East', sales: 2600}, {region: 'West', sales: 1900}];
+    for (const component of ['AreaChart', 'BarChart', 'RadarChart']) {
+      const {container, unmount} = mount({component, x: 'region', series: [{key: 'sales', label: 'Sales'}], format: 'currency', data: {'@path': '/d'}}, {d: money});
+      await settle();
+      const tip = await hover(container);
+      expect(tip, component).toMatch(/Sales\s*\$\d,\d{3}/);
+      unmount();
+    }
+  });
+
+  it('formats a DonutChart slice tooltip with the chart format', async () => {
+    const {container} = mount({component: 'DonutChart', x: 'region', y: 'sales', format: 'currency', data: {'@path': '/d'}}, {d: rows});
+    await settle();
+    const tip = await hover(container, '.recharts-pie-sector');
+    expect(tip).toMatch(/\$\d,\d{3}/);
+  });
+
   it('shows a scatter point tooltip with its name and both values', async () => {
     const {container} = mount(
       {component: 'ScatterChart', x: 'a', y: 'b', pointLabel: 'name', data: {'@path': '/d'}},
