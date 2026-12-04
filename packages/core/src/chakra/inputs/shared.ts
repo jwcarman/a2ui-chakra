@@ -62,13 +62,18 @@ type ItemActionContext = Pick<ComponentContext, 'dataContext' | 'dispatchAction'
 const isThenable = (v: unknown): v is PromiseLike<unknown> => v != null && typeof (v as {then?: unknown}).then === 'function';
 
 /**
- * Runs the action of an item in an `items` list (a Menu item, a Breadcrumb item) the way the binder runs a Button's:
- * the binder does not turn an action nested inside a list into a closure, so this resolves it through the component's
- * data context with user activation. A function call (such as openUrl) runs there and sends nothing; an event is
- * resolved (its context read from the data model) and then sent to the agent.
+ * Runs the action of an item in an `items` list (a Menu item, a Breadcrumb item) the way the binder runs a Button's.
+ * The binder hands a Button a ready-to-call action, but not an item's: an `items` prop is a list or a `{"@path"}`
+ * binding, so the binder treats it as data. Literal items arrive with their bindings already resolved; items bound to a
+ * path arrive raw from the data model. Either way this resolves the action through the component's data context, with
+ * user activation: a function call (such as openUrl) runs there and sends nothing; an event is resolved (its context
+ * read from the data model, relative to the component's row) and then sent to the agent.
  *
- * Known debt: this sends through `context.dispatchAction`. @a2ui/react 0.16 deprecated the `context` prop; when we move
- * to @a2ui/react 0.18, swap this one helper to the `view` + `useA2uiSurface()` route.
+ * Known debt: this reads `context.dataContext` and `context.dispatchAction`, and @a2ui/react 0.16 deprecated the
+ * `context` prop. @a2ui/react 0.17 still provides it, and our `^0.17.0` range keeps it. When we move to a release that
+ * removes it (or adds a supported way to resolve an action from data), rebuild this on a node's `dataPath` and `id`
+ * (from a `view` wrapper), `useA2uiSurface()` and `new DataContext(surface, dataPath)`; test/chakra/item-actions.test.tsx
+ * checks that relative paths and the row index still point at the right row.
  */
 export async function sendItemAction(context: ItemActionContext, action: unknown): Promise<void> {
   if (typeof action === 'function') {
