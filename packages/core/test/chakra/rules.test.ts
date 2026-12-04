@@ -31,6 +31,11 @@ describe('checkRules', () => {
     expect(checkRules([broken]).join('\n')).toContain('@accessibility');
   });
 
+  it('accepts @checks on a component that is not an input, such as a submit button that waits for valid fields', () => {
+    const submit = api('Submit', {label: text, '@checks': z.array(C.CheckRule).optional().describe('Checks.')});
+    expect(checkRules([submit])).toEqual([]);
+  });
+
   it('flags a tone that is a fresh enum, even with the same values', () => {
     const broken = api('Probe', {tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('Tone.')});
     expect(checkRules([broken])).toEqual([expect.stringContaining('tone')]);

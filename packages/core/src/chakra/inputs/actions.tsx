@@ -1,6 +1,6 @@
 import {useContext, type ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import {Button, Fieldset, Menu, Portal, Stack} from '@chakra-ui/react';
+import {Button, Fieldset, Menu, Portal, Stack, Text} from '@chakra-ui/react';
 import {LuChevronDown} from 'react-icons/lu';
 import {ButtonApi, FieldsetApi, MenuApi} from '../../catalog/chakra/inputs';
 import {many} from '../children';
@@ -74,14 +74,22 @@ export function ButtonShell({variant, tone, size, disabled, onClick, buttonRef, 
   );
 }
 
-/** A button that sends its action. `disabled` blocks it; the tone picks the colour palette. */
-export const ChakraButton = createComponentImplementation(ButtonApi, ({props, accessibilityRef}) => {
+/**
+ * A button that sends its action. `disabled` blocks it, and so does a failing `@checks` rule, whose message shows
+ * under the button (a form's submit that waits for valid fields). The tone picks the colour palette.
+ */
+export const ChakraButton = createComponentImplementation(ButtonApi, ({props, accessibilityRef, validationErrorsRef}) => {
   const Glyph = useIcon(props.icon);
+  const failing = props.isValid === false;
+  const message = failing ? props.validationErrors?.[0] : undefined;
   return (
-    <ButtonShell variant={props.variant} tone={props.tone} size={props.size} disabled={props.disabled === true} onClick={() => actionOf(props.action)?.()} buttonRef={accessibilityRef}>
-      {Glyph ? <Glyph aria-hidden size={16} /> : null}
-      {toText(props.label)}
-    </ButtonShell>
+    <Stack gap="1" align="flex-start" maxW="100%">
+      <ButtonShell variant={props.variant} tone={props.tone} size={props.size} disabled={props.disabled === true || failing} onClick={() => actionOf(props.action)?.()} buttonRef={accessibilityRef}>
+        {Glyph ? <Glyph aria-hidden size={16} /> : null}
+        {toText(props.label)}
+      </ButtonShell>
+      <div ref={validationErrorsRef}>{message ? <Text textStyle="xs" color="fg.error">{message}</Text> : null}</div>
+    </Stack>
   );
 });
 

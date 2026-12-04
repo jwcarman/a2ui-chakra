@@ -27,7 +27,9 @@ function checkApi(api: ComponentApi, charts: boolean): string[] {
   const shape = api.schema.shape as Record<string, z.ZodTypeAny>;
   const props = Object.keys(shape);
 
-  if (isInputApi(api) || props.includes('@checks') || props.includes('@accessibility')) {
+  // An input holds a value: built with defineInput, or by hand with a value plus checks or accessibility. A Button with
+  // @checks (a submit that waits for valid fields) has no value and is not an input.
+  if (isInputApi(api) || (props.includes('value') && (props.includes('@checks') || props.includes('@accessibility')))) {
     for (const key of INPUT_PROPS) {
       if (!props.includes(key)) problems.push(`${name}: an input needs "${key}"`);
     }

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Button takes `@checks`.** While any check fails the button is disabled and shows that check's message under it,
+  so a form's submit can wait for valid fields (asked for by a2ui-schema-form's Chakra binding). The rules check no
+  longer treats every component with `@checks` as an input: only one built with `defineInput`, or one with a `value`.
+- The test suite renders the 43 official A2UI v1.0 basic catalog examples through `createBasicCatalog()`: each renders
+  with no console errors, its buttons send their events, its text fields write back, and the two forms whose submit
+  carries `@checks` stay disabled until they are valid.
+
 ## 0.2.0
 
 Breaking: 0.2.0 replaces the basic-catalog-plus-collections setup with one Chakra catalog. Apps change their setup

@@ -164,6 +164,7 @@ export const ButtonApi = {
       tone: TONE.optional().describe('Colours the button; "error" for an action that deletes or cancels something. Default "neutral".'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       disabled: C.DynamicBoolean.optional().describe('True to make the button unusable.'),
+      '@checks': z.array(C.CheckRule).optional().describe('Conditions that must hold before it can be pressed, e.g. a form\'s submit that waits for valid fields. While any fails the button is disabled and shows that check\'s message.'),
       ...COMMON,
     })
     .strict()

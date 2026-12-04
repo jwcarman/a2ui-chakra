@@ -536,6 +536,30 @@ describe('Button', () => {
     expect(actions).toHaveLength(0);
   });
 
+  it('with @checks stays disabled while a check fails and says why, then sends its action once they pass', async () => {
+    const required = {condition: {'@call': 'required', args: {value: {'@path': '/email'}}}, message: 'Enter an email first'};
+    const {actions, processor} = mount(
+      [
+        {id: 'root', component: 'Column', children: ['email', 'submit']},
+        {id: 'email', component: 'TextField', label: 'Email', value: {'@path': '/email'}},
+        {id: 'submit', component: 'Button', label: 'Submit', action: press, '@checks': [required]},
+      ],
+      {email: ''},
+    );
+    const submit = screen.getByRole('button', {name: 'Submit'}) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    expect(screen.getByText('Enter an email first')).toBeTruthy();
+    await userEvent.click(submit);
+    expect(actions).toHaveLength(0);
+
+    await userEvent.type(screen.getByLabelText('Email'), 'pat@example.com');
+    expect(modelValue(processor, '/email')).toBe('pat@example.com');
+    expect(submit.disabled).toBe(false);
+    expect(screen.queryByText('Enter an email first')).toBeNull();
+    await userEvent.click(submit);
+    expect(actions).toHaveLength(1);
+  });
+
   it('tone error uses the red palette, the default does not', () => {
     mount([{id: 'root', component: 'Button', label: 'Delete', tone: 'error', action: press}]);
     const red = screen.getByRole('button', {name: 'Delete'});
