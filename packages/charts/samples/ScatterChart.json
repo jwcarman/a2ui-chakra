@@ -1,0 +1,92 @@
+[
+  {
+    "title": "With data",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "ScatterChart",
+              "title": "Spend vs return rate",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "spend",
+              "y": "rate",
+              "pointLabel": "name",
+              "xLabel": "Spend",
+              "yLabel": "Return rate",
+              "yFormat": "pct"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": [
+              {
+                "name": "A",
+                "spend": 1200,
+                "rate": 0.08
+              },
+              {
+                "name": "B",
+                "spend": 3400,
+                "rate": 0.05
+              },
+              {
+                "name": "C",
+                "spend": 2100,
+                "rate": 0.11
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Data not yet bound",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "ScatterChart",
+              "title": "Spend vs return rate",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "spend",
+              "y": "rate",
+              "pointLabel": "name",
+              "xLabel": "Spend",
+              "yLabel": "Return rate",
+              "yFormat": "pct"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

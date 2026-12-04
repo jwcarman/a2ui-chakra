@@ -1,0 +1,107 @@
+[
+  {
+    "title": "With data",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "RadarChart",
+              "title": "Team profile",
+              "data": {
+                "@path": "/d"
+              },
+              "axis": "metric",
+              "series": [
+                {
+                  "key": "a",
+                  "label": "Team A"
+                },
+                {
+                  "key": "b",
+                  "label": "Team B"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": [
+              {
+                "metric": "Speed",
+                "a": 8,
+                "b": 6
+              },
+              {
+                "metric": "Quality",
+                "a": 7,
+                "b": 9
+              },
+              {
+                "metric": "Cost",
+                "a": 5,
+                "b": 7
+              },
+              {
+                "metric": "Support",
+                "a": 9,
+                "b": 6
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Data not yet bound",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "RadarChart",
+              "title": "Team profile",
+              "data": {
+                "@path": "/d"
+              },
+              "axis": "metric",
+              "series": [
+                {
+                  "key": "a",
+                  "label": "Team A"
+                },
+                {
+                  "key": "b",
+                  "label": "Team B"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,111 @@
+[
+  {
+    "title": "With data",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "AreaChart",
+              "title": "Revenue and cost",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "month",
+              "series": [
+                {
+                  "key": "revenue",
+                  "label": "Revenue"
+                },
+                {
+                  "key": "cost",
+                  "label": "Cost"
+                }
+              ],
+              "stacked": true,
+              "format": "currency"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": [
+              {
+                "month": "2026-01",
+                "revenue": 9100,
+                "cost": 6200
+              },
+              {
+                "month": "2026-02",
+                "revenue": 9800,
+                "cost": 6400
+              },
+              {
+                "month": "2026-03",
+                "revenue": 10400,
+                "cost": 6900
+              },
+              {
+                "month": "2026-04",
+                "revenue": 11200,
+                "cost": 7000
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Data not yet bound",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "AreaChart",
+              "title": "Revenue and cost",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "month",
+              "series": [
+                {
+                  "key": "revenue",
+                  "label": "Revenue"
+                },
+                {
+                  "key": "cost",
+                  "label": "Cost"
+                }
+              ],
+              "stacked": true,
+              "format": "currency"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

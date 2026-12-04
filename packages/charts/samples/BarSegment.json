@@ -1,0 +1,83 @@
+[
+  {
+    "title": "With data",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "BarSegment",
+              "title": "Share of sales",
+              "data": {
+                "@path": "/d"
+              },
+              "unit": "$"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": [
+              {
+                "label": "North",
+                "value": 4200
+              },
+              {
+                "label": "South",
+                "value": 3100
+              },
+              {
+                "label": "East",
+                "value": 2600
+              },
+              {
+                "label": "West",
+                "value": 1900
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Data not yet bound",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "BarSegment",
+              "title": "Share of sales",
+              "data": {
+                "@path": "/d"
+              },
+              "unit": "$"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]
