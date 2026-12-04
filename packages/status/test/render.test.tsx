@@ -45,18 +45,18 @@ describe('Badge', () => {
 describe('Progress', () => {
   it('shows the percentage of max through the formatter', () => {
     mount([{id: 'root', component: 'Progress', label: 'Upload', value: 50, max: 200, showValue: true}]);
-    expect(screen.getByText('25.0%')).toBeTruthy();
+    expect(screen.getByText('25%')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50');
   });
 
   it('uses the provider locale for the percentage', () => {
     mount([{id: 'root', component: 'Progress', value: 25, showValue: true}], {}, {locale: 'de-DE'});
-    expect(screen.getByText(/^25,0\s?%$/)).toBeTruthy();
+    expect(screen.getByText(/^25\s%$/)).toBeTruthy();
   });
 
   it('shows no value text unless asked', () => {
     mount([{id: 'root', component: 'Progress', label: 'Upload', value: 50}]);
-    expect(screen.queryByText('50.0%')).toBeNull();
+    expect(screen.queryByText('50%')).toBeNull();
   });
 
   it('is indeterminate when the value is unset or bound to nothing', () => {
@@ -70,22 +70,22 @@ describe('Progress', () => {
 
   it('follows its binding as the data changes', async () => {
     const {processor} = mount([{id: 'root', component: 'Progress', value: {'@path': '/done'}, showValue: true}], {done: 10});
-    expect(screen.getByText('10.0%')).toBeTruthy();
+    expect(screen.getByText('10%')).toBeTruthy();
     await act(async () => {
       processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/done', value: 60}}] as never);
     });
-    expect(screen.getByText('60.0%')).toBeTruthy();
+    expect(screen.getByText('60%')).toBeTruthy();
   });
 
   it('clamps out-of-range values and ignores a bad max', () => {
     mount([{id: 'root', component: 'Progress', value: 500, max: -3, showValue: true}]);
-    expect(screen.getByText('100.0%')).toBeTruthy();
+    expect(screen.getByText('100%')).toBeTruthy();
   });
 
   it('draws a circle with its value inside', () => {
     const {container} = mount([{id: 'root', component: 'Progress', value: 75, shape: 'circle', showValue: true, label: 'Tasks'}]);
     expect(container.querySelector('svg circle')).not.toBeNull();
-    expect(screen.getByText('75.0%')).toBeTruthy();
+    expect(screen.getByText('75%')).toBeTruthy();
   });
 
   it('draws an indeterminate circle without value text', () => {

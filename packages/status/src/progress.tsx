@@ -1,23 +1,26 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {AbsoluteCenter, Progress, ProgressCircle} from '@chakra-ui/react';
-import {toText, useFormatter} from '@jwcarman/a2ui-chakra';
+import {useMemo} from 'react';
+import {toText, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {ProgressApi} from './catalog/apis';
 import {finite, paletteFor} from './tone';
 
 /** How far along a task is. A missing or non-numeric value is indeterminate; the value is clamped to 0..max. */
 export const ChakraProgress = createComponentImplementation(ProgressApi, ({props}) => {
-  const {format} = useFormatter();
+  const {locale} = useA2uiTheme();
+  // Whole percents ("75%"): a progress readout needs no decimals, and it must fit inside the circle.
+  const percent = useMemo(() => new Intl.NumberFormat(locale, {style: 'percent', maximumFractionDigits: 0}), [locale]);
   const raw = finite(props.value);
   const given = finite(props.max);
   const max = given !== undefined && given > 0 ? given : 100;
   const value = raw === undefined ? null : Math.min(Math.max(raw, 0), max);
-  const shown = props.showValue === true && value !== null ? format(value / max, 'pct') : undefined;
+  const shown = props.showValue === true && value !== null ? percent.format(value / max) : undefined;
   const label = props.label ? toText(props.label) : undefined;
   const palette = paletteFor(props.tone);
 
   if (props.shape === 'circle') {
     return (
-      <ProgressCircle.Root value={value} max={max} colorPalette={palette} aria-label={label} alignSelf="flex-start">
+      <ProgressCircle.Root size="lg" value={value} max={max} colorPalette={palette} aria-label={label} alignSelf="flex-start">
         <ProgressCircle.Circle>
           <ProgressCircle.Track />
           <ProgressCircle.Range />
