@@ -1,0 +1,44 @@
+// Look and feel. Components use only Chakra's semantic tokens (fg, bg, border, ...), the accent palette
+// (inherited from a `colorPalette` on a wrapper) and the theme context, so an app restyles every screen
+// by changing what it passes to <A2uiChakraProvider>, or by building its own Chakra system with createA2uiSystem().
+import {createContext, useContext} from 'react';
+import {createSystem, defaultConfig, defineConfig} from '@chakra-ui/react';
+import {LUCIDE_ICONS, type IconSet} from './icons';
+
+export type A2uiTheme = {
+  /** Chakra palette behind primary buttons, selected tabs, focus rings, ...: blue, teal, purple, orange, ... */
+  accent: string;
+  /** Chart series colors, in order. Chakra color tokens, so they follow the theme. */
+  chartColors: string[];
+  /** BCP 47 locale for numbers; undefined uses the browser's. */
+  locale?: string | undefined;
+  /** ISO 4217 currency code for the `currency` number format. */
+  currency: string;
+  /** Icon components by catalog name. */
+  icons: IconSet;
+};
+
+export const DEFAULT_THEME: A2uiTheme = {
+  accent: 'blue',
+  chartColors: ['blue.solid', 'orange.solid', 'green.solid', 'red.solid', 'purple.solid', 'cyan.solid', 'pink.solid', 'teal.solid'],
+  locale: undefined,
+  currency: 'USD',
+  icons: LUCIDE_ICONS,
+};
+
+export const A2uiThemeContext = createContext<A2uiTheme>(DEFAULT_THEME);
+export const useA2uiTheme = (): A2uiTheme => useContext(A2uiThemeContext);
+
+type SystemConfig = Parameters<typeof defineConfig>[0];
+
+/**
+ * A Chakra system for A2UI screens: Chakra's defaults plus your overrides, for example
+ * `createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter, sans-serif'}}}}})`.
+ * Chakra's CSS reset ("preflight") is on and page-wide: its components set a border width and rely on
+ * the reset for border-style, so turning it off removes every border.
+ */
+export function createA2uiSystem(overrides: SystemConfig = {}) {
+  return createSystem(defaultConfig, defineConfig({preflight: true, ...overrides}));
+}
+
+export const defaultSystem = createA2uiSystem();
