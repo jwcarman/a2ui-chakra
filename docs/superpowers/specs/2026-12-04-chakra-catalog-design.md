@@ -83,6 +83,9 @@ navigation), and each batch chose its own conventions. A review of all 54 compon
 - `variant` exists only where a component has deliberately different looks (Button: solid/outline/ghost; Progress:
   bar/circle; CheckboxGroup: list/chips).
 - `orientation`: `horizontal | vertical` wherever direction is chosen.
+- `weight` (added 2026-12-04, James): every component accepts an optional `weight` number. Inside a Row or Column a
+  child with a weight grows by that factor (weight 2 takes twice the space of weight 1); elsewhere it is ignored.
+  It comes from one shared schema, as in A2UI's basic catalog.
 
 ### Data
 
