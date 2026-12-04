@@ -88,6 +88,12 @@ describe('Progress', () => {
     expect(screen.getByText('75%')).toBeTruthy();
   });
 
+  it.each(['bar', 'circle'])('names the progressbar after its label as a %s', shape => {
+    mount([{id: 'root', component: 'Progress', label: 'Uploading order history', value: 40, shape}]);
+    const bar = screen.getByRole('progressbar', {name: 'Uploading order history'});
+    expect(bar.getAttribute('aria-valuenow')).toBe('40');
+  });
+
   it('draws an indeterminate circle without value text', () => {
     const {container} = mount([{id: 'root', component: 'Progress', shape: 'circle', showValue: true}]);
     expect(container.querySelector('[data-state="indeterminate"]')).not.toBeNull();

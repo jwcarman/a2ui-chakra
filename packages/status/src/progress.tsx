@@ -5,7 +5,10 @@ import {toText, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {ProgressApi} from './catalog/apis';
 import {finite, paletteFor} from './tone';
 
-/** How far along a task is. A missing or non-numeric value is indeterminate; the value is clamped to 0..max. */
+/**
+ * How far along a task is. A missing or non-numeric value is indeterminate; the value is clamped to 0..max. The label
+ * names the element that carries role="progressbar" (the track, or the circle), not the root around it.
+ */
 export const ChakraProgress = createComponentImplementation(ProgressApi, ({props}) => {
   const {locale} = useA2uiTheme();
   // Whole percents ("75%"): a progress readout needs no decimals, and it must fit inside the circle.
@@ -20,8 +23,8 @@ export const ChakraProgress = createComponentImplementation(ProgressApi, ({props
 
   if (props.shape === 'circle') {
     return (
-      <ProgressCircle.Root size="lg" value={value} max={max} colorPalette={palette} aria-label={label} alignSelf="flex-start">
-        <ProgressCircle.Circle>
+      <ProgressCircle.Root size="lg" value={value} max={max} colorPalette={palette} alignSelf="flex-start">
+        <ProgressCircle.Circle aria-label={label}>
           <ProgressCircle.Track />
           <ProgressCircle.Range />
         </ProgressCircle.Circle>
@@ -34,14 +37,14 @@ export const ChakraProgress = createComponentImplementation(ProgressApi, ({props
     );
   }
   return (
-    <Progress.Root value={value} max={max} colorPalette={palette} aria-label={label}>
+    <Progress.Root value={value} max={max} colorPalette={palette}>
       {label || shown ? (
         <Progress.Label display="flex" justifyContent="space-between" mb="1" w="full">
           <span>{label}</span>
           {shown ? <Progress.ValueText>{shown}</Progress.ValueText> : null}
         </Progress.Label>
       ) : null}
-      <Progress.Track>
+      <Progress.Track aria-label={label}>
         <Progress.Range />
       </Progress.Track>
     </Progress.Root>
