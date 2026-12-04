@@ -1,4 +1,5 @@
 import {basicCatalog} from '@a2ui/web_core/v1_0';
+import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
 import {CONVENTIONS} from './rules';
 
@@ -37,14 +38,7 @@ export function defineChakraCatalog(opts: {
     ...families.map(f => ({name: FAMILIES[f].name, apis: FAMILIES[f].apis, instructions: FAMILIES[f].instructions, validate: FAMILIES[f].validate})),
     ...(opts.extensions ?? []),
   ];
-  const owners = new Map<string, string>();
-  for (const collection of collections) {
-    for (const api of collection.apis) {
-      const first = owners.get(api.name);
-      if (first !== undefined) throw new Error(`Component "${api.name}" is defined by both "${first}" and "${collection.name}"`);
-      owners.set(api.name, collection.name);
-    }
-  }
+  assertUniqueNames(collections);
   const instructions = [
     CONVENTIONS,
     `Use catalog "${opts.id}" for every surface.`,

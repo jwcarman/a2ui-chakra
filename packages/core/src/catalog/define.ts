@@ -35,20 +35,24 @@ export function rowsAt(dataModel: unknown, path: unknown): unknown {
     .reduce<unknown>((o, k) => (o == null ? undefined : (o as Record<string, unknown>)[k]), dataModel);
 }
 
+/** Throws when two sources (a collection, family or the basic catalog) define a component of the same name. */
+export function assertUniqueNames(sources: {name: string; apis: {name: string}[]}[]): void {
+  const owners = new Map<string, string>();
+  for (const source of sources) {
+    for (const api of source.apis) {
+      const first = owners.get(api.name);
+      if (first !== undefined) throw new Error(`Component "${api.name}" is defined by both "${first}" and "${source.name}"`);
+      owners.set(api.name, source.name);
+    }
+  }
+}
+
 /**
  * Builds a catalog definition: the basic catalog plus the collections' components, the agent instructions, and a
  * combined validator. Throws when two collections (or a collection and the basic catalog) define the same component.
  */
 export function defineCatalog(opts: {id: string; collections: Collection[]; instructions?: string}): CatalogDefinition {
-  const owners = new Map<string, string>();
-  for (const name of basicCatalog.components.keys()) owners.set(name, 'basic');
-  for (const collection of opts.collections) {
-    for (const api of collection.apis) {
-      const first = owners.get(api.name);
-      if (first !== undefined) throw new Error(`Component "${api.name}" is defined by both "${first}" and "${collection.name}"`);
-      owners.set(api.name, collection.name);
-    }
-  }
+  assertUniqueNames([{name: 'basic', apis: [...basicCatalog.components.keys()].map(name => ({name}))}, ...opts.collections]);
   const apis = opts.collections.flatMap(c => c.apis);
   const instructions = [
     ...(basicCatalog.instructions ? [basicCatalog.instructions] : []),

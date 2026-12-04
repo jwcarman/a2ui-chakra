@@ -42,6 +42,27 @@ describe('defineChakraCatalog', () => {
   });
 });
 
+describe('exclude', () => {
+  it('leaves an excluded family out of components, instructions and validation', () => {
+    const saved = {...FAMILIES.overlays};
+    FAMILIES.overlays.apis = [probe('Dialog')];
+    FAMILIES.overlays.instructions = 'Dialog opens over the page.';
+    FAMILIES.overlays.validate = () => ['from overlays'];
+    try {
+      const without = defineChakraCatalog({id: 'x', exclude: ['overlays']});
+      expect([...without.catalog.components.keys()]).not.toContain('Dialog');
+      expect(without.instructions).not.toContain('Dialog opens');
+      expect(without.validate([], {})).toEqual([]);
+      const withIt = defineChakraCatalog({id: 'x'});
+      expect([...withIt.catalog.components.keys()]).toContain('Dialog');
+      expect(withIt.instructions.indexOf('Dialog opens over the page.')).toBeGreaterThan(CONVENTIONS.length);
+      expect(withIt.validate([], {})).toEqual(['from overlays']);
+    } finally {
+      Object.assign(FAMILIES.overlays, saved);
+    }
+  });
+});
+
 describe('rule primitives', () => {
   it('listOf accepts a literal array or a binding and nothing else', () => {
     const s = listOf(z.object({label: z.string()}));
