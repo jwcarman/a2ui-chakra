@@ -1,0 +1,140 @@
+[
+  {
+    "title": "Variants",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Button",
+              "label": "Save",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "save",
+                  "context": {}
+                }
+              }
+            },
+            {
+              "id": "b",
+              "component": "Button",
+              "label": "Cancel",
+              "action": {
+                "event": {
+                  "name": "cancel",
+                  "context": {}
+                }
+              }
+            },
+            {
+              "id": "c",
+              "component": "Button",
+              "label": "Skip",
+              "variant": "ghost",
+              "action": {
+                "event": {
+                  "name": "skip",
+                  "context": {}
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Tone, icon and size",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Button",
+              "label": "Delete",
+              "icon": "delete",
+              "tone": "error",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "delete",
+                  "context": {
+                    "id": "1042"
+                  }
+                }
+              }
+            },
+            {
+              "id": "b",
+              "component": "Button",
+              "label": "Download",
+              "icon": "download",
+              "size": "sm",
+              "action": {
+                "event": {
+                  "name": "download",
+                  "context": {}
+                }
+              }
+            },
+            {
+              "id": "c",
+              "component": "Button",
+              "label": "Unavailable",
+              "disabled": true,
+              "action": {
+                "event": {
+                  "name": "noop",
+                  "context": {}
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

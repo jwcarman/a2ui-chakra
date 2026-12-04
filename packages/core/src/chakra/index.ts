@@ -1,5 +1,6 @@
 import type {ReactComponentImplementation} from '@a2ui/react';
 import type {Family} from '../catalog/index';
+import {INPUTS_UI} from './inputs/index';
 import {LAYOUT_UI} from './layout';
 import {TEXT_UI} from './text';
 
@@ -11,7 +12,7 @@ export {ContainerShell, InputShell, useInputValue} from './shells';
 export const FAMILY_UI: Record<Family, ReactComponentImplementation[]> = {
   layout: LAYOUT_UI,
   text: TEXT_UI,
-  inputs: [],
+  inputs: INPUTS_UI,
   overlays: [],
   navigation: [],
   status: [],

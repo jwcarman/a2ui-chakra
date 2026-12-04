@@ -1,6 +1,7 @@
 import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
+import {INPUTS_APIS, INPUTS_INSTRUCTIONS} from './inputs';
 import {LAYOUT_APIS, LAYOUT_INSTRUCTIONS} from './layout';
 import {CONVENTIONS} from './rules';
 import {TEXT_APIS, TEXT_INSTRUCTIONS, validateText} from './text';
@@ -17,7 +18,7 @@ export const ALL_FAMILIES: Family[] = ['layout', 'text', 'inputs', 'overlays', '
 export const FAMILIES: Record<Family, FamilyDef> = {
   layout: {name: 'layout', apis: LAYOUT_APIS, instructions: LAYOUT_INSTRUCTIONS},
   text: {name: 'text', apis: TEXT_APIS, instructions: TEXT_INSTRUCTIONS, validate: validateText},
-  inputs: {name: 'inputs', apis: [], instructions: ''},
+  inputs: {name: 'inputs', apis: INPUTS_APIS, instructions: INPUTS_INSTRUCTIONS},
   overlays: {name: 'overlays', apis: [], instructions: ''},
   navigation: {name: 'navigation', apis: [], instructions: ''},
   status: {name: 'status', apis: [], instructions: ''},

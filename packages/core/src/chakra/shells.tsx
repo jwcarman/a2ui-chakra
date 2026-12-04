@@ -7,6 +7,8 @@ type InputShellProps = Readonly<{
   label?: ReactNode;
   description?: ReactNode;
   isValid?: boolean;
+  /** True makes the control read-only; Chakra's controls read it from the field. */
+  disabled?: boolean;
   validationErrors?: string[];
   accessibilityRef?: Ref<HTMLElement>;
   validationErrorsRef?: (element: Element | null) => void;
@@ -18,11 +20,11 @@ type InputShellProps = Readonly<{
  * The one layout every Chakra catalog input shares: label above, the control, then the description below. While a
  * check fails the first error replaces the description and the control is marked invalid.
  */
-export function InputShell({label, description, isValid, validationErrors, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
+export function InputShell({label, description, isValid, disabled, validationErrors, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
   const error = validationErrors?.[0];
   const invalid = isValid === false;
   return (
-    <Field.Root invalid={invalid}>
+    <Field.Root invalid={invalid} disabled={disabled === true ? true : undefined}>
       {label == null ? null : <Field.Label>{label}</Field.Label>}
       {typeof children === 'function' ? children(accessibilityRef) : children}
       <div ref={validationErrorsRef}>

@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Setting",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Switch",
+              "label": "Email notifications",
+              "value": {
+                "@path": "/on"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "on": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Disabled",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Switch",
+              "label": "Beta features",
+              "description": "Managed by your administrator.",
+              "disabled": true,
+              "value": {
+                "@path": "/on"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "on": false
+          }
+        }
+      }
+    ]
+  }
+]

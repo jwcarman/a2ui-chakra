@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Quantity with steppers",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "NumberInput",
+              "label": "Quantity",
+              "min": 1,
+              "max": 10,
+              "step": 1,
+              "description": "Between 1 and 10.",
+              "value": {
+                "@path": "/qty"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "qty": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Currency and percent",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "price",
+                "rate"
+              ]
+            },
+            {
+              "id": "price",
+              "component": "NumberInput",
+              "label": "Unit price",
+              "format": "currency",
+              "value": {
+                "@path": "/price"
+              }
+            },
+            {
+              "id": "rate",
+              "component": "NumberInput",
+              "label": "Discount",
+              "format": "percent",
+              "step": 0.05,
+              "min": 0,
+              "max": 1,
+              "value": {
+                "@path": "/rate"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "price": 1250,
+            "rate": 0.15
+          }
+        }
+      }
+    ]
+  }
+]

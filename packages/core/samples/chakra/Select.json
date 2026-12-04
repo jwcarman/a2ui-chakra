@@ -1,0 +1,95 @@
+[
+  {
+    "title": "Country",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Select",
+              "label": "Country",
+              "placeholder": "Choose a country",
+              "options": [
+                {
+                  "label": "Canada",
+                  "value": "ca"
+                },
+                {
+                  "label": "Mexico",
+                  "value": "mx"
+                },
+                {
+                  "label": "United States",
+                  "value": "us"
+                }
+              ],
+              "value": {
+                "@path": "/c"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "c": ""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Options from the data model",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Select",
+              "label": "Team",
+              "options": {
+                "@path": "/teams"
+              },
+              "description": "Where the request goes.",
+              "value": {
+                "@path": "/team"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "team": "ops",
+            "teams": [
+              {
+                "label": "Operations",
+                "value": "ops"
+              },
+              {
+                "label": "Support",
+                "value": "support"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

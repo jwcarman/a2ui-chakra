@@ -78,5 +78,71 @@
         }
       }
     ]
+  },
+  {
+    "title": "Card with actions",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Card",
+              "title": "Order 1042",
+              "description": "Placed on 3 December",
+              "child": "body",
+              "actions": [
+                "approve",
+                "cancel"
+              ]
+            },
+            {
+              "id": "body",
+              "component": "Text",
+              "text": "Two items, shipping to Portland."
+            },
+            {
+              "id": "approve",
+              "component": "Button",
+              "label": "Approve",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "approve",
+                  "context": {
+                    "id": "1042"
+                  }
+                }
+              }
+            },
+            {
+              "id": "cancel",
+              "component": "Button",
+              "label": "Cancel order",
+              "tone": "error",
+              "action": {
+                "event": {
+                  "name": "cancel",
+                  "context": {
+                    "id": "1042"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
   }
 ]

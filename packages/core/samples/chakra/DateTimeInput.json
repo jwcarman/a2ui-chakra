@@ -1,0 +1,87 @@
+[
+  {
+    "title": "Date",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DateTimeInput",
+              "label": "Delivery date",
+              "min": "2026-12-01",
+              "value": {
+                "@path": "/d"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": "2026-12-24"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Time and date-time",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "t",
+                "dt"
+              ]
+            },
+            {
+              "id": "t",
+              "component": "DateTimeInput",
+              "label": "Pickup time",
+              "type": "time",
+              "value": {
+                "@path": "/t"
+              }
+            },
+            {
+              "id": "dt",
+              "component": "DateTimeInput",
+              "label": "Appointment",
+              "type": "datetime",
+              "description": "Local time.",
+              "value": {
+                "@path": "/dt"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "t": "09:30",
+            "dt": "2026-12-24T14:00"
+          }
+        }
+      }
+    ]
+  }
+]

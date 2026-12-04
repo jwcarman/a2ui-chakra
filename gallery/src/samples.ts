@@ -27,6 +27,7 @@ const GROUPS = [
 const CHAKRA_GROUPS: {label: string; family: Family}[] = [
   {label: 'Chakra · Layout', family: 'layout'},
   {label: 'Chakra · Text', family: 'text'},
+  {label: 'Chakra · Inputs', family: 'inputs'},
 ];
 
 /**

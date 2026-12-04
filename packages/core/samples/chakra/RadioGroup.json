@@ -1,0 +1,94 @@
+[
+  {
+    "title": "Sizes with descriptions",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "RadioGroup",
+              "label": "Size",
+              "options": [
+                {
+                  "label": "Small",
+                  "value": "sm",
+                  "description": "Fits one person"
+                },
+                {
+                  "label": "Medium",
+                  "value": "md"
+                },
+                {
+                  "label": "Large",
+                  "value": "lg"
+                }
+              ],
+              "value": {
+                "@path": "/size"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "size": "md"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Options from the data model",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "RadioGroup",
+              "label": "Shipping",
+              "options": {
+                "@path": "/methods"
+              },
+              "value": {
+                "@path": "/method"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "method": "standard",
+            "methods": [
+              {
+                "label": "Standard",
+                "value": "standard"
+              },
+              {
+                "label": "Express",
+                "value": "express"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

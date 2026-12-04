@@ -1,0 +1,75 @@
+[
+  {
+    "title": "Agreement",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Checkbox",
+              "label": "I agree to the terms",
+              "value": {
+                "@path": "/ok"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "ok": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "With a check",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Checkbox",
+              "label": "I agree to the terms",
+              "description": "Required to continue.",
+              "value": {
+                "@path": "/ok"
+              },
+              "@checks": [
+                {
+                  "condition": {
+                    "@path": "/ok"
+                  },
+                  "message": "You must agree to continue."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "ok": false
+          }
+        }
+      }
+    ]
+  }
+]

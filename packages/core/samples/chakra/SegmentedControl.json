@@ -1,0 +1,90 @@
+[
+  {
+    "title": "Billing period",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "SegmentedControl",
+              "label": "Billing period",
+              "options": [
+                {
+                  "label": "Monthly",
+                  "value": "monthly"
+                },
+                {
+                  "label": "Yearly",
+                  "value": "yearly"
+                }
+              ],
+              "value": {
+                "@path": "/p"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "p": "monthly"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Three views",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "SegmentedControl",
+              "label": "View",
+              "options": [
+                {
+                  "label": "List",
+                  "value": "list"
+                },
+                {
+                  "label": "Board",
+                  "value": "board"
+                },
+                {
+                  "label": "Calendar",
+                  "value": "cal"
+                }
+              ],
+              "value": {
+                "@path": "/v"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "v": "board"
+          }
+        }
+      }
+    ]
+  }
+]

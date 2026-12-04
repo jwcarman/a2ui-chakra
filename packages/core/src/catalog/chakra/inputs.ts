@@ -1,0 +1,216 @@
+import {z} from 'zod';
+import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import type {ComponentApi} from '../define';
+import {iconNames} from './text';
+import {COMMON, FORMAT, SIZE, TONE, defineInput, listOf} from './rules';
+
+// The inputs family: everything the user types into, picks from or presses. Only Zod schemas live here (no React).
+
+const BOUND = 'Bind it to the data model, e.g. {"@path": "/form/name"}; ';
+
+const OPTION = z
+  .object({
+    label: z.string().describe('What the user sees, e.g. "Express shipping".'),
+    value: z.string().describe('What is written to the data model when it is chosen, e.g. "express".'),
+    description: z.string().optional().describe('A short line under the label that explains the choice.'),
+  })
+  .strict();
+
+const options = (what: string) => listOf(OPTION).describe(`${what} Each is {"label", "value", "description"?}, or a binding like {"@path": "/sizes"} to such an array.`);
+
+export const TextFieldApi: ComponentApi = defineInput(
+  'TextField',
+  C.DynamicString.describe(`${BOUND}the text typed is written there.`),
+  {
+    placeholder: C.DynamicString.optional().describe('Shown in the empty field, e.g. "you@example.com".'),
+    type: z.enum(['text', 'email', 'password', 'multiline']).optional().describe('"text" (default), "email", "password" (hides what is typed) or "multiline" (a taller box for longer text).'),
+  },
+  'A box the user types text into.',
+);
+
+export const NumberInputApi: ComponentApi = defineInput(
+  'NumberInput',
+  C.DynamicNumber.describe(`${BOUND}a number is written there, and null when the box is emptied. Use it for an exact number with steppers; use Slider for a rough amount.`),
+  {
+    min: z.number().optional().describe('The smallest allowed value.'),
+    max: z.number().optional().describe('The largest allowed value.'),
+    step: z.number().positive().optional().describe('How much the steppers add or take away; default 1.'),
+    format: FORMAT.optional().describe('How the number is shown, as everywhere: "integer", "decimal", "currency", "percent" (a fraction: 0.25 is 25%) or "compact".'),
+  },
+  'An exact number with plus and minus steppers.',
+);
+
+export const SliderApi: ComponentApi = defineInput(
+  'Slider',
+  C.DynamicNumber.describe(`${BOUND}the number chosen is written there.`),
+  {
+    min: z.number().optional().describe('The smallest value; default 0.'),
+    max: z.number().describe('The largest value.'),
+    step: z.number().positive().optional().describe('How much one step moves the value; default 1.'),
+    showValue: z.boolean().optional().describe('true shows the current value beside the label.'),
+  },
+  'A rough amount chosen by dragging along a range.',
+);
+
+export const DateTimeInputApi: ComponentApi = defineInput(
+  'DateTimeInput',
+  C.DynamicString.describe(`${BOUND}an ISO 8601 text is written there: "2026-12-03" for a date, "09:30" for a time, "2026-12-03T09:30" for both.`),
+  {
+    type: z.enum(['date', 'time', 'datetime']).optional().describe('"date" (default), "time" or "datetime".'),
+    min: C.DynamicString.optional().describe('The earliest allowed value, in the same format as the value.'),
+    max: C.DynamicString.optional().describe('The latest allowed value, in the same format as the value.'),
+  },
+  'A picker for a date, a time or both.',
+);
+
+export const CheckboxApi: ComponentApi = defineInput(
+  'Checkbox',
+  C.DynamicBoolean.describe(`${BOUND}true is ticked. Use it for agreeing to something or ticking an item in a form that is submitted; use Switch for a setting.`),
+  {},
+  'A tick box for a yes or no answer.',
+);
+
+export const SwitchApi: ComponentApi = defineInput(
+  'Switch',
+  C.DynamicBoolean.describe(`${BOUND}true is on. Use it for a setting that applies at once; use Checkbox for an answer sent with a form.`),
+  {},
+  'An on/off setting.',
+);
+
+export const PinInputApi: ComponentApi = defineInput(
+  'PinInput',
+  C.DynamicString.describe(`${BOUND}the characters typed so far are written there as one string. Use it only for a short code; use TextField for anything else.`),
+  {
+    length: z.number().int().min(4).max(8).optional().describe('How many characters the code has, 4 to 8; default 6.'),
+    mask: z.boolean().optional().describe('true hides the characters as they are typed.'),
+  },
+  'A short code entered one character per box.',
+);
+
+export const RatingApi: ComponentApi = defineInput(
+  'Rating',
+  C.DynamicNumber.describe(`${BOUND}the number of stars chosen is written there.`),
+  {count: z.number().int().min(1).max(10).optional().describe('How many stars, 1 to 10; default 5.')},
+  'A star rating.',
+);
+
+export const TagsInputApi: ComponentApi = defineInput(
+  'TagsInput',
+  C.DynamicStringList.describe(`${BOUND}the entries are written there as an array of strings. Use it for a free-form list of short entries; use CheckboxGroup when the choices are known.`),
+  {
+    placeholder: C.DynamicString.optional().describe('Shown in the empty box, e.g. "Add a label".'),
+    max: z.number().int().min(1).optional().describe('The most entries allowed.'),
+  },
+  'A list of short entries the user types and confirms one at a time.',
+);
+
+export const RadioGroupApi: ComponentApi = defineInput(
+  'RadioGroup',
+  C.DynamicString.describe(`${BOUND}the chosen option's value is written there. Use it when the user should see every choice at once.`),
+  {options: options('The choices, in order.')},
+  'One choice from a few, all visible.',
+);
+
+export const SelectApi: ComponentApi = defineInput(
+  'Select',
+  C.DynamicString.describe(`${BOUND}the chosen option's value is written there. Use it for a long list (more than 6 choices); use RadioGroup for a short one.`),
+  {
+    options: options('The choices, in order.'),
+    placeholder: C.DynamicString.optional().describe('Shown while nothing is chosen, e.g. "Choose a country".'),
+  },
+  'One choice from a long list, as a dropdown.',
+);
+
+export const SegmentedControlApi: ComponentApi = defineInput(
+  'SegmentedControl',
+  C.DynamicString.describe(`${BOUND}the chosen option's value is written there.`),
+  {options: options('2 to 5 short choices shown side by side, e.g. "Monthly" and "Yearly".')},
+  'Switches between a few views or modes.',
+);
+
+export const CheckboxGroupApi: ComponentApi = defineInput(
+  'CheckboxGroup',
+  C.DynamicStringList.describe(`${BOUND}the values of the ticked options are written there as an array of strings.`),
+  {
+    options: options('The choices, in order.'),
+    variant: z.enum(['list', 'chips']).optional().describe('"list" (default) shows ticked boxes in a column; "chips" shows toggle buttons side by side.'),
+  },
+  'Any number of choices from a list.',
+);
+
+export const FieldsetApi: ComponentApi = {
+  name: 'Fieldset',
+  schema: z
+    .object({
+      ...COMMON,
+      title: C.DynamicString.describe('The heading of the group, e.g. "Shipping address".'),
+      description: C.DynamicString.optional().describe('One short sentence under the title that explains the group.'),
+      children: C.ChildList.describe('The ids of the related inputs to group, in order.'),
+      disabled: C.DynamicBoolean.optional().describe('true makes every input in the group read-only.'),
+    })
+    .strict()
+    .describe('Related inputs grouped under a title.'),
+};
+
+export const ButtonApi: ComponentApi = {
+  name: 'Button',
+  schema: z
+    .object({
+      ...COMMON,
+      label: C.DynamicString.describe('What pressing it does, a short phrase, e.g. "Save".'),
+      icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
+      variant: z.enum(['solid', 'outline', 'ghost']).optional().describe('"solid" for the main action, "outline" (default) or "ghost" for a quiet one.'),
+      tone: TONE.optional().describe('Colours the button; "error" for an action that deletes or cancels something. Default "neutral".'),
+      size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
+      disabled: C.DynamicBoolean.optional().describe('True to make the button unusable.'),
+      action: C.Action.describe('Sent when the button is pressed. Put the data it needs in its context.'),
+    })
+    .strict()
+    .describe('A button that sends an action when pressed.'),
+};
+
+const MENU_ITEM = z
+  .object({
+    label: z.string().describe('What the item does, e.g. "Duplicate order".'),
+    icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
+    tone: TONE.optional().describe('"error" colours an item that deletes or cancels something.'),
+    action: C.Action.describe('Sent when the user chooses this item.'),
+  })
+  .strict();
+
+export const MenuApi: ComponentApi = {
+  name: 'Menu',
+  schema: z
+    .object({
+      ...COMMON,
+      label: C.DynamicString.describe('The text of the button that opens the menu, e.g. "Actions".'),
+      items: listOf(MENU_ITEM).describe('The actions, 8 or fewer, in order, each {"label", "icon"?, "tone"?, "action"}.'),
+    })
+    .strict()
+    .describe('Several actions behind one button.'),
+};
+
+export const INPUTS_APIS: ComponentApi[] = [
+  TextFieldApi,
+  NumberInputApi,
+  SliderApi,
+  DateTimeInputApi,
+  CheckboxApi,
+  SwitchApi,
+  PinInputApi,
+  RatingApi,
+  TagsInputApi,
+  RadioGroupApi,
+  SelectApi,
+  SegmentedControlApi,
+  CheckboxGroupApi,
+  FieldsetApi,
+  ButtonApi,
+  MenuApi,
+];
+
+export const INPUTS_INSTRUCTIONS =
+  'Inputs: every input binds its value to the data model and writes it on each change; an action on an input is sent right after the write, so put the value in its context, ' +
+  'but prefer no action on an input and send everything with a Button. Choose by the answer: TextField for text, NumberInput for an exact number, Slider for a rough amount, DateTimeInput for a date or time, ' +
+  'Checkbox for agreeing, Switch for a setting, RadioGroup for one of a few, Select for one of many, SegmentedControl for a view or mode, CheckboxGroup for several of a few, TagsInput for free-form entries, ' +
+  'PinInput for a short code, Rating for stars. Use Fieldset to group related inputs under a title. Button sends its action; use Menu for several actions on one thing and Buttons when there are one or two.';

@@ -1,0 +1,114 @@
+[
+  {
+    "title": "Shipping address",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Fieldset",
+              "title": "Shipping address",
+              "description": "Where the order goes.",
+              "children": [
+                "street",
+                "city"
+              ]
+            },
+            {
+              "id": "street",
+              "component": "TextField",
+              "label": "Street",
+              "value": {
+                "@path": "/street"
+              }
+            },
+            {
+              "id": "city",
+              "component": "TextField",
+              "label": "City",
+              "value": {
+                "@path": "/city"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "street": "1 Main St",
+            "city": "Portland"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Disabled",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Fieldset",
+              "title": "Billing",
+              "disabled": true,
+              "children": [
+                "plan",
+                "auto"
+              ]
+            },
+            {
+              "id": "plan",
+              "component": "Select",
+              "label": "Plan",
+              "options": [
+                {
+                  "label": "Free",
+                  "value": "free"
+                },
+                {
+                  "label": "Pro",
+                  "value": "pro"
+                }
+              ],
+              "value": {
+                "@path": "/plan"
+              }
+            },
+            {
+              "id": "auto",
+              "component": "Switch",
+              "label": "Renew automatically",
+              "value": {
+                "@path": "/auto"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "plan": "pro",
+            "auto": true
+          }
+        }
+      }
+    ]
+  }
+]

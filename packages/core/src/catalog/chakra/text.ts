@@ -18,7 +18,7 @@ export function iconNamesFrom(schema: unknown): z.ZodEnum<[string, ...string[]]>
   return first as z.ZodEnum<[string, ...string[]]>;
 }
 
-const iconNames = iconNamesFrom(BasicIconApi.schema);
+export const iconNames = iconNamesFrom(BasicIconApi.schema);
 
 export const HeadingApi: ComponentApi = {
   name: 'Heading',

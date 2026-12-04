@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Text with a description",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "TextField",
+              "label": "Full name",
+              "description": "As it appears on your ID.",
+              "placeholder": "Ada Lovelace",
+              "value": {
+                "@path": "/name"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "name": ""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Email, password and multiline",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "email",
+                "pw",
+                "notes"
+              ]
+            },
+            {
+              "id": "email",
+              "component": "TextField",
+              "label": "Email",
+              "type": "email",
+              "placeholder": "you@example.com",
+              "value": {
+                "@path": "/email"
+              }
+            },
+            {
+              "id": "pw",
+              "component": "TextField",
+              "label": "Password",
+              "type": "password",
+              "value": {
+                "@path": "/pw"
+              }
+            },
+            {
+              "id": "notes",
+              "component": "TextField",
+              "label": "Notes",
+              "type": "multiline",
+              "description": "Anything we should know.",
+              "value": {
+                "@path": "/notes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "email": "",
+            "pw": "",
+            "notes": ""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "With a check",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "TextField",
+              "label": "Full name",
+              "description": "As it appears on your ID.",
+              "value": {
+                "@path": "/name"
+              },
+              "@checks": [
+                {
+                  "condition": {
+                    "@call": "required",
+                    "args": {
+                      "value": {
+                        "@path": "/name"
+                      }
+                    }
+                  },
+                  "message": "Enter your name."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "name": ""
+          }
+        }
+      }
+    ]
+  }
+]

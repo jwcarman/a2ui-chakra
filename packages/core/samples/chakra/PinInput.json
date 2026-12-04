@@ -1,0 +1,69 @@
+[
+  {
+    "title": "Six-character code",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "PinInput",
+              "label": "Verification code",
+              "description": "We sent it to your phone.",
+              "value": {
+                "@path": "/code"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "code": ""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Masked four-character code",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "PinInput",
+              "label": "Passcode",
+              "length": 4,
+              "mask": true,
+              "value": {
+                "@path": "/code"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "code": "12"
+          }
+        }
+      }
+    ]
+  }
+]

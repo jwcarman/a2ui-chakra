@@ -1,0 +1,547 @@
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {act, cleanup, screen, waitFor, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {FAMILIES, defineChakraCatalog, isInputApi} from '../../src/catalog/index';
+import type {A2uiComponent} from '../../src/catalog/index';
+import {createChakraCatalog} from '../../src/create-catalog';
+import {FAMILY_UI} from '../../src/chakra/index';
+import './resize-observer';
+import {checkRules, renderMessages, surface} from '../../src/testing';
+
+afterEach(cleanup);
+
+const ID = 'https://example.test/chakra/inputs/v1';
+const def = defineChakraCatalog({id: ID});
+const catalog = createChakraCatalog(def);
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+
+type Processor = ReturnType<typeof renderMessages>['processor'];
+
+/** The value of `path` in surface s1's data model. */
+function modelValue(processor: Processor, path: string): unknown {
+  const s = processor.model.surfacesMap.get('s1');
+  if (!s) throw new Error('surface s1 missing');
+  return s.dataModel.get(path);
+}
+
+/** Records the bound value at `path` at the moment each action leaves the surface. */
+function valuesWhenSent(processor: Processor, path: string): unknown[] {
+  const seen: unknown[] = [];
+  const s = processor.model.surfacesMap.get('s1');
+  if (!s) throw new Error('surface s1 missing');
+  s.onAction.subscribe(() => {
+    seen.push(s.dataModel.get(path));
+  });
+  return seen;
+}
+
+const required = (path: string, message: string) => [{condition: {'@call': 'required', args: {value: {'@path': path}}}, message}];
+const changed = {event: {name: 'changed', context: {v: {'@path': '/v'}}}};
+const OPTIONS = [
+  {label: 'Small', value: 'sm'},
+  {label: 'Large', value: 'lg'},
+];
+
+describe('inputs family', () => {
+  it('registers every input component with an implementation', () => {
+    const names = ['TextField', 'NumberInput', 'Slider', 'DateTimeInput', 'Checkbox', 'Switch', 'PinInput', 'Rating', 'TagsInput', 'RadioGroup', 'Select', 'SegmentedControl', 'CheckboxGroup', 'Fieldset', 'Button', 'Menu'];
+    expect(FAMILIES.inputs.apis.map(a => a.name)).toEqual(names);
+    expect(FAMILY_UI.inputs.map(i => i.name)).toEqual(names);
+    expect(FAMILIES.inputs.instructions).not.toBe('');
+  });
+
+  it('passes the rules check, and every input is built with defineInput', () => {
+    expect(checkRules(FAMILIES.inputs.apis)).toEqual([]);
+    const plain = new Set(['Fieldset', 'Button', 'Menu']);
+    for (const api of FAMILIES.inputs.apis) expect(isInputApi(api), api.name).toBe(!plain.has(api.name));
+  });
+});
+
+// One row per input: how to drive it once, and what the bound value then is. Every input writes, then fires its action
+// with the new value in the context, and shows the first failing check in place of its description.
+const driven: {name: string; props: Record<string, unknown>; model: unknown; drive: () => Promise<void>; expected: unknown}[] = [
+  {
+    name: 'TextField', props: {}, model: '',
+    drive: async () => {
+      await userEvent.type(screen.getByLabelText('L'), 'a');
+    },
+    expected: 'a',
+  },
+  {
+    name: 'NumberInput', props: {}, model: 0,
+    drive: async () => {
+      await userEvent.clear(screen.getByLabelText('L'));
+      await userEvent.type(screen.getByLabelText('L'), '7');
+    },
+    expected: 7,
+  },
+  {
+    name: 'Slider', props: {min: 0, max: 100}, model: 0,
+    drive: async () => {
+      screen.getByRole('slider', {hidden: true}).focus();
+      await userEvent.keyboard('{ArrowRight}');
+    },
+    expected: 1,
+  },
+  {
+    name: 'DateTimeInput', props: {}, model: '',
+    drive: async () => {
+      await userEvent.type(screen.getByLabelText('L'), '2026-12-03');
+    },
+    expected: '2026-12-03',
+  },
+  {
+    name: 'Checkbox', props: {}, model: false,
+    drive: async () => {
+      await userEvent.click(screen.getByLabelText('L'));
+    },
+    expected: true,
+  },
+  {
+    name: 'Switch', props: {}, model: false,
+    drive: async () => {
+      await userEvent.click(screen.getByLabelText('L'));
+    },
+    expected: true,
+  },
+  {
+    name: 'PinInput', props: {length: 4}, model: '',
+    drive: async () => {
+      await userEvent.click(document.querySelector<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]') as HTMLElement);
+      await userEvent.keyboard('12');
+    },
+    expected: '12',
+  },
+  {
+    name: 'Rating', props: {}, model: 0,
+    drive: async () => {
+      await userEvent.click(screen.getByRole('radio', {name: '4 stars'}));
+    },
+    expected: 4,
+  },
+  {
+    name: 'TagsInput', props: {}, model: [],
+    drive: async () => {
+      await userEvent.type(screen.getByLabelText('L'), 'urgent{Enter}');
+    },
+    expected: ['urgent'],
+  },
+  {
+    name: 'RadioGroup', props: {options: OPTIONS}, model: '',
+    drive: async () => {
+      await userEvent.click(screen.getByRole('radio', {name: 'Large'}));
+    },
+    expected: 'lg',
+  },
+  {
+    name: 'Select', props: {options: OPTIONS}, model: '',
+    drive: async () => {
+      await userEvent.selectOptions(screen.getByLabelText('L'), 'Large');
+    },
+    expected: 'lg',
+  },
+  {
+    name: 'SegmentedControl', props: {options: OPTIONS}, model: 'sm',
+    drive: async () => {
+      await userEvent.click(screen.getByLabelText('Large'));
+    },
+    expected: 'lg',
+  },
+  {
+    name: 'CheckboxGroup', props: {options: OPTIONS}, model: [],
+    drive: async () => {
+      await userEvent.click(screen.getByRole('checkbox', {name: 'Large'}));
+    },
+    expected: ['lg'],
+  },
+];
+
+describe.each(driven)('$name', ({name, props, model, drive, expected}) => {
+  const comp = (extra: Record<string, unknown> = {}): A2uiComponent[] => [{id: 'root', component: name, label: 'L', value: {'@path': '/v'}, ...props, ...extra}];
+
+  it('writes the bound value, then sends its action with the new value', async () => {
+    const {processor, actions} = mount(comp({action: changed}), {v: model});
+    const seen = valuesWhenSent(processor, '/v');
+    await drive();
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(expected));
+    expect(actions.length).toBeGreaterThan(0);
+    expect(seen.at(-1)).toEqual(expected);
+    expect(actions.at(-1)).toMatchObject({name: 'changed', context: {v: expected}});
+  });
+
+  it('shows a failing check instead of the description, and the description otherwise', () => {
+    mount(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {v: Array.isArray(model) ? [] : ''});
+    expect(screen.getByText('Fill this in.')).toBeTruthy();
+    expect(screen.queryByText('Helper text')).toBeNull();
+    cleanup();
+    mount(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {v: Array.isArray(model) ? ['x'] : model === 0 || model === false ? 'x' : 'x'});
+    expect(screen.getByText('Helper text')).toBeTruthy();
+  });
+
+  it('does not write when disabled', async () => {
+    const {processor, actions} = mount(comp({disabled: true, action: changed}), {v: model});
+    try {
+      await drive();
+    } catch {
+      // a disabled control may refuse the interaction outright
+    }
+    expect(modelValue(processor, '/v')).toEqual(model);
+    expect(actions).toHaveLength(0);
+  });
+});
+
+describe('label above, description below', () => {
+  it.each(['TextField', 'NumberInput', 'DateTimeInput', 'Select'])('%s shows the label and the description', component => {
+    mount([{id: 'root', component, label: 'Name', description: 'As on your ID.', value: {'@path': '/v'}, ...(component === 'Select' ? {options: OPTIONS} : {})}], {v: ''});
+    expect(screen.getByText('Name')).toBeTruthy();
+    expect(screen.getByText('As on your ID.')).toBeTruthy();
+  });
+});
+
+describe('TextField', () => {
+  it('masks a password, renders multiline as a textarea and an email as type email', () => {
+    mount([{id: 'root', component: 'TextField', label: 'Secret', type: 'password', value: {'@path': '/v'}}], {v: ''});
+    expect(screen.getByLabelText('Secret').getAttribute('type')).toBe('password');
+    cleanup();
+    mount([{id: 'root', component: 'TextField', label: 'Notes', type: 'multiline', value: {'@path': '/v'}}], {v: ''});
+    expect(screen.getByLabelText('Notes').tagName).toBe('TEXTAREA');
+    cleanup();
+    mount([{id: 'root', component: 'TextField', label: 'Email', type: 'email', placeholder: 'you@example.com', value: {'@path': '/v'}}], {v: ''});
+    const input = screen.getByLabelText('Email');
+    expect(input.getAttribute('type')).toBe('email');
+    expect(input.getAttribute('placeholder')).toBe('you@example.com');
+  });
+
+  it('shows plain text by default', () => {
+    mount([{id: 'root', component: 'TextField', label: 'Name', value: {'@path': '/v'}}], {v: 'Ada'});
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Ada');
+    expect(screen.getByLabelText('Name').getAttribute('type')).toBe('text');
+  });
+});
+
+describe('NumberInput', () => {
+  const field = () => screen.getByLabelText('Quantity') as HTMLInputElement;
+  const mountNumber = (value: unknown, extra: Record<string, unknown> = {}) =>
+    mount([{id: 'root', component: 'NumberInput', label: 'Quantity', value: {'@path': '/n'}, ...extra}], {n: value});
+
+  it('writes numbers, null when emptied, and nothing for a partial entry', async () => {
+    const {processor, actions} = mountNumber(3, {action: {event: {name: 'changed'}}});
+    await userEvent.clear(field());
+    expect(modelValue(processor, '/n') ?? null).toBeNull();
+    await userEvent.type(field(), '42');
+    expect(modelValue(processor, '/n')).toBe(42);
+    expect(typeof modelValue(processor, '/n')).toBe('number');
+    // "-" is not a number yet: the model keeps its last value and no action is sent.
+    await userEvent.clear(field());
+    await act(async () => {}); // actions leave the surface asynchronously
+    const sent = actions.length;
+    await userEvent.type(field(), '-');
+    expect(modelValue(processor, '/n') ?? null).toBeNull();
+    await act(async () => {});
+    expect(actions).toHaveLength(sent);
+    await userEvent.type(field(), '3');
+    expect(modelValue(processor, '/n')).toBe(-3);
+    // "1." keeps 1 as the value; the dot alone writes nothing new.
+    await userEvent.clear(field());
+    await userEvent.type(field(), '1');
+    expect(modelValue(processor, '/n')).toBe(1);
+    await act(async () => {});
+    const afterOne = actions.length;
+    await userEvent.type(field(), '.');
+    expect(modelValue(processor, '/n')).toBe(1);
+    await act(async () => {});
+    expect(actions).toHaveLength(afterOne);
+    await userEvent.type(field(), '5');
+    expect(modelValue(processor, '/n')).toBe(1.5);
+  });
+
+  it('keeps a partial entry on screen and takes a new value from the data model', async () => {
+    const {processor} = mountNumber(1);
+    await userEvent.clear(field());
+    await userEvent.type(field(), '2.');
+    expect(field().value).toBe('2.');
+    act(() => {
+      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/n', value: 9}}]);
+    });
+    await waitFor(() => expect(field().value).toBe('9'));
+  });
+
+  it('steps with the buttons by `step`, within min and max', async () => {
+    const {processor} = mountNumber(2, {min: 0, max: 3, step: 1});
+    await userEvent.click(screen.getByRole('button', {name: /increment/i}));
+    expect(modelValue(processor, '/n')).toBe(3);
+    await userEvent.click(screen.getByRole('button', {name: /increment/i}));
+    expect(modelValue(processor, '/n')).toBe(3);
+  });
+
+  it('shows a number in the requested format', () => {
+    mountNumber(1234, {format: 'integer'});
+    expect(field().value).toBe('1,234');
+    cleanup();
+    mountNumber(1234, {format: 'currency'});
+    expect(field().value).toBe('$1,234');
+  });
+});
+
+describe('Slider', () => {
+  it('shows its value when showValue is set', () => {
+    mount([{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 10, showValue: true, value: {'@path': '/v'}}], {v: 4});
+    expect(screen.getByText('4')).toBeTruthy();
+  });
+
+  it('moves by step', async () => {
+    const {processor} = mount([{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 100, step: 10, value: {'@path': '/v'}}], {v: 0});
+    screen.getByRole('slider', {hidden: true}).focus();
+    for (let i = 0; i < 4; i++) await userEvent.keyboard('{ArrowRight}');
+    expect(modelValue(processor, '/v')).toBe(40);
+  });
+});
+
+describe('DateTimeInput', () => {
+  it('renders a date input by default, a time input for time and a local date-time for datetime', () => {
+    const typeOf = (type?: string) => {
+      mount([{id: 'root', component: 'DateTimeInput', label: 'When', ...(type ? {type} : {}), value: {'@path': '/v'}}], {v: ''});
+      const t = screen.getByLabelText('When').getAttribute('type');
+      cleanup();
+      return t;
+    };
+    expect(typeOf()).toBe('date');
+    expect(typeOf('time')).toBe('time');
+    expect(typeOf('datetime')).toBe('datetime-local');
+  });
+
+  it.each([
+    ['date', '2026-12-03T09:30:00Z', '2026-12-03'],
+    ['time', '09:30', '09:30'],
+    ['datetime', '2026-12-03T09:30:00', '2026-12-03T09:30'],
+  ])('shows an ISO value in %s mode', (type, value, shown) => {
+    mount([{id: 'root', component: 'DateTimeInput', label: 'When', type, value: {'@path': '/v'}}], {v: value});
+    expect((screen.getByLabelText('When') as HTMLInputElement).value).toBe(shown);
+  });
+
+  it('leaves an unreadable value blank and passes min and max', () => {
+    mount([{id: 'root', component: 'DateTimeInput', label: 'When', min: '2026-01-01', max: '2026-12-31', value: {'@path': '/v'}}], {v: 'soon'});
+    const input = screen.getByLabelText('When') as HTMLInputElement;
+    expect(input.value).toBe('');
+    expect(input.min).toBe('2026-01-01');
+    expect(input.max).toBe('2026-12-31');
+  });
+});
+
+describe('Checkbox and Switch', () => {
+  it.each(['Checkbox', 'Switch'])('%s shows the bound state and toggles it back', async component => {
+    const {processor} = mount([{id: 'root', component, label: 'Agree', value: {'@path': '/v'}}], {v: true});
+    const box = screen.getByLabelText('Agree') as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    await userEvent.click(box);
+    expect(modelValue(processor, '/v')).toBe(false);
+  });
+});
+
+describe('PinInput and TagsInput and Rating', () => {
+  it('PinInput shows one box per character, hides them when masked', () => {
+    mount([{id: 'root', component: 'PinInput', label: 'Code', length: 5, mask: true, value: {'@path': '/v'}}], {v: '12'});
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]')];
+    expect(boxes.map(b => b.value)).toEqual(['1', '2', '', '', '']);
+    expect(boxes.every(b => b.type === 'password')).toBe(true);
+  });
+
+  it('TagsInput shows the bound entries and removes one', async () => {
+    const {processor} = mount([{id: 'root', component: 'TagsInput', label: 'Labels', value: {'@path': '/v'}}], {v: ['billing', 'urgent']});
+    expect(screen.getByText('billing')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', {name: 'Delete tag billing', hidden: true}));
+    expect(modelValue(processor, '/v')).toEqual(['urgent']);
+  });
+
+  it('Rating shows `count` stars', () => {
+    mount([{id: 'root', component: 'Rating', label: 'Rate', count: 3, value: {'@path': '/v'}}], {v: 0});
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+  });
+});
+
+describe('choices', () => {
+  it('Select, RadioGroup and SegmentedControl read options from a binding', async () => {
+    for (const component of ['Select', 'RadioGroup', 'SegmentedControl']) {
+      mount([{id: 'root', component, label: 'Size', options: {'@path': '/sizes'}, value: {'@path': '/v'}}], {v: 'sm', sizes: OPTIONS});
+      expect(screen.getAllByText('Large').length, component).toBeGreaterThan(0);
+      cleanup();
+    }
+  });
+
+  it('skips malformed options', () => {
+    mount([{id: 'root', component: 'RadioGroup', label: 'Size', options: {'@path': '/sizes'}, value: {'@path': '/v'}}], {v: '', sizes: [null, 3, {label: 'No value'}, {label: 'Ok', value: 'ok'}, {label: 'Dup', value: 'ok'}]});
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
+  });
+
+  it('RadioGroup shows an option description', () => {
+    mount([{id: 'root', component: 'RadioGroup', label: 'Plan', options: [{label: 'Pro', value: 'pro', description: 'Billed yearly'}], value: {'@path': '/v'}}], {v: ''});
+    expect(screen.getByText('Billed yearly')).toBeTruthy();
+  });
+
+  it('RadioGroup checks the bound option', () => {
+    mount([{id: 'root', component: 'RadioGroup', label: 'Size', options: OPTIONS, value: {'@path': '/v'}}], {v: 'lg'});
+    expect((screen.getByRole('radio', {name: 'Large'}) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('Select shows a placeholder while nothing is chosen', () => {
+    mount([{id: 'root', component: 'Select', label: 'Size', placeholder: 'Pick one', options: OPTIONS, value: {'@path': '/v'}}], {v: ''});
+    expect(screen.getByRole('option', {name: 'Pick one'})).toBeTruthy();
+  });
+
+  it('CheckboxGroup writes a string array and removes a cleared choice', async () => {
+    const {processor} = mount([{id: 'root', component: 'CheckboxGroup', label: 'Sizes', options: OPTIONS, value: {'@path': '/v'}}], {v: ['sm']});
+    await userEvent.click(screen.getByRole('checkbox', {name: 'Large'}));
+    expect(modelValue(processor, '/v')).toEqual(['sm', 'lg']);
+    await userEvent.click(screen.getByRole('checkbox', {name: 'Small'}));
+    expect(modelValue(processor, '/v')).toEqual(['lg']);
+  });
+
+  it('CheckboxGroup variant chips renders toggle chips', async () => {
+    const {processor} = mount([{id: 'root', component: 'CheckboxGroup', label: 'Sizes', variant: 'chips', options: OPTIONS, value: {'@path': '/v'}}], {v: ['sm']});
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    const small = screen.getByRole('button', {name: 'Small'});
+    const large = screen.getByRole('button', {name: 'Large'});
+    expect(small.getAttribute('aria-pressed')).toBe('true');
+    expect(large.getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(large);
+    expect(modelValue(processor, '/v')).toEqual(['sm', 'lg']);
+    await userEvent.click(small);
+    expect(modelValue(processor, '/v')).toEqual(['lg']);
+  });
+});
+
+describe('Fieldset', () => {
+  const components = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
+    {id: 'root', component: 'Fieldset', title: 'Shipping address', description: 'Where it goes.', children: ['street', 'city'], ...extra},
+    {id: 'street', component: 'TextField', label: 'Street', value: {'@path': '/street'}},
+    {id: 'city', component: 'TextField', label: 'City', value: {'@path': '/city'}},
+  ];
+
+  it('groups its children under a title and a description', () => {
+    mount(components(), {street: '', city: ''});
+    const group = screen.getByRole('group', {name: /Shipping address/});
+    expect(within(group).getByLabelText('Street')).toBeTruthy();
+    expect(within(group).getByLabelText('City')).toBeTruthy();
+    expect(screen.getByText('Where it goes.')).toBeTruthy();
+  });
+
+  it('disabled makes every input in it read-only', () => {
+    mount(components({disabled: true}), {street: '', city: ''});
+    // A disabled fieldset disables its descendants natively, which `:disabled` reports.
+    expect(screen.getByLabelText('Street').matches(':disabled')).toBe(true);
+    expect(screen.getByLabelText('City').matches(':disabled')).toBe(true);
+  });
+});
+
+/** The CSS rules that apply to an element through its generated class names. */
+function cssOf(el: Element): string {
+  const classes = [...el.classList];
+  return [...document.styleSheets]
+    .flatMap(sheet => [...sheet.cssRules])
+    .filter(rule => classes.some(c => rule.cssText.includes(`.${c}`)))
+    .map(rule => rule.cssText)
+    .join('\n');
+}
+
+describe('Button', () => {
+  const press = {event: {name: 'press', context: {id: '1042'}}};
+
+  it('renders its label and sends its action', async () => {
+    const {actions} = mount([{id: 'root', component: 'Button', label: 'Save', action: press}]);
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({name: 'press', context: {id: '1042'}});
+  });
+
+  it('renders an icon beside the label', () => {
+    mount([{id: 'root', component: 'Button', label: 'Save', icon: 'star', action: press}]);
+    expect(screen.getByRole('button', {name: /Save/}).querySelector('svg')).not.toBeNull();
+  });
+
+  it('disabled blocks the action', async () => {
+    const {actions} = mount([{id: 'root', component: 'Button', label: 'Save', disabled: true, action: press}]);
+    const button = screen.getByRole('button', {name: 'Save'}) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    await userEvent.click(button);
+    expect(actions).toHaveLength(0);
+  });
+
+  it('tone error uses the red palette, the default does not', () => {
+    mount([{id: 'root', component: 'Button', label: 'Delete', tone: 'error', action: press}]);
+    const red = screen.getByRole('button', {name: 'Delete'});
+    expect(cssOf(red)).toMatch(/red/);
+    cleanup();
+    mount([{id: 'root', component: 'Button', label: 'Delete', action: press}]);
+    expect(cssOf(screen.getByRole('button', {name: 'Delete'}))).not.toMatch(/red/);
+  });
+
+  it('variant and size change how it looks', () => {
+    const classOf = (extra: Record<string, unknown>) => {
+      mount([{id: 'root', component: 'Button', label: 'Go', action: press, ...extra}]);
+      const c = screen.getByRole('button', {name: 'Go'}).className;
+      cleanup();
+      return c;
+    };
+    expect(classOf({variant: 'ghost'})).not.toBe(classOf({variant: 'solid'}));
+    expect(classOf({size: 'lg'})).not.toBe(classOf({size: 'sm'}));
+  });
+});
+
+describe('Menu', () => {
+  const items = [
+    {label: 'Duplicate order', icon: 'edit', action: {event: {name: 'duplicate', context: {id: '1042'}}}},
+    {label: 'Cancel order', tone: 'error', action: {event: {name: 'cancel', context: {id: '1042'}}}},
+  ];
+
+  it('opens from its button and each item sends its own action', async () => {
+    const {actions} = mount([{id: 'root', component: 'Menu', label: 'Actions', items}]);
+    await userEvent.click(screen.getByRole('button', {name: 'Actions'}));
+    await userEvent.click(await screen.findByRole('menuitem', {name: /Cancel order/}));
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({name: 'cancel', context: {id: '1042'}});
+    await userEvent.click(screen.getByRole('button', {name: 'Actions'}));
+    await userEvent.click(await screen.findByRole('menuitem', {name: /Duplicate order/}));
+    expect(actions[1]).toMatchObject({name: 'duplicate', context: {id: '1042'}});
+  });
+
+  it('colours tone error items red and leaves the rest alone', async () => {
+    mount([{id: 'root', component: 'Menu', label: 'Actions', items}]);
+    await userEvent.click(screen.getByRole('button', {name: 'Actions'}));
+    const red = await screen.findByRole('menuitem', {name: /Cancel order/});
+    const plain = screen.getByRole('menuitem', {name: /Duplicate order/});
+    expect(red.getAttribute('data-tone')).toBe('error');
+    expect(plain.getAttribute('data-tone')).toBeNull();
+    expect(red.className).not.toBe(plain.className);
+  });
+
+  it('reads items from a binding and skips malformed entries', async () => {
+    mount([{id: 'root', component: 'Menu', label: 'More', items: {'@path': '/items'}}], {items: [null, {label: ''}, 4, {label: 'Archive'}]});
+    await userEvent.click(screen.getByRole('button', {name: 'More'}));
+    const entries = await screen.findAllByRole('menuitem');
+    expect(entries.map(e => e.textContent)).toEqual(['Archive']);
+  });
+});
+
+describe('samples', () => {
+  type Sample = {title: string; messages: unknown[]};
+  const dir = join(import.meta.dirname, '../../samples/chakra');
+  const toThisCatalog = (m: unknown) => (typeof m === 'object' && m !== null && 'createSurface' in m ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}} : m);
+  let errorSpy: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => errorSpy.mockRestore());
+
+  it.each(FAMILIES.inputs.apis.map(a => a.name))('%s has at least two samples that render without console errors', async name => {
+    const samples = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')) as Sample[];
+    expect(samples.length).toBeGreaterThanOrEqual(2);
+    for (const sample of samples) {
+      expect(() => renderMessages(sample.messages.map(toThisCatalog), {catalog}), sample.title).not.toThrow();
+      await act(async () => {});
+      cleanup();
+    }
+    expect(errorSpy.mock.calls).toEqual([]);
+  });
+});

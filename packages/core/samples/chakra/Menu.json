@@ -1,0 +1,115 @@
+[
+  {
+    "title": "Order actions",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Menu",
+              "label": "Actions",
+              "items": [
+                {
+                  "label": "Edit order",
+                  "icon": "edit",
+                  "action": {
+                    "event": {
+                      "name": "edit",
+                      "context": {
+                        "id": "1042"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Print",
+                  "icon": "print",
+                  "action": {
+                    "event": {
+                      "name": "print",
+                      "context": {
+                        "id": "1042"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Cancel order",
+                  "icon": "delete",
+                  "tone": "error",
+                  "action": {
+                    "event": {
+                      "name": "cancel",
+                      "context": {
+                        "id": "1042"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Without icons",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Menu",
+              "label": "More",
+              "items": [
+                {
+                  "label": "Archive",
+                  "action": {
+                    "event": {
+                      "name": "archive",
+                      "context": {}
+                    }
+                  }
+                },
+                {
+                  "label": "Share",
+                  "action": {
+                    "event": {
+                      "name": "share",
+                      "context": {}
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

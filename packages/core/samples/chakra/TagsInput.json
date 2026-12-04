@@ -1,0 +1,72 @@
+[
+  {
+    "title": "Labels",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "TagsInput",
+              "label": "Labels",
+              "placeholder": "Add a label",
+              "description": "Press Enter after each one.",
+              "value": {
+                "@path": "/labels"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "labels": [
+              "billing",
+              "urgent"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "At most three",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "TagsInput",
+              "label": "Invite by email",
+              "max": 3,
+              "value": {
+                "@path": "/emails"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "emails": []
+          }
+        }
+      }
+    ]
+  }
+]

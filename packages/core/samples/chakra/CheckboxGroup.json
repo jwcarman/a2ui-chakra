@@ -1,0 +1,102 @@
+[
+  {
+    "title": "List",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "CheckboxGroup",
+              "label": "Toppings",
+              "options": [
+                {
+                  "label": "Mushrooms",
+                  "value": "m"
+                },
+                {
+                  "label": "Olives",
+                  "value": "o",
+                  "description": "Black or green"
+                },
+                {
+                  "label": "Peppers",
+                  "value": "p"
+                }
+              ],
+              "value": {
+                "@path": "/t"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "t": [
+              "m"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Chips",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "CheckboxGroup",
+              "label": "Sizes",
+              "variant": "chips",
+              "options": [
+                {
+                  "label": "Small",
+                  "value": "sm",
+                  "description": "Fits one person"
+                },
+                {
+                  "label": "Medium",
+                  "value": "md"
+                },
+                {
+                  "label": "Large",
+                  "value": "lg"
+                }
+              ],
+              "value": {
+                "@path": "/s"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "s": [
+              "sm",
+              "lg"
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

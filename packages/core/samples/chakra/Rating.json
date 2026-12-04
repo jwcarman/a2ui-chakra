@@ -1,0 +1,80 @@
+[
+  {
+    "title": "Five stars",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Rating",
+              "label": "How was your visit?",
+              "value": {
+                "@path": "/r"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "r": 3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Three stars with a check",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Rating",
+              "label": "Rate the packaging",
+              "count": 3,
+              "value": {
+                "@path": "/r"
+              },
+              "@checks": [
+                {
+                  "condition": {
+                    "@call": "required",
+                    "args": {
+                      "value": {
+                        "@path": "/r"
+                      }
+                    }
+                  },
+                  "message": "Choose a rating."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "r": 0
+          }
+        }
+      }
+    ]
+  }
+]

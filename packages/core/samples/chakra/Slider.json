@@ -1,0 +1,72 @@
+[
+  {
+    "title": "Volume",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Slider",
+              "label": "Volume",
+              "min": 0,
+              "max": 100,
+              "step": 5,
+              "showValue": true,
+              "value": {
+                "@path": "/volume"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "volume": 40
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Without a value readout",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Slider",
+              "label": "Brightness",
+              "max": 10,
+              "description": "Drag to adjust.",
+              "value": {
+                "@path": "/b"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "b": 6
+          }
+        }
+      }
+    ]
+  }
+]
