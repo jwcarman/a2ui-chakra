@@ -1,8 +1,8 @@
 import type {ReactCatalogComponent} from '@a2ui/react';
 import {MessageProcessor, STRICT_VALIDATION} from '@a2ui/web_core/v1_0';
 import type {ProcessableMessagePayload} from '@a2ui/web_core/v1_0';
-import {createChakraCatalog} from '@jwcarman/a2ui-chakra';
-import {defineCatalog} from '@jwcarman/a2ui-chakra/catalog';
+import {createChakraCatalog, layoutUi} from '@jwcarman/a2ui-chakra';
+import {defineCatalog, layout} from '@jwcarman/a2ui-chakra/catalog';
 import {chartsUi} from '@jwcarman/a2ui-chakra-charts';
 import {charts} from '@jwcarman/a2ui-chakra-charts/catalog';
 import {dataUi} from '@jwcarman/a2ui-chakra-data';
@@ -18,10 +18,10 @@ import {navigation} from '@jwcarman/a2ui-chakra-navigation/catalog';
 
 export const GALLERY_CATALOG_ID = 'https://jwcarman.github.io/a2ui-chakra/gallery/v1';
 
-const galleryDefinition = defineCatalog({id: GALLERY_CATALOG_ID, collections: [data, charts, status, content, forms, navigation]});
+const galleryDefinition = defineCatalog({id: GALLERY_CATALOG_ID, collections: [layout, data, charts, status, content, forms, navigation]});
 
-/** The basic catalog (`BASIC_CATALOG_ID`) and the gallery's catalog (basic + data + charts + status + content + forms + navigation), so either id renders. */
-const CATALOGS = [createChakraCatalog(), createChakraCatalog(galleryDefinition, [dataUi, chartsUi, statusUi, contentUi, formsUi, navigationUi])];
+/** The basic catalog (`BASIC_CATALOG_ID`) and the gallery's catalog (basic + layout + data + charts + status + content + forms + navigation), so either id renders. */
+const CATALOGS = [createChakraCatalog(), createChakraCatalog(galleryDefinition, [layoutUi, dataUi, chartsUi, statusUi, contentUi, formsUi, navigationUi])];
 
 export type ActionListener = (action: unknown) => void;
 

@@ -87,3 +87,19 @@ export const EmptyStateApi = {
     })
     .strict(),
 };
+
+export const AlertApi = {
+  name: 'Alert',
+  schema: z
+    .object({
+      title: C.DynamicString.describe(
+        'A message about this screen or something the user just did, one short sentence: "Your changes were saved.", "This cannot be undone." Not for the state of one item; use Badge for that.',
+      ),
+      text: C.DynamicString.optional().describe('One or two supporting sentences: what happens next, or what to do about it.'),
+      tone: z
+        .enum(['info', 'good', 'warning', 'bad'])
+        .optional()
+        .describe('"good" when something succeeded, "warning" before a risky or irreversible step, "bad" when something failed, else "info" (the default).'),
+    })
+    .strict(),
+};

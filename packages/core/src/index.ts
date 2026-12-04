@@ -11,3 +11,4 @@ export type {A2uiChakraProviderProps} from './provider';
 export {BASIC_IMPLEMENTATIONS} from './basic/index';
 export {createChakraCatalog} from './create-catalog';
 export type {CollectionUi} from './create-catalog';
+export {ChakraGrid, layoutUi} from './layout';

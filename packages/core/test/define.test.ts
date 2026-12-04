@@ -67,7 +67,7 @@ describe('catalog entry is React-free', () => {
       const specifiers = [...src.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g)].map(m => m[1] ?? '');
       for (const spec of specifiers) {
         expect(spec, f).not.toMatch(/^(react|react-dom|@a2ui\/react|@chakra-ui\/.*|react-icons.*)(\/.*)?$/);
-        expect(spec, f).not.toMatch(/^\.\.?\/(?!define)/);
+        expect(spec, f).not.toMatch(/^\.\.\//); // siblings inside src/catalog only
       }
     }
   });

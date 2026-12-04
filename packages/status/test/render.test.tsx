@@ -206,6 +206,37 @@ describe('EmptyState', () => {
   });
 });
 
+describe('Alert', () => {
+  it('shows its title and text as a status message', () => {
+    mount([{id: 'root', component: 'Alert', title: 'Your changes were saved.', text: 'They apply to new orders.', tone: 'good'}]);
+    expect(screen.getByText('Your changes were saved.')).toBeTruthy();
+    expect(screen.getByText('They apply to new orders.')).toBeTruthy();
+    expect(screen.getByRole('status')).toBeTruthy();
+  });
+
+  it('shows no description when there is no text', () => {
+    const {container} = mount([{id: 'root', component: 'Alert', title: 'Saved.'}]);
+    expect(container.querySelector('.chakra-alert__description')).toBeNull();
+  });
+
+  it('colors by tone, and reads an unknown tone or none as info', () => {
+    const look = (tone?: string) => {
+      const {container} = mountLax([{id: 'root', component: 'Alert', title: 'x', ...(tone ? {tone} : {})}]);
+      const html = container.innerHTML;
+      cleanup();
+      return html;
+    };
+    expect(look('good')).not.toBe(look('bad'));
+    expect(look('warning')).not.toBe(look('info'));
+    expect(look('mauve')).toBe(look('info'));
+    expect(look()).toBe(look('info'));
+  });
+
+  it('renders without a title rather than throwing', () => {
+    expect(() => mountLax([{id: 'root', component: 'Alert'}])).not.toThrow();
+  });
+});
+
 describe('statusUi', () => {
   it('has an implementation for every API and vice versa', () => {
     expect(statusUi.name).toBe(status.name);

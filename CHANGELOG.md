@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- `@jwcarman/a2ui-chakra`: an opt-in `layout` collection with **Grid**: like items (tiles, cards) in even columns, at
+  most `columns` (2-4), fewer when the grid's own container is narrow. Add `layout` to `defineCatalog` and `layoutUi`
+  to `createChakraCatalog`; without them a catalog has the 18 basic components as before.
+- `@jwcarman/a2ui-chakra-status`: **Alert**, a message about the screen or the user's last action, toned info, good,
+  warning or bad.
+- `@jwcarman/a2ui-chakra-data`: Insight's description now says it is for a finding about the data shown (Alert covers
+  other messages).
+- Design: the A2UI basic catalog is treated as a starting point, not a contract. Later releases may reshape basic
+  components where a Chakra-shaped design is more useful; the A2UI protocol itself is unchanged.
+
 ## 0.1.1
 
 - `@jwcarman/a2ui-chakra-charts`: BarList bars are a light tint (25% opacity) of the first chart color whatever the

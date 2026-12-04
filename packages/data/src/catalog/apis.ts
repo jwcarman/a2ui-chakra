@@ -34,7 +34,7 @@ export const InsightApi = {
   name: 'Insight',
   schema: z
     .object({
-      title: C.DynamicString.describe('The one finding or caution, one sentence.'),
+      title: C.DynamicString.describe('The one finding about the data shown, or a caution about it, one sentence.'),
       text: C.DynamicString.optional().describe('One or two supporting sentences, e.g. why a comparison is not like-for-like.'),
       tone: z
         .enum(['info', 'good', 'warning', 'bad'])

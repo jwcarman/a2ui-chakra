@@ -1,7 +1,7 @@
 # Next collections: status, content, forms, navigation — design
 
-Follows `docs/design.md`. Its anti-goals and constraints hold for every collection here: the basic catalog's
-contract stays the same, model-facing text has no app-specific (analytics) wording, there is no hard-coded styling a
+Follows `docs/design.md`. Its anti-goals and constraints hold for every collection here: the protocol stays A2UI's
+(the basic components themselves are a starting point, not a contract; revised 2026-12-04), model-facing text has no app-specific (analytics) wording, there is no hard-coded styling a
 Chakra theme can't override, any subset of collections composes, and nothing is suppressed (no `eslint-disable`,
 no `@ts-ignore`, no Sonar won't-fix).
 
@@ -24,7 +24,7 @@ description says when to use which.
 
 | Collection (`name`) | Package | Components |
 |---|---|---|
-| `status` | `@jwcarman/a2ui-chakra-status` | Badge, Progress, Steps, Timeline, EmptyState |
+| `status` | `@jwcarman/a2ui-chakra-status` | Badge, Progress, Steps, Timeline, EmptyState, Alert (added 0.2.0) |
 | `content` | `@jwcarman/a2ui-chakra-content` | Avatar, Blockquote, CodeBlock, Link, DataList, QrCode |
 | `forms` | `@jwcarman/a2ui-chakra-forms` | Switch, Select, NumberInput, PinInput, SegmentedControl, RatingGroup, TagsInput, Fieldset |
 | `navigation` | `@jwcarman/a2ui-chakra-navigation` | Accordion, Breadcrumb, Pagination, Menu, Drawer |

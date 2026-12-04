@@ -6,8 +6,8 @@ import {status} from '../src/catalog';
 const src = readFileSync(join(import.meta.dirname, '../src/catalog/apis.ts'), 'utf8');
 
 describe('apis', () => {
-  it('are named Badge, Progress, Steps, Timeline and EmptyState', () => {
-    expect(status.apis.map(a => a.name)).toEqual(['Badge', 'Progress', 'Steps', 'Timeline', 'EmptyState']);
+  it('are named Badge, Progress, Steps, Timeline, EmptyState and Alert', () => {
+    expect(status.apis.map(a => a.name)).toEqual(['Badge', 'Progress', 'Steps', 'Timeline', 'EmptyState', 'Alert']);
   });
   it('use neutral wording, with no analytics or SQL terms', () => {
     for (const text of [src, status.instructions ?? '']) expect(text).not.toMatch(/sql|@result|revenue|spend|analytics|query/i);
@@ -15,6 +15,7 @@ describe('apis', () => {
   it('ship instructions', () => {
     expect(status.instructions).toContain('Badge');
     expect(status.instructions).toContain('EmptyState');
+    expect(status.instructions).toContain('Alert');
   });
   it('accept the same icon names as the basic Icon', () => {
     const empty = status.apis.find(a => a.name === 'EmptyState')!.schema;

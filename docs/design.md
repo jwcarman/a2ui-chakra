@@ -29,6 +29,8 @@ It is seeded from code that already works: `packages/a2ui-chakra` in the Acme An
    ChoicePicker, Slider, DateTimeInput), under the basic catalog's own catalog id, so it works with any agent that
    speaks the basic catalog. Measured against the official
    [v1.0 basic catalog implementation guide](https://a2ui.org/specification/v1.0-basic-catalog-implementation-guide/).
+   *(2026-12-04: a starting point, not a contract; see the first anti-goal. Core also ships the opt-in `layout`
+   collection.)*
 2. **Collections**: opt-in sets of extra components, each its own npm package, that an app combines with the core
    into its own catalog. The first two come from the Acme code:
    - **charts**: Chart (bar, donut), LineChart, AreaChart, Sparkline, BarList, BarSegment, ScatterChart, RadarChart.
@@ -56,8 +58,10 @@ It is seeded from code that already works: `packages/a2ui-chakra` in the Acme An
 
 ## Anti-goals (would be a failure even if it works)
 
-- **Changing the basic catalog's contract.** The core components accept exactly the stock basic catalog props;
-  an agent written for the stock renderer must render correctly here.
+- **Treating the basic catalog as a contract** *(revised 2026-12-04)*. The A2UI basic catalog is a starter set,
+  not a standard. Today the core renders it faithfully, but a component may be restructured or replaced where a
+  Chakra-shaped design is more useful. What stays A2UI's is the protocol: data binding, actions, `checks`, dynamic
+  values, functions and the message format. Pre-1.0, such a change is a minor-version break noted in the changelog.
 - **Acme leaking in.** No SQL wording, no `{"@result":...}` references, no analytics-app assumptions in
   model-facing descriptions, no hard-coded `$`, no Acme fonts/palette.
 - **Fighting Chakra.** Styling a Chakra theme cannot override (hard-coded colors, px fonts).
