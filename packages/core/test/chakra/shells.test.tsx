@@ -8,7 +8,7 @@ import {A2uiChakraProvider} from '../../src/provider';
 import {createChakraCatalog} from '../../src/create-catalog';
 import {renderMessages, surface} from '../../src/testing';
 import {ALL_FAMILIES, defineChakraCatalog, defineInput} from '../../src/catalog/index';
-import {InputShell, readList, paletteFor, useInputValue} from '../../src/chakra/index';
+import {ContainerShell, InputShell, readList, paletteFor, useInputValue} from '../../src/chakra/index';
 
 afterEach(cleanup);
 
@@ -102,5 +102,44 @@ describe('paletteFor', () => {
   it('falls back to gray', () => {
     expect(paletteFor('loud')).toBe('gray');
     expect(paletteFor()).toBe('gray');
+  });
+});
+
+describe('ContainerShell', () => {
+  const noChild = () => null;
+  const buildChild = (id: string) => <button type="button">{id}</button>;
+
+  it('shows the title, description, content and the action buttons in the footer', () => {
+    mount(
+      <ContainerShell title="Order 42" description="Placed today" actions={['ok', 'cancel']} buildChild={buildChild}>
+        <p>Body</p>
+      </ContainerShell>,
+    );
+    expect(screen.getByRole('heading', {name: 'Order 42'})).toBeTruthy();
+    expect(screen.getByText('Placed today')).toBeTruthy();
+    expect(screen.getByText('Body')).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'ok'})).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'cancel'})).toBeTruthy();
+  });
+
+  it('omits the header when there is no title or description, and the footer when there are no actions', () => {
+    mount(
+      <ContainerShell buildChild={noChild}>
+        <p>Body</p>
+      </ContainerShell>,
+    );
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Body')).toBeTruthy();
+  });
+
+  it('shows a description alone', () => {
+    mount(
+      <ContainerShell description="Only a note" buildChild={noChild}>
+        <p>Body</p>
+      </ContainerShell>,
+    );
+    expect(screen.getByText('Only a note')).toBeTruthy();
+    expect(screen.queryByRole('heading')).toBeNull();
   });
 });

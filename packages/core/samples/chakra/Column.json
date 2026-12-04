@@ -1,0 +1,140 @@
+[
+  {
+    "title": "A stack",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "First"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Second"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Third"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Small gap, centered",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "gap": "sm",
+              "align": "center",
+              "children": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Centered one"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Centered two"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "One child per data item",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "gap": "lg",
+              "children": {
+                "componentId": "p",
+                "path": "/tasks"
+              }
+            },
+            {
+              "id": "p",
+              "component": "Text",
+              "text": {
+                "@path": "title"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "tasks": [
+              {
+                "title": "Pack the order"
+              },
+              {
+                "title": "Print the label"
+              },
+              {
+                "title": "Call the carrier"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

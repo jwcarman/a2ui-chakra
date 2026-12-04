@@ -54,7 +54,7 @@ function Sidebar({current}: Readonly<{current: string}>) {
           <Text px="3" textStyle="xs" fontWeight="semibold" color="fg.subtle" textTransform="uppercase" letterSpacing="wider">
             {group.label}
           </Text>
-          {group.components.map(c => <NavLink key={c.name} route={c.name} current={current}>{c.name}</NavLink>)}
+          {group.components.map(c => <NavLink key={c.route} route={c.route} current={current}>{c.name}</NavLink>)}
         </Stack>
       ))}
     </Stack>
@@ -85,7 +85,7 @@ export function App() {
     window.location.hash = `#/${PASTE_ROUTE}`;
   }, []);
 
-  const group = SAMPLE_GROUPS.find(g => g.components.some(c => c.name === route));
+  const group = SAMPLE_GROUPS.find(g => g.components.some(c => c.route === route));
   const entry = findComponent(route);
   let page: ReactNode;
   if (route === PASTE_ROUTE) {
@@ -96,7 +96,7 @@ export function App() {
       </Stack>
     );
   } else if (entry && group) {
-    page = <ComponentPage key={entry.name} entry={entry} group={group.label} onAction={onAction} onEdit={onEdit} />;
+    page = <ComponentPage key={entry.route} entry={entry} group={group.label} onAction={onAction} onEdit={onEdit} />;
   } else {
     page = <Text>No component named “{route}”.</Text>;
   }

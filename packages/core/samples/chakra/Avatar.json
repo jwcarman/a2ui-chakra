@@ -1,0 +1,79 @@
+[
+  {
+    "title": "Initials",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "align": "center",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Avatar",
+              "name": "Maria Lopez",
+              "size": "sm"
+            },
+            {
+              "id": "b",
+              "component": "Avatar",
+              "name": "Ada Lovelace"
+            },
+            {
+              "id": "c",
+              "component": "Avatar",
+              "name": "Acme Shipping",
+              "size": "lg"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "With an image",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Avatar",
+              "name": "Maria Lopez",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23c4d7f2'/%3E%3Ccircle cx='80' cy='50' r='28' fill='%234a6fa5'/%3E%3C/svg%3E"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

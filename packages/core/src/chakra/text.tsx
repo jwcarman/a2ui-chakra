@@ -1,0 +1,182 @@
+import {createComponentImplementation} from '@a2ui/react';
+import {Avatar, Blockquote, Box, chakra, DataList, Flex, Heading, Image, Link, QrCode, Text} from '@chakra-ui/react';
+import {AudioApi, AvatarApi, BlockquoteApi, CodeBlockApi, DataListApi, HeadingApi, IconApi, ImageApi, LinkApi, QrCodeApi, TextApi, VideoApi} from '../catalog/chakra/text';
+import type {IconComponent} from '../icons';
+import {useA2uiTheme} from '../theme';
+import {keyed, toText} from '../text';
+import {Markdown} from './markdown';
+import {readList} from './lists';
+import {paletteFor} from './tone';
+import {CodeCopyButton} from './copy-button';
+
+// Text and media components of the Chakra catalog.
+
+const HEADING = {1: {as: 'h1', size: '3xl'}, 2: {as: 'h2', size: '2xl'}, 3: {as: 'h3', size: 'xl'}} as const;
+
+export const ChakraHeading = createComponentImplementation(HeadingApi, ({props}) => {
+  const level: 1 | 2 | 3 = props.level === 1 || props.level === 3 ? props.level : 2;
+  return <Heading {...HEADING[level]}>{toText(props.text)}</Heading>;
+});
+
+const toneColor = (tone: unknown): string | undefined => (tone === undefined || tone === 'neutral' ? undefined : `${paletteFor(String(tone))}.fg`);
+const TEXT_SIZE: Record<string, string> = {sm: 'sm', md: 'md', lg: 'lg'};
+
+export const ChakraText = createComponentImplementation(TextApi, ({props}) => (
+  <Text as="div" fontSize={TEXT_SIZE[String(props.size)] ?? 'md'} color={toneColor(props.tone)}>
+    <Markdown text={toText(props.text)} />
+  </Text>
+));
+
+const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
+
+/** The address when it is an absolute http, https or mailto URL, otherwise undefined (relative, other schemes, garbage). */
+const safeUrl = (url: unknown): string | undefined => {
+  if (typeof url !== 'string') return undefined;
+  const trimmed = url.trim();
+  try {
+    return SAFE_PROTOCOLS.has(new URL(trimmed).protocol) ? trimmed : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** An external link. Only http, https and mailto addresses become links; anything else is shown as plain text. */
+export const ChakraLink = createComponentImplementation(LinkApi, ({props}) => {
+  const label = toText(props.text);
+  const href = safeUrl(props.url);
+  if (!href) return <Text>{label}</Text>;
+  const web = /^https?:/i.test(href);
+  return (
+    <Link href={href} target={web ? '_blank' : undefined} rel={web ? 'noopener noreferrer' : undefined} alignSelf="flex-start">
+      {label}
+    </Link>
+  );
+});
+
+export const ChakraBlockquote = createComponentImplementation(BlockquoteApi, ({props}) => {
+  const source = props.source ? toText(props.source) : undefined;
+  return (
+    <Blockquote.Root>
+      <Blockquote.Content>{toText(props.text)}</Blockquote.Content>
+      {source ? <Blockquote.Caption>{source}</Blockquote.Caption> : null}
+    </Blockquote.Root>
+  );
+});
+
+/** Preformatted code in a scrollable monospace block, with a title, a language label and a copy button. */
+export const ChakraCodeBlock = createComponentImplementation(CodeBlockApi, ({props}) => {
+  const code = toText(props.code);
+  const title = props.title ? toText(props.title) : undefined;
+  const language = props.language ? toText(props.language) : undefined;
+  return (
+    <Box borderWidth="1px" rounded="md" bg="bg.muted" overflow="hidden">
+      <Flex align="center" justify="space-between" gap="2" px="3" py="1" borderBottomWidth="1px">
+        <Flex gap="2" align="baseline" minW="0">
+          {title ? (
+            <Text textStyle="sm" fontWeight="medium" truncate>
+              {title}
+            </Text>
+          ) : null}
+          {language ? (
+            <Text textStyle="xs" color="fg.muted">
+              {language}
+            </Text>
+          ) : null}
+        </Flex>
+        <CodeCopyButton code={code} />
+      </Flex>
+      <Box as="pre" m="0" p="3" overflowX="auto" fontFamily="mono" textStyle="sm" tabIndex={0}>
+        <code>{code}</code>
+      </Box>
+    </Box>
+  );
+});
+
+const IMAGE_BOX: Record<string, string> = {sm: '24', md: '48', lg: '72'};
+const FIT: Record<string, string> = {contain: 'contain', cover: 'cover', fill: 'fill', none: 'none', scaleDown: 'scale-down'};
+
+export const ChakraImage = createComponentImplementation(ImageApi, ({props}) => (
+  <Image src={toText(props.url)} alt={toText(props.alt)} objectFit={FIT[String(props.fit)] ?? 'fill'} boxSize={IMAGE_BOX[String(props.size)] ?? '48'} />
+));
+
+type ChakraSize = 'sm' | 'md' | 'lg';
+const sizeFor = (size: unknown): ChakraSize => (size === 'sm' || size === 'lg' ? size : 'md');
+
+/** A person or organisation: the image when there is one, otherwise their initials. */
+export const ChakraAvatar = createComponentImplementation(AvatarApi, ({props}) => {
+  const name = toText(props.name);
+  const url = typeof props.url === 'string' && props.url !== '' ? props.url : undefined;
+  return (
+    <Avatar.Root size={sizeFor(props.size)} alignSelf="flex-start">
+      <Avatar.Fallback name={name} />
+      {url ? <Avatar.Image src={url} alt={name} /> : null}
+    </Avatar.Root>
+  );
+});
+
+const ICON_PX: Record<ChakraSize, number> = {sm: 16, md: 20, lg: 28};
+
+export const ChakraIcon = createComponentImplementation(IconApi, ({props}) => {
+  const icons = useA2uiTheme().icons;
+  const name = typeof props.name === 'string' ? props.name : '';
+  const Glyph = Object.hasOwn(icons, name) ? ((icons as Partial<Record<string, IconComponent>>)[name] ?? icons.fallback) : icons.fallback;
+  const color = toneColor(props.tone);
+  return (
+    <Box as="span" display="inline-flex" alignSelf="flex-start" color={color}>
+      <Glyph aria-label={name || undefined} aria-hidden={name ? undefined : true} size={ICON_PX[sizeFor(props.size)]} />
+    </Box>
+  );
+});
+
+/**
+ * A scannable code for a URL or short text. Always dark modules on a light ground with a quiet zone, even in dark
+ * mode: many scanners cannot read an inverted code. The `light` class scopes Chakra's light tokens to it.
+ */
+export const ChakraQrCode = createComponentImplementation(QrCodeApi, ({props}) => (
+  <Box className="light" bg="bg" color="fg" p="2" rounded="md" alignSelf="flex-start">
+    <QrCode.Root value={toText(props.value)} size={sizeFor(props.size)}>
+      <QrCode.Frame>
+        <QrCode.Pattern />
+      </QrCode.Frame>
+    </QrCode.Root>
+  </Box>
+));
+
+export const ChakraVideo = createComponentImplementation(VideoApi, ({props}) => (
+  <chakra.video controls src={toText(props.url)} poster={props.poster ? toText(props.poster) : undefined} rounded="md" width="full" />
+));
+
+export const ChakraAudio = createComponentImplementation(AudioApi, ({props}) => (
+  <Flex direction="column" gap="1">
+    {props.title ? (
+      <Text fontSize="sm" color="fg.muted">
+        {toText(props.title)}
+      </Text>
+    ) : null}
+    <chakra.audio controls src={toText(props.url)} width="full" rounded="md" />
+  </Flex>
+));
+
+type Fact = {label: string; value: unknown};
+const isFact = (v: unknown): v is Fact => {
+  if (v == null || typeof v !== 'object' || Array.isArray(v)) return false;
+  const {label, value} = v as Record<string, unknown>;
+  return typeof label === 'string' && label !== '' && value != null;
+};
+
+/** Labelled facts about one thing. Malformed entries are skipped; values are shown as text. */
+export const ChakraDataList = createComponentImplementation(DataListApi, ({props}) => {
+  const facts = readList(props.items, isFact).map(f => ({label: f.label, value: toText(f.value)}));
+  return (
+    <DataList.Root orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'}>
+      {keyed(facts).map(({key, item}) => (
+        <DataList.Item key={key}>
+          <DataList.ItemLabel>{item.label}</DataList.ItemLabel>
+          <DataList.ItemValue>{item.value}</DataList.ItemValue>
+        </DataList.Item>
+      ))}
+    </DataList.Root>
+  );
+});
+
+export const TEXT_UI = [ChakraHeading, ChakraText, ChakraLink, ChakraBlockquote, ChakraCodeBlock, ChakraImage, ChakraAvatar, ChakraIcon, ChakraQrCode, ChakraVideo, ChakraAudio, ChakraDataList];

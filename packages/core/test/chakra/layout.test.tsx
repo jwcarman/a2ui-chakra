@@ -1,0 +1,174 @@
+import {afterEach, describe, expect, it} from 'vitest';
+import {act, cleanup, screen, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {createComponentImplementation} from '@a2ui/react';
+import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import {z} from 'zod';
+import {FAMILIES, defineChakraCatalog} from '../../src/catalog/index';
+import type {A2uiComponent} from '../../src/catalog/index';
+import {createChakraCatalog} from '../../src/create-catalog';
+import {FAMILY_UI} from '../../src/chakra/index';
+import {checkRules, renderMessages, surface} from '../../src/testing';
+
+afterEach(cleanup);
+
+const ID = 'https://example.test/chakra/layout/v1';
+// The inputs family (Button) does not exist yet, so a stand-in extension component supplies a button for Card's actions.
+const PressApi = {name: 'Press', schema: z.object({label: C.DynamicString}).strict()};
+const Press = createComponentImplementation(PressApi, ({props}) => <button type="button">{String(props.label)}</button>);
+const def = defineChakraCatalog({id: ID, extensions: [{name: 'press', apis: [PressApi]}]});
+const catalog = createChakraCatalog(def, [{name: 'press', implementations: [Press]}]);
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+const settle = () => act(async () => {}); // Text renders its markdown asynchronously
+
+const texts = (n: number) => Array.from({length: n}, (_, i) => ({id: `t${i}`, component: 'Text', text: `Item ${i}`}));
+const gapPx = (el: Element) => Number.parseFloat(getComputedStyle(el).gap);
+
+describe('layout family', () => {
+  it('registers every layout component with an implementation', () => {
+    const names = ['Row', 'Column', 'Grid', 'Card', 'Tabs', 'Accordion', 'Divider'];
+    expect(FAMILIES.layout.apis.map(a => a.name)).toEqual(names);
+    expect(FAMILY_UI.layout.map(i => i.name)).toEqual(names);
+    expect(FAMILIES.layout.instructions).not.toBe('');
+  });
+
+  it('passes the rules check together with the text family', () => {
+    expect(checkRules([...FAMILIES.layout.apis, ...FAMILIES.text.apis])).toEqual([]);
+  });
+});
+
+describe('Row and Column', () => {
+  it.each(['Row', 'Column'])('%s: a larger gap renders a larger spacing step', component => {
+    const flexOf = (container: HTMLElement) => container.querySelector('[data-a2ui-layout]') as HTMLElement;
+    const {container: small} = mount([{id: 'root', component, gap: 'sm', children: ['t0', 't1']}, ...texts(2)]);
+    const sm = gapPx(flexOf(small));
+    cleanup();
+    const {container: large} = mount([{id: 'root', component, gap: 'lg', children: ['t0', 't1']}, ...texts(2)]);
+    expect(gapPx(flexOf(large))).toBeGreaterThan(sm);
+  });
+
+  it.each(['Row', 'Column'])('%s: renders a templated child list once per data item', async component => {
+    mount(
+      [
+        {id: 'root', component, children: {componentId: 'tile', path: '/people'}},
+        {id: 'tile', component: 'Text', text: {'@path': 'name'}},
+      ],
+      {people: [{name: 'Ada'}, {name: 'Grace'}, {name: 'Linus'}]},
+    );
+    await settle();
+    for (const name of ['Ada', 'Grace', 'Linus']) expect(screen.getAllByText(name)).toHaveLength(1);
+  });
+
+  it.each(['Row', 'Column'])('%s: renders fixed children', async component => {
+    mount([{id: 'root', component, align: 'center', justify: 'spaceBetween', children: ['t0', 't1']}, ...texts(2)]);
+    await settle();
+    expect(screen.getByText('Item 0')).toBeTruthy();
+    expect(screen.getByText('Item 1')).toBeTruthy();
+  });
+});
+
+describe('Grid', () => {
+  const gridOf = (container: HTMLElement) => container.querySelector<HTMLElement>('[data-a2ui-grid]') as HTMLElement;
+
+  it('a larger gap renders a larger spacing step', () => {
+    const {container: small} = mount([{id: 'root', component: 'Grid', gap: 'sm', children: ['t0']}, ...texts(1)]);
+    const sm = gapPx(gridOf(small));
+    cleanup();
+    const {container: large} = mount([{id: 'root', component: 'Grid', gap: 'lg', children: ['t0']}, ...texts(1)]);
+    expect(gapPx(gridOf(large))).toBeGreaterThan(sm);
+  });
+
+  it('renders a templated child list once per data item', async () => {
+    mount(
+      [
+        {id: 'root', component: 'Grid', children: {componentId: 'tile', path: '/people'}},
+        {id: 'tile', component: 'Text', text: {'@path': 'name'}},
+      ],
+      {people: [{name: 'Ada'}, {name: 'Grace'}]},
+    );
+    await settle();
+    expect(screen.getAllByText('Ada')).toHaveLength(1);
+    expect(screen.getAllByText('Grace')).toHaveLength(1);
+  });
+
+  it('defaults to two columns', () => {
+    const {container} = mount([{id: 'root', component: 'Grid', children: ['t0']}, ...texts(1)]);
+    expect(gridOf(container).dataset.columns).toBe('2');
+  });
+});
+
+describe('Card', () => {
+  const card = (extra: Record<string, unknown>): A2uiComponent[] => [
+    {id: 'root', component: 'Card', child: 'body', ...extra},
+    {id: 'body', component: 'Text', text: 'Card body'},
+    {id: 'ok', component: 'Press', label: 'Approve'},
+  ];
+
+  it('renders title, description, child and the actions in the footer', async () => {
+    mount(card({title: 'Order 42', description: 'Placed today', actions: ['ok']}));
+    await settle();
+    expect(screen.getByRole('heading', {name: 'Order 42'})).toBeTruthy();
+    expect(screen.getByText('Placed today')).toBeTruthy();
+    expect(screen.getByText('Card body')).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Approve'})).toBeTruthy();
+  });
+
+  it('renders no header without a title or description', async () => {
+    mount(card({}));
+    await settle();
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getByText('Card body')).toBeTruthy();
+  });
+});
+
+describe('Divider', () => {
+  it('renders a separator in the chosen orientation', () => {
+    mount([{id: 'root', component: 'Divider', orientation: 'vertical'}]);
+    expect(screen.getByRole('separator').getAttribute('aria-orientation')).toBe('vertical');
+    cleanup();
+    mount([{id: 'root', component: 'Divider'}]);
+    expect(screen.getByRole('separator', {hidden: true}).getAttribute('aria-orientation')).not.toBe('vertical');
+  });
+});
+
+describe('Tabs', () => {
+  const kids = [
+    {id: 'a', component: 'Text', text: 'First body'},
+    {id: 'b', component: 'Text', text: 'Second body'},
+  ];
+
+  it('reads items from a literal array', async () => {
+    mount([{id: 'root', component: 'Tabs', items: [{title: 'One', child: 'a'}, {title: 'Two', child: 'b'}]}, ...kids]);
+    await settle();
+    expect(screen.getByRole('tab', {name: 'One'})).toBeTruthy();
+    expect(screen.getByRole('tab', {name: 'Two'})).toBeTruthy();
+  });
+
+  it('reads items from a binding and skips malformed items', async () => {
+    mount([{id: 'root', component: 'Tabs', items: {'@path': '/tabs'}}, ...kids], {tabs: [{title: 'One', child: 'a'}, 5, null, {title: 'No child'}, {child: 'b'}, {title: 'Two', child: 'b'}]});
+    await settle();
+    expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['One', 'Two']);
+  });
+});
+
+describe('Accordion', () => {
+  const kids = [
+    {id: 'a', component: 'Text', text: 'First body'},
+    {id: 'b', component: 'Text', text: 'Second body'},
+  ];
+
+  it('reads items from a binding and skips malformed items', async () => {
+    mount([{id: 'root', component: 'Accordion', items: {'@path': '/sections'}}, ...kids], {sections: [{title: 'Shipping', child: 'a'}, 'oops', {title: 'x'}, {title: 'Returns', child: 'b'}]});
+    await settle();
+    expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Shipping', 'Returns']);
+  });
+
+  it('opens a section when its heading is clicked', async () => {
+    const {container} = mount([{id: 'root', component: 'Accordion', multiple: true, items: [{title: 'Shipping', child: 'a'}]}, ...kids]);
+    await settle();
+    const item = container.querySelector('[data-scope="accordion"][data-part="item"]') as HTMLElement;
+    expect(item.getAttribute('data-state')).toBe('closed');
+    await userEvent.click(within(item).getByRole('button', {name: 'Shipping'}));
+    expect(item.getAttribute('data-state')).toBe('open');
+  });
+});

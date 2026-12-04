@@ -1,0 +1,117 @@
+[
+  {
+    "title": "Two tabs",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Tabs",
+              "items": [
+                {
+                  "title": "Overview",
+                  "child": "a"
+                },
+                {
+                  "title": "Details",
+                  "child": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "A short overview."
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "The details, longer."
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Three tabs with richer content",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Tabs",
+              "items": [
+                {
+                  "title": "One",
+                  "child": "a"
+                },
+                {
+                  "title": "Two",
+                  "child": "b"
+                },
+                {
+                  "title": "Three",
+                  "child": "c"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Column",
+              "children": [
+                "a1",
+                "a2"
+              ]
+            },
+            {
+              "id": "a1",
+              "component": "Text",
+              "text": "**Overview**"
+            },
+            {
+              "id": "a2",
+              "component": "Text",
+              "text": "Some supporting text.",
+              "size": "sm"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Second panel"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Third panel"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

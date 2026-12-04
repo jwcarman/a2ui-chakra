@@ -1,7 +1,9 @@
 import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
+import {LAYOUT_APIS, LAYOUT_INSTRUCTIONS} from './layout';
 import {CONVENTIONS} from './rules';
+import {TEXT_APIS, TEXT_INSTRUCTIONS, validateText} from './text';
 
 export type Family = 'layout' | 'text' | 'inputs' | 'overlays' | 'navigation' | 'status' | 'data';
 
@@ -11,10 +13,10 @@ export type ChakraCatalogDefinition = CatalogDefinition & {families: Family[]};
 
 export const ALL_FAMILIES: Family[] = ['layout', 'text', 'inputs', 'overlays', 'navigation', 'status', 'data'];
 
-/** The families, filled in by the component modules. */
+/** The families. The component modules define each family's APIs; they do not import this file, so there is no cycle. */
 export const FAMILIES: Record<Family, FamilyDef> = {
-  layout: {name: 'layout', apis: [], instructions: ''},
-  text: {name: 'text', apis: [], instructions: ''},
+  layout: {name: 'layout', apis: LAYOUT_APIS, instructions: LAYOUT_INSTRUCTIONS},
+  text: {name: 'text', apis: TEXT_APIS, instructions: TEXT_INSTRUCTIONS, validate: validateText},
   inputs: {name: 'inputs', apis: [], instructions: ''},
   overlays: {name: 'overlays', apis: [], instructions: ''},
   navigation: {name: 'navigation', apis: [], instructions: ''},

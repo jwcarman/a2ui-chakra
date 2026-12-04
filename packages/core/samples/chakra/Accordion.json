@@ -1,0 +1,104 @@
+[
+  {
+    "title": "Sections, one open at a time",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Accordion",
+              "items": [
+                {
+                  "title": "Shipping",
+                  "child": "a"
+                },
+                {
+                  "title": "Returns",
+                  "child": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Ships in two days."
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Return within 30 days."
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Several sections open at once",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Accordion",
+              "multiple": true,
+              "items": [
+                {
+                  "title": "Question one",
+                  "child": "a"
+                },
+                {
+                  "title": "Question two",
+                  "child": "b"
+                },
+                {
+                  "title": "Question three",
+                  "child": "c"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Answer one"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Answer two"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Answer three"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

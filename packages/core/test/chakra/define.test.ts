@@ -59,6 +59,7 @@ describe('exclude', () => {
       expect(withIt.validate([], {})).toEqual(['from overlays']);
     } finally {
       Object.assign(FAMILIES.overlays, saved);
+      delete FAMILIES.overlays.validate; // `saved` has no validate key, so assign would leave the test's one behind
     }
   });
 });

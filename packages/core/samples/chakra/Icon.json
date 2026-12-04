@@ -1,0 +1,108 @@
+[
+  {
+    "title": "Sizes",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "align": "center",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Icon",
+              "name": "star",
+              "size": "sm"
+            },
+            {
+              "id": "b",
+              "component": "Icon",
+              "name": "mail"
+            },
+            {
+              "id": "c",
+              "component": "Icon",
+              "name": "settings",
+              "size": "lg"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Tones",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "align": "center",
+              "children": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Icon",
+              "name": "info",
+              "tone": "info"
+            },
+            {
+              "id": "b",
+              "component": "Icon",
+              "name": "check",
+              "tone": "success"
+            },
+            {
+              "id": "c",
+              "component": "Icon",
+              "name": "warning",
+              "tone": "warning"
+            },
+            {
+              "id": "d",
+              "component": "Icon",
+              "name": "error",
+              "tone": "error"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

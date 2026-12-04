@@ -1,0 +1,87 @@
+[
+  {
+    "title": "Facts beside their labels",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataList",
+              "items": [
+                {
+                  "label": "Status",
+                  "value": "Shipped"
+                },
+                {
+                  "label": "Placed",
+                  "value": "3 December"
+                },
+                {
+                  "label": "Total",
+                  "value": "$128.40"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Stacked, read from the data model",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataList",
+              "orientation": "vertical",
+              "items": {
+                "@path": "/order"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "order": [
+              {
+                "label": "Customer",
+                "value": "Maria Lopez"
+              },
+              {
+                "label": "Items",
+                "value": 3
+              },
+              {
+                "label": "Gift",
+                "value": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

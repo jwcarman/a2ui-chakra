@@ -1,0 +1,85 @@
+[
+  {
+    "title": "Markdown",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Text",
+              "text": "Some **bold** words, a list:\n\n- one\n- two"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Sizes and tones",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "gap": "sm",
+              "children": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Fine print",
+              "size": "sm"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Regular text"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Larger text",
+              "size": "lg"
+            },
+            {
+              "id": "d",
+              "component": "Text",
+              "text": "Careful: this is a warning.",
+              "tone": "warning"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

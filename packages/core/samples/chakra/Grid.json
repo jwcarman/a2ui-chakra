@@ -1,0 +1,174 @@
+[
+  {
+    "title": "Three columns",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Grid",
+              "columns": 3,
+              "children": [
+                "t0",
+                "t1",
+                "t2",
+                "t3",
+                "t4",
+                "t5"
+              ]
+            },
+            {
+              "id": "t0",
+              "component": "Text",
+              "text": "Tile 1"
+            },
+            {
+              "id": "t1",
+              "component": "Text",
+              "text": "Tile 2"
+            },
+            {
+              "id": "t2",
+              "component": "Text",
+              "text": "Tile 3"
+            },
+            {
+              "id": "t3",
+              "component": "Text",
+              "text": "Tile 4"
+            },
+            {
+              "id": "t4",
+              "component": "Text",
+              "text": "Tile 5"
+            },
+            {
+              "id": "t5",
+              "component": "Text",
+              "text": "Tile 6"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Two columns with a large gap",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Grid",
+              "gap": "lg",
+              "children": [
+                "t0",
+                "t1",
+                "t2",
+                "t3"
+              ]
+            },
+            {
+              "id": "t0",
+              "component": "Text",
+              "text": "Tile 1"
+            },
+            {
+              "id": "t1",
+              "component": "Text",
+              "text": "Tile 2"
+            },
+            {
+              "id": "t2",
+              "component": "Text",
+              "text": "Tile 3"
+            },
+            {
+              "id": "t3",
+              "component": "Text",
+              "text": "Tile 4"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Four columns, small gap",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Grid",
+              "columns": 4,
+              "gap": "sm",
+              "children": [
+                "t0",
+                "t1",
+                "t2",
+                "t3"
+              ]
+            },
+            {
+              "id": "t0",
+              "component": "Text",
+              "text": "Tile 1"
+            },
+            {
+              "id": "t1",
+              "component": "Text",
+              "text": "Tile 2"
+            },
+            {
+              "id": "t2",
+              "component": "Text",
+              "text": "Tile 3"
+            },
+            {
+              "id": "t3",
+              "component": "Text",
+              "text": "Tile 4"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

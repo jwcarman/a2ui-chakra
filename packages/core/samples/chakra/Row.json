@@ -1,0 +1,144 @@
+[
+  {
+    "title": "Items in a row",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "gap": "md",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "One"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Two"
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Three"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Spread with a large gap",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "gap": "lg",
+              "justify": "spaceBetween",
+              "align": "center",
+              "children": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Left",
+              "size": "lg"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Right",
+              "tone": "info"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "One child per data item",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "gap": "sm",
+              "children": {
+                "componentId": "p",
+                "path": "/people"
+              }
+            },
+            {
+              "id": "p",
+              "component": "Text",
+              "text": {
+                "@path": "name"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "people": [
+              {
+                "name": "Ada"
+              },
+              {
+                "name": "Grace"
+              },
+              {
+                "name": "Linus"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

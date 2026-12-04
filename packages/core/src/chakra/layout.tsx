@@ -1,0 +1,127 @@
+import {createComponentImplementation} from '@a2ui/react';
+import {Accordion, Card, Flex, Grid, Separator, Span, Tabs} from '@chakra-ui/react';
+import {AccordionApi, CardApi, ColumnApi, DividerApi, GridApi, RowApi, TabsApi} from '../catalog/chakra/layout';
+import {many, one} from '../basic/layout';
+import type {Kid} from '../basic/layout';
+import {readList} from './lists';
+import {ContainerShell} from './shells';
+
+// Layout components of the Chakra catalog.
+
+/** The spacing token for a `gap` of the shared size scale; "md" (the default) is the old fixed gap. */
+const GAP: Record<string, string> = {sm: '2', md: '3', lg: '5'};
+const gapToken = (gap: unknown): string => GAP[String(gap)] ?? '3';
+
+const JUSTIFY: Record<string, string> = {
+  start: 'flex-start', center: 'center', end: 'flex-end', spaceBetween: 'space-between', spaceAround: 'space-around', spaceEvenly: 'space-evenly', stretch: 'stretch',
+};
+const ALIGN: Record<string, string> = {start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch'};
+
+export const ChakraColumn = createComponentImplementation(ColumnApi, ({props, buildChild}) => (
+  <Flex data-a2ui-layout="" direction="column" gap={gapToken(props.gap)} justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']}>
+    {many(props.children, buildChild)}
+  </Flex>
+));
+
+export const ChakraRow = createComponentImplementation(RowApi, ({props, buildChild}) => (
+  <Flex data-a2ui-layout="" direction="row" gap={gapToken(props.gap)} justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']} wrap="wrap">
+    {many(props.children, buildChild)}
+  </Flex>
+));
+
+/** The grid track gap as CSS: the same spacing token the gap renders with. */
+const gapVar = (gap: unknown): string => `var(--chakra-spacing-${gapToken(gap)})`;
+const MIN_COLUMN = '14rem';
+
+/**
+ * Columns sized by the grid's own width, not the window's, so a grid in a narrow card or side panel still drops to
+ * one column. `columns` is a maximum: each track is at least a 1/columns share of the width (less the gaps) and at
+ * least MIN_COLUMN. auto-fill keeps empty tracks, so two items in a four-column grid stay tile-width.
+ */
+export const gridTemplate = (columns: number, gap: unknown = 'md'): string =>
+  `repeat(auto-fill, minmax(max(${MIN_COLUMN}, calc((100% - ${columns - 1} * ${gapVar(gap)}) / ${columns})), 1fr))`;
+
+const columnsOf = (value: unknown): number => (value === 3 || value === 4 ? value : 2);
+
+/** Even columns of like items, capped at `columns`. */
+export const ChakraGrid = createComponentImplementation(GridApi, ({props, buildChild}) => {
+  const columns = columnsOf(props.columns);
+  return (
+    <Grid data-a2ui-grid="" data-columns={columns} gap={gapToken(props.gap)} gridTemplateColumns={gridTemplate(columns, props.gap)}>
+      {many(props.children, buildChild)}
+    </Grid>
+  );
+});
+
+export const ChakraCard = createComponentImplementation(CardApi, ({props, buildChild}) => (
+  <Card.Root variant="outline">
+    <Card.Body>
+      <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
+        {one(props.child as Kid, buildChild)}
+      </ContainerShell>
+    </Card.Body>
+  </Card.Root>
+));
+
+export const ChakraDivider = createComponentImplementation(DividerApi, ({props}) => <Separator orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'} />);
+
+type Section = {title: string; child: string | {id: string; basePath?: string}};
+
+const isSection = (v: unknown): v is Section => {
+  if (v == null || typeof v !== 'object') return false;
+  const {title, child} = v as Record<string, unknown>;
+  if (typeof title !== 'string') return false;
+  if (typeof child === 'string') return child !== '';
+  return child != null && typeof child === 'object' && typeof (child as {id?: unknown}).id === 'string' && (child as {id: string}).id !== '';
+};
+const childKey = (s: Section): string => (typeof s.child === 'string' ? s.child : s.child.id);
+
+/** The well-formed sections, each child once (the first wins). */
+function sectionsOf(items: unknown): Section[] {
+  const seen = new Set<string>();
+  return readList(items, isSection).filter(s => {
+    const key = childKey(s);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export const ChakraTabs = createComponentImplementation(TabsApi, ({props, buildChild}) => {
+  const sections = sectionsOf(props.items);
+  return (
+    <Tabs.Root defaultValue={sections[0] ? childKey(sections[0]) : undefined}>
+      <Tabs.List>
+        {sections.map(s => (
+          <Tabs.Trigger key={childKey(s)} value={childKey(s)}>
+            {s.title}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+      {sections.map(s => (
+        <Tabs.Content key={childKey(s)} value={childKey(s)}>
+          {one(s.child, buildChild)}
+        </Tabs.Content>
+      ))}
+    </Tabs.Root>
+  );
+});
+
+/** Sections the user expands. One open at a time unless `multiple`; an open section can be closed again. */
+export const ChakraAccordion = createComponentImplementation(AccordionApi, ({props, buildChild}) => (
+  <Accordion.Root multiple={props.multiple === true} collapsible>
+    {sectionsOf(props.items).map(s => (
+      <Accordion.Item key={childKey(s)} value={childKey(s)}>
+        <Accordion.ItemTrigger>
+          <Span flex="1">{s.title}</Span>
+          <Accordion.ItemIndicator />
+        </Accordion.ItemTrigger>
+        <Accordion.ItemContent>
+          <Accordion.ItemBody>{one(s.child, buildChild)}</Accordion.ItemBody>
+        </Accordion.ItemContent>
+      </Accordion.Item>
+    ))}
+  </Accordion.Root>
+));
+
+export const LAYOUT_UI = [ChakraRow, ChakraColumn, ChakraGrid, ChakraCard, ChakraTabs, ChakraAccordion, ChakraDivider];
