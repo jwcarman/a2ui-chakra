@@ -1,6 +1,6 @@
 {
   "name": "@jwcarman/a2ui-chakra-status",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Badge, Progress, Steps, Timeline and EmptyState components for A2UI v1.0, rendered with Chakra UI",
   "license": "Apache-2.0",
   "type": "module",

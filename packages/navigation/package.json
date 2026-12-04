@@ -1,6 +1,6 @@
 {
   "name": "@jwcarman/a2ui-chakra-navigation",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Accordion, Breadcrumb, Pagination, Menu and Drawer components for A2UI v1.0, rendered with Chakra UI",
   "license": "Apache-2.0",
   "type": "module",

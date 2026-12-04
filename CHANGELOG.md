@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - `@jwcarman/a2ui-chakra-charts`: BarList bars are a light tint (25% opacity) of the first chart color whatever the
   color is named. They used Chakra's `.subtle` shade only when the color ended in `.solid`, so an app's own color names
