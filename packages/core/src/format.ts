@@ -1,7 +1,9 @@
 import {createContext, useContext, useMemo} from 'react';
+import type {Format} from './catalog/chakra/rules';
 import {toText} from './text';
 
-export type NumberFormat = 'int' | 'currency' | 'pct' | 'decimal1';
+/** The catalog's five formats, plus the older `int`, `pct` and `decimal1`, which stay until the old components go. */
+export type NumberFormat = Format | 'int' | 'pct' | 'decimal1';
 
 export type Formatter = {
   /** Display-only formatting: the value itself is never altered. Non-numbers are shown as text, null/undefined as ''. */
@@ -17,6 +19,10 @@ export function createFormatter({locale, currency}: {locale?: string; currency: 
     currency: new Intl.NumberFormat(locale, {style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 0}),
     pct: new Intl.NumberFormat(locale, {style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1}),
     decimal1: new Intl.NumberFormat(locale, {minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false}),
+    integer: int,
+    decimal: new Intl.NumberFormat(locale, {maximumFractionDigits: 2}),
+    percent: new Intl.NumberFormat(locale, {style: 'percent', maximumFractionDigits: 1}),
+    compact: new Intl.NumberFormat(locale, {notation: 'compact', maximumFractionDigits: 1}),
   };
   const oneDecimal = formats.decimal1;
   return {

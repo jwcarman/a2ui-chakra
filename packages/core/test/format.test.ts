@@ -18,6 +18,15 @@ describe('createFormatter', () => {
     expect(us.format(1234.5)).toBe('1234.5');
   });
 
+  it('formats the five catalog formats', () => {
+    expect(us.format(0.25, 'percent')).toBe('25%');
+    expect(us.format(0.084, 'percent')).toBe('8.4%');
+    expect(us.format(1234.567, 'decimal')).toBe('1,234.57');
+    expect(us.format(1234, 'currency')).toBe('$1,234');
+    expect(us.format(1234567, 'compact')).toBe('1.2M');
+    expect(us.format(1234.4, 'integer')).toBe('1,234');
+  });
+
   it('treats an unknown or inherited format name as plain text', () => {
     expect(us.format(5, 'toString' as NumberFormat)).toBe('5');
     expect(us.format(5, 'nope' as NumberFormat)).toBe('5');

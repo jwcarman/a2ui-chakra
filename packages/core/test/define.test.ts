@@ -1,6 +1,6 @@
 // @vitest-environment node
 import {readdirSync, readFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {dirname, join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
@@ -67,7 +67,8 @@ describe('catalog entry is React-free', () => {
       const specifiers = [...src.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g)].map(m => m[1] ?? '');
       for (const spec of specifiers) {
         expect(spec, f).not.toMatch(/^(react|react-dom|@a2ui\/react|@chakra-ui\/.*|react-icons.*)(\/.*)?$/);
-        expect(spec, f).not.toMatch(/^\.\.\//); // siblings inside src/catalog only
+        // relative imports may go up within src/catalog (chakra/ uses ../define) but never out of it
+        if (spec.startsWith('.')) expect(relative(dir, join(dirname(join(dir, f)), spec)), f).not.toMatch(/^\.\./);
       }
     }
   });

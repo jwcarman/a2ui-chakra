@@ -1,0 +1,91 @@
+import {z} from 'zod';
+import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import type {ComponentApi} from '../define';
+
+// The rules every Chakra catalog component follows, written once as code. Only Zod schemas live here (no React).
+
+/** How a component is coloured: Chakra's status words. */
+export const TONE = z.enum(['neutral', 'info', 'success', 'warning', 'error']);
+export type Tone = z.infer<typeof TONE>;
+
+/** The one size scale; `gap` uses it too. */
+export const SIZE = z.enum(['sm', 'md', 'lg']);
+export type Size = z.infer<typeof SIZE>;
+
+/** How a number is shown, the same set wherever a number is shown. `percent` reads a fraction (0.25 is 25%). */
+export const FORMAT = z.enum(['integer', 'decimal', 'currency', 'percent', 'compact']);
+export type Format = z.infer<typeof FORMAT>;
+
+/** Direction, wherever direction is chosen. */
+export const ORIENTATION = z.enum(['horizontal', 'vertical']);
+
+/** A list prop (`items`, `options`, `data`): a literal array, or a binding read from the data model. */
+export function listOf<T extends z.ZodTypeAny>(item: T): z.ZodTypeAny {
+  return z.union([z.array(item), C.DataBinding]);
+}
+
+/** True when the schema was built with `listOf` (optionally wrapped in `.optional()`). */
+export function isListOf(schema: z.ZodTypeAny): boolean {
+  const inner = schema instanceof z.ZodOptional ? (schema.unwrap() as z.ZodTypeAny) : schema;
+  if (!(inner instanceof z.ZodUnion)) return false;
+  const options = inner.options as z.ZodTypeAny[];
+  return options.length === 2 && options[0] instanceof z.ZodArray && options[1] === C.DataBinding;
+}
+
+const inputs = new WeakSet<ComponentApi>();
+const containers = new WeakSet<ComponentApi>();
+
+/** True for an API made by `defineInput`. */
+export const isInputApi = (api: ComponentApi): boolean => inputs.has(api);
+
+/** True for an API made by `defineContainer`. */
+export const isContainerApi = (api: ComponentApi): boolean => containers.has(api);
+
+/** An input: `label` (required), a bound `value`, `description`, `disabled`, `@checks`, `@accessibility` and `action`, plus `extra`. */
+export function defineInput(name: string, valueSchema: z.ZodTypeAny, extra: z.ZodRawShape, describe: string): ComponentApi {
+  const api: ComponentApi = {
+    name,
+    schema: z
+      .object({
+        label: C.DynamicString.describe('What the input is for, shown above it, e.g. "Email".'),
+        value: valueSchema,
+        description: C.DynamicString.optional().describe('Helper text shown below the input; the first check error replaces it while the input is invalid.'),
+        disabled: C.DynamicBoolean.optional().describe('True to make the input read-only.'),
+        '@checks': z.array(C.CheckRule).optional().describe('Validation checks. Put the error message in each check.'),
+        '@accessibility': C.AccessibilityAttributes.optional(),
+        action: C.Action.optional().describe('Sent after each change, once the new value is written.'),
+        ...extra,
+      })
+      .strict()
+      .describe(describe),
+  };
+  inputs.add(api);
+  return api;
+}
+
+/** A container: `title`, `description`, one `child`, and `actions` (ids of Buttons), plus `extra`. */
+export function defineContainer(name: string, extra: z.ZodRawShape, describe: string): ComponentApi {
+  const api: ComponentApi = {
+    name,
+    schema: z
+      .object({
+        title: C.DynamicString.optional().describe('Heading of the container.'),
+        description: C.DynamicString.optional().describe('Supporting text under the title.'),
+        child: C.ComponentId.describe('Id of the one component shown inside.'),
+        actions: C.ChildList.optional().describe('Ids of Buttons shown as the container\'s actions.'),
+        ...extra,
+      })
+      .strict()
+      .describe(describe),
+  };
+  containers.add(api);
+  return api;
+}
+
+/** The one conventions paragraph every Chakra catalog starts its instructions with. */
+export const CONVENTIONS =
+  'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). ' +
+  'size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact. ' +
+  'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model. ' +
+  'Charts and tables name the fields they read: x for categories, y for one number field, series for several, columns for table columns. ' +
+  'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action.';
