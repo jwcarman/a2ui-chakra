@@ -24,7 +24,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      # Trusted publishing (OIDC): no NPM_TOKEN. Order matters: data and charts peer-depend on the core.
+      # Trusted publishing (OIDC): no NPM_TOKEN. Order matters: data, charts and status peer-depend on the core.
       - run: npm publish --provenance --access public -w packages/core
       - run: npm publish --provenance --access public -w packages/data
       - run: npm publish --provenance --access public -w packages/charts
+      - run: npm publish --provenance --access public -w packages/status

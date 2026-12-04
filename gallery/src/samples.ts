@@ -10,6 +10,7 @@ const GROUPS = [
   {label: 'Core', dir: 'core'},
   {label: 'Data', dir: 'data'},
   {label: 'Charts', dir: 'charts'},
+  {label: 'Status', dir: 'status'},
 ] as const;
 
 /**

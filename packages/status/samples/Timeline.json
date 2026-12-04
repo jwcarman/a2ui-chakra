@@ -1,0 +1,65 @@
+[
+  {
+    "title": "Order events",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/status/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Timeline",
+              "items": [
+                {
+                  "title": "Order placed",
+                  "time": "Mar 5, 9:12 AM",
+                  "tone": "info"
+                },
+                {
+                  "title": "Shipped",
+                  "time": "Mar 6, 4:40 PM",
+                  "text": "Left the Memphis warehouse.",
+                  "tone": "good"
+                },
+                {
+                  "title": "Delivery delayed",
+                  "time": "Mar 8, 8:05 AM",
+                  "text": "Weather at the carrier hub.",
+                  "tone": "warning"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "Titles only",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/status/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Timeline",
+              "items": [
+                {
+                  "title": "Account created"
+                },
+                {
+                  "title": "Email confirmed"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

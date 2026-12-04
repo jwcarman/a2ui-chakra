@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `@jwcarman/a2ui-chakra-status`: Badge, Progress (bar and circle, indeterminate when unbound), Steps, Timeline, EmptyState.
+
 ## 0.1.0
 
 First release.

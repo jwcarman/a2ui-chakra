@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Shipped",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/status/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Badge",
+              "text": "Shipped",
+              "tone": "good"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "Overdue",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/status/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Badge",
+              "text": "Overdue",
+              "tone": "bad"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
