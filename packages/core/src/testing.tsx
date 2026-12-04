@@ -1,0 +1,46 @@
+import {render} from '@testing-library/react';
+import type {RenderResult} from '@testing-library/react';
+import {A2uiSurface, MarkdownContext} from '@a2ui/react';
+import type {ReactCatalogComponent} from '@a2ui/react';
+import {MessageProcessor} from '@a2ui/web_core/v1_0';
+import type {Catalog as WebCatalog, ProcessableMessagePayload} from '@a2ui/web_core/v1_0';
+import {renderMarkdown} from '@a2ui/markdown-it';
+import {A2uiChakraProvider} from './provider';
+import type {A2uiChakraProviderProps} from './provider';
+import {createChakraCatalog} from './create-catalog';
+import type {Catalog} from './catalog/define';
+import type {A2uiComponent} from './catalog/define';
+import {BASIC_CATALOG_ID} from './catalog/define';
+
+/** Builds the `createSurface` + `updateDataModel` messages for surface `s1`, so tests stay short. */
+export function surface(components: A2uiComponent[], data: Record<string, unknown> = {}, catalogId: string = BASIC_CATALOG_ID): unknown[] {
+  return [
+    {version: '1.0', createSurface: {surfaceId: 's1', catalogId, components}},
+    {version: '1.0', updateDataModel: {surfaceId: 's1', path: '/', value: data}},
+  ];
+}
+
+/**
+ * Mounts the provider and a message processor, feeds it `messages`, and renders every surface. `actions` collects
+ * what the user triggers. Markdown is wired to `@a2ui/markdown-it`.
+ */
+export function renderMessages(
+  messages: unknown[],
+  opts: {catalog?: Catalog; theme?: Omit<A2uiChakraProviderProps, 'children'>} = {},
+): {actions: unknown[]; processor: MessageProcessor} & RenderResult {
+  const actions: unknown[] = [];
+  const processor = new MessageProcessor<ReactCatalogComponent>([(opts.catalog ?? createChakraCatalog()) as unknown as WebCatalog<ReactCatalogComponent>], a => {
+    actions.push(a);
+  });
+  processor.processMessages(messages as ProcessableMessagePayload);
+  const result = render(
+    <A2uiChakraProvider {...opts.theme}>
+      <MarkdownContext.Provider value={renderMarkdown}>
+        {Array.from(processor.model.surfacesMap.values()).map(s => (
+          <A2uiSurface key={s.id} surface={s} />
+        ))}
+      </MarkdownContext.Provider>
+    </A2uiChakraProvider>,
+  );
+  return {actions, processor, ...result};
+}

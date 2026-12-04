@@ -7,3 +7,5 @@ export {axisLabel, createFormatter, useFormatter} from './format';
 export type {Formatter, NumberFormat} from './format';
 export {A2uiChakraProvider} from './provider';
 export type {A2uiChakraProviderProps} from './provider';
+export {createChakraCatalog} from './create-catalog';
+export type {CollectionUi} from './create-catalog';
