@@ -50,8 +50,8 @@ export const validate: Validator = (components: A2uiComponent[], dataModel: unkn
   for (const c of components) {
     const check = CHECKS.get(c.component);
     const ref = isObject(c.data) ? c.data['@path'] : undefined;
-    if (!check || !ref) continue;
-    const name = `${c.component} "${c.id}" reads ${String(ref)}`;
+    if (!check || typeof ref !== 'string' || !ref) continue;
+    const name = `${c.component} "${c.id}" reads ${ref}`;
     const rows = rowsAt(dataModel, ref);
     if (!Array.isArray(rows) || rows.length === 0) {
       out.push(`${name}, but nothing was ever put there`);
