@@ -15,7 +15,7 @@ type Manifest = {
 };
 
 const root = resolve(import.meta.dirname, '..');
-const PACKAGES = ['core', 'data', 'charts', 'status', 'content', 'forms'];
+const PACKAGES = ['core', 'data', 'charts', 'status', 'content', 'forms', 'navigation'];
 
 const manifest = (dir: string): Manifest => JSON.parse(readFileSync(resolve(root, 'packages', dir, 'package.json'), 'utf8')) as Manifest;
 
@@ -54,7 +54,7 @@ describe('dependency boundaries', () => {
     expect(declared).not.toContain('@chakra-ui/charts');
   });
 
-  it.each(['data', 'charts', 'status', 'content', 'forms'])('%s peer-depends on the core', dir => {
+  it.each(['data', 'charts', 'status', 'content', 'forms', 'navigation'])('%s peer-depends on the core', dir => {
     expect(manifest(dir).peerDependencies['@jwcarman/a2ui-chakra']).toBe('^0.1.0');
   });
 });

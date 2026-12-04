@@ -1,0 +1,138 @@
+[
+  {
+    "title": "Actions on an order",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/navigation/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "align": "center",
+              "justify": "spaceBetween",
+              "children": [
+                "name",
+                "menu"
+              ]
+            },
+            {
+              "id": "name",
+              "component": "Text",
+              "text": "Order 1042"
+            },
+            {
+              "id": "menu",
+              "component": "Menu",
+              "label": "Actions",
+              "items": [
+                {
+                  "label": "Edit shipping address",
+                  "action": {
+                    "event": {
+                      "name": "editAddress",
+                      "context": {
+                        "orderId": "1042"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Duplicate order",
+                  "action": {
+                    "event": {
+                      "name": "duplicateOrder",
+                      "context": {
+                        "orderId": "1042"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Download invoice",
+                  "action": {
+                    "event": {
+                      "name": "downloadInvoice",
+                      "context": {
+                        "orderId": "1042"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Cancel order",
+                  "tone": "danger",
+                  "action": {
+                    "event": {
+                      "name": "cancelOrder",
+                      "context": {
+                        "orderId": "1042"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "More options for a task",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/navigation/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Menu",
+              "label": "More",
+              "items": [
+                {
+                  "label": "Assign to me",
+                  "action": {
+                    "event": {
+                      "name": "assignTask",
+                      "context": {
+                        "taskId": "T-88"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Move to next week",
+                  "action": {
+                    "event": {
+                      "name": "rescheduleTask",
+                      "context": {
+                        "taskId": "T-88"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Delete task",
+                  "tone": "danger",
+                  "action": {
+                    "event": {
+                      "name": "deleteTask",
+                      "context": {
+                        "taskId": "T-88"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

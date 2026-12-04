@@ -1,0 +1,130 @@
+[
+  {
+    "title": "Help articles, one open at a time",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/navigation/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Accordion",
+              "defaultOpen": [
+                0
+              ],
+              "items": [
+                {
+                  "title": "How do I change my shipping address?",
+                  "child": "a1"
+                },
+                {
+                  "title": "When will my order arrive?",
+                  "child": "a2"
+                },
+                {
+                  "title": "How do I return an item?",
+                  "child": "a3"
+                }
+              ]
+            },
+            {
+              "id": "a1",
+              "component": "Text",
+              "text": "Open the order, choose **Edit address**, and save. You can change it until the order ships."
+            },
+            {
+              "id": "a2",
+              "component": "Text",
+              "text": "Most orders arrive in 3 to 5 business days. The tracking link in your confirmation email shows the latest status."
+            },
+            {
+              "id": "a3",
+              "component": "Text",
+              "text": "Start a return from the order page within 30 days. We email a prepaid label once the return is approved."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "Order details, several sections open",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/navigation/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "heading",
+                "acc"
+              ]
+            },
+            {
+              "id": "heading",
+              "component": "Text",
+              "text": "### Order 1042"
+            },
+            {
+              "id": "acc",
+              "component": "Accordion",
+              "multiple": true,
+              "defaultOpen": [
+                0,
+                1
+              ],
+              "items": [
+                {
+                  "title": "Items",
+                  "child": "items"
+                },
+                {
+                  "title": "Shipping",
+                  "child": "ship"
+                },
+                {
+                  "title": "Payment",
+                  "child": "pay"
+                }
+              ]
+            },
+            {
+              "id": "items",
+              "component": "Column",
+              "children": [
+                "i1",
+                "i2"
+              ]
+            },
+            {
+              "id": "i1",
+              "component": "Text",
+              "text": "2 x Ceramic mug"
+            },
+            {
+              "id": "i2",
+              "component": "Text",
+              "text": "1 x Linen tea towel"
+            },
+            {
+              "id": "ship",
+              "component": "Text",
+              "text": "Standard shipping to 12 Elm Street, Springfield"
+            },
+            {
+              "id": "pay",
+              "component": "Text",
+              "text": "Paid by card ending 4242"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

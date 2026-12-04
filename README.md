@@ -2,7 +2,7 @@
 
 A [Chakra UI](https://chakra-ui.com) renderer for [A2UI](https://a2ui.org) v1.0. Any A2UI agent can drive a
 Chakra-styled interface with no agent-side changes: the core renders the complete v1.0 basic catalog, and optional
-collections add charts, data, status, content and forms components.
+collections add charts, data, status, content, forms and navigation components.
 
 | Package | What it is |
 |---|---|
@@ -12,6 +12,7 @@ collections add charts, data, status, content and forms components.
 | `@jwcarman/a2ui-chakra-status` | Collection: Badge, Progress, Steps, Timeline, EmptyState |
 | `@jwcarman/a2ui-chakra-content` | Collection: Avatar, Blockquote, CodeBlock, Link, DataList, QrCode |
 | `@jwcarman/a2ui-chakra-forms` | Collection: Switch, Select, NumberInput, PinInput, SegmentedControl, RatingGroup, TagsInput, Fieldset |
+| `@jwcarman/a2ui-chakra-navigation` | Collection: Accordion, Breadcrumb, Pagination, Menu, Drawer |
 
 Live gallery: <https://jwcarman.github.io/a2ui-chakra/>
 

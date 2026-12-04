@@ -1,0 +1,103 @@
+[
+  {
+    "title": "Settings section",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/navigation/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Breadcrumb",
+              "items": [
+                {
+                  "label": "Settings",
+                  "action": {
+                    "event": {
+                      "name": "openSettings"
+                    }
+                  }
+                },
+                {
+                  "label": "Notifications"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "Deep in an order",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/navigation/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "crumbs",
+                "title"
+              ]
+            },
+            {
+              "id": "crumbs",
+              "component": "Breadcrumb",
+              "items": [
+                {
+                  "label": "Home",
+                  "action": {
+                    "event": {
+                      "name": "navigate",
+                      "context": {
+                        "screen": "home"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Orders",
+                  "action": {
+                    "event": {
+                      "name": "navigate",
+                      "context": {
+                        "screen": "orders"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Order 1042",
+                  "action": {
+                    "event": {
+                      "name": "navigate",
+                      "context": {
+                        "screen": "order",
+                        "orderId": "1042"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Shipment 2"
+                }
+              ]
+            },
+            {
+              "id": "title",
+              "component": "Text",
+              "text": "### Shipment 2 of order 1042"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
