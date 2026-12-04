@@ -23,17 +23,24 @@ npm install @jwcarman/a2ui-chakra @a2ui/react @a2ui/web_core @chakra-ui/react @e
 ```tsx
 import {MessageProcessor} from '@a2ui/web_core/v1_0';
 import {A2uiSurface} from '@a2ui/react';
+import type {ReactCatalogComponent} from '@a2ui/react';
 import {A2uiChakraProvider, createChakraCatalog} from '@jwcarman/a2ui-chakra';
 
-const processor = new MessageProcessor([createChakraCatalog()], onAction);
+const onAction = (action: unknown) => { /* send the user's action back to the agent */ };
+const processor = new MessageProcessor<ReactCatalogComponent>([createChakraCatalog()], onAction);
 
 <A2uiChakraProvider accent="teal">
-  <A2uiSurface surface={surface} />
+  {Array.from(processor.model.surfacesMap.values()).map(surface => (
+    <A2uiSurface key={surface.id} surface={surface} />
+  ))}
 </A2uiChakraProvider>
 ```
 
-Feed agent messages to `processor.processMessages(...)` and render each surface in
-`processor.model.surfacesMap` with `<A2uiSurface>`. Mount `A2uiChakraProvider` once, above every surface.
+Feed agent messages to `processor.processMessages(...)`; each surface it creates appears in
+`processor.model.surfacesMap`. Mount `A2uiChakraProvider` once, above every surface. It mounts its own
+`ChakraProvider`, so an app that already has a Chakra setup should pass its own system with `system={theirSystem}`.
+Light and dark mode are the app's concern (Chakra's color mode, e.g. via next-themes, as the gallery does); the components
+follow Chakra's semantic tokens.
 
 Text is Markdown, rendered by an app-supplied renderer exactly as with the stock catalog: wrap the surface in
 `MarkdownContext.Provider` from `@a2ui/react` (for example with `renderMarkdown` from `@a2ui/markdown-it`).
@@ -53,9 +60,11 @@ import {data} from '@jwcarman/a2ui-chakra-data/catalog';
 export const myCatalog = defineCatalog({id: 'https://myapp.example/catalog/v1', collections: [charts, data]});
 ```
 
-Agent server (imports only `./catalog` entry points, never React):
+Agent server (imports only `./catalog` entry points, never React). `@a2ui/agent` is the A2UI agent SDK:
 
 ```ts
+import {A2uiGenerator, CatalogConfig} from '@a2ui/agent';
+
 new A2uiGenerator([new CatalogConfig(myCatalog.catalog)]);
 myCatalog.validate(components, dataModel);   // every collection's row-shape check, returns problem strings
 ```
