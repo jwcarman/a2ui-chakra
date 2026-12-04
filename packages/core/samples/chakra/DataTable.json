@@ -1,0 +1,184 @@
+[
+  {
+    "title": "Formatted columns",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataTable",
+              "title": "Top customers",
+              "data": {
+                "@path": "/customers"
+              },
+              "columns": [
+                {
+                  "key": "customer",
+                  "label": "Customer"
+                },
+                {
+                  "key": "orders",
+                  "label": "Orders",
+                  "format": "integer"
+                },
+                {
+                  "key": "total",
+                  "label": "Total",
+                  "format": "currency"
+                },
+                {
+                  "key": "share",
+                  "label": "Share",
+                  "format": "percent"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "customers": [
+              {
+                "customer": "Ada Lovelace",
+                "orders": 42,
+                "total": 18250,
+                "share": 0.31
+              },
+              {
+                "customer": "Grace Hopper",
+                "orders": 37,
+                "total": 15400,
+                "share": 0.26
+              },
+              {
+                "customer": "Alan Turing",
+                "orders": 21,
+                "total": 9800,
+                "share": 0.17
+              },
+              {
+                "customer": "Edsger Dijkstra",
+                "orders": 12,
+                "total": 4100,
+                "share": 0.07
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Highlighted row",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataTable",
+              "title": "Orders by status",
+              "data": {
+                "@path": "/orders"
+              },
+              "columns": [
+                {
+                  "key": "status",
+                  "label": "Status"
+                },
+                {
+                  "key": "count",
+                  "label": "Orders",
+                  "align": "right"
+                }
+              ],
+              "highlightRow": 0
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "orders": [
+              {
+                "status": "Late",
+                "count": 18
+              },
+              {
+                "status": "Shipped",
+                "count": 240
+              },
+              {
+                "status": "Delivered",
+                "count": 1026
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Literal rows",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataTable",
+              "data": [
+                {
+                  "name": "Standard",
+                  "days": 5
+                },
+                {
+                  "name": "Express",
+                  "days": 2
+                }
+              ],
+              "columns": [
+                {
+                  "key": "name",
+                  "label": "Shipping"
+                },
+                {
+                  "key": "days",
+                  "label": "Days",
+                  "format": "integer"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

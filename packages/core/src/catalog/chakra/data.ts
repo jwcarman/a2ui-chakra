@@ -1,0 +1,80 @@
+import {z} from 'zod';
+import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import {rowsAt} from '../define';
+import type {A2uiComponent, ComponentApi, Validator} from '../define';
+import {COMMON, FORMAT, TONE, listOf} from './rules';
+
+// The data family: headline numbers and tables of records. Only Zod schemas live here (no React).
+
+export const StatApi: ComponentApi = {
+  name: 'Stat',
+  schema: z
+    .object({
+      ...COMMON,
+      label: C.DynamicString.describe('Short caption above the value, e.g. "Open orders".'),
+      value: z
+        .union([C.DynamicString, C.DynamicNumber])
+        .describe('The headline: a number, shown with format, or short text of 16 characters max such as "6.1 days". Never a sentence. May be bound with {"@path": "/some/path"} to a number or string in the data model.'),
+      format: FORMAT.optional().describe('How to show a number value. Text values are shown as they are.'),
+      description: C.DynamicString.optional().describe('Supporting line under the value, e.g. "Since Monday".'),
+      change: C.DynamicString.optional().describe('A short comparison with its own figure, shown with an arrow under the value: "vs 1,110 last year", "+12.4% vs 2024". Never a single word like "up", and do not repeat the value. Set trend with it.'),
+      trend: z.enum(['up', 'down', 'flat']).optional().describe('Arrow direction for change. Its colour follows tone: up with tone "success" is green, down with tone "error" is red.'),
+      tone: TONE.optional().describe('Colours the value and the change: "success" for an improving figure, "error" for a worsening one, "warning" for one needing attention. Default "neutral".'),
+    })
+    .strict()
+    .describe('One headline number with a label, for a row of key figures.'),
+};
+
+const COLUMN = z
+  .object({
+    key: z.string().describe('The field of each row to show in this column.'),
+    label: z.string().describe('Column heading.'),
+    align: z.enum(['left', 'right']).optional().describe('Use "right" for numbers. Default left, or right when format is set.'),
+    format: FORMAT.optional().describe('How to show numeric cells in this column. Text cells are shown as they are.'),
+  })
+  .strict();
+
+export const DataTableApi: ComponentApi = {
+  name: 'DataTable',
+  schema: z
+    .object({
+      ...COMMON,
+      title: C.DynamicString.optional().describe('Title shown above the table.'),
+      data: listOf(z.record(z.string(), z.unknown())).describe('The rows, 15 or fewer: an array of objects keyed by column key, or a binding like {"@path": "/orders"} to such an array in the data model.'),
+      columns: z.array(COLUMN).describe('The columns, in display order. Every key must be a field of the rows.'),
+      highlightRow: z.number().optional().describe('Zero-based index of the row to emphasise.'),
+    })
+    .strict()
+    .describe('Rows of records shown as a table, with formatted columns.'),
+};
+
+export const DATA_APIS: ComponentApi[] = [StatApi, DataTableApi];
+
+export const DATA_INSTRUCTIONS =
+  'Data: Stat is one headline figure with a label, for a row of key numbers; give it a number value and a format rather than pre-formatted text, and use change with trend for a comparison. ' +
+  'DataTable shows rows of records: put the rows in the data model and bind data to them with {"@path": "/..."}, then list columns as {key, label, align?, format?} where every key is a field of the rows. ' +
+  'Format numeric columns with format and right-align them.';
+
+const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object';
+
+/** Checks that every DataTable's bound data holds rows and that every column key is a field of them. */
+export const validateData: Validator = (components: A2uiComponent[], dataModel: unknown) => {
+  const out: string[] = [];
+  for (const c of components) {
+    if (c.component !== 'DataTable') continue;
+    const ref = isObject(c.data) ? c.data['@path'] : undefined;
+    if (typeof ref !== 'string' || !ref) continue;
+    const name = `DataTable "${c.id}" reads ${ref}`;
+    const rows = rowsAt(dataModel, ref);
+    if (!Array.isArray(rows) || rows.length === 0) {
+      out.push(`${name}, but nothing was ever put there`);
+      continue;
+    }
+    const first = isObject(rows[0]) ? rows[0] : {};
+    const have = Object.keys(first).join(', ');
+    const wanted = (Array.isArray(c.columns) ? (c.columns as unknown[]) : []).flatMap(col => (isObject(col) && typeof col.key === 'string' ? [col.key] : []));
+    const missing = wanted.filter(k => !(k in first));
+    if (missing.length) out.push(`${name}, but its rows have fields [${have}] and no ${missing.join(', ')} (every column key must be a field)`);
+  }
+  return out;
+};

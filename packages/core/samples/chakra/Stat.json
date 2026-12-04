@@ -1,0 +1,158 @@
+[
+  {
+    "title": "Number with a format",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stat",
+              "label": "Open orders",
+              "value": {
+                "@path": "/open"
+              },
+              "format": "integer",
+              "description": "Since Monday",
+              "change": "+12 vs last week",
+              "trend": "up",
+              "tone": "success"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "open": 1284
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Percent is a fraction",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stat",
+              "label": "On-time delivery",
+              "value": 0.942,
+              "format": "percent",
+              "change": "-1.3% vs last month",
+              "trend": "down",
+              "tone": "error"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Text value",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stat",
+              "label": "Average delivery time",
+              "value": "6.1 days",
+              "trend": "flat",
+              "change": "same as last month"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "A row of tiles",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "gap": "md"
+            },
+            {
+              "id": "a",
+              "component": "Stat",
+              "label": "Orders",
+              "value": 1284,
+              "format": "compact",
+              "weight": 1
+            },
+            {
+              "id": "b",
+              "component": "Stat",
+              "label": "Average order",
+              "value": 86.4,
+              "format": "currency",
+              "weight": 1
+            },
+            {
+              "id": "c",
+              "component": "Stat",
+              "label": "Returns",
+              "value": 0.031,
+              "format": "percent",
+              "tone": "warning",
+              "weight": 1
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]
