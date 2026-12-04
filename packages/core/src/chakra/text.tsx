@@ -14,7 +14,7 @@ import type {ViewProps} from './view';
 
 const HEADING = {1: {as: 'h1', size: '3xl'}, 2: {as: 'h2', size: '2xl'}, 3: {as: 'h3', size: 'xl'}} as const;
 
-export const HeadingView = ({props}: ViewProps) => {
+export const HeadingView = ({props}: ViewProps<typeof HeadingApi>) => {
   const level: 1 | 2 | 3 = props.level === 1 || props.level === 3 ? props.level : 2;
   return <Heading {...HEADING[level]}>{toText(props.text)}</Heading>;
 };
@@ -24,7 +24,7 @@ export const ChakraHeading = createComponentImplementation(HeadingApi, HeadingVi
 const toneColor = (tone: unknown): string | undefined => (tone === undefined || tone === 'neutral' ? undefined : `${paletteFor(String(tone))}.fg`);
 const TEXT_SIZE: Record<string, string> = {sm: 'sm', md: 'md', lg: 'lg'};
 
-export const TextView = ({props}: ViewProps) => (
+export const TextView = ({props}: ViewProps<typeof TextApi>) => (
   <Text as="div" fontSize={TEXT_SIZE[String(props.size)] ?? 'md'} color={toneColor(props.tone)}>
     <Markdown text={toText(props.text)} />
   </Text>
@@ -100,8 +100,18 @@ export const ChakraCodeBlock = createComponentImplementation(CodeBlockApi, ({pro
 const IMAGE_BOX: Record<string, string> = {sm: '24', md: '48', lg: '72'};
 const FIT: Record<string, string> = {contain: 'contain', cover: 'cover', fill: 'fill', none: 'none', scaleDown: 'scale-down'};
 
-export const ImageView = ({props, accessibilityRef}: ViewProps) => (
-  <Image ref={accessibilityRef} src={toText(props.url)} alt={toText(props.alt)} objectFit={FIT[String(props.fit)] ?? 'fill'} boxSize={IMAGE_BOX[String(props.size)] ?? '48'} />
+/** The box an image fills: a square of a size token, or a full-width banner capped at a height. */
+export type ImageBox = {boxSize: string} | {width: 'full'; maxH: string};
+
+type ImageFrameProps = Readonly<{url: unknown; alt: unknown; fit: unknown; box: ImageBox; imageRef?: (element: Element | null) => void}>;
+
+/** The one Image look: the picture fitted into its box. The Chakra Image picks a square by `size`; the basic adapter also uses the basic catalog's icon and banner boxes. */
+export function ImageFrame({url, alt, fit, box, imageRef}: ImageFrameProps) {
+  return <Image ref={imageRef} src={toText(url)} alt={toText(alt)} objectFit={FIT[String(fit)] ?? 'fill'} {...box} />;
+}
+
+export const ImageView = ({props, accessibilityRef}: ViewProps<typeof ImageApi>) => (
+  <ImageFrame url={props.url} alt={props.alt} fit={props.fit} box={{boxSize: IMAGE_BOX[String(props.size)] ?? '48'}} imageRef={accessibilityRef} />
 );
 
 export const ChakraImage = createComponentImplementation(ImageApi, ImageView);
@@ -110,7 +120,7 @@ type ChakraSize = 'sm' | 'md' | 'lg';
 const sizeFor = (size: unknown): ChakraSize => (size === 'sm' || size === 'lg' ? size : 'md');
 
 /** A person or organisation: the image when there is one, otherwise their initials. */
-export const AvatarView = ({props}: ViewProps) => {
+export const AvatarView = ({props}: ViewProps<typeof AvatarApi>) => {
   const name = toText(props.name);
   const url = typeof props.url === 'string' && props.url !== '' ? props.url : undefined;
   return (
@@ -125,7 +135,7 @@ export const ChakraAvatar = createComponentImplementation(AvatarApi, AvatarView)
 
 const ICON_PX: Record<ChakraSize, number> = {sm: 16, md: 20, lg: 28};
 
-export const IconView = ({props}: ViewProps) => {
+export const IconView = ({props}: ViewProps<typeof IconApi>) => {
   const icons = useA2uiTheme().icons;
   const name = typeof props.name === 'string' ? props.name : '';
   const Glyph = Object.hasOwn(icons, name) ? ((icons as Partial<Record<string, IconComponent>>)[name] ?? icons.fallback) : icons.fallback;
@@ -153,13 +163,13 @@ export const ChakraQrCode = createComponentImplementation(QrCodeApi, ({props}) =
   </Box>
 ));
 
-export const VideoView = ({props}: ViewProps) => (
+export const VideoView = ({props}: ViewProps<typeof VideoApi>) => (
   <chakra.video controls src={toText(props.url)} poster={props.poster ? toText(props.poster) : undefined} rounded="md" width="full" />
 );
 
 export const ChakraVideo = createComponentImplementation(VideoApi, VideoView);
 
-export const AudioView = ({props}: ViewProps) => (
+export const AudioView = ({props}: ViewProps<typeof AudioApi>) => (
   <Flex direction="column" gap="1">
     {props.title ? (
       <Text fontSize="sm" color="fg.muted">

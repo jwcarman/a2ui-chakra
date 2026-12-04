@@ -256,6 +256,49 @@ describe('Tabs', () => {
   });
 });
 
+describe('Image keeps the basic sizes', () => {
+  const imageStyle = async (variant: string) => {
+    renderMessages(surface([{id: 'root', component: 'Image', url: 'https://example.com/a.png', description: 'A picture', variant}]));
+    return getComputedStyle(await screen.findByRole('img', {name: 'A picture'}));
+  };
+
+  // Chakra's size tokens resolve to pixels at the 16px root size: 6 = 1.5rem, 64 = 16rem.
+  it('icon is a 1.5rem square', async () => {
+    const style = await imageStyle('icon');
+    expect([style.width, style.height]).toEqual(['24px', '24px']);
+  });
+
+  it('header is a full-width banner at most 16rem tall', async () => {
+    const style = await imageStyle('header');
+    expect(style.width).toBe('100%');
+    expect(style.maxHeight).toBe('256px');
+    expect(style.height).not.toBe('288px');
+  });
+
+  it.each([
+    ['smallFeature', '96px'],
+    ['mediumFeature', '192px'],
+    ['largeFeature', '288px'],
+  ])('%s is the Chakra Image square of %s', async (variant, px) => {
+    const style = await imageStyle(variant);
+    expect([style.width, style.height]).toEqual([px, px]);
+  });
+});
+
+describe('Tabs with a bound title', () => {
+  it('still shows a tab whose title binding resolves to nothing', async () => {
+    renderMessages(
+      surface([
+        {id: 'root', component: 'Tabs', tabs: [{title: {'@path': '/missing'}, child: 'a'}, {title: 'Two', child: 'b'}]},
+        {id: 'a', component: 'Text', text: 'First body'},
+        {id: 'b', component: 'Text', text: 'Second body'},
+      ]),
+    );
+    expect(await screen.findByText('First body')).toBeTruthy();
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+  });
+});
+
 describe('Modal', () => {
   it('hides its content until the trigger is clicked, and the close button hides it again', async () => {
     renderMessages(

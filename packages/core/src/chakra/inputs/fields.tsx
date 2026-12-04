@@ -11,7 +11,7 @@ import {clampInt, optionalText, refAs, toNumber, toStringList} from './shared';
 
 // The inputs that take typed or dragged values. Each one renders through InputShell and writes through useInputValue.
 
-export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
+export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof TextFieldApi>) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const common = {
@@ -48,7 +48,7 @@ const formatOptions = (format: unknown, currency: string): Intl.NumberFormatOpti
 };
 
 /** An exact number with steppers. Writes a number, never text; an emptied field writes null, a partial entry ("-", "1.") nothing. */
-export const NumberInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
+export const NumberInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof NumberInputApi>) => {
   const off = useDisabled(props.disabled);
   const {locale, currency} = useA2uiTheme();
   const {value, write} = useInputValue(props);
@@ -101,7 +101,7 @@ export const NumberInputView = ({props, accessibilityRef, validationErrorsRef}: 
 
 export const ChakraNumberInput = createComponentImplementation(NumberInputApi, NumberInputView);
 
-export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
+export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof SliderApi>) => {
   const off = useDisabled(props.disabled);
   const formatter = useFormatter();
   const {value, write} = useInputValue(props);
@@ -170,7 +170,7 @@ function displayValue(type: InputKind, value: unknown): string {
 
 const KIND: Record<string, InputKind> = {date: 'date', time: 'time', datetime: 'datetime-local'};
 
-export const DateTimeInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
+export const DateTimeInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof DateTimeInputApi>) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const type = KIND[String(props.type)] ?? 'date';
@@ -206,7 +206,7 @@ const boxesOf = (code: string): string[] => [...code];
  * cannot show, and rebuilding from it would shift the later characters left. A value from the data model replaces the
  * boxes only when it is not the string this component wrote itself (the agent, or another input, changed it).
  */
-export const PinInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
+export const PinInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof PinInputApi>) => {
   const off = useDisabled(props.disabled);
   const length = clampInt(props.length, 4, 8, 6);
   const {value, write} = useInputValue(props);
@@ -252,7 +252,7 @@ export const PinInputView = ({props, accessibilityRef, validationErrorsRef}: Vie
 export const ChakraPinInput = createComponentImplementation(PinInputApi, PinInputView);
 
 /** A star rating. Writes the number of stars chosen. */
-export const RatingView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
+export const RatingView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof RatingApi>) => {
   const off = useDisabled(props.disabled);
   const count = clampInt(props.count, 1, 10, 5);
   const {value, write} = useInputValue(props);
@@ -273,7 +273,7 @@ export const RatingView = ({props, accessibilityRef, validationErrorsRef}: ViewP
 export const ChakraRating = createComponentImplementation(RatingApi, RatingView);
 
 /** A free-form list of short entries. Writes the list of strings; an entry left in the input is added when it loses focus. */
-export const TagsInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps) => {
+export const TagsInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof TagsInputApi>) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (

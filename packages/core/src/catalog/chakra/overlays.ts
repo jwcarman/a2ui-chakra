@@ -7,13 +7,13 @@ import {defineContainer} from './rules';
 
 const TRIGGER = C.ComponentId.describe('Id of the Button the user presses to open it. The trigger stays on the page; do not also list it elsewhere.');
 
-export const DialogApi: ComponentApi = defineContainer(
+export const DialogApi = defineContainer(
   'Dialog',
   {trigger: TRIGGER},
   'A centred window that opens over the page when its trigger is pressed, for a short task or a confirmation. Escape or the close button closes it.',
 );
 
-export const DrawerApi: ComponentApi = defineContainer(
+export const DrawerApi = defineContainer(
   'Drawer',
   {
     trigger: TRIGGER,

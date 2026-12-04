@@ -12,7 +12,7 @@ const CRUMB = z
   })
   .strict();
 
-export const BreadcrumbApi: ComponentApi = {
+export const BreadcrumbApi = {
   name: 'Breadcrumb',
   schema: z
     .object({
@@ -23,7 +23,7 @@ export const BreadcrumbApi: ComponentApi = {
     .describe('The trail of pages that leads to the current one.'),
 };
 
-export const PaginationApi: ComponentApi = {
+export const PaginationApi = {
   name: 'Pagination',
   schema: z
     .object({

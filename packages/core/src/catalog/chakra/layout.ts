@@ -12,7 +12,7 @@ const JUSTIFY = z
   .describe('How children are spread along the main axis (default "start"). Use "spaceBetween" to push items to the edges.');
 const ALIGN = z.enum(['start', 'center', 'end', 'stretch']).optional().describe('How children line up across the main axis (default "stretch").');
 
-export const RowApi: ComponentApi = {
+export const RowApi = {
   name: 'Row',
   schema: z
     .object({
@@ -26,7 +26,7 @@ export const RowApi: ComponentApi = {
     .describe('Arranges its children in a horizontal row that wraps when it runs out of space.'),
 };
 
-export const ColumnApi: ComponentApi = {
+export const ColumnApi = {
   name: 'Column',
   schema: z
     .object({
@@ -40,7 +40,7 @@ export const ColumnApi: ComponentApi = {
     .describe('Stacks its children vertically.'),
 };
 
-export const GridApi: ComponentApi = {
+export const GridApi = {
   name: 'Grid',
   schema: z
     .object({
@@ -56,7 +56,7 @@ export const GridApi: ComponentApi = {
     .describe('Lays out like items in even columns.'),
 };
 
-export const CardApi: ComponentApi = defineContainer('Card', {}, 'A bordered panel that groups related content under an optional title, with optional action buttons at the bottom.');
+export const CardApi = defineContainer('Card', {}, 'A bordered panel that groups related content under an optional title, with optional action buttons at the bottom.');
 
 const SECTION = z
   .object({
@@ -65,7 +65,7 @@ const SECTION = z
   })
   .strict();
 
-export const TabsApi: ComponentApi = {
+export const TabsApi = {
   name: 'Tabs',
   schema: z
     .object({
@@ -76,7 +76,7 @@ export const TabsApi: ComponentApi = {
     .describe('Shows one section at a time, chosen from a row of tab headings.'),
 };
 
-export const AccordionApi: ComponentApi = {
+export const AccordionApi = {
   name: 'Accordion',
   schema: z
     .object({
@@ -88,7 +88,7 @@ export const AccordionApi: ComponentApi = {
     .describe('Sections the user expands and collapses, all closed at first.'),
 };
 
-export const DividerApi: ComponentApi = {
+export const DividerApi = {
   name: 'Divider',
   schema: z
     .object({

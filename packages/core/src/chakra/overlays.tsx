@@ -36,7 +36,7 @@ function footerOf(actions: unknown, buildChild: Build, onPress: () => void): Rea
 }
 
 /** A centred window over the page. */
-export const DialogView = ({props, buildChild}: ViewProps) => {
+export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const titleText = textOrNothing(props.title);

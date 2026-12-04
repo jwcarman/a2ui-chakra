@@ -46,7 +46,7 @@ export function isSharedWeight(schema: z.ZodTypeAny): boolean {
 }
 
 /** A list prop (`items`, `options`, `data`): a literal array, or a binding read from the data model. */
-export function listOf<T extends z.ZodTypeAny>(item: T): z.ZodTypeAny {
+export function listOf<T extends z.ZodTypeAny>(item: T): z.ZodUnion<[z.ZodArray<T>, typeof C.DataBinding]> {
   return z.union([z.array(item), C.DataBinding]);
 }
 
@@ -88,8 +88,8 @@ export const isInputApi = (api: ComponentApi): boolean => inputs.has(api);
 export const isContainerApi = (api: ComponentApi): boolean => containers.has(api);
 
 /** An input: `label` (required), a bound `value`, `description`, `disabled`, `@checks`, `@accessibility` and `action`, plus `extra`. */
-export function defineInput(name: string, valueSchema: z.ZodTypeAny, extra: z.ZodRawShape, describe: string): ComponentApi {
-  const api: ComponentApi = {
+export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(name: string, valueSchema: V, extra: E, describe: string) {
+  const api = {
     name,
     schema: z
       .object({
@@ -111,8 +111,8 @@ export function defineInput(name: string, valueSchema: z.ZodTypeAny, extra: z.Zo
 }
 
 /** A container: `title`, `description`, one `child`, and `actions` (ids of Buttons), plus `extra`. */
-export function defineContainer(name: string, extra: z.ZodRawShape, describe: string): ComponentApi {
-  const api: ComponentApi = {
+export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E, describe: string) {
+  const api = {
     name,
     schema: z
       .object({

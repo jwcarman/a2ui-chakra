@@ -87,13 +87,13 @@ export function LinearLayout({direction, scroll, gap, justify, align, children}:
   );
 }
 
-export const ColumnView = ({props, buildChild}: ViewProps) => (
+export const ColumnView = ({props, buildChild}: ViewProps<typeof ColumnApi>) => (
   <LinearLayout direction="column" gap={props.gap} justify={props.justify} align={props.align}>
     {many(props.children, buildChild)}
   </LinearLayout>
 );
 
-export const RowView = ({props, buildChild}: ViewProps) => (
+export const RowView = ({props, buildChild}: ViewProps<typeof RowApi>) => (
   <LinearLayout direction="row" gap={props.gap} justify={props.justify} align={props.align}>
     {many(props.children, buildChild)}
   </LinearLayout>
@@ -127,7 +127,7 @@ export const ChakraGrid = createComponentImplementation(GridApi, ({props, buildC
   );
 });
 
-export const CardView = ({props, buildChild}: ViewProps) => (
+export const CardView = ({props, buildChild}: ViewProps<typeof CardApi>) => (
   <Card.Root variant="outline">
     <Card.Body>
       <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
@@ -139,7 +139,7 @@ export const CardView = ({props, buildChild}: ViewProps) => (
 
 export const ChakraCard = createComponentImplementation(CardApi, CardView);
 
-export const DividerView = ({props}: ViewProps) => <Separator orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'} />;
+export const DividerView = ({props}: ViewProps<typeof DividerApi>) => <Separator orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'} />;
 
 export const ChakraDivider = createComponentImplementation(DividerApi, DividerView);
 
@@ -165,7 +165,7 @@ function sectionsOf(items: unknown): Section[] {
   });
 }
 
-export const TabsView = ({props, buildChild}: ViewProps) => {
+export const TabsView = ({props, buildChild}: ViewProps<typeof TabsApi>) => {
   const sections = sectionsOf(props.items);
   return (
     <Tabs.Root defaultValue={sections[0] ? childKey(sections[0]) : undefined}>

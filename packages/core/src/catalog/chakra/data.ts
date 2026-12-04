@@ -6,7 +6,7 @@ import {COMMON, FORMAT, TONE, listOf} from './rules';
 
 // The data family: headline numbers and tables of records. Only Zod schemas live here (no React).
 
-export const StatApi: ComponentApi = {
+export const StatApi = {
   name: 'Stat',
   schema: z
     .object({
@@ -34,7 +34,7 @@ const COLUMN = z
   })
   .strict();
 
-export const DataTableApi: ComponentApi = {
+export const DataTableApi = {
   name: 'DataTable',
   schema: z
     .object({

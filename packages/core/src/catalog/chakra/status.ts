@@ -6,7 +6,7 @@ import {COMMON, TONE, listOf} from './rules';
 
 // The status family: where things stand. Only Zod schemas live here (no React).
 
-export const BadgeApi: ComponentApi = {
+export const BadgeApi = {
   name: 'Badge',
   schema: z
     .object({
@@ -19,7 +19,7 @@ export const BadgeApi: ComponentApi = {
     .describe('A short state label shown inline with other content.'),
 };
 
-export const AlertApi: ComponentApi = {
+export const AlertApi = {
   name: 'Alert',
   schema: z
     .object({
@@ -32,7 +32,7 @@ export const AlertApi: ComponentApi = {
     .describe('A message about the screen or the user\'s last action.'),
 };
 
-export const ProgressApi: ComponentApi = {
+export const ProgressApi = {
   name: 'Progress',
   schema: z
     .object({
@@ -55,7 +55,7 @@ const STEP = z
   })
   .strict();
 
-export const StepsApi: ComponentApi = {
+export const StepsApi = {
   name: 'Steps',
   schema: z
     .object({
@@ -76,7 +76,7 @@ const EVENT = z
   })
   .strict();
 
-export const TimelineApi: ComponentApi = {
+export const TimelineApi = {
   name: 'Timeline',
   schema: z
     .object({
@@ -88,7 +88,7 @@ export const TimelineApi: ComponentApi = {
 };
 
 // EmptyState has the container's title, description and actions, but no child: it is the content.
-export const EmptyStateApi: ComponentApi = {
+export const EmptyStateApi = {
   name: 'EmptyState',
   schema: z
     .object({

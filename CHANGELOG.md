@@ -23,8 +23,9 @@ once; agents that speak the stock basic catalog keep working.
   components, instructions and functions, each an adapter onto a Chakra catalog component, so the two look and behave
   the same. Visible changes for basic surfaces: ChoicePicker is a RadioGroup or CheckboxGroup (chips are the
   CheckboxGroup's chips); a horizontal List scrolls instead of wrapping; Modal is a Dialog; `TextField` with
-  `variant: "number"` is a NumberInput and writes numbers, not text; the Image `avatar` variant is an Avatar; Image
-  sizes come from the Chakra Image's three sizes.
+  `variant: "number"` is a NumberInput and writes numbers, not text; the Image `avatar` variant is an Avatar. The other
+  Image variants keep their basic sizes: `smallFeature`, `mediumFeature` and `largeFeature` are the Chakra Image's
+  `sm`, `md` and `lg` squares, `icon` a 1.5rem square and `header` a full-width banner at most 16rem tall.
 - **Removed from `@jwcarman/a2ui-chakra`:** `defineCatalog` (use `defineChakraCatalog`), `createChakraCatalog()`
   with no definition (use `createBasicCatalog()`; `createChakraCatalog` now requires a Chakra catalog definition),
   `BASIC_IMPLEMENTATIONS`, and the opt-in `layout` collection (`layout`, `GridApi`, `layoutUi`, `ChakraGrid`): Grid is

@@ -4,6 +4,7 @@ import {CardApi, ColumnApi, DividerApi, ListApi, ModalApi, RowApi, TabsApi} from
 import {many} from '../chakra/children';
 import {CardView, ColumnView, DividerView, LinearLayout, RowView, TabsView, withWeight} from '../chakra/layout';
 import {DialogView} from '../chakra/overlays';
+import {toText} from '../text';
 import {passOn} from './pass';
 
 export const BasicRow = withWeight(
@@ -32,7 +33,10 @@ export const BasicList = withWeight(
 
 export const BasicCard = createComponentImplementation(CardApi, ({props, ...rest}) => <CardView {...passOn(rest)} props={{child: props.child}} />);
 
-export const BasicTabs = createComponentImplementation(TabsApi, ({props, ...rest}) => <TabsView {...passOn(rest)} props={{items: props.tabs}} />);
+/** Each tab's title is shown as text, so a bound title that resolves to nothing keeps its tab (the Chakra Tabs skips a tab without a text title). */
+export const BasicTabs = createComponentImplementation(TabsApi, ({props, ...rest}) => (
+  <TabsView {...passOn(rest)} props={{items: (props.tabs ?? []).map(t => ({title: toText(t.title), child: t.child}))}} />
+));
 
 /** A Modal is a Dialog without a title. */
 export const BasicModal = createComponentImplementation(ModalApi, ({props, ...rest}) => <DialogView {...passOn(rest)} props={{trigger: props.trigger, child: props.content}} />);

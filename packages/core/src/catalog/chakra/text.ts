@@ -20,7 +20,7 @@ export function iconNamesFrom(schema: unknown): z.ZodEnum<[string, ...string[]]>
 
 export const iconNames = iconNamesFrom(BasicIconApi.schema);
 
-export const HeadingApi: ComponentApi = {
+export const HeadingApi = {
   name: 'Heading',
   schema: z
     .object({
@@ -32,7 +32,7 @@ export const HeadingApi: ComponentApi = {
     .describe('A heading that titles a section or a whole surface.'),
 };
 
-export const TextApi: ComponentApi = {
+export const TextApi = {
   name: 'Text',
   schema: z
     .object({
@@ -45,7 +45,7 @@ export const TextApi: ComponentApi = {
     .describe('A paragraph or line of text.'),
 };
 
-export const LinkApi: ComponentApi = {
+export const LinkApi = {
   name: 'Link',
   schema: z
     .object({
@@ -59,7 +59,7 @@ export const LinkApi: ComponentApi = {
     .describe('A pointer to an external page.'),
 };
 
-export const BlockquoteApi: ComponentApi = {
+export const BlockquoteApi = {
   name: 'Blockquote',
   schema: z
     .object({
@@ -71,7 +71,7 @@ export const BlockquoteApi: ComponentApi = {
     .describe('Words someone else said or wrote, with an optional attribution.'),
 };
 
-export const CodeBlockApi: ComponentApi = {
+export const CodeBlockApi = {
   name: 'CodeBlock',
   schema: z
     .object({
@@ -84,7 +84,7 @@ export const CodeBlockApi: ComponentApi = {
     .describe('Code, a command or a configuration file, kept exactly as written, with a copy button.'),
 };
 
-export const ImageApi: ComponentApi = {
+export const ImageApi = {
   name: 'Image',
   schema: z
     .object({
@@ -98,7 +98,7 @@ export const ImageApi: ComponentApi = {
     .describe('A picture that is content. Use Avatar for a person or organisation.'),
 };
 
-export const AvatarApi: ComponentApi = {
+export const AvatarApi = {
   name: 'Avatar',
   schema: z
     .object({
@@ -111,7 +111,7 @@ export const AvatarApi: ComponentApi = {
     .describe('A person or organisation, as a picture or initials.'),
 };
 
-export const IconApi: ComponentApi = {
+export const IconApi = {
   name: 'Icon',
   schema: z
     .object({
@@ -124,7 +124,7 @@ export const IconApi: ComponentApi = {
     .describe('A small symbol.'),
 };
 
-export const QrCodeApi: ComponentApi = {
+export const QrCodeApi = {
   name: 'QrCode',
   schema: z
     .object({
@@ -136,7 +136,7 @@ export const QrCodeApi: ComponentApi = {
     .describe('A scannable code for a URL or short text.'),
 };
 
-export const VideoApi: ComponentApi = {
+export const VideoApi = {
   name: 'Video',
   schema: z
     .object({
@@ -148,7 +148,7 @@ export const VideoApi: ComponentApi = {
     .describe('A video player with controls.'),
 };
 
-export const AudioApi: ComponentApi = {
+export const AudioApi = {
   name: 'Audio',
   schema: z
     .object({
@@ -167,7 +167,7 @@ const FACT = z
   })
   .strict();
 
-export const DataListApi: ComponentApi = {
+export const DataListApi = {
   name: 'DataList',
   schema: z
     .object({

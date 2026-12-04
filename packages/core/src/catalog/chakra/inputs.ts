@@ -18,7 +18,7 @@ const OPTION = z
 
 const options = (what: string) => listOf(OPTION).describe(`${what} Each is {"label", "value", "description"?}, or a binding like {"@path": "/sizes"} to such an array.`);
 
-export const TextFieldApi: ComponentApi = defineInput(
+export const TextFieldApi = defineInput(
   'TextField',
   C.DynamicString.describe(`${BOUND}the text typed is written there.`),
   {
@@ -28,7 +28,7 @@ export const TextFieldApi: ComponentApi = defineInput(
   'A box the user types text into.',
 );
 
-export const NumberInputApi: ComponentApi = defineInput(
+export const NumberInputApi = defineInput(
   'NumberInput',
   C.DynamicNumber.describe(`${BOUND}a number is written there, and null when the box is emptied. Use it for an exact number with steppers; use Slider for a rough amount.`),
   {
@@ -40,7 +40,7 @@ export const NumberInputApi: ComponentApi = defineInput(
   'An exact number with plus and minus steppers.',
 );
 
-export const SliderApi: ComponentApi = defineInput(
+export const SliderApi = defineInput(
   'Slider',
   C.DynamicNumber.describe(`${BOUND}the number chosen is written there.`),
   {
@@ -52,7 +52,7 @@ export const SliderApi: ComponentApi = defineInput(
   'A rough amount chosen by dragging along a range.',
 );
 
-export const DateTimeInputApi: ComponentApi = defineInput(
+export const DateTimeInputApi = defineInput(
   'DateTimeInput',
   C.DynamicString.describe(`${BOUND}an ISO 8601 text is written there: "2026-12-03" for a date, "09:30" for a time, "2026-12-03T09:30" for both.`),
   {
@@ -63,21 +63,21 @@ export const DateTimeInputApi: ComponentApi = defineInput(
   'A picker for a date, a time or both.',
 );
 
-export const CheckboxApi: ComponentApi = defineInput(
+export const CheckboxApi = defineInput(
   'Checkbox',
   C.DynamicBoolean.describe(`${BOUND}true is ticked. Use it for agreeing to something or ticking an item in a form that is submitted; use Switch for a setting.`),
   {},
   'A tick box for a yes or no answer.',
 );
 
-export const SwitchApi: ComponentApi = defineInput(
+export const SwitchApi = defineInput(
   'Switch',
   C.DynamicBoolean.describe(`${BOUND}true is on. Use it for a setting that applies at once; use Checkbox for an answer sent with a form.`),
   {},
   'An on/off setting.',
 );
 
-export const PinInputApi: ComponentApi = defineInput(
+export const PinInputApi = defineInput(
   'PinInput',
   C.DynamicString.describe(`${BOUND}the characters typed so far are written there as one string. Use it only for a short code; use TextField for anything else.`),
   {
@@ -87,14 +87,14 @@ export const PinInputApi: ComponentApi = defineInput(
   'A short code entered one character per box.',
 );
 
-export const RatingApi: ComponentApi = defineInput(
+export const RatingApi = defineInput(
   'Rating',
   C.DynamicNumber.describe(`${BOUND}the number of stars chosen is written there.`),
   {count: z.number().int().min(1).max(10).optional().describe('How many stars, 1 to 10; default 5.')},
   'A star rating.',
 );
 
-export const TagsInputApi: ComponentApi = defineInput(
+export const TagsInputApi = defineInput(
   'TagsInput',
   C.DynamicStringList.describe(`${BOUND}the entries are written there as an array of strings. Use it for a free-form list of short entries; use CheckboxGroup when the choices are known.`),
   {
@@ -104,14 +104,14 @@ export const TagsInputApi: ComponentApi = defineInput(
   'A list of short entries the user types and confirms one at a time.',
 );
 
-export const RadioGroupApi: ComponentApi = defineInput(
+export const RadioGroupApi = defineInput(
   'RadioGroup',
   C.DynamicString.describe(`${BOUND}the chosen option's value is written there. Use it when the user should see every choice at once.`),
   {options: options('The choices, in order.')},
   'One choice from a few, all visible.',
 );
 
-export const SelectApi: ComponentApi = defineInput(
+export const SelectApi = defineInput(
   'Select',
   C.DynamicString.describe(`${BOUND}the chosen option's value is written there. Use it for a long list (more than 6 choices); use RadioGroup for a short one.`),
   {
@@ -121,14 +121,14 @@ export const SelectApi: ComponentApi = defineInput(
   'One choice from a long list, as a dropdown.',
 );
 
-export const SegmentedControlApi: ComponentApi = defineInput(
+export const SegmentedControlApi = defineInput(
   'SegmentedControl',
   C.DynamicString.describe(`${BOUND}the chosen option's value is written there.`),
   {options: options('2 to 5 short choices shown side by side, e.g. "Monthly" and "Yearly".')},
   'Switches between a few views or modes.',
 );
 
-export const CheckboxGroupApi: ComponentApi = defineInput(
+export const CheckboxGroupApi = defineInput(
   'CheckboxGroup',
   C.DynamicStringList.describe(`${BOUND}the values of the ticked options are written there as an array of strings.`),
   {
@@ -138,7 +138,7 @@ export const CheckboxGroupApi: ComponentApi = defineInput(
   'Any number of choices from a list.',
 );
 
-export const FieldsetApi: ComponentApi = {
+export const FieldsetApi = {
   name: 'Fieldset',
   schema: z
     .object({
@@ -152,7 +152,7 @@ export const FieldsetApi: ComponentApi = {
     .describe('Related inputs grouped under a title.'),
 };
 
-export const ButtonApi: ComponentApi = {
+export const ButtonApi = {
   name: 'Button',
   schema: z
     .object({
@@ -178,7 +178,7 @@ const MENU_ITEM = z
   })
   .strict();
 
-export const MenuApi: ComponentApi = {
+export const MenuApi = {
   name: 'Menu',
   schema: z
     .object({
