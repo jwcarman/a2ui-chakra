@@ -227,6 +227,17 @@ describe('TextField', () => {
 });
 
 describe('NumberInput', () => {
+  // Chakra copies the typed text back into the input one animation frame after each change. userEvent types faster
+  // than that, so a late copy of "2" can land on top of "2." and the field reads "2" for a moment. Running the frame
+  // callback at once takes the timing out; what is under test is the component's own text handling.
+  beforeEach(() => {
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0);
+      return 0;
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
   const field = () => screen.getByLabelText('Quantity') as HTMLInputElement;
   const mountNumber = (value: unknown, extra: Record<string, unknown> = {}) =>
     mount([{id: 'root', component: 'NumberInput', label: 'Quantity', value: {'@path': '/n'}, ...extra}], {n: value});
