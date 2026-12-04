@@ -6,5 +6,5 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
-  external: ['react', 'react-dom', '@a2ui/react', '@a2ui/web_core', '@chakra-ui/react', '@emotion/react', 'react-icons', 'zod', '@jwcarman/a2ui-chakra'],
+  external: ['react', 'react-dom', '@a2ui/react', '@a2ui/web_core', '@chakra-ui/react', '@emotion/react', 'zod', '@jwcarman/a2ui-chakra'],
 });
