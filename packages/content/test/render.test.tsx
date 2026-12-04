@@ -1,6 +1,6 @@
 import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {z} from 'zod';
 import {act, cleanup, fireEvent, screen} from '@testing-library/react';
 import {createChakraCatalog} from '@jwcarman/a2ui-chakra';
@@ -107,6 +107,61 @@ describe('CodeBlock', () => {
     });
     expect(writeText).toHaveBeenCalledWith(sample);
     expect(screen.getByText('Copied')).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Copied'})).toBeTruthy();
+  });
+
+  describe('after copying', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      writeText.mockResolvedValue(undefined);
+      setClipboard({writeText});
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const copy = async () => {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', {name: 'Copy code'}));
+      });
+      expect(screen.getByRole('button', {name: 'Copied'})).toBeTruthy();
+    };
+
+    it('goes back to Copy after two seconds', async () => {
+      mount([{id: 'root', component: 'CodeBlock', code: sample}]);
+      await copy();
+      act(() => {
+        vi.advanceTimersByTime(1900);
+      });
+      expect(screen.getByRole('button', {name: 'Copied'})).toBeTruthy();
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.getByRole('button', {name: 'Copy code'})).toBeTruthy();
+      expect(screen.queryByText('Copied')).toBeNull();
+    });
+
+    it('goes back to Copy as soon as the code changes', async () => {
+      const {processor} = mount([{id: 'root', component: 'CodeBlock', code: {'@path': '/code'}}], {code: 'ls'});
+      await copy();
+      act(() => {
+        processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/code', value: 'pwd'}}] as never);
+      });
+      expect(screen.getByRole('button', {name: 'Copy code'})).toBeTruthy();
+    });
+
+    it('leaves no timer behind when it is removed', async () => {
+      const set = vi.spyOn(globalThis, 'setTimeout');
+      const clear = vi.spyOn(globalThis, 'clearTimeout');
+      const {unmount} = mount([{id: 'root', component: 'CodeBlock', code: sample}]);
+      await copy();
+      const reset = set.mock.results[set.mock.calls.findIndex(([, ms]) => ms === 2000)]?.value as unknown;
+      expect(reset).toBeDefined();
+      expect(clear).not.toHaveBeenCalledWith(reset);
+      unmount();
+      expect(clear).toHaveBeenCalledWith(reset);
+      set.mockRestore();
+      clear.mockRestore();
+    });
   });
 
   it('does not say copied when the clipboard refuses', async () => {

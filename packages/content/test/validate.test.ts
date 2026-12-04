@@ -17,6 +17,14 @@ describe('apis', () => {
     expect(content.instructions).toContain('Avatar');
     expect(content.instructions).toContain('QrCode');
   });
+  it('name no component from another collection, which may not be in the catalog', () => {
+    expect(src).not.toMatch(/DataTable/);
+    expect(content.instructions).not.toMatch(/DataTable/);
+  });
+  it('say that only http and https links open in a new tab', () => {
+    expect(src).toMatch(/An http or https link opens in a new tab/);
+    expect(src).not.toMatch(/It opens in a new tab/);
+  });
   it('mention Text, Image and Button as the neighbours to choose between', () => {
     for (const word of ['Text', 'Image', 'Button']) expect(content.instructions).toContain(word);
   });

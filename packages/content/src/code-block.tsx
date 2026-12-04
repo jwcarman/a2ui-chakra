@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Box, Button, Flex, Text} from '@chakra-ui/react';
 import {toText} from '@jwcarman/a2ui-chakra';
@@ -6,19 +6,32 @@ import {CodeBlockApi} from './catalog/apis';
 
 type Props = Readonly<{code: string}>;
 
-/** Copies the code with the browser clipboard when it exists; with none (or a refusal) the button just does nothing. */
+/** How long the button says "Copied" before it offers to copy again. */
+const COPIED_MS = 2000;
+
+/**
+ * Copies the code with the browser clipboard when it exists; with none (or a refusal) the button just does nothing.
+ * After a copy it says "Copied" (its accessible name too) for two seconds, or until the code changes.
+ */
 function CopyButton({code}: Props) {
-  const [copied, setCopied] = useState(false);
+  // The code that was copied: the button says "Copied" only while it still shows that code.
+  const [copiedCode, setCopiedCode] = useState<string | undefined>(undefined);
+  const copied = copiedCode === code;
+  useEffect(() => {
+    if (copiedCode === undefined) return undefined;
+    const timer = setTimeout(() => setCopiedCode(undefined), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [copiedCode]);
   const copy = () => {
     const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
     if (!clipboard) return;
     clipboard.writeText(code).then(
-      () => setCopied(true),
-      () => setCopied(false),
+      () => setCopiedCode(code),
+      () => setCopiedCode(undefined),
     );
   };
   return (
-    <Button size="2xs" variant="ghost" onClick={copy} aria-label="Copy code">
+    <Button size="2xs" variant="ghost" onClick={copy} aria-label={copied ? 'Copied' : 'Copy code'}>
       {copied ? 'Copied' : 'Copy'}
     </Button>
   );

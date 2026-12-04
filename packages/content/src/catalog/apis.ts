@@ -44,7 +44,7 @@ export const LinkApi = {
     .object({
       text: C.DynamicString.describe('What the link says, a few words, e.g. "Track this order".'),
       url: C.DynamicString.describe(
-        'An absolute http, https or mailto address. It opens in a new tab. Any other kind of address is shown as plain text, not a link. To move around inside the app, use a Button with an action instead.',
+        'An absolute http, https or mailto address. An http or https link opens in a new tab. Any other kind of address is shown as plain text, not a link. To move around inside the app, use a Button with an action instead.',
       ),
     })
     .strict(),
@@ -55,7 +55,7 @@ export const DataListApi = {
   schema: z
     .object({
       items: C.DynamicValue.describe(
-        'Facts about one thing as an array of {"label": "Status", "value": "Shipped"} objects, or a binding like {"@path": "/order/fields"} to such an array in the data model. Values are shown as text. 12 items or fewer. Use a DataTable for many records of the same shape.',
+        'Facts about one thing as an array of {"label": "Status", "value": "Shipped"} objects, or a binding like {"@path": "/order/fields"} to such an array in the data model. Values are shown as text. 12 items or fewer. Use a table for many records of the same shape.',
       ),
       orientation: z.enum(['horizontal', 'vertical']).optional().describe('"horizontal" (default) puts each label beside its value; "vertical" stacks them.'),
     })
