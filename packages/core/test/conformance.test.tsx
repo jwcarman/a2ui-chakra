@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it} from 'vitest';
-import {cleanup, screen} from '@testing-library/react';
+import {act, cleanup, screen} from '@testing-library/react';
 import {renderMessages, surface} from '../src/testing';
 
 afterEach(cleanup);
@@ -108,5 +108,37 @@ describe('Video and AudioPlayer', () => {
       expect(el?.getAttribute('style')).toBeNull();
       expect(getComputedStyle(el as Element).width).toBe('100%');
     }
+  });
+});
+
+describe('weight, dynamic cases', () => {
+  it('applies the template component weight to every item of a templated List', async () => {
+    const {container} = renderMessages(
+      surface(
+        [
+          {id: 'root', component: 'List', children: {componentId: 'item', path: '/items'}},
+          {id: 'item', component: 'Text', text: {'@path': 'name'}, weight: 3},
+        ],
+        {items: [{name: 'One'}, {name: 'Two'}]},
+      ),
+    );
+    expect(grow(await screen.findByText('One'))).toBe('3');
+    expect(grow(await screen.findByText('Two'))).toBe('3');
+    expect(container.querySelectorAll('p')).toHaveLength(2);
+  });
+
+  it('follows an updateComponents that changes a child weight', async () => {
+    const {processor} = renderMessages(
+      surface([
+        {id: 'root', component: 'Row', children: ['a', 'b']},
+        {id: 'a', component: 'Text', text: 'Alpha', weight: 1},
+        {id: 'b', component: 'Text', text: 'Beta'},
+      ]),
+    );
+    expect(grow(await screen.findByText('Alpha'))).toBe('1');
+    await act(async () => {
+      processor.processMessages([{version: '1.0', updateComponents: {surfaceId: 's1', components: [{id: 'a', component: 'Text', text: 'Alpha', weight: 3}]}}] as never);
+    });
+    expect(grow(await screen.findByText('Alpha'))).toBe('3');
   });
 });

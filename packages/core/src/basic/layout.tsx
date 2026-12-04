@@ -1,7 +1,10 @@
 // Layout components of the basic catalog, written against the component APIs that ship in @a2ui/web_core so the
 // protocol contract is unchanged. Chakra defaults only; the accent is inherited from a colorPalette on a wrapper.
-import {Fragment, useState, type ReactNode} from 'react';
-import {createComponentImplementation, useA2uiSurface} from '@a2ui/react';
+import {Fragment, useCallback, useState, type ReactNode} from 'react';
+import {createComponentImplementation, useSignalValue} from '@a2ui/react';
+import type {NodeBuildChild, NodeViewProps, ReactComponentImplementation} from '@a2ui/react';
+import {ResolvedBinding} from '@a2ui/web_core';
+import type {ComponentNode} from '@a2ui/web_core';
 import {CardApi, ColumnApi, DividerApi, ListApi, ModalApi, RowApi, TabsApi} from '@a2ui/web_core/catalogs/basic/v1';
 import {Box, Button, Card, Dialog, Flex, Portal, Separator, Tabs} from '@chakra-ui/react';
 import {LuX} from 'react-icons/lu';
@@ -16,25 +19,33 @@ export const many = (list: unknown, build: Build) =>
   ));
 
 // A child's `weight` is a property of the child's own component, but only its parent knows it sits in a flex
-// container, so Row, Column and List wrap each weighted child in a flex item that grows by that factor. The ids in
-// `props.children` are render tokens, so the component ids come from the parent's raw `children` property, in order.
-function WeightedKids({raw, list, build}: {raw: unknown; list: unknown; build: Build}) {
-  const surface = useA2uiSurface();
-  const kids = Array.isArray(list) ? (list as Kid[]) : [];
-  const rawKids = Array.isArray(raw) ? (raw as unknown[]) : [];
-  return kids.map((c, i) => {
-    const r = rawKids[i];
-    const componentId = typeof r === 'string' ? r : (r as {componentId?: string} | undefined)?.componentId;
-    const weight = (componentId ? surface?.componentsModel.get(componentId)?.properties.weight : undefined) as unknown;
-    const key = typeof c === 'string' ? c : `${c.basePath ?? ''}/${c.id}`;
-    return typeof weight === 'number' && weight > 0
-      ? <Box key={key} flexGrow={weight} flexBasis="0" minW="0">{one(c, build)}</Box>
-      : <Fragment key={key}>{one(c, build)}</Fragment>;
-  });
+// container. Row, Column and List therefore render through the node-based `view` of @a2ui/react, which hands the
+// parent each child as a live node, and wrap a weighted child in a flex item that grows by that factor.
+function WeightedChild({node, axis, children}: {node: ComponentNode; axis: 'row' | 'column'; children: ReactNode}) {
+  const resolved = useSignalValue(node.props) as Record<string, unknown> | undefined;
+  const raw = resolved?.weight;
+  const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
+  if (typeof weight !== 'number' || !(weight > 0)) return <>{children}</>;
+  return <Box flexGrow={weight} flexBasis="0" minW={axis === 'row' ? '0' : undefined} minH={axis === 'column' ? '0' : undefined}>{children}</Box>;
 }
-const flexKids = (context: {componentModel: {properties: Record<string, unknown>}}, list: unknown, build: Build) => (
-  <WeightedKids raw={context.componentModel.properties.children} list={list} build={build} />
-);
+
+/** Adds weight handling to a layout implementation; `axisOf` says which way its children are laid out. */
+function withWeight(base: ReactComponentImplementation, axisOf: (props: Record<string, unknown>) => 'row' | 'column'): ReactComponentImplementation {
+  const BaseView = base.view;
+  if (!BaseView) throw new Error(`${base.name} has no node view`);
+  const View = ({node, buildChild}: NodeViewProps) => {
+    const resolved = useSignalValue(node.props) as Record<string, unknown> | undefined;
+    const direction = resolved?.direction instanceof ResolvedBinding ? (resolved.direction.value as unknown) : resolved?.direction;
+    const axis = axisOf({direction});
+    const build = useCallback<NodeBuildChild>(
+      (child, basePath) => (typeof child === 'string' ? buildChild(child, basePath) : <WeightedChild node={child} axis={axis}>{buildChild(child, basePath)}</WeightedChild>),
+      [buildChild, axis],
+    );
+    return <BaseView node={node} buildChild={build} />;
+  };
+  View.displayName = `${base.name}.weighted`;
+  return {...base, view: View};
+}
 
 const JUSTIFY: Record<string, string> = {
   start: 'flex-start', center: 'center', end: 'flex-end', spaceBetween: 'space-between', spaceAround: 'space-around', spaceEvenly: 'space-evenly', stretch: 'stretch',
@@ -42,23 +53,23 @@ const JUSTIFY: Record<string, string> = {
 const ALIGN: Record<string, string> = {start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch'};
 
 // ---- layout -----------------------------------------------------------------
-export const ChakraColumn = createComponentImplementation(ColumnApi, ({props, buildChild, context}) => (
+export const ChakraColumn = withWeight(createComponentImplementation(ColumnApi, ({props, buildChild}) => (
   <Flex direction="column" gap="3" justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']}>
-    {flexKids(context, props.children, buildChild)}
+    {many(props.children, buildChild)}
   </Flex>
-));
+)), () => 'column');
 
-export const ChakraRow = createComponentImplementation(RowApi, ({props, buildChild, context}) => (
+export const ChakraRow = withWeight(createComponentImplementation(RowApi, ({props, buildChild}) => (
   <Flex direction="row" gap="3" justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']} wrap="wrap">
-    {flexKids(context, props.children, buildChild)}
+    {many(props.children, buildChild)}
   </Flex>
-));
+)), () => 'row');
 
-export const ChakraList = createComponentImplementation(ListApi, ({props, buildChild, context}) => (
+export const ChakraList = withWeight(createComponentImplementation(ListApi, ({props, buildChild}) => (
   <Flex direction={props.direction === 'horizontal' ? 'row' : 'column'} gap="3" align={ALIGN[props.align ?? 'stretch']} overflow={props.direction === 'horizontal' ? 'auto' : undefined}>
-    {flexKids(context, props.children, buildChild)}
+    {many(props.children, buildChild)}
   </Flex>
-));
+)), p => (p.direction === 'horizontal' ? 'row' : 'column'));
 
 export const ChakraCard = createComponentImplementation(CardApi, ({props, buildChild}) => (
   <Card.Root variant="outline">
