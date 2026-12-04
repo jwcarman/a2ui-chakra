@@ -8,7 +8,6 @@ import {renderMarkdown} from '@a2ui/markdown-it';
 import {A2uiChakraProvider} from './provider';
 import type {A2uiChakraProviderProps} from './provider';
 import {createChakraCatalog} from './create-catalog';
-import type {Catalog} from './catalog/define';
 import type {A2uiComponent} from './catalog/define';
 import {BASIC_CATALOG_ID} from './catalog/define';
 
@@ -26,10 +25,10 @@ export function surface(components: A2uiComponent[], data: Record<string, unknow
  */
 export function renderMessages(
   messages: unknown[],
-  opts: {catalog?: Catalog; theme?: Omit<A2uiChakraProviderProps, 'children'>} = {},
+  opts: {catalog?: WebCatalog<ReactCatalogComponent>; theme?: Omit<A2uiChakraProviderProps, 'children'>} = {},
 ): {actions: unknown[]; processor: MessageProcessor} & RenderResult {
   const actions: unknown[] = [];
-  const processor = new MessageProcessor<ReactCatalogComponent>([(opts.catalog ?? createChakraCatalog()) as unknown as WebCatalog<ReactCatalogComponent>], a => {
+  const processor = new MessageProcessor<ReactCatalogComponent>([opts.catalog ?? createChakraCatalog()], a => {
     actions.push(a);
   });
   processor.processMessages(messages as ProcessableMessagePayload);

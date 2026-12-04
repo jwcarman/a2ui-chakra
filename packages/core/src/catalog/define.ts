@@ -51,6 +51,7 @@ export function defineCatalog(opts: {id: string; collections: Collection[]; inst
   }
   const apis = opts.collections.flatMap(c => c.apis);
   const instructions = [
+    ...(basicCatalog.instructions ? [basicCatalog.instructions] : []),
     `Use catalog "${opts.id}" for every surface.`,
     ...opts.collections.flatMap(c => (c.instructions ? [c.instructions] : [])),
     ...(opts.instructions ? [opts.instructions] : []),

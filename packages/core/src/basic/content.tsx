@@ -24,7 +24,7 @@ const markdownStyles = {
   '& a': {color: 'colorPalette.fg', textDecoration: 'underline'},
   '& code': {fontFamily: 'mono', fontSize: 'sm', bg: 'bg.muted', paddingInline: '1', borderRadius: 'sm'},
   '& table': {borderCollapse: 'collapse'},
-  '& th, & td': {border: '1px solid', borderColor: 'border', padding: '1 2'},
+  '& th, & td': {border: '1px solid', borderColor: 'border', paddingBlock: '1', paddingInline: '2'},
 };
 
 function Markdown({text}: {text: string}) {
@@ -73,7 +73,7 @@ export const ChakraIcon = createComponentImplementation(IconApi, ({props}) => {
     );
   }
   const label = typeof name === 'string' ? name : '';
-  const Glyph = (icons as Partial<Record<string, IconComponent>>)[label] ?? icons.fallback;
+  const Glyph = Object.hasOwn(icons, label) ? ((icons as Partial<Record<string, IconComponent>>)[label] ?? icons.fallback) : icons.fallback;
   return <Glyph aria-label={label || undefined} aria-hidden={label ? undefined : true} size={20} />;
 });
 

@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
+import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {defineCatalog, rowsAt} from '../src/catalog/index';
 import type {Collection} from '../src/catalog/index';
 
@@ -17,11 +18,19 @@ describe('defineCatalog', () => {
     expect([...def.catalog.components.keys()]).toEqual(expect.arrayContaining(['Text', 'Row', 'Stat']));
   });
 
+  it('keeps the basic catalog guidance, ahead of the catalog line and collection instructions', () => {
+    expect(basicCatalog.instructions).toBeTruthy();
+    expect(def.instructions.startsWith(basicCatalog.instructions ?? '')).toBe(true);
+    expect(def.instructions).toContain('Catalog Guidelines');
+    expect(def.instructions.indexOf('Use catalog')).toBeGreaterThan(def.instructions.indexOf('Catalog Guidelines'));
+    expect(def.catalog.instructions).toBe(def.instructions);
+  });
+
   it('builds the agent instructions', () => {
     expect(def.instructions).toContain('Use catalog "https://example.test/cat/v1" for every surface.');
     expect(def.instructions).toContain('Use Stat for headline numbers.');
     const extra = defineCatalog({id: 'x', collections: [], instructions: 'Be brief.'});
-    expect(extra.instructions.split('\n')).toEqual(['Use catalog "x" for every surface.', 'Be brief.']);
+    expect(extra.instructions.split('\n').slice(-2)).toEqual(['Use catalog "x" for every surface.', 'Be brief.']);
   });
 
   it('throws naming both definers on a clash', () => {

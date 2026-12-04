@@ -137,6 +137,31 @@ describe('input components write to the data model', () => {
     await userEvent.type(screen.getByLabelText('When'), '2026-12-03');
     expect(modelValue(processor, '/when')).toBe('2026-12-03');
   });
+
+  it.each([
+    ['date', {enableDate: true}, '2026-12-03T09:30:00Z', '2026-12-03'],
+    ['date from a timestamp with offset', {enableDate: true}, '2026-12-03T09:30:00+02:00', '2026-12-03'],
+    ['time', {enableTime: true}, '2026-12-03T09:30:00Z', '09:30'],
+    ['time that is already HH:MM:SS', {enableTime: true}, '09:30:15', '09:30'],
+    ['datetime-local without an offset', {enableDate: true, enableTime: true}, '2026-12-03T09:30:00', '2026-12-03T09:30'],
+  ])('DateTimeInput shows a full ISO value in %s mode', (_n, flags, value, shown) => {
+    renderMessages(surface([{id: 'root', component: 'DateTimeInput', label: 'When', ...flags, value: {'@path': '/when'}}], {when: value}));
+    expect((screen.getByLabelText('When') as HTMLInputElement).value).toBe(shown);
+  });
+
+  it('DateTimeInput shows a Z timestamp as local time in datetime-local mode', () => {
+    const iso = '2026-12-03T09:30:00Z';
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const local = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    renderMessages(surface([{id: 'root', component: 'DateTimeInput', label: 'When', enableDate: true, enableTime: true, value: {'@path': '/when'}}], {when: iso}));
+    expect((screen.getByLabelText('When') as HTMLInputElement).value).toBe(local);
+  });
+
+  it('DateTimeInput leaves an unparseable value blank', () => {
+    renderMessages(surface([{id: 'root', component: 'DateTimeInput', label: 'When', enableDate: true, value: {'@path': '/when'}}], {when: 'soon'}));
+    expect((screen.getByLabelText('When') as HTMLInputElement).value).toBe('');
+  });
 });
 
 describe('Tabs', () => {
@@ -190,6 +215,19 @@ describe('Icon', () => {
     expect(screen.getByTestId('fallback-icon')).toBeTruthy();
     expect(errorSpy.mock.calls).toEqual([]);
     errorSpy.mockRestore();
+  });
+
+  it('draws the fallback for a bound name that is an inherited object key', () => {
+    const Fallback: IconComponent = () => <svg data-testid="fallback-icon" />;
+    renderMessages(surface([{id: 'root', component: 'Icon', name: {'@path': '/icon'}}], {icon: 'constructor'}), {theme: {icons: {fallback: Fallback}}});
+    expect(screen.getByTestId('fallback-icon')).toBeTruthy();
+  });
+
+  it('keeps the Lucide icon when an override is undefined', () => {
+    const Fallback: IconComponent = () => <svg data-testid="fallback-icon" />;
+    const {container} = renderMessages(surface([{id: 'root', component: 'Icon', name: 'star'}]), {theme: {icons: {star: undefined, fallback: Fallback}}});
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(screen.queryByTestId('fallback-icon')).toBeNull();
   });
 
   it('draws from the provider icon set', () => {

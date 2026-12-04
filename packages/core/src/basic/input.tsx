@@ -115,12 +115,37 @@ export const ChakraSlider = createComponentImplementation(SliderApi, ({props}) =
   );
 });
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const HHMM = /^\d{2}:\d{2}$/;
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+const HAS_ZONE = /T.*(?:Z|[+-]\d{2}(?::?\d{2})?)$/i;
+
+/**
+ * What a date/time input can show for an ISO 8601 value. A date is its `YYYY-MM-DD`, a time its wall-clock `HH:MM`,
+ * a datetime-local the local `YYYY-MM-DDTHH:MM` (a value with `Z` or an offset is converted to local time).
+ * Anything unreadable is blank.
+ */
+function displayValue(type: 'date' | 'time' | 'datetime-local', value: unknown): string {
+  const v = String(value ?? '').trim();
+  const [datePart = '', timePart = v] = v.includes('T') ? v.split('T') : [v.includes(':') ? '' : v, v];
+  const time = timePart.slice(0, 5);
+  if (type === 'time') return HHMM.test(time) ? time : '';
+  const date = datePart.slice(0, 10);
+  if (type === 'date') return YMD.test(date) ? date : '';
+  if (!YMD.test(date) || !HHMM.test(time)) return '';
+  const parsed = new Date(v);
+  if (!HAS_ZONE.test(v)) return `${date}T${time}`;
+  if (Number.isNaN(parsed.getTime())) return '';
+  return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}T${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
+}
+
 export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputApi, ({props, accessibilityRef}) => {
   const type = props.enableDate && props.enableTime ? 'datetime-local' : props.enableTime ? 'time' : 'date';
   return (
     <Field.Root invalid={props.isValid === false}>
       {props.label ? <Field.Label>{props.label}</Field.Label> : null}
-      <Input ref={accessibilityRef} type={type} value={String(props.value ?? '')} min={props.min ? String(props.min) : undefined} max={props.max ? String(props.max) : undefined}
+      <Input ref={accessibilityRef} type={type} value={displayValue(type, props.value)} min={props.min ? String(props.min) : undefined} max={props.max ? String(props.max) : undefined}
         onChange={e => props.setValue?.(e.target.value)} />
       {errors(props.validationErrors)}
     </Field.Root>

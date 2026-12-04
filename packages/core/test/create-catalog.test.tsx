@@ -15,6 +15,13 @@ describe('createChakraCatalog', () => {
     expect(names).toHaveLength(18);
   });
 
+  it('keeps the basic instructions, with or without a definition', () => {
+    expect(createChakraCatalog().instructions).toBe(basicCatalog.instructions);
+    const def = defineCatalog({id: 'x', collections: []});
+    expect(createChakraCatalog(def).instructions).toBe(def.instructions);
+    expect(def.instructions).toContain('Catalog Guidelines');
+  });
+
   it('throws when a collection component has no implementation', () => {
     const def = defineCatalog({id: 'x', collections: [{name: 'a', apis: [{name: 'Stat', schema: z.object({label: z.string()})}]}]});
     expect(() => createChakraCatalog(def, [])).toThrow('No implementation for "Stat" (collection "a")');
