@@ -140,5 +140,47 @@
         }
       }
     ]
+  },
+  {
+    "title": "Weights share the space",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Weight 1: one share",
+              "weight": 1
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Weight 2: twice the space",
+              "weight": 2
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
   }
 ]

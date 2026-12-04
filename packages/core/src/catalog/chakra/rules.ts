@@ -8,7 +8,7 @@ const MARKER = 'a2uiShared';
 
 // Marks a shared enum on its own definition. zod's `.describe()` and `.optional()` clone the definition by spreading it, so
 // a wrapped copy keeps the mark, while `z.enum(TONE.options)` (which shares the values array) builds a fresh, unmarked one.
-function shared<T extends z.ZodEnum<[string, ...string[]]>>(name: string, schema: T): T {
+function shared<T extends z.ZodTypeAny>(name: string, schema: T): T {
   Object.defineProperty(schema._def, MARKER, {value: name, enumerable: true});
   return schema;
 }
@@ -27,6 +27,23 @@ export type Format = z.infer<typeof FORMAT>;
 
 /** Direction, wherever direction is chosen. */
 export const ORIENTATION = shared('orientation', z.enum(['horizontal', 'vertical']));
+
+const WEIGHT_NUMBER = shared(
+  'weight',
+  z.number().positive().describe('Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else.'),
+);
+
+/** The optional `weight` every component accepts. */
+export const WEIGHT = WEIGHT_NUMBER.optional();
+
+/** The props every component schema carries; spread it into each schema's shape. */
+export const COMMON = {weight: WEIGHT};
+
+/** True when the schema is the shared `weight`, however it was wrapped with `.optional()` or `.describe()`. */
+export function isSharedWeight(schema: z.ZodTypeAny): boolean {
+  const inner = unwrapSchema(schema);
+  return inner instanceof z.ZodNumber && ((inner as z.ZodTypeAny)._def as Record<string, unknown>)[MARKER] === 'weight';
+}
 
 /** A list prop (`items`, `options`, `data`): a literal array, or a binding read from the data model. */
 export function listOf<T extends z.ZodTypeAny>(item: T): z.ZodTypeAny {
@@ -83,6 +100,7 @@ export function defineInput(name: string, valueSchema: z.ZodTypeAny, extra: z.Zo
         '@checks': z.array(C.CheckRule).optional().describe('Validation checks. Put the error message in each check.'),
         '@accessibility': C.AccessibilityAttributes.optional(),
         action: C.Action.optional().describe('Sent after each change, once the new value is written.'),
+        ...COMMON,
         ...extra,
       })
       .strict()
@@ -102,6 +120,7 @@ export function defineContainer(name: string, extra: z.ZodRawShape, describe: st
         description: C.DynamicString.optional().describe('Supporting text under the title.'),
         child: C.ComponentId.describe('Id of the one component shown inside.'),
         actions: C.ChildList.optional().describe('Ids of Buttons shown as the container\'s actions.'),
+        ...COMMON,
         ...extra,
       })
       .strict()

@@ -78,7 +78,7 @@ describe('rule primitives', () => {
   it('defineInput adds the shared input props', () => {
     const api = defineInput('Probe', C.DynamicString, {}, 'd');
     expect(Object.keys((api.schema as z.ZodObject<z.ZodRawShape>).shape)).toEqual(
-      expect.arrayContaining(['label', 'value', 'description', 'disabled', '@checks', '@accessibility', 'action']),
+      expect.arrayContaining(['weight', 'label', 'value', 'description', 'disabled', '@checks', '@accessibility', 'action']),
     );
     expect(api.schema.safeParse({value: 'x'}).success).toBe(false); // label required
     expect(isInputApi(api)).toBe(true);
@@ -87,7 +87,7 @@ describe('rule primitives', () => {
 
   it('defineContainer adds the shared container props', () => {
     const api = defineContainer('Box', {}, 'd');
-    expect(Object.keys((api.schema as z.ZodObject<z.ZodRawShape>).shape)).toEqual(['title', 'description', 'child', 'actions']);
+    expect(Object.keys((api.schema as z.ZodObject<z.ZodRawShape>).shape)).toEqual(['title', 'description', 'child', 'actions', 'weight']);
     expect(api.schema.safeParse({child: 'c'}).success).toBe(true);
     expect(api.schema.safeParse({}).success).toBe(false);
     expect(isContainerApi(api)).toBe(true);

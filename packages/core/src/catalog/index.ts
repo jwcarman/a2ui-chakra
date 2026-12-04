@@ -3,12 +3,14 @@ export type {A2uiComponent, Catalog, CatalogDefinition, Collection, ComponentApi
 export {GridApi, layout} from './layout';
 export {
   ALL_FAMILIES,
+  COMMON,
   CONVENTIONS,
   FAMILIES,
   FORMAT,
   ORIENTATION,
   SIZE,
   TONE,
+  WEIGHT,
   defineChakraCatalog,
   defineContainer,
   defineInput,
@@ -16,6 +18,7 @@ export {
   isInputApi,
   isListOf,
   isSharedEnum,
+  isSharedWeight,
   unwrapSchema,
   listOf,
 } from './chakra/index';

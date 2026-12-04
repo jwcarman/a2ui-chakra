@@ -1,5 +1,9 @@
-import {createComponentImplementation} from '@a2ui/react';
-import {Accordion, Card, Flex, Grid, Separator, Span, Tabs} from '@chakra-ui/react';
+import {useCallback, type ReactNode} from 'react';
+import {createComponentImplementation, useSignalValue} from '@a2ui/react';
+import type {NodeBuildChild, NodeViewProps, ReactComponentImplementation} from '@a2ui/react';
+import {ResolvedBinding} from '@a2ui/web_core';
+import type {ComponentNode} from '@a2ui/web_core';
+import {Accordion, Box, Card, Flex, Grid, Separator, Span, Tabs} from '@chakra-ui/react';
 import {AccordionApi, CardApi, ColumnApi, DividerApi, GridApi, RowApi, TabsApi} from '../catalog/chakra/layout';
 import {many, one} from '../basic/layout';
 import type {Kid} from '../basic/layout';
@@ -17,17 +21,47 @@ const JUSTIFY: Record<string, string> = {
 };
 const ALIGN: Record<string, string> = {start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch'};
 
-export const ChakraColumn = createComponentImplementation(ColumnApi, ({props, buildChild}) => (
+// A child's `weight` is a property of the child's own component, but only its parent knows it sits in a flex
+// container. Row and Column therefore render through the node-based `view` of @a2ui/react, which hands the parent each
+// child as a live node, and wrap a weighted child in a flex item that grows by that factor.
+function WeightedChild({node, axis, children}: Readonly<{node: ComponentNode; axis: 'row' | 'column'; children: ReactNode}>) {
+  const resolved = useSignalValue(node.props) as Record<string, unknown> | undefined;
+  const raw = resolved?.weight;
+  const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
+  if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) return <>{children}</>;
+  return (
+    <Box flexGrow={weight} flexBasis="0" minW={axis === 'row' ? '0' : undefined} minH={axis === 'column' ? '0' : undefined}>
+      {children}
+    </Box>
+  );
+}
+
+/** Adds weight handling to a Row or Column implementation; `axis` is the way its children are laid out. */
+function withWeight(base: ReactComponentImplementation, axis: 'row' | 'column'): ReactComponentImplementation {
+  const BaseView = base.view;
+  if (!BaseView) throw new Error(`${base.name} has no node view`);
+  const View = ({node, buildChild}: NodeViewProps) => {
+    const build = useCallback<NodeBuildChild>(
+      (child, basePath) => (typeof child === 'string' ? buildChild(child, basePath) : <WeightedChild node={child} axis={axis}>{buildChild(child, basePath)}</WeightedChild>),
+      [buildChild],
+    );
+    return <BaseView node={node} buildChild={build} />;
+  };
+  View.displayName = `${base.name}.weighted`;
+  return {...base, view: View};
+}
+
+export const ChakraColumn = withWeight(createComponentImplementation(ColumnApi, ({props, buildChild}) => (
   <Flex data-a2ui-layout="" direction="column" gap={gapToken(props.gap)} justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']}>
     {many(props.children, buildChild)}
   </Flex>
-));
+)), 'column');
 
-export const ChakraRow = createComponentImplementation(RowApi, ({props, buildChild}) => (
+export const ChakraRow = withWeight(createComponentImplementation(RowApi, ({props, buildChild}) => (
   <Flex data-a2ui-layout="" direction="row" gap={gapToken(props.gap)} justify={JUSTIFY[props.justify ?? 'start']} align={ALIGN[props.align ?? 'stretch']} wrap="wrap">
     {many(props.children, buildChild)}
   </Flex>
-));
+)), 'row');
 
 /** The grid track gap as CSS: the same spacing token the gap renders with. */
 const gapVar = (gap: unknown): string => `var(--chakra-spacing-${gapToken(gap)})`;

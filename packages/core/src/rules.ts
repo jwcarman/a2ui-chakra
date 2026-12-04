@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, unwrapSchema} from './catalog/index';
+import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, isSharedWeight, unwrapSchema} from './catalog/index';
 import type {ComponentApi} from './catalog/index';
 
 const SHARED_ENUMS: Record<string, z.ZodTypeAny> = {tone: TONE, size: SIZE, gap: SIZE, format: FORMAT, orientation: ORIENTATION};
@@ -32,6 +32,9 @@ function checkApi(api: ComponentApi, charts: boolean): string[] {
     }
     if (shape.label?.isOptional()) problems.push(`${name}: the input's "label" must be required`);
   }
+
+  if (!shape.weight) problems.push(`${name}: the component needs the shared "weight"`);
+  else if (!isSharedWeight(shape.weight)) problems.push(`${name}: "weight" is not the shared weight`);
 
   for (const [prop, schema] of Object.entries(shape)) {
     const shared = SHARED_ENUMS[prop];

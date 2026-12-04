@@ -2,11 +2,11 @@
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {FORMAT, ORIENTATION, SIZE, TONE, defineInput, listOf} from '../../src/catalog/index';
+import {COMMON, FORMAT, ORIENTATION, SIZE, TONE, WEIGHT, defineInput, listOf} from '../../src/catalog/index';
 import {checkRules} from '../../src/rules';
 
 const api = (name: string, shape: z.ZodRawShape, describe: string | null = 'A probe component.') => {
-  const schema = z.object(shape).strict();
+  const schema = z.object({...COMMON, ...shape}).strict();
   return {name, schema: describe === null ? schema : schema.describe(describe)};
 };
 const text = C.DynamicString.describe('Some text.');
@@ -91,5 +91,25 @@ describe('checkRules', () => {
     expect(checkRules([api('Probe', {[prop]: list.optional().describe('L.')})])).toEqual([]);
     expect(checkRules([api('Probe', {[prop]: list.describe('L.').optional()})])).toEqual([]);
     expect(checkRules([api('Probe', {[prop]: list.describe('L.')})])).toEqual([]);
+  });
+
+  describe('the shared weight', () => {
+    const bare = (shape: z.ZodRawShape) => ({name: 'Probe', schema: z.object(shape).strict().describe('A probe component.')});
+    it('flags a component without weight', () => {
+      expect(checkRules([bare({title: text})])).toEqual([expect.stringContaining('weight')]);
+    });
+    it('flags a fresh z.number() weight', () => {
+      expect(checkRules([bare({weight: z.number().positive().optional().describe('W.')})])).toEqual([expect.stringContaining('not the shared weight')]);
+    });
+    it('accepts the shared weight in either wrapper order', () => {
+      expect(checkRules([bare({weight: WEIGHT})])).toEqual([]);
+      expect(checkRules([bare({weight: WEIGHT.describe('W.')})])).toEqual([]);
+    });
+    it('accepts only positive numbers', () => {
+      expect(WEIGHT.safeParse(2).success).toBe(true);
+      expect(WEIGHT.safeParse(0).success).toBe(false);
+      expect(WEIGHT.safeParse('1').success).toBe(false);
+      expect(WEIGHT.safeParse(undefined).success).toBe(true);
+    });
   });
 });

@@ -2,7 +2,10 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, screen} from '@testing-library/react';
+import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {FAMILIES, defineChakraCatalog} from '../../src/catalog/index';
+import {iconNamesFrom} from '../../src/catalog/chakra/text';
+import {z} from 'zod';
 import type {A2uiComponent} from '../../src/catalog/index';
 import {createChakraCatalog} from '../../src/create-catalog';
 import {FAMILY_UI} from '../../src/chakra/index';
@@ -18,6 +21,7 @@ const catalog = createChakraCatalog(def);
 const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}, theme?: Omit<A2uiChakraProviderProps, 'children'>) =>
   renderMessages(surface(components, model, ID), {catalog, theme});
 const settle = () => act(async () => {});
+const basicIconSchema = () => basicCatalog.components.get('Icon')?.schema;
 const fontSize = (el: Element) => getComputedStyle(el).fontSize;
 
 describe('text family', () => {
@@ -26,6 +30,17 @@ describe('text family', () => {
     expect(FAMILIES.text.apis.map(a => a.name)).toEqual(names);
     expect(FAMILY_UI.text.map(i => i.name)).toEqual(names);
     expect(FAMILIES.text.instructions).not.toBe('');
+  });
+});
+
+describe('icon names', () => {
+  it('come from the basic Icon schema', () => {
+    expect(iconNamesFrom(basicIconSchema()).options).toContain('star');
+  });
+
+  it('throw a clear message when the basic Icon schema changes shape', () => {
+    expect(() => iconNamesFrom(z.object({name: z.string()}))).toThrow(/basic catalog Icon schema changed/);
+    expect(() => iconNamesFrom(z.string())).toThrow(/basic catalog Icon schema changed/);
   });
 });
 
@@ -97,6 +112,21 @@ describe('Link', () => {
     mount([{id: 'root', component: 'Link', text: 'Click', url: 'javascript:alert(1)'}]);
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.getByText('Click')).toBeTruthy();
+  });
+});
+
+describe('Link with other addresses', () => {
+  it.each(['JavaScript:alert(1)', 'data:text/html,<b>x</b>', 'vbscript:x', '/relative/path'])('shows plain text for %s', url => {
+    mount([{id: 'root', component: 'Link', text: 'Click', url}]);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Click')).toBeTruthy();
+  });
+
+  it('trims a leading space and still opens https in a new tab', () => {
+    mount([{id: 'root', component: 'Link', text: 'Track', url: '  https://example.com/o/1'}]);
+    const a = screen.getByRole('link', {name: 'Track'});
+    expect(a.getAttribute('href')).toBe('https://example.com/o/1');
+    expect(a.getAttribute('target')).toBe('_blank');
   });
 });
 
@@ -181,6 +211,11 @@ describe('DataList', () => {
     expect(screen.getByText('Status')).toBeTruthy();
     expect(screen.queryByText('No value')).toBeNull();
     expect(screen.queryByText('No label')).toBeNull();
+  });
+
+  it('renders nothing, without throwing, when a bound path is not an array', () => {
+    const {container} = mount([{id: 'root', component: 'DataList', items: {'@path': '/facts'}}], {facts: 'not a list'});
+    expect(container.querySelector('dt, dd, [data-scope="data-list"] [data-part="item"]')).toBeNull();
   });
 
   it('validation reports a bound path with no array, and items without label and value', () => {

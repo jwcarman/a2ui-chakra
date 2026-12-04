@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {ComponentApi} from '../define';
-import {ORIENTATION, SIZE, defineContainer, listOf} from './rules';
+import {COMMON, ORIENTATION, SIZE, defineContainer, listOf} from './rules';
 
 // The layout family: containers that arrange other components. Only Zod schemas live here (no React).
 
@@ -16,6 +16,7 @@ export const RowApi: ComponentApi = {
   name: 'Row',
   schema: z
     .object({
+      ...COMMON,
       children: C.ChildList.describe('The children, side by side: ids of components, or a template that makes one child per item of a data list.'),
       gap: GAP,
       align: ALIGN,
@@ -29,6 +30,7 @@ export const ColumnApi: ComponentApi = {
   name: 'Column',
   schema: z
     .object({
+      ...COMMON,
       children: C.ChildList.describe('The children, stacked top to bottom: ids of components, or a template that makes one child per item of a data list.'),
       gap: GAP,
       align: ALIGN,
@@ -42,6 +44,7 @@ export const GridApi: ComponentApi = {
   name: 'Grid',
   schema: z
     .object({
+      ...COMMON,
       children: C.ChildList.describe('The items, all of the same kind: tiles, cards, short summaries.'),
       columns: z
         .union([z.literal(2), z.literal(3), z.literal(4)])
@@ -66,6 +69,7 @@ export const TabsApi: ComponentApi = {
   name: 'Tabs',
   schema: z
     .object({
+      ...COMMON,
       items: listOf(SECTION).describe('The tabs, each {"title", "child"}, or a binding like {"@path": "/tabs"} to such an array. Each child id is used once.'),
     })
     .strict()
@@ -76,6 +80,7 @@ export const AccordionApi: ComponentApi = {
   name: 'Accordion',
   schema: z
     .object({
+      ...COMMON,
       items: listOf(SECTION).describe('The sections, each {"title", "child"}, or a binding like {"@path": "/sections"} to such an array. Each child id is used once.'),
       multiple: z.boolean().optional().describe('true lets several sections be open at once; by default opening one closes the others.'),
     })
@@ -87,6 +92,7 @@ export const DividerApi: ComponentApi = {
   name: 'Divider',
   schema: z
     .object({
+      ...COMMON,
       orientation: ORIENTATION.optional().describe('"horizontal" (default) separates things above and below; "vertical" separates things side by side.'),
     })
     .strict()
