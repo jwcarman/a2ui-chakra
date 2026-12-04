@@ -125,15 +125,18 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(nam
 }
 
 /**
- * A container: `title`, `description`, one `child`, and `actions` (ids of Buttons), plus `extra`. Required props come
- * first: `child`, then `extra`'s required props; then the optional `title`, `description`, `actions`, `extra`'s optional
- * props, and `weight` last.
+ * A container: `title`, `description`, one `child`, and `actions` (ids of Buttons), plus `extra`, which may also
+ * redefine a shared prop (Dialog and Drawer make `title` required). Required props come first: `extra`'s required
+ * props, then `child`; then the optional `title`, `description`, `actions`, `extra`'s optional props, and `weight` last.
  */
 export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E, describe: string) {
+  // extra's required props lead (Dialog: trigger, title), ahead of child; a later spread keeps a key's first position.
+  const lead = Object.fromEntries(Object.entries(extra).filter(([, s]) => !s.isOptional()));
   const api = {
     name,
     schema: z
       .object(requiredFirst({
+        ...(lead as Partial<E>),
         title: C.DynamicString.optional().describe('Heading of the container.'),
         description: C.DynamicString.optional().describe('Supporting text under the title.'),
         child: C.ComponentId.describe('Id of the one component shown inside.'),

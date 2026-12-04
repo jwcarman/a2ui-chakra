@@ -108,9 +108,9 @@ describe('checkRules', () => {
       expect(Object.keys(probe.schema.shape)).toEqual(['label', 'value', 'max', 'description', 'disabled', '@checks', '@accessibility', 'action', 'min', 'weight']);
       expect(checkRules([probe])).toEqual([]);
     });
-    it('defineContainer puts child and required extras before its optional props', () => {
+    it('defineContainer puts required extras, then child, before its optional props', () => {
       const probe = defineContainer('Probe', {trigger: C.ComponentId.describe('Trigger.'), placement: text.optional()}, 'A probe container.');
-      expect(Object.keys(probe.schema.shape)).toEqual(['child', 'trigger', 'title', 'description', 'actions', 'placement', 'weight']);
+      expect(Object.keys(probe.schema.shape)).toEqual(['trigger', 'child', 'title', 'description', 'actions', 'placement', 'weight']);
       expect(checkRules([probe])).toEqual([]);
     });
   });

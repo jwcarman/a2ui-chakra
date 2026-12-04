@@ -58,6 +58,23 @@ describe('overlays and navigation families', () => {
   });
 });
 
+describe('overlay title', () => {
+  const shape = (api: (typeof FAMILIES.overlays.apis)[number]) => (api.schema as unknown as {shape: Record<string, unknown>}).shape;
+  it('is required on Dialog and Drawer, as the spec says, and leads after trigger', () => {
+    const [dialog, drawer] = FAMILIES.overlays.apis;
+    for (const api of [dialog!, drawer!]) {
+      expect(api.schema.safeParse({trigger: 'open', child: 'body'}).success, api.name).toBe(false);
+      expect(api.schema.safeParse({trigger: 'open', title: 'Order 1042', child: 'body'}).success, api.name).toBe(true);
+    }
+    expect(Object.keys(shape(dialog!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'weight']);
+    expect(Object.keys(shape(drawer!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'placement', 'weight']);
+  });
+  it('stays optional on Card', () => {
+    const card = FAMILIES.layout.apis.find(a => a.name === 'Card')!;
+    expect(card.schema.safeParse({child: 'body'}).success).toBe(true);
+  });
+});
+
 describe.each(['Dialog', 'Drawer'])('%s', name => {
   const components = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
     {id: 'root', component: name, trigger: 'open', title: 'Order 1042', description: 'Shipping to Portland', child: 'body', actions: ['confirm'], ...extra},
@@ -77,6 +94,8 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
     expect(dialog.textContent).toContain('Two items in the box.');
     expect(screen.getByRole('button', {name: 'Confirm'})).toBeTruthy();
     expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
+    // The title is the overlay's accessible name.
+    expect(screen.getByRole('dialog', {name: 'Order 1042'})).toBe(dialog);
   });
 
   it('sends an action pressed inside it', async () => {

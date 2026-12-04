@@ -113,7 +113,8 @@ helper text while the input is invalid.
 
 ### Containers share one shape
 
-Card, Dialog and Drawer take `child, title?, description?, actions?`; overlays add `trigger` after `child`. EmptyState takes
+Card takes `child, title?, description?, actions?`. Dialog and Drawer add `trigger` and make `title` required (it is
+the overlay's accessible name), so they take `trigger, title, child, description?, actions?`. EmptyState takes
 `title, description?, icon?, actions?`.
 
 ### Looks
@@ -201,8 +202,8 @@ tone?, action}]`.
 
 | Component | Props |
 |---|---|
-| Dialog | `child, trigger, title?, description?, actions?` |
-| Drawer | `child, trigger, title?, description?, actions?, placement?: start\|end\|bottom` |
+| Dialog | `trigger, title, child, description?, actions?` |
+| Drawer | `trigger, title, child, description?, actions?, placement?: start\|end\|bottom` |
 | Breadcrumb | `items: [{label, action?}]` (last item is the current page) |
 | Pagination | `value` (page, written back), `total, pageSize?, action?` |
 
