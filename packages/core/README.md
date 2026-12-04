@@ -1,5 +1,10 @@
 # @jwcarman/a2ui-chakra
 
+[![CI](https://github.com/jwcarman/a2ui-chakra/actions/workflows/ci.yml/badge.svg)](https://github.com/jwcarman/a2ui-chakra/actions/workflows/ci.yml)
+[![npm @jwcarman/a2ui-chakra](https://img.shields.io/npm/v/@jwcarman/a2ui-chakra?label=%40jwcarman%2Fa2ui-chakra)](https://www.npmjs.com/package/@jwcarman/a2ui-chakra)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
+
 A Chakra UI renderer for A2UI v1.0. The Chakra catalog: one set of components that share the same rules, in seven
 families (layout, text, inputs, overlays, navigation, status, data), plus the stock A2UI basic catalog, which renders
 through adapters onto the same components.

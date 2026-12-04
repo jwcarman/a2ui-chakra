@@ -1,5 +1,17 @@
 # a2ui-chakra
 
+[![CI](https://github.com/jwcarman/a2ui-chakra/actions/workflows/ci.yml/badge.svg)](https://github.com/jwcarman/a2ui-chakra/actions/workflows/ci.yml)
+[![npm @jwcarman/a2ui-chakra](https://img.shields.io/npm/v/@jwcarman/a2ui-chakra?label=%40jwcarman%2Fa2ui-chakra)](https://www.npmjs.com/package/@jwcarman/a2ui-chakra)
+[![npm @jwcarman/a2ui-chakra-charts](https://img.shields.io/npm/v/@jwcarman/a2ui-chakra-charts?label=%40jwcarman%2Fa2ui-chakra-charts)](https://www.npmjs.com/package/@jwcarman/a2ui-chakra-charts)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Gallery](https://img.shields.io/badge/gallery-live-teal)](https://jwcarman.github.io/a2ui-chakra/)
+
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=coverage)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
+
 A [Chakra UI](https://chakra-ui.com) renderer for [A2UI](https://a2ui.org) v1.0. One Chakra catalog whose components
 follow one set of rules (the same prop names, tones, sizes, number formats and data binding everywhere), plus the
 stock A2UI basic catalog, which still renders through adapters onto the same Chakra components.

@@ -1,5 +1,10 @@
 # @jwcarman/a2ui-chakra-charts
 
+[![CI](https://github.com/jwcarman/a2ui-chakra/actions/workflows/ci.yml/badge.svg)](https://github.com/jwcarman/a2ui-chakra/actions/workflows/ci.yml)
+[![npm @jwcarman/a2ui-chakra-charts](https://img.shields.io/npm/v/@jwcarman/a2ui-chakra-charts?label=%40jwcarman%2Fa2ui-chakra-charts)](https://www.npmjs.com/package/@jwcarman/a2ui-chakra-charts)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
+
 Chart components for A2UI v1.0, rendered with Chakra UI Charts: **BarChart**, **DonutChart**, **LineChart**,
 **AreaChart**, **BarList**, **BarSegment**, **ScatterChart**, **RadarChart** and **Sparkline**. An extension of the
 Chakra catalog in `@jwcarman/a2ui-chakra`. Every chart names the fields it reads (`x`, plus `y` or `series`) and has
