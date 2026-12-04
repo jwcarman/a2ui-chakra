@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Value-schema annotations.** Components whose bound paths inference can't type now say what they hold, under
+  `metadata.extensions.valueSchema` ([a2ui-surface-schema](https://jwcarman.github.io/a2ui-surface-schema/)): a
+  DataTable's rows (a field per column key, numbers where the column has a format), each chart's rows (its `x`, `y`
+  and series fields), a DateTimeInput's text by its `type`, a Stat's value (a number when formatted), and a
+  Pagination's page (an integer from 1 that the user changes). A server can derive the JSON Schema of the data a
+  surface needs and the values it sends back. The annotations are plain JSON: no new runtime dependency.
+  `ComponentApi` takes optional `metadata`, `defineInput` takes it as a fifth argument, and `valueSchema()` and
+  `NUMBER_CASES` help an extension annotate its own components.
+
 ## 0.2.1
 
 - **Button takes `@checks`.** While any check fails the button is disabled and shows that check's message under it,

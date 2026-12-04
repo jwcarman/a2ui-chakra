@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {COMMON, FORMAT, ORIENTATION, TONE, listOf} from '@jwcarman/a2ui-chakra/catalog';
+import {COMMON, FORMAT, ORIENTATION, TONE, listOf, valueSchema} from '@jwcarman/a2ui-chakra/catalog';
 
 // What an agent may put on a screen. Only Zod schemas live here (no React), so an agent server can import this entry
 // point. The `.describe()` text is the model's documentation: it ends up in the prompt. Every chart names the fields of
@@ -10,6 +10,14 @@ const TITLE = C.DynamicString.optional().describe('Title shown above the chart.'
 const DESCRIPTION = C.DynamicString.optional().describe('Supporting text under the title, e.g. what the figures cover.');
 const DATA = (example: string) =>
   listOf(z.record(z.string(), z.unknown())).describe(`The rows, one per category or point: an array of objects, or a binding like {"@path": "${example}"} to such an array in the data model.`);
+// What each chart's rows hold (a2ui-surface-schema's valueSchema): the fields its props name, numbers where it draws
+// them. A category may be a name or a number (a year).
+const CATEGORY = {type: ['string', 'number']};
+const ROWS = (fields: {name: string; type: unknown}[]) => valueSchema({data: {container: 'array', fields}});
+const X_CATEGORY = {name: '/x', type: CATEGORY};
+const Y_NUMBER = {name: '/y', type: 'number'};
+const SERIES_NUMBERS = {name: '/series/*/key', type: 'number'};
+
 const FORMAT_OF = (what: string) => FORMAT.optional().describe(`How ${what} are shown. "percent" reads fractions: 0.25 is shown as 25%.`);
 const X = (what: string) => z.string().describe(what);
 const Y = (what: string) => z.string().describe(what);
@@ -35,6 +43,7 @@ export const BarChartApi = {
     })
     .strict()
     .describe('Bars comparing categories, with one or more series.'),
+  metadata: ROWS([X_CATEGORY, SERIES_NUMBERS]),
 };
 
 export const DonutChartApi = {
@@ -51,6 +60,7 @@ export const DonutChartApi = {
     })
     .strict()
     .describe('A ring showing how one whole splits into 6 slices or fewer.'),
+  metadata: ROWS([X_CATEGORY, Y_NUMBER]),
 };
 
 export const LineChartApi = {
@@ -68,6 +78,7 @@ export const LineChartApi = {
     })
     .strict()
     .describe('Lines showing how one to three numbers change across an ordered field such as time.'),
+  metadata: ROWS([X_CATEGORY, SERIES_NUMBERS]),
 };
 
 export const AreaChartApi = {
@@ -85,6 +96,7 @@ export const AreaChartApi = {
     })
     .strict()
     .describe('Filled areas showing how numbers change across an ordered field such as time, optionally stacked.'),
+  metadata: ROWS([X_CATEGORY, SERIES_NUMBERS]),
 };
 
 export const BarListApi = {
@@ -101,6 +113,7 @@ export const BarListApi = {
     })
     .strict()
     .describe('A ranking: items with a bar each, largest first.'),
+  metadata: ROWS([X_CATEGORY, Y_NUMBER]),
 };
 
 export const BarSegmentApi = {
@@ -117,6 +130,7 @@ export const BarSegmentApi = {
     })
     .strict()
     .describe('One bar split into the parts of a whole, with a legend of each value and share.'),
+  metadata: ROWS([X_CATEGORY, Y_NUMBER]),
 };
 
 export const ScatterChartApi = {
@@ -135,6 +149,7 @@ export const ScatterChartApi = {
     })
     .strict()
     .describe('Points on two number axes, to see whether two measures move together.'),
+  metadata: ROWS([{name: '/x', type: 'number'}, Y_NUMBER, {name: '/pointLabel', type: 'text'}]),
 };
 
 export const RadarChartApi = {
@@ -151,6 +166,7 @@ export const RadarChartApi = {
     })
     .strict()
     .describe('Up to three series compared across 4 to 8 spokes that share one scale.'),
+  metadata: ROWS([X_CATEGORY, SERIES_NUMBERS]),
 };
 
 export const SparklineApi = {
@@ -168,4 +184,5 @@ export const SparklineApi = {
     })
     .strict()
     .describe('A tiny trend line with no axes, for next to a headline number.'),
+  metadata: ROWS([Y_NUMBER, X_CATEGORY]),
 };

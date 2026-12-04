@@ -1821,7 +1821,28 @@
         "component",
         "label",
         "value"
-      ]
+      ],
+      "metadata": {
+        "extensions": {
+          "valueSchema": {
+            "binds": {
+              "value": {
+                "mode": "readWrite",
+                "select": "/type",
+                "cases": {
+                  "date": "date",
+                  "time": "time",
+                  "datetime": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$"
+                  }
+                },
+                "default": "date"
+              }
+            }
+          }
+        }
+      }
     },
     "Checkbox": {
       "type": "object",
@@ -4223,7 +4244,28 @@
         "component",
         "value",
         "total"
-      ]
+      ],
+      "metadata": {
+        "extensions": {
+          "valueSchema": {
+            "binds": {
+              "value": {
+                "type": "integer",
+                "mode": "readWrite",
+                "constraints": {
+                  "minimum": 1
+                }
+              },
+              "total": {
+                "type": "integer",
+                "constraints": {
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Badge": {
       "type": "object",
@@ -4841,7 +4883,31 @@
         "component",
         "label",
         "value"
-      ]
+      ],
+      "metadata": {
+        "extensions": {
+          "valueSchema": {
+            "binds": {
+              "value": {
+                "select": "/format",
+                "cases": {
+                  "integer": "integer",
+                  "decimal": "number",
+                  "currency": "number",
+                  "percent": "number",
+                  "compact": "number"
+                },
+                "default": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "DataTable": {
       "type": "object",
@@ -4935,7 +5001,39 @@
         "component",
         "data",
         "columns"
-      ]
+      ],
+      "metadata": {
+        "extensions": {
+          "valueSchema": {
+            "binds": {
+              "data": {
+                "container": "array",
+                "fields": [
+                  {
+                    "name": "/columns/*/key",
+                    "select": "/columns/*/format",
+                    "cases": {
+                      "integer": "integer",
+                      "decimal": "number",
+                      "currency": "number",
+                      "percent": "number",
+                      "compact": "number"
+                    },
+                    "default": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "nullable": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "functions": {

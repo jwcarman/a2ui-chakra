@@ -25,6 +25,18 @@ export type Size = z.infer<typeof SIZE>;
 export const FORMAT = shared('format', z.enum(['integer', 'decimal', 'currency', 'percent', 'compact']));
 export type Format = z.infer<typeof FORMAT>;
 
+/**
+ * A component's `valueSchema` metadata: what the paths its props bind hold, as JSON Schema, for tools that derive a
+ * surface's data-model schema (https://jwcarman.github.io/a2ui-surface-schema/). Inference covers most props; these
+ * annotations steer the rest (a table's rows, a date's format, a page number the user changes).
+ */
+export function valueSchema(binds: Record<string, unknown>): {extensions: {valueSchema: {binds: Record<string, unknown>}}} {
+  return {extensions: {valueSchema: {binds}}};
+}
+
+/** What each number format shows: the value type a field of that format holds. */
+export const NUMBER_CASES = {integer: 'integer', decimal: 'number', currency: 'number', percent: 'number', compact: 'number'};
+
 /** Direction, wherever direction is chosen. */
 export const ORIENTATION = shared('orientation', z.enum(['horizontal', 'vertical']));
 
@@ -102,7 +114,13 @@ export const isContainerApi = (api: ComponentApi): boolean => containers.has(api
  * `extra`. Required props come first: `label`, `value`, then `extra`'s required props; the optional ones follow, then
  * `extra`'s optional props, and `weight` last.
  */
-export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(name: string, valueSchema: V, extra: E, describe: string) {
+export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(
+  name: string,
+  valueSchema: V,
+  extra: E,
+  describe: string,
+  metadata?: ComponentApi['metadata'],
+) {
   const api = {
     name,
     schema: z
@@ -119,6 +137,7 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(nam
       }))
       .strict()
       .describe(describe),
+    ...(metadata ? {metadata} : {}),
   };
   inputs.add(api);
   return api;

@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {ComponentApi} from '../define';
-import {COMMON, listOf} from './rules';
+import {COMMON, listOf, valueSchema} from './rules';
 
 // The navigation family: where the user is and how they move. Only Zod schemas live here (no React).
 
@@ -35,6 +35,11 @@ export const PaginationApi = {
     })
     .strict()
     .describe('Page-by-page navigation through a long list that is served one page at a time.'),
+  // The page chosen is written to value, so the user edits it.
+  metadata: valueSchema({
+    value: {type: 'integer', mode: 'readWrite', constraints: {minimum: 1}},
+    total: {type: 'integer', constraints: {minimum: 0}},
+  }),
 };
 
 export const NAVIGATION_APIS: ComponentApi[] = [BreadcrumbApi, PaginationApi];

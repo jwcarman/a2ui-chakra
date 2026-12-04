@@ -13,6 +13,7 @@ it('exports the extension-author API and no rule-checking internals', async () =
       'CONVENTIONS',
       'FAMILIES',
       'FORMAT',
+      'NUMBER_CASES',
       'ORIENTATION',
       'SIZE',
       'TONE',
@@ -22,6 +23,7 @@ it('exports the extension-author API and no rule-checking internals', async () =
       'defineInput',
       'listOf',
       'rowsAt',
+      'valueSchema',
     ].sort(),
   );
 });

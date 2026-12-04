@@ -112,7 +112,33 @@
       "data",
       "x",
       "series"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/x",
+                  "type": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "/series/*/key",
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "DonutChart": {
     "type": "object",
@@ -196,7 +222,33 @@
       "data",
       "x",
       "y"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/x",
+                  "type": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "/y",
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "LineChart": {
     "type": "object",
@@ -303,7 +355,33 @@
       "data",
       "x",
       "series"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/x",
+                  "type": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "/series/*/key",
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "AreaChart": {
     "type": "object",
@@ -410,7 +488,33 @@
       "data",
       "x",
       "series"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/x",
+                  "type": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "/series/*/key",
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "BarList": {
     "type": "object",
@@ -494,7 +598,33 @@
       "data",
       "x",
       "y"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/x",
+                  "type": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "/y",
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "BarSegment": {
     "type": "object",
@@ -578,7 +708,33 @@
       "data",
       "x",
       "y"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/x",
+                  "type": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "/y",
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "ScatterChart": {
     "type": "object",
@@ -677,7 +833,32 @@
       "data",
       "x",
       "y"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/x",
+                  "type": "number"
+                },
+                {
+                  "name": "/y",
+                  "type": "number"
+                },
+                {
+                  "name": "/pointLabel",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "RadarChart": {
     "type": "object",
@@ -780,7 +961,33 @@
       "data",
       "x",
       "series"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/x",
+                  "type": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "/series/*/key",
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "Sparkline": {
     "type": "object",
@@ -874,6 +1081,32 @@
       "component",
       "data",
       "y"
-    ]
+    ],
+    "metadata": {
+      "extensions": {
+        "valueSchema": {
+          "binds": {
+            "data": {
+              "container": "array",
+              "fields": [
+                {
+                  "name": "/y",
+                  "type": "number"
+                },
+                {
+                  "name": "/x",
+                  "type": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   }
 }

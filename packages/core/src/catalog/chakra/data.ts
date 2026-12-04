@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import {rowsAt} from '../define';
 import type {A2uiComponent, ComponentApi, Validator} from '../define';
-import {COMMON, FORMAT, TONE, listOf} from './rules';
+import {COMMON, FORMAT, NUMBER_CASES, TONE, listOf, valueSchema} from './rules';
 
 // The data family: headline numbers and tables of records. Only Zod schemas live here (no React).
 
@@ -23,6 +23,8 @@ export const StatApi = {
     })
     .strict()
     .describe('One headline number with a label, for a row of key figures.'),
+  // A formatted value is a number; without a format it may be a number or a short text.
+  metadata: valueSchema({value: {select: '/format', cases: NUMBER_CASES, default: {type: ['string', 'number']}}}),
 };
 
 const COLUMN = z
@@ -46,6 +48,14 @@ export const DataTableApi = {
     })
     .strict()
     .describe('Rows of records shown as a table, with formatted columns.'),
+  // Each column names a field of every row; a formatted column holds numbers, any other is shown as it is. An empty
+  // cell is null.
+  metadata: valueSchema({
+    data: {
+      container: 'array',
+      fields: [{name: '/columns/*/key', select: '/columns/*/format', cases: NUMBER_CASES, default: {type: ['string', 'number', 'boolean']}, nullable: true}],
+    },
+  }),
 };
 
 export const DATA_APIS: ComponentApi[] = [StatApi, DataTableApi];

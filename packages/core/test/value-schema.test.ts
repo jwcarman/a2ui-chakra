@@ -1,0 +1,72 @@
+// @vitest-environment node
+import Ajv2020 from 'ajv/dist/2020';
+import {describe, expect, it} from 'vitest';
+import {surfaceSchema, type CatalogDocument} from '@jwcarman/a2ui-surface-schema';
+import extension from '@jwcarman/a2ui-surface-schema/schema/value-schema.schema.json';
+import {defineChakraCatalog} from '../src/catalog/index';
+
+// A few components say what their bound paths hold (metadata.extensions.valueSchema) where inference from their props
+// can't: a table's rows, a date's format, a page number the user changes. The annotations must be valid, and a server
+// deriving a surface's data-model schema from the catalog must get the types they describe.
+describe('the value-schema annotations', () => {
+  const doc = defineChakraCatalog({id: 'https://example.test/chakra/v1'}).catalog.toJson() as unknown as CatalogDocument;
+  const annotated = Object.entries(doc.components).filter(([, schema]) => schema.metadata?.extensions?.valueSchema);
+
+  it('are on these components, and valid', () => {
+    expect(annotated.map(([name]) => name)).toEqual(['DateTimeInput', 'Pagination', 'Stat', 'DataTable']);
+    const ajv = new Ajv2020({strict: false});
+    ajv.addSchema(extension);
+    const check = ajv.compile({$ref: `${extension.$id}#/$defs/ComponentExtension`});
+    for (const [name, schema] of annotated) {
+      expect(check(schema.metadata?.extensions?.valueSchema), `${name}: ${ajv.errorsText(check.errors)}`).toBe(true);
+    }
+  });
+
+  it('type the data a surface needs and the values it submits', () => {
+    const {populate, submit, unresolved} = surfaceSchema(doc, [
+      {id: 'root', component: 'Column', children: ['revenue', 'mood', 'orders', 'when', 'pages']},
+      {id: 'revenue', component: 'Stat', label: 'Revenue', value: {'@path': '/revenue'}, format: 'currency'},
+      {id: 'mood', component: 'Stat', label: 'Mood', value: {'@path': '/mood'}},
+      {
+        id: 'orders',
+        component: 'DataTable',
+        data: {'@path': '/orders'},
+        columns: [{key: 'customer', label: 'Customer'}, {key: 'items', label: 'Items', format: 'integer'}, {key: 'total', label: 'Total', format: 'currency'}],
+      },
+      {id: 'when', component: 'DateTimeInput', label: 'Delivery', value: {'@path': '/delivery'}, type: 'datetime'},
+      {id: 'pages', component: 'Pagination', value: {'@path': '/page'}, total: {'@path': '/count'}},
+    ]);
+    expect(populate.properties).toEqual({
+      revenue: {type: 'number'},
+      mood: {type: ['string', 'number']},
+      orders: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            customer: {anyOf: [{type: ['string', 'number', 'boolean']}, {type: 'null'}]},
+            items: {type: ['integer', 'null']},
+            total: {type: ['number', 'null']},
+          },
+          required: ['customer', 'items', 'total'],
+        },
+      },
+      delivery: {type: 'string', pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`},
+      page: {type: 'integer', minimum: 1},
+      count: {type: 'integer', minimum: 0},
+    });
+    expect(populate.required).toEqual(['revenue', 'mood', 'orders', 'count']);
+    expect(submit.properties).toEqual({
+      delivery: {type: 'string', pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`},
+      page: {type: 'integer', minimum: 1},
+    });
+    expect(unresolved).toEqual([]);
+  });
+
+  it('give a date or a time by the picker type', () => {
+    const typed = (type?: string) =>
+      surfaceSchema(doc, [{id: 'when', component: 'DateTimeInput', label: 'When', value: {'@path': '/when'}, ...(type ? {type} : {})}]).submit.properties;
+    expect(typed()).toEqual({when: {type: 'string', format: 'date'}});
+    expect(typed('time')).toEqual({when: {type: 'string', pattern: String.raw`^\d{2}:\d{2}(:\d{2})?$`}});
+  });
+});

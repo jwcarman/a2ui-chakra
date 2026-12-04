@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {ComponentApi} from '../define';
 import {iconNames} from './text';
-import {COMMON, FORMAT, SIZE, TONE, defineInput, listOf} from './rules';
+import {COMMON, FORMAT, SIZE, TONE, defineInput, listOf, valueSchema} from './rules';
 
 // The inputs family: everything the user types into, picks from or presses. Only Zod schemas live here (no React).
 
@@ -61,6 +61,16 @@ export const DateTimeInputApi = defineInput(
     max: C.DynamicString.optional().describe('The latest allowed value, in the same format as the value.'),
   },
   'A picker for a date, a time or both.',
+  // The text written follows the type; a date and time has no zone ("2026-12-03T09:30"), so it isn't JSON Schema's
+  // date-time format.
+  valueSchema({
+    value: {
+      mode: 'readWrite',
+      select: '/type',
+      cases: {date: 'date', time: 'time', datetime: {type: 'string', pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`}},
+      default: 'date',
+    },
+  }),
 );
 
 export const CheckboxApi = defineInput(

@@ -1,4 +1,5 @@
 import {basicCatalog} from '@a2ui/web_core/v1_0';
+import type {A2uiMetadata} from '@a2ui/web_core/v1_0';
 import type {z} from 'zod';
 
 /** One component as an agent writes it in a surface. */
@@ -7,8 +8,11 @@ export type A2uiComponent = {id: string; component: string; [prop: string]: unkn
 /** Checks a surface an agent produced; returns one message per problem (empty when it is fine). */
 export type Validator = (components: A2uiComponent[], dataModel: unknown) => string[];
 
-/** A component's contract: its name and the Zod schema of its props. No rendering code. */
-export type ComponentApi = {name: string; schema: z.ZodTypeAny};
+/**
+ * A component's contract: its name, the Zod schema of its props and, optionally, its catalog metadata (such as the
+ * `valueSchema` extension saying what its bound paths hold). No rendering code.
+ */
+export type ComponentApi = {name: string; schema: z.ZodTypeAny; metadata?: A2uiMetadata};
 
 /** A named group of component APIs, with optional guidance for the agent and an optional validator. */
 export type Collection = {name: string; apis: ComponentApi[]; instructions?: string; validate?: Validator};

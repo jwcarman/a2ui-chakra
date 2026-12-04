@@ -14,5 +14,7 @@ export {
   defineContainer,
   defineInput,
   listOf,
+  NUMBER_CASES,
+  valueSchema,
 } from './chakra/index';
 export type {ChakraCatalogDefinition, Family, FamilyDef, Format, Size, Tone} from './chakra/index';
