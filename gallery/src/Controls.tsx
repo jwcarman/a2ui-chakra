@@ -11,7 +11,7 @@ const ACCENTS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'cy
 const LOCALES = ['en-US', 'en-GB', 'de-DE', 'fr-FR', 'ja-JP'];
 const CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY'];
 
-function Labeled({label, children}: {label: string; children: ReactNode}) {
+function Labeled({label, children}: Readonly<{label: string; children: ReactNode}>) {
   return (
     <Stack gap="1">
       <Text textStyle="xs" color="fg.muted">{label}</Text>
@@ -21,7 +21,7 @@ function Labeled({label, children}: {label: string; children: ReactNode}) {
 }
 
 /** Accent palette, light/dark, locale and currency: everything the provider takes that changes how samples look. */
-export function Controls({settings, onChange}: {settings: Settings; onChange: (s: Settings) => void}) {
+export function Controls({settings, onChange}: Readonly<{settings: Settings; onChange: (s: Settings) => void}>) {
   const {colorMode, toggleColorMode} = useColorMode();
   return (
     <HStack gap="5" wrap="wrap" align="end">

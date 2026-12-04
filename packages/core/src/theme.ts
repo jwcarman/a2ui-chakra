@@ -11,7 +11,7 @@ export type A2uiTheme = {
   /** Chart series colors, in order. Chakra color tokens, so they follow the theme. */
   chartColors: string[];
   /** BCP 47 locale for numbers; undefined uses the browser's. */
-  locale?: string | undefined;
+  locale?: string;
   /** ISO 4217 currency code for the `currency` number format. */
   currency: string;
   /** Icon components by catalog name. */

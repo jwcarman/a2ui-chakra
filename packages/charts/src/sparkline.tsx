@@ -5,11 +5,13 @@ import {useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {SparklineApi} from './catalog/apis';
 import {colorAt, rowsOf} from './common';
 
+const TONE_COLOR = new Map<unknown, string>([['good', 'fg.success'], ['bad', 'fg.error']]);
+
 /** A tiny trend line with no axes. While its rows are unset it is an empty box of the same size. */
 export const ChakraSparkline = createComponentImplementation(SparklineApi, ({props}) => {
   const y = props.y ?? 'value';
   const {chartColors} = useA2uiTheme();
-  const color = props.tone === 'good' ? 'fg.success' : props.tone === 'bad' ? 'fg.error' : colorAt(chartColors, 0);
+  const color = TONE_COLOR.get(props.tone) ?? colorAt(chartColors, 0);
   const data = rowsOf(props.data)
     .map((r, i) => ({i, value: Number(r[y])}))
     .filter(d => Number.isFinite(d.value));

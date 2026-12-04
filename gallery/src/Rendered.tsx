@@ -3,7 +3,7 @@ import {Alert, Stack} from '@chakra-ui/react';
 import {A2uiSurface} from '@a2ui/react';
 import {processMessages, type ActionListener} from './catalog';
 
-export function ErrorNotice({message}: {message: string}) {
+export function ErrorNotice({message}: Readonly<{message: string}>) {
   return (
     <Alert.Root status="error" role="alert">
       <Alert.Indicator />
@@ -32,7 +32,7 @@ class Boundary extends Component<{children: ReactNode}, {error?: string}> {
 let renders = 0;
 
 /** Renders `messages` in their own message processor, or the error that processing them raised. */
-export function Rendered({messages, onAction}: {messages: unknown[]; onAction: ActionListener}) {
+export function Rendered({messages, onAction}: Readonly<{messages: unknown[]; onAction: ActionListener}>) {
   // A new id per processed result remounts the boundary, so an earlier render error doesn't outlive its messages.
   const {result, id} = useMemo(() => ({result: processMessages(messages, onAction), id: ++renders}), [messages, onAction]);
   if (result.error !== undefined) return <ErrorNotice message={result.error} />;

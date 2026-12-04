@@ -1,6 +1,6 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {Box, Heading, Skeleton, Table} from '@chakra-ui/react';
-import {useFormatter} from '@jwcarman/a2ui-chakra';
+import {keyed, useFormatter} from '@jwcarman/a2ui-chakra';
 import type {NumberFormat} from '@jwcarman/a2ui-chakra';
 import {DataTableApi} from './catalog/apis';
 
@@ -14,7 +14,10 @@ export const ChakraDataTable = createComponentImplementation(DataTableApi, ({pro
   const columns = (Array.isArray(props.columns) ? (props.columns as unknown[]) : []).filter(
     (c): c is Column => isObject(c) && typeof c.key === 'string' && typeof c.label === 'string',
   );
-  const align = (c: Column) => ((c.align ?? (c.format ? 'right' : 'left')) === 'right' ? 'end' : 'start');
+  const align = (c: Column) => {
+    const side = c.align ?? (c.format ? 'right' : 'left');
+    return side === 'right' ? 'end' : 'start';
+  };
   // Not yet bound: A2UI sends components before their data.
   if (props.rows === undefined || props.rows === null) {
     return (
@@ -47,8 +50,8 @@ export const ChakraDataTable = createComponentImplementation(DataTableApi, ({pro
             </Table.Row>
           </Table.Header>
           <Table.Body>
-            {rows.map((r, i) => (
-              <Table.Row key={i} bg={i === props.highlightRow ? 'bg.muted' : undefined} fontWeight={i === props.highlightRow ? 'semibold' : undefined}>
+            {keyed(rows).map(({key, item: r}, i) => (
+              <Table.Row key={key} bg={i === props.highlightRow ? 'bg.muted' : undefined} fontWeight={i === props.highlightRow ? 'semibold' : undefined}>
                 {columns.map(c => (
                   <Table.Cell key={c.key} textAlign={align(c)} css={{fontVariantNumeric: 'tabular-nums'}}>
                     {cell(r[c.key], c.format)}

@@ -3,7 +3,7 @@
 import type {ReactNode} from 'react';
 import {ThemeProvider, useTheme} from 'next-themes';
 
-export function ColorModeProvider({children}: {children: ReactNode}) {
+export function ColorModeProvider({children}: Readonly<{children: ReactNode}>) {
   return (
     <ThemeProvider attribute="class" disableTransitionOnChange>
       {children}

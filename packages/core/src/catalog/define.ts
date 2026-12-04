@@ -27,9 +27,9 @@ export type CatalogDefinition = {
 /** The id of the stock basic catalog. */
 export const BASIC_CATALOG_ID: string = basicCatalog.id;
 
-/** Resolves a `/a/b` path against a data model; `undefined` when any step is missing. */
+/** Resolves a `/a/b` path against a data model; `undefined` when any step is missing. A path that is not a string has no steps, so it resolves to the model itself. */
 export function rowsAt(dataModel: unknown, path: unknown): unknown {
-  return String(path ?? '')
+  return (typeof path === 'string' ? path : '')
     .split('/')
     .filter(Boolean)
     .reduce<unknown>((o, k) => (o == null ? undefined : (o as Record<string, unknown>)[k]), dataModel);

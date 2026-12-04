@@ -1,4 +1,5 @@
 import {createContext, useContext, useMemo} from 'react';
+import {toText} from './text';
 
 export type NumberFormat = 'int' | 'currency' | 'pct' | 'decimal1';
 
@@ -19,7 +20,7 @@ export function createFormatter({locale, currency}: {locale?: string; currency: 
   };
   const oneDecimal = formats.decimal1;
   return {
-    format: (v, f) => (typeof v === 'number' && f && Object.hasOwn(formats, f) ? formats[f].format(v) : v == null ? '' : String(v)),
+    format: (v, f) => (typeof v === 'number' && f && Object.hasOwn(formats, f) ? formats[f].format(v) : toText(v)),
     nice: (n, unit = '', suffix = '') =>
       `${unit}${Number.isInteger(n) || Math.abs(n) >= 100 ? int.format(n) : oneDecimal.format(n)}${suffix}`,
   };
@@ -37,7 +38,7 @@ export const useCreateFormatter = (locale: string | undefined, currency: string)
 // Axis and tooltip labels for time: "2025-03" -> "Mar 25", "2025-Q2" -> "Q2 25", "2025-03-07" -> "Mar 7". Anything else is shown as is.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const axisLabel = (v: unknown): string => {
-  const s = String(v ?? '');
+  const s = toText(v);
   let m = /^(\d{4})-(\d{2})$/.exec(s);
   if (m && +m[2]! >= 1 && +m[2]! <= 12) return `${MONTHS[+m[2]! - 1]} ${m[1]!.slice(2)}`;
   m = /^(\d{4})-Q([1-4])$/.exec(s);

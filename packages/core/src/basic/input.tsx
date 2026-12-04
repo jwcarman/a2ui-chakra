@@ -1,15 +1,20 @@
 // Input components of the basic catalog: Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput.
-import {useId, useState} from 'react';
+import {useId, useState, type ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {ButtonApi, CheckBoxApi, ChoicePickerApi, DateTimeInputApi, SliderApi, TextFieldApi} from '@a2ui/web_core/catalogs/basic/v1';
 import {Button, Checkbox, CheckboxGroup, Field, Flex, Input, RadioGroup, Slider, Textarea, Wrap} from '@chakra-ui/react';
 import {one, type Kid} from './layout';
+import {toText} from '../text';
+
+// Maps rather than object lookups, so an unexpected string can never hit an inherited key.
+const BUTTON_VARIANT = new Map<unknown, 'solid' | 'ghost'>([['primary', 'solid'], ['borderless', 'ghost']]);
+const INPUT_TYPE = new Map<unknown, 'number' | 'password'>([['number', 'number'], ['obscured', 'password']]);
 
 // ---- input ------------------------------------------------------------------
 export const ChakraButton = createComponentImplementation(ButtonApi, ({props, buildChild, accessibilityRef}) => (
   <Button
     ref={accessibilityRef}
-    variant={props.variant === 'primary' ? 'solid' : props.variant === 'borderless' ? 'ghost' : 'outline'}
+    variant={BUTTON_VARIANT.get(props.variant) ?? 'outline'}
     colorPalette={props.variant === 'primary' ? undefined : 'gray'}
     onClick={() => props.action?.()}
     disabled={props.isValid === false}
@@ -34,7 +39,7 @@ export const ChakraTextField = createComponentImplementation(TextFieldApi, ({pro
       {props.variant === 'longText' ? (
         <Textarea ref={accessibilityRef} {...common} />
       ) : (
-        <Input ref={accessibilityRef} {...common} type={props.variant === 'number' ? 'number' : props.variant === 'obscured' ? 'password' : 'text'} />
+        <Input ref={accessibilityRef} {...common} type={INPUT_TYPE.get(props.variant) ?? 'text'} />
       )}
       <div ref={validationErrorsRef}>{errors(props.validationErrors)}</div>
     </Field.Root>
@@ -59,43 +64,56 @@ export const ChakraChoicePicker = createComponentImplementation(ChoicePickerApi,
   const selected = (Array.isArray(props.value) ? props.value : []) as string[];
   const multiple = props.variant === 'multipleSelection';
   const set = (v: string[]) => props.setValue?.(v);
+  const choose = (value: string) => {
+    if (!multiple) set([value]);
+    else if (selected.includes(value)) set(selected.filter(v => v !== value));
+    else set([...selected, value]);
+  };
+  let choices: ReactNode;
+  if (props.displayStyle === 'chips') {
+    choices = (
+      <Wrap>
+        {options.map(o => {
+          const on = selected.includes(o.value);
+          return (
+            <Button key={o.value} size="sm" rounded="full" variant={on ? 'solid' : 'outline'} colorPalette={on ? undefined : 'gray'} aria-pressed={on}
+              onClick={() => choose(o.value)}>
+              {o.label}
+            </Button>
+          );
+        })}
+      </Wrap>
+    );
+  } else if (multiple) {
+    choices = (
+      <CheckboxGroup value={selected} onValueChange={set}>
+        <Flex direction="column" gap="2">
+          {options.map(o => (
+            <Checkbox.Root key={o.value} value={o.value} ids={{hiddenInput: `${uid}-${o.value}`}}>
+              <Checkbox.HiddenInput /><Checkbox.Control /><Checkbox.Label>{o.label}</Checkbox.Label>
+            </Checkbox.Root>
+          ))}
+        </Flex>
+      </CheckboxGroup>
+    );
+  } else {
+    choices = (
+      <RadioGroup.Root value={selected[0] ?? null} onValueChange={e => set(e.value ? [e.value] : [])}>
+        <Flex direction="column" gap="2">
+          {options.map(o => (
+            <RadioGroup.Item key={o.value} value={o.value}>
+              <RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /><RadioGroup.ItemText>{o.label}</RadioGroup.ItemText>
+            </RadioGroup.Item>
+          ))}
+        </Flex>
+      </RadioGroup.Root>
+    );
+  }
   return (
     <Field.Root invalid={props.isValid === false}>
       {props.label ? <Field.Label>{props.label}</Field.Label> : null}
       {props.filterable ? <Input size="sm" placeholder="Filter…" value={filter} onChange={e => setFilter(e.target.value)} /> : null}
-      {props.displayStyle === 'chips' ? (
-        <Wrap>
-          {options.map(o => {
-            const on = selected.includes(o.value);
-            return (
-              <Button key={o.value} size="sm" rounded="full" variant={on ? 'solid' : 'outline'} colorPalette={on ? undefined : 'gray'} aria-pressed={on}
-                onClick={() => set(multiple ? (on ? selected.filter(v => v !== o.value) : [...selected, o.value]) : [o.value])}>
-                {o.label}
-              </Button>
-            );
-          })}
-        </Wrap>
-      ) : multiple ? (
-        <CheckboxGroup value={selected} onValueChange={set}>
-          <Flex direction="column" gap="2">
-            {options.map(o => (
-              <Checkbox.Root key={o.value} value={o.value} ids={{hiddenInput: `${uid}-${o.value}`}}>
-                <Checkbox.HiddenInput /><Checkbox.Control /><Checkbox.Label>{o.label}</Checkbox.Label>
-              </Checkbox.Root>
-            ))}
-          </Flex>
-        </CheckboxGroup>
-      ) : (
-        <RadioGroup.Root value={selected[0] ?? null} onValueChange={e => set(e.value ? [e.value] : [])}>
-          <Flex direction="column" gap="2">
-            {options.map(o => (
-              <RadioGroup.Item key={o.value} value={o.value}>
-                <RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /><RadioGroup.ItemText>{o.label}</RadioGroup.ItemText>
-              </RadioGroup.Item>
-            ))}
-          </Flex>
-        </RadioGroup.Root>
-      )}
+      {choices}
       {errors(props.validationErrors)}
     </Field.Root>
   );
@@ -119,7 +137,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 const HHMM = /^\d{2}:\d{2}$/;
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
-const HAS_ZONE = /T.*(?:Z|[+-]\d{2}(?::?\d{2})?)$/i;
+// A trailing `Z` or `±HH[:MM]`; tested against the time part only, so a date's `-DD` never reads as an offset.
+const ZONE = /(?:Z|[+-]\d{2}(?::?\d{2})?)$/i;
 
 /**
  * What a date/time input can show for an ISO 8601 value. A date is its `YYYY-MM-DD`, a time its wall-clock `HH:MM`,
@@ -127,7 +146,7 @@ const HAS_ZONE = /T.*(?:Z|[+-]\d{2}(?::?\d{2})?)$/i;
  * Anything unreadable is blank.
  */
 function displayValue(type: 'date' | 'time' | 'datetime-local', value: unknown): string {
-  const v = String(value ?? '').trim();
+  const v = toText(value).trim();
   const [datePart = '', timePart = v] = v.includes('T') ? v.split('T') : [v.includes(':') ? '' : v, v];
   const time = timePart.slice(0, 5);
   if (type === 'time') return HHMM.test(time) ? time : '';
@@ -135,13 +154,18 @@ function displayValue(type: 'date' | 'time' | 'datetime-local', value: unknown):
   if (type === 'date') return YMD.test(date) ? date : '';
   if (!YMD.test(date) || !HHMM.test(time)) return '';
   const parsed = new Date(v);
-  if (!HAS_ZONE.test(v)) return `${date}T${time}`;
+  if (!v.includes('T') || !ZONE.test(timePart)) return `${date}T${time}`;
   if (Number.isNaN(parsed.getTime())) return '';
   return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}T${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
 }
 
+function inputType(enableDate: unknown, enableTime: unknown): 'date' | 'time' | 'datetime-local' {
+  if (!enableTime) return 'date';
+  return enableDate ? 'datetime-local' : 'time';
+}
+
 export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputApi, ({props, accessibilityRef}) => {
-  const type = props.enableDate && props.enableTime ? 'datetime-local' : props.enableTime ? 'time' : 'date';
+  const type = inputType(props.enableDate, props.enableTime);
   return (
     <Field.Root invalid={props.isValid === false}>
       {props.label ? <Field.Label>{props.label}</Field.Label> : null}

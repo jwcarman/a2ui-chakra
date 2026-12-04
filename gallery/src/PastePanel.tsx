@@ -18,7 +18,7 @@ export function parseMessages(text: string): {messages: unknown[]} | {error: str
 type Result = {messages: unknown[]} | {error: string} | undefined;
 
 /** A textarea for A2UI messages and the screen they produce. Bad input shows an error here and nowhere else. */
-export function PastePanel({initialText, onAction}: {initialText: string; onAction: ActionListener}) {
+export function PastePanel({initialText, onAction}: Readonly<{initialText: string; onAction: ActionListener}>) {
   const [text, setText] = useState(initialText);
   const [result, setResult] = useState<Result>(() => (initialText.trim() ? parseMessages(initialText) : undefined));
   return (
