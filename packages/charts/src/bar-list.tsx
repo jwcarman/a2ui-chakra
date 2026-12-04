@@ -6,13 +6,18 @@ import {Waiting, colorAt, isPending, labelled} from './common';
 import {PlainTable} from './plain-table';
 import {Switchable} from './switchable';
 
+/**
+ * The bar sits behind its label, so it is a light tint of the chart color: the token at 25% opacity (Chakra's
+ * `token/NN` modifier), which works for any color token the app names and reads the same in light and dark mode.
+ */
+export const barTint = (color: string): string => `${color}/25`;
+
 /** A ranking, largest first, with a Table view of the same rows. */
 export const ChakraBarList = createComponentImplementation(BarListApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
   const {nice} = useFormatter();
-  // The bar sits behind its label, so use the first chart color's subtle shade.
   const data = labelled(props.data).map(d => ({name: d.label, value: d.value}));
-  const chart = useChart<BarList.Data>({data, sort: {by: 'value', direction: 'desc'}, series: [{name: 'name', color: colorAt(chartColors, 0).replace(/\.solid$/, '.subtle')}]});
+  const chart = useChart<BarList.Data>({data, sort: {by: 'value', direction: 'desc'}, series: [{name: 'name', color: barTint(colorAt(chartColors, 0))}]});
   const fmt = (n: number) => nice(n, props.unit, props.suffix);
   const title = props.title ? String(props.title) : undefined;
   if (isPending(props.data)) return <Waiting title={title} h="160px" />;

@@ -1,7 +1,7 @@
 import './setup';
 import {afterAll, afterEach, beforeAll, describe, expect, it} from 'vitest';
 import {act, cleanup, fireEvent} from '@testing-library/react';
-import {createChakraCatalog} from '@jwcarman/a2ui-chakra';
+import {createA2uiSystem, createChakraCatalog} from '@jwcarman/a2ui-chakra';
 import {defineCatalog} from '@jwcarman/a2ui-chakra/catalog';
 import {renderMessages, surface} from '@jwcarman/a2ui-chakra/testing';
 import {charts} from '../src/catalog';
@@ -26,8 +26,13 @@ afterEach(cleanup);
 
 const def = defineCatalog({id: 'https://example.test/charts/v1', collections: [charts]});
 const catalog = createChakraCatalog(def, [chartsUi]);
-const mount = (component: {component: string} & Record<string, unknown>, model: Record<string, unknown>) =>
-  renderMessages(surface([{id: 'root', ...component}], model, def.id), {catalog});
+type Theme = NonNullable<Parameters<typeof renderMessages>[1]>['theme'];
+const mount = (component: {component: string} & Record<string, unknown>, model: Record<string, unknown>, theme?: Theme) =>
+  renderMessages(surface([{id: 'root', ...component}], model, def.id), {catalog, theme});
+/** Every CSS rule Chakra has inserted so far, as one string. */
+const css = () =>
+  [...document.styleSheets].flatMap(sheet => [...sheet.cssRules].map(rule => rule.cssText)).join('\n') +
+  [...document.querySelectorAll('style')].map(el => el.textContent ?? '').join('\n');
 const settle = () => act(async () => {
   await new Promise(r => setTimeout(r, 20));
 });
@@ -35,6 +40,15 @@ const settle = () => act(async () => {
 const rows = [{label: 'North', value: 4200}, {label: 'South', value: 3100}, {label: 'East', value: 2600}];
 
 describe('drawn charts', () => {
+  it('tints BarList bars from any chart color token, not only *.solid ones', async () => {
+    // An app names its colors however it likes (a2ui-agent uses series.spruce); the bar is that color at 25% opacity.
+    const system = createA2uiSystem({theme: {semanticTokens: {colors: {series: {spruce: {value: '#2A6F5C'}}}}}});
+    const {container} = mount({component: 'BarList', data: {'@path': '/d'}}, {d: rows}, {system, chartColors: ['series.spruce']});
+    await settle();
+    expect(container.querySelectorAll('[style*="--bar-width"]')).toHaveLength(3);
+    expect(css()).toContain('color-mix(in srgb, var(--chakra-colors-series-spruce) 25%, transparent)');
+  });
+
   it('colors each donut slice from its row', async () => {
     const {container} = mount({component: 'Chart', kind: 'donut', data: {'@path': '/d'}}, {d: rows});
     await settle();
