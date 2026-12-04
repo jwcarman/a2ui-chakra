@@ -12,3 +12,4 @@ export {BASIC_IMPLEMENTATIONS} from './basic/index';
 export {createChakraCatalog} from './create-catalog';
 export type {CollectionUi} from './create-catalog';
 export {ChakraGrid, layoutUi} from './layout';
+export {ContainerShell, FAMILY_UI, InputShell, paletteFor, readList, useInputValue} from './chakra/index';

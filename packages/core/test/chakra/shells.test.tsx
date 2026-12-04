@@ -1,0 +1,106 @@
+import {afterEach, describe, expect, it} from 'vitest';
+import {cleanup, render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {createComponentImplementation} from '@a2ui/react';
+import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import {Input} from '@chakra-ui/react';
+import {A2uiChakraProvider} from '../../src/provider';
+import {createChakraCatalog} from '../../src/create-catalog';
+import {renderMessages, surface} from '../../src/testing';
+import {ALL_FAMILIES, defineChakraCatalog, defineInput} from '../../src/catalog/index';
+import {InputShell, readList, paletteFor, useInputValue} from '../../src/chakra/index';
+
+afterEach(cleanup);
+
+const mount = (node: React.ReactNode) => render(<A2uiChakraProvider>{node}</A2uiChakraProvider>);
+
+describe('InputShell', () => {
+  it('shows the label and the description', () => {
+    mount(
+      <InputShell label="Email" description="We never share it.">
+        <Input />
+      </InputShell>,
+    );
+    expect(screen.getByLabelText('Email')).toBeTruthy();
+    expect(screen.getByText('We never share it.')).toBeTruthy();
+  });
+
+  it('shows the first error instead of the description, and marks the control invalid', () => {
+    mount(
+      <InputShell label="Email" description="We never share it." isValid={false} validationErrors={['Required', 'Too short']}>
+        <Input />
+      </InputShell>,
+    );
+    expect(screen.getByText('Required')).toBeTruthy();
+    expect(screen.queryByText('Too short')).toBeNull();
+    expect(screen.queryByText('We never share it.')).toBeNull();
+    expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBe('true');
+  });
+});
+
+describe('useInputValue', () => {
+  const ProbeApi = defineInput('Probe', C.DynamicString.describe('The text.'), {}, 'A probe input.');
+  const Probe = createComponentImplementation(ProbeApi, ({props}) => {
+    const {value, write} = useInputValue(props);
+    return (
+      <button type="button" onClick={() => write('next')}>
+        {String(value)}
+      </button>
+    );
+  });
+  const def = defineChakraCatalog({id: 'https://example.test/probe', exclude: ALL_FAMILIES, extensions: [{name: 'probe', apis: [ProbeApi]}]});
+  const catalog = createChakraCatalog(def, [{name: 'probe', implementations: [Probe]}]);
+
+  it('writes the bound value before the action leaves', async () => {
+    const {processor, actions} = renderMessages(
+      surface([{id: 'root', component: 'Probe', label: 'L', value: {'@path': '/v'}, action: {event: {name: 'changed', context: {v: {'@path': '/v'}}}}}], {v: 'old'}, def.id),
+      {catalog},
+    );
+    const s = processor.model.surfacesMap.get('s1');
+    if (!s) throw new Error('surface s1 missing');
+    const seen: unknown[] = [];
+    s.onAction.subscribe(() => {
+      seen.push(s.dataModel.get('/v'));
+    });
+    await userEvent.click(screen.getByRole('button'));
+    expect(seen).toEqual(['next']);
+    expect(actions[0]).toMatchObject({name: 'changed', context: {v: 'next'}});
+  });
+
+  it('writes without an action', async () => {
+    const {processor, actions} = renderMessages(surface([{id: 'root', component: 'Probe', label: 'L', value: {'@path': '/v'}}], {v: 'old'}, def.id), {catalog});
+    await userEvent.click(screen.getByRole('button'));
+    expect(processor.model.surfacesMap.get('s1')?.dataModel.get('/v')).toBe('next');
+    expect(actions).toHaveLength(0);
+  });
+});
+
+describe('createChakraCatalog with a Chakra definition', () => {
+  it('has no basic components and throws when an extension has no implementation', () => {
+    const ProbeApi = defineInput('Probe', C.DynamicString.describe('The text.'), {}, 'A probe input.');
+    const def = defineChakraCatalog({id: 'https://example.test/p2', exclude: ALL_FAMILIES, extensions: [{name: 'probe', apis: [ProbeApi]}]});
+    expect(() => createChakraCatalog(def, [])).toThrow('No implementation for "Probe" (collection "probe")');
+    expect([...createChakraCatalog(defineChakraCatalog({id: 'https://example.test/p3', exclude: ALL_FAMILIES})).components.keys()]).toEqual([]);
+  });
+});
+
+describe('readList', () => {
+  const isItem = (v: unknown): v is {label: string} => typeof v === 'object' && v !== null && typeof (v as {label?: unknown}).label === 'string';
+  it('skips malformed entries', () => {
+    expect(readList([1, null, {label: 'ok'}], isItem)).toEqual([{label: 'ok'}]);
+  });
+  it('returns an empty list for a non-array', () => {
+    expect(readList('nope', isItem)).toEqual([]);
+    expect(readList(undefined, isItem)).toEqual([]);
+  });
+});
+
+describe('paletteFor', () => {
+  it('maps tones to Chakra palettes', () => {
+    expect(['neutral', 'info', 'success', 'warning', 'error'].map(paletteFor)).toEqual(['gray', 'blue', 'green', 'orange', 'red']);
+  });
+  it('falls back to gray', () => {
+    expect(paletteFor('loud')).toBe('gray');
+    expect(paletteFor()).toBe('gray');
+  });
+});

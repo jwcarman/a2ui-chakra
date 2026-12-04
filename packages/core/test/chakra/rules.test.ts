@@ -1,0 +1,67 @@
+// @vitest-environment node
+import {describe, expect, it} from 'vitest';
+import {z} from 'zod';
+import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import {FORMAT, SIZE, TONE, defineInput, listOf} from '../../src/catalog/index';
+import {checkRules} from '../../src/rules';
+
+const api = (name: string, shape: z.ZodRawShape, describe: string | null = 'A probe component.') => {
+  const schema = z.object(shape).strict();
+  return {name, schema: describe === null ? schema : schema.describe(describe)};
+};
+const text = C.DynamicString.describe('Some text.');
+
+describe('checkRules', () => {
+  it('passes an API built only from the shared primitives', () => {
+    const apis = [
+      defineInput('Probe', C.DynamicString.describe('The value.'), {size: SIZE.optional().describe('Size.')}, 'A probe input.'),
+      api('Text', {text, tone: TONE.optional().describe('Tone.')}),
+      api('Table', {title: text, data: listOf(z.object({a: z.string()})).describe('Rows.'), format: FORMAT.optional().describe('Format.')}),
+    ];
+    expect(checkRules(apis)).toEqual([]);
+  });
+
+  it('flags an input without a label', () => {
+    const broken = api('Probe', {value: text, description: text, '@checks': z.array(C.CheckRule).optional().describe('Checks.'), '@accessibility': C.AccessibilityAttributes.optional().describe('Accessibility.'), action: C.Action.optional().describe('Action.')});
+    expect(checkRules([broken])).toEqual([expect.stringContaining('label')]);
+  });
+
+  it('flags an input without checks or accessibility', () => {
+    const broken = api('Probe', {label: text, value: text, '@checks': z.array(C.CheckRule).optional().describe('Checks.')});
+    expect(checkRules([broken]).join('\n')).toContain('@accessibility');
+  });
+
+  it('flags a tone that is a fresh enum, even with the same values', () => {
+    const broken = api('Probe', {tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('Tone.')});
+    expect(checkRules([broken])).toEqual([expect.stringContaining('tone')]);
+  });
+
+  it('flags a banned prop name', () => {
+    expect(checkRules([api('Probe', {helperText: text})])).toEqual([expect.stringContaining('helperText')]);
+  });
+
+  it('flags text outside the text components', () => {
+    expect(checkRules([api('Card', {text})])).toEqual([expect.stringContaining('text')]);
+    expect(checkRules([api('Blockquote', {text})])).toEqual([]);
+  });
+
+  it('flags an items prop not built with listOf', () => {
+    const broken = api('Probe', {items: z.array(z.string()).describe('Items.')});
+    expect(checkRules([broken])).toEqual([expect.stringContaining('items')]);
+  });
+
+  it('flags a chart with data but no x', () => {
+    const data = listOf(z.object({a: z.string()})).describe('Rows.');
+    const chart = (shape: z.ZodRawShape) => api('Bar', {data, ...shape});
+    expect(checkRules([chart({y: text})], {charts: true})).toEqual([expect.stringContaining('x')]);
+    expect(checkRules([chart({x: text})], {charts: true})).toEqual([expect.stringContaining('y')]);
+    expect(checkRules([chart({x: text, y: text})], {charts: true})).toEqual([]);
+    expect(checkRules([chart({x: text, series: text})], {charts: true})).toEqual([]);
+  });
+
+  it('flags missing describe text and analytics wording', () => {
+    expect(checkRules([api('Probe', {a: text}, null)])).toEqual([expect.stringContaining('describe')]);
+    expect(checkRules([api('Probe', {a: z.string()})])).toEqual([expect.stringContaining('describe')]);
+    expect(checkRules([api('Probe', {a: z.string().describe('Rows from the sql query.')})])).toEqual([expect.stringContaining('wording')]);
+  });
+});

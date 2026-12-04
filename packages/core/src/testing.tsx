@@ -43,3 +43,5 @@ export function renderMessages(
   );
   return {actions, processor, ...result};
 }
+
+export {checkRules} from './rules';
