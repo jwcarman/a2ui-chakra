@@ -8,7 +8,7 @@ import {COMMON, listOf} from './rules';
 const CRUMB = z
   .object({
     label: z.string().describe('The name of the page, e.g. "Orders".'),
-    action: C.Action.optional().describe('Sent when the item is pressed. Leave it out for an item that is not a link.'),
+    action: C.Action.optional().describe('Sent when the item is pressed. Leave it out unless something should be sent, as for an item that is not a link.'),
   })
   .strict();
 
@@ -30,7 +30,7 @@ export const PaginationApi = {
       value: C.DynamicNumber.describe('The current page, starting at 1. Bind it to the data model, e.g. {"@path": "/page"}; the page chosen is written there.'),
       total: C.DynamicNumber.describe('How many items there are in all, not how many pages. Nothing shows when there are none.'),
       pageSize: z.number().positive().optional().describe('How many items are on one page; default 10.'),
-      action: C.Action.optional().describe('Sent after a page is chosen, once the new page is written.'),
+      action: C.Action.optional().describe('Sent after a page is chosen, once the new page is written. Leave it out unless something should be sent; a paged list needs it to load the new page.'),
       ...COMMON,
     })
     .strict()

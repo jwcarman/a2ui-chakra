@@ -113,7 +113,7 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(nam
         disabled: C.DynamicBoolean.optional().describe('True to make the input read-only.'),
         '@checks': z.array(C.CheckRule).optional().describe('Validation checks. Put the error message in each check.'),
         '@accessibility': C.AccessibilityAttributes.optional(),
-        action: C.Action.optional().describe('Sent after each change, once the new value is written.'),
+        action: C.Action.optional().describe('Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form.'),
         ...extra,
         ...COMMON,
       }))
@@ -154,4 +154,5 @@ export const CONVENTIONS =
   'size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact. ' +
   'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model. ' +
   'Charts and tables name the fields they read: x for categories, y for one number field, series for several, columns for table columns. ' +
-  'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action.';
+  'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. ' +
+  'action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a "click" event that nothing needs.';

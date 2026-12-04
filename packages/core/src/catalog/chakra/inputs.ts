@@ -158,7 +158,7 @@ export const ButtonApi = {
     .object({
       // action follows label: agents may call Button(label, action) positionally, so it must be the second prop.
       label: C.DynamicString.describe('What pressing it does, a short phrase, e.g. "Save".'),
-      action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out only on a Button that is the trigger of a Dialog or Drawer, which opens the overlay by itself.'),
+      action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out unless something should be sent, as on the trigger of a Dialog or Drawer, which opens the overlay by itself.'),
       icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
       variant: z.enum(['solid', 'outline', 'ghost']).optional().describe('"solid" for the main action, "outline" (default) or "ghost" for a quiet one.'),
       tone: TONE.optional().describe('Colours the button; "error" for an action that deletes or cancels something. Default "neutral".'),
@@ -211,7 +211,7 @@ export const INPUTS_APIS: ComponentApi[] = [
 ];
 
 export const INPUTS_INSTRUCTIONS =
-  'Inputs: every input binds its value to the data model and writes it on each change; an action on an input is sent right after the write, so put the value in its context, ' +
-  'but prefer no action on an input and send everything with a Button. Choose by the answer: TextField for text, NumberInput for an exact number, Slider for a rough amount, DateTimeInput for a date or time, ' +
+  'Inputs: every input binds its value to the data model and writes it on each change, so leave an input\'s action out and send the form with a Button whose action context reads the bound paths. ' +
+  'Give an input an action only when each change should reach you at once; it is sent right after the write. Choose by the answer: TextField for text, NumberInput for an exact number, Slider for a rough amount, DateTimeInput for a date or time, ' +
   'Checkbox for agreeing, Switch for a setting, RadioGroup for one of a few, Select for one of many, SegmentedControl for a view or mode, CheckboxGroup for several of a few, TagsInput for free-form entries, ' +
   'PinInput for a short code, Rating for stars. Use Fieldset to group related inputs under a title. Button sends its action; use Menu for several actions on one thing and Buttons when there are one or two.';

@@ -20,6 +20,24 @@ describe('defineChakraCatalog', () => {
     expect(def.families).toEqual(ALL_FAMILIES.filter(f => f !== 'overlays'));
   });
 
+  it('says once, plainly, that action is optional and never a placeholder, and every action prop agrees', () => {
+    // @a2ui/agent's Express rule 14 tells the model that action is required and to pass a dummy event; the catalog text overrides it.
+    expect(CONVENTIONS).toContain('action is optional on every component that has one');
+    expect(CONVENTIONS).toContain('never pass a placeholder event');
+    const def = defineChakraCatalog({id: 'x'});
+    expect(def.instructions).not.toMatch(/strictly required|dummy/i);
+    for (const family of Object.values(FAMILIES)) {
+      for (const api of family.apis) {
+        const action = (api.schema as z.ZodObject<z.ZodRawShape>).shape.action;
+        if (!action) continue;
+        expect(action.isOptional(), api.name).toBe(true);
+        expect(action.description, api.name).toMatch(/Leave it out unless/);
+      }
+    }
+    expect(FAMILIES.overlays.instructions).toMatch(/leave the trigger Button's action out/);
+    expect(FAMILIES.inputs.instructions).toMatch(/leave an input's action out/);
+  });
+
   it('throws naming both owners when an extension redefines a family component', () => {
     const saved = FAMILIES.status.apis;
     FAMILIES.status.apis = [probe('Badge')];
