@@ -411,5 +411,26 @@
         }
       }
     ]
+  },
+  {
+    "title": "SVG path",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Icon",
+              "name": {
+                "svgPath": "M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

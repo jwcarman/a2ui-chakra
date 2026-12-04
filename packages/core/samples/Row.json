@@ -251,5 +251,48 @@
         }
       }
     ]
+  },
+  {
+    "title": "Weighted children",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "a",
+                "b",
+                "c"
+              ],
+              "accessibility": {
+                "label": "Three columns"
+              }
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Takes twice the space",
+              "weight": 2
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Takes one share",
+              "weight": 1
+            },
+            {
+              "id": "c",
+              "component": "Text",
+              "text": "Natural width"
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

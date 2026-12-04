@@ -6,8 +6,9 @@ import {Button, Checkbox, CheckboxGroup, Field, Flex, Input, RadioGroup, Slider,
 import {one, type Kid} from './layout';
 
 // ---- input ------------------------------------------------------------------
-export const ChakraButton = createComponentImplementation(ButtonApi, ({props, buildChild}) => (
+export const ChakraButton = createComponentImplementation(ButtonApi, ({props, buildChild, accessibilityRef}) => (
   <Button
+    ref={accessibilityRef}
     variant={props.variant === 'primary' ? 'solid' : props.variant === 'borderless' ? 'ghost' : 'outline'}
     colorPalette={props.variant === 'primary' ? undefined : 'gray'}
     onClick={() => props.action?.()}

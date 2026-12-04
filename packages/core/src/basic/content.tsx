@@ -2,7 +2,7 @@
 import {useContext, useEffect, useState} from 'react';
 import {createComponentImplementation, MarkdownComponentContext, useMarkdownRenderer} from '@a2ui/react';
 import {AudioPlayerApi, IconApi, ImageApi, TextApi, VideoApi} from '@a2ui/web_core/catalogs/basic/v1';
-import {Box, Flex, Image, Text} from '@chakra-ui/react';
+import {Box, chakra, Flex, Image, Text} from '@chakra-ui/react';
 import type {IconComponent} from '../icons';
 import {useA2uiTheme} from '../theme';
 
@@ -56,26 +56,35 @@ const IMAGE_SIZE: Record<string, Record<string, string>> = {
   header: {width: 'full', maxH: '64'},
 };
 const FIT: Record<string, string> = {contain: 'contain', cover: 'cover', fill: 'fill', none: 'none', scaleDown: 'scale-down'};
-export const ChakraImage = createComponentImplementation(ImageApi, ({props}) => (
-  <Image src={String(props.url ?? '')} alt={String(props.description ?? '')} objectFit={FIT[props.fit ?? 'fill']} {...IMAGE_SIZE[props.variant ?? 'mediumFeature']} />
+export const ChakraImage = createComponentImplementation(ImageApi, ({props, accessibilityRef}) => (
+  <Image ref={accessibilityRef} src={String(props.url ?? '')} alt={String(props.description ?? '')} objectFit={FIT[props.fit ?? 'fill']} {...IMAGE_SIZE[props.variant ?? 'mediumFeature']} />
 ));
 
 export const ChakraIcon = createComponentImplementation(IconApi, ({props}) => {
-  // An icon is a name from the catalog's list, or an SVG path the agent supplied; only names are drawn here.
-  const name = typeof props.name === 'string' ? props.name : '';
+  // An icon is a name from the catalog's list, or `{svgPath}` with the path data of a 24x24 glyph.
   const icons = useA2uiTheme().icons;
-  const Glyph = (icons as Partial<Record<string, IconComponent>>)[name] ?? icons.fallback;
-  return <Glyph aria-label={name || undefined} aria-hidden={name ? undefined : true} size={20} />;
+  const name = props.name as unknown;
+  const svgPath = typeof name === 'object' && name !== null ? (name as {svgPath?: unknown}).svgPath : undefined;
+  if (typeof svgPath === 'string' && svgPath) {
+    return (
+      <svg width={20} height={20} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d={svgPath} />
+      </svg>
+    );
+  }
+  const label = typeof name === 'string' ? name : '';
+  const Glyph = (icons as Partial<Record<string, IconComponent>>)[label] ?? icons.fallback;
+  return <Glyph aria-label={label || undefined} aria-hidden={label ? undefined : true} size={20} />;
 });
 
 export const ChakraVideo = createComponentImplementation(VideoApi, ({props}) => (
-  <video controls src={String(props.url ?? '')} poster={props.posterUrl ? String(props.posterUrl) : undefined} style={{width: '100%', borderRadius: 6}} />
+  <chakra.video controls src={String(props.url ?? '')} poster={props.posterUrl ? String(props.posterUrl) : undefined} rounded="md" width="full" />
 ));
 
 export const ChakraAudioPlayer = createComponentImplementation(AudioPlayerApi, ({props}) => (
   <Flex direction="column" gap="1">
     {props.description ? <Text fontSize="sm" color="fg.muted">{String(props.description)}</Text> : null}
-    <audio controls src={String(props.url ?? '')} style={{width: '100%'}} />
+    <chakra.audio controls src={String(props.url ?? '')} width="full" rounded="md" />
   </Flex>
 ));
 

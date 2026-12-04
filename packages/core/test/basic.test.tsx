@@ -37,8 +37,10 @@ describe('samples', () => {
     afterEach(() => errorSpy.mockRestore());
 
     const cases = sampleFiles.flatMap(f => readSamples(f).map(s => [`${f} / ${s.title}`, s.messages] as const));
-    it.each(cases)('%s', (_name, messages) => {
+    it.each(cases)('%s', async (_name, messages) => {
       expect(() => renderMessages(messages)).not.toThrow();
+      // Let the async Markdown render settle so errors from that phase are caught too.
+      await act(async () => {});
       expect(errorSpy.mock.calls).toEqual([]);
     });
   });
@@ -178,10 +180,9 @@ describe('Modal', () => {
 
 describe('Icon', () => {
   // The catalog schema rejects unknown literal names at createSurface, so an unknown name reaches the component
-  // through a data binding, or as the schema's other form, an SVG path object. Both draw the fallback.
+  // through a data binding, and draws the fallback.
   it.each([
     ['a bound name that is not in the catalog', {'@path': '/icon'}, {icon: 'noSuchIcon'}],
-    ['an SVG path instead of a name', {path: 'M0 0h24v24H0z'}, {}],
   ])('renders the fallback icon for %s, without error', (_label, name, data) => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const Fallback: IconComponent = () => <svg data-testid="fallback-icon" />;

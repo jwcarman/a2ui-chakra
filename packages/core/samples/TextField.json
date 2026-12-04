@@ -121,5 +121,29 @@
         }
       }
     ]
+  },
+  {
+    "title": "Accessibility label and description",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "TextField",
+              "label": "Name",
+              "value": "",
+              "accessibility": {
+                "label": "Full name",
+                "description": "As it appears on your ID"
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 ]
