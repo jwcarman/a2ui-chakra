@@ -57,6 +57,24 @@ describe('status family', () => {
   });
 });
 
+describe('every tone renders its own palette', () => {
+  const TONES = ['neutral', 'info', 'success', 'warning', 'error'];
+  it.each([
+    ['Badge', {component: 'Badge', text: 'x'}],
+    ['Alert', {component: 'Alert', title: 'x'}],
+    ['Progress', {component: 'Progress', value: 40}],
+    ['Timeline', {component: 'Timeline', items: [{title: 'x'}]}],
+  ])('%s', (_name, component) => {
+    const withTone = (tone: string) => (component.component === 'Timeline' ? {...component, items: [{title: 'x', tone}]} : {...component, tone});
+    expect(new Set(TONES.map(t => look(withTone(t)))).size).toBe(5);
+  });
+
+  it('an Alert with tone neutral is not the info alert', () => {
+    const alert = {component: 'Alert', title: 'FYI'};
+    expect(look(alert, 'neutral')).not.toBe(look(alert, 'info'));
+  });
+});
+
 describe('Badge', () => {
   it('shows its text', () => {
     mount([{id: 'root', component: 'Badge', text: 'Shipped', tone: 'success'}]);

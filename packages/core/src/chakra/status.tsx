@@ -33,11 +33,11 @@ export const ChakraBadge = createComponentImplementation(BadgeApi, ({props}) => 
   );
 });
 
-const ALERT_STATUS = new Set(['info', 'success', 'warning', 'error']);
+const ALERT_STATUS = new Set(['neutral', 'info', 'success', 'warning', 'error']);
 
 /** A message about the screen or the user's last action, coloured by tone. Unknown or missing tones read as info. */
 export const ChakraAlert = createComponentImplementation(AlertApi, ({props}) => {
-  const tone = typeof props.tone === 'string' && ALERT_STATUS.has(props.tone) ? (props.tone as 'info' | 'success' | 'warning' | 'error') : 'info';
+  const tone = typeof props.tone === 'string' && ALERT_STATUS.has(props.tone) ? (props.tone as 'neutral' | 'info' | 'success' | 'warning' | 'error') : 'info';
   const description = optionalText(props.description);
   return (
     <Alert.Root role="status" status={tone} variant="subtle" rounded="md" alignItems="flex-start">
@@ -123,7 +123,7 @@ export const ChakraSteps = createComponentImplementation(StepsApi, ({props}) => 
 export const ChakraTimeline = createComponentImplementation(TimelineApi, ({props}) => {
   const items = objects(props.items).flatMap(i => {
     const title = text(i.title);
-    return title ? [{title, time: text(i.time), description: text(i.description), tone: i.tone}] : [];
+    return title ? [{title, time: text(i.time), description: text(i.description), tone: typeof i.tone === 'string' ? i.tone : undefined}] : [];
   });
   return (
     <Timeline.Root>
