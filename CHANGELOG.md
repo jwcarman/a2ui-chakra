@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 Breaking: 0.2.0 replaces the basic-catalog-plus-collections setup with one Chakra catalog. Apps change their setup
 once; agents that speak the stock basic catalog keep working.
@@ -38,6 +38,10 @@ once; agents that speak the stock basic catalog keep working.
   `defineChakraCatalog({id, extensions: [charts]})` and `createChakraCatalog(def, [chartsUi])`. Charts name the fields
   they read (`x`, plus `y` or `series: [{key, label}]`) instead of requiring fixed field names; Chart is split into
   BarChart and DonutChart; every chart has the same Chart/Table toggle, and the bar/donut and line/area swaps are gone.
+- Prompt size of the full catalog with charts, measured in a2ui-agent with `claude-sonnet-5-5` (input tokens of a
+  one-word turn, less the same turn without a system prompt): the instructions are 5,169 characters, 1,650 tokens;
+  with the component signatures and the A2UI Express contract that `@a2ui/agent` builds from the schemas, 60,173
+  characters, 21,961 tokens. `exclude` leaves families out to shrink it.
 
 ## 0.1.1
 

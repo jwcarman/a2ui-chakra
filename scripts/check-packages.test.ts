@@ -23,7 +23,7 @@ describe.each(PACKAGES)('packages/%s', dir => {
   const pkg = manifest(dir);
 
   it('has the shared publishing metadata', () => {
-    expect(pkg.version).toBe('0.1.1');
+    expect(pkg.version).toBe('0.2.0');
     expect(pkg.license).toBe('Apache-2.0');
     expect(pkg.repository.url).toBe('git+https://github.com/jwcarman/a2ui-chakra.git');
     expect(pkg.publishConfig.access).toBe('public');
@@ -55,7 +55,7 @@ describe('dependency boundaries', () => {
   });
 
   it('charts peer-depends on the core', () => {
-    expect(manifest('charts').peerDependencies['@jwcarman/a2ui-chakra']).toBe('^0.1.0');
+    expect(manifest('charts').peerDependencies['@jwcarman/a2ui-chakra']).toBe('^0.2.0');
   });
 
   it('ships only the core and charts: the retired collection packages are gone', () => {

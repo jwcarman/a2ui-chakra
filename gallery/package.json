@@ -1,7 +1,7 @@
 {
   "name": "a2ui-chakra-gallery",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -17,8 +17,8 @@
     "@chakra-ui/charts": "^3.38.0",
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
-    "@jwcarman/a2ui-chakra": "0.1.1",
-    "@jwcarman/a2ui-chakra-charts": "0.1.1",
+    "@jwcarman/a2ui-chakra": "0.2.0",
+    "@jwcarman/a2ui-chakra-charts": "0.2.0",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
