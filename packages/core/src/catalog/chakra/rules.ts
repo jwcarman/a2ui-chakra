@@ -4,20 +4,29 @@ import type {ComponentApi} from '../define';
 
 // The rules every Chakra catalog component follows, written once as code. Only Zod schemas live here (no React).
 
+const MARKER = 'a2uiShared';
+
+// Marks a shared enum on its own definition. zod's `.describe()` and `.optional()` clone the definition by spreading it, so
+// a wrapped copy keeps the mark, while `z.enum(TONE.options)` (which shares the values array) builds a fresh, unmarked one.
+function shared<T extends z.ZodEnum<[string, ...string[]]>>(name: string, schema: T): T {
+  Object.defineProperty(schema._def, MARKER, {value: name, enumerable: true});
+  return schema;
+}
+
 /** How a component is coloured: Chakra's status words. */
-export const TONE = z.enum(['neutral', 'info', 'success', 'warning', 'error']);
+export const TONE = shared('tone', z.enum(['neutral', 'info', 'success', 'warning', 'error']));
 export type Tone = z.infer<typeof TONE>;
 
 /** The one size scale; `gap` uses it too. */
-export const SIZE = z.enum(['sm', 'md', 'lg']);
+export const SIZE = shared('size', z.enum(['sm', 'md', 'lg']));
 export type Size = z.infer<typeof SIZE>;
 
 /** How a number is shown, the same set wherever a number is shown. `percent` reads a fraction (0.25 is 25%). */
-export const FORMAT = z.enum(['integer', 'decimal', 'currency', 'percent', 'compact']);
+export const FORMAT = shared('format', z.enum(['integer', 'decimal', 'currency', 'percent', 'compact']));
 export type Format = z.infer<typeof FORMAT>;
 
 /** Direction, wherever direction is chosen. */
-export const ORIENTATION = z.enum(['horizontal', 'vertical']);
+export const ORIENTATION = shared('orientation', z.enum(['horizontal', 'vertical']));
 
 /** A list prop (`items`, `options`, `data`): a literal array, or a binding read from the data model. */
 export function listOf<T extends z.ZodTypeAny>(item: T): z.ZodTypeAny {
@@ -35,12 +44,13 @@ export function unwrapSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
 }
 
 /**
- * True when `schema` is the shared enum `shared`, however it was wrapped with `.optional()` or `.describe()`. `.describe()`
- * clones the schema but keeps its `values` array, so that array's identity is what tells the shared enum from a fresh one.
+ * True when `schema` is the shared enum `shared`, however it was wrapped with `.optional()` or `.describe()`. A shared
+ * enum carries a mark on its definition that survives `.describe()` clones; a fresh `z.enum` with the same values has none.
  */
 export function isSharedEnum(schema: z.ZodTypeAny, shared: z.ZodTypeAny): boolean {
   const inner = unwrapSchema(schema);
-  return inner instanceof z.ZodEnum && shared instanceof z.ZodEnum && (inner._def as {values: unknown}).values === (shared._def as {values: unknown}).values;
+  const mark = (e: z.ZodTypeAny): unknown => (e._def as Record<string, unknown>)[MARKER];
+  return inner instanceof z.ZodEnum && mark(shared) !== undefined && mark(inner) === mark(shared);
 }
 
 /** True when the schema was built with `listOf`, however it was wrapped with `.optional()` or `.describe()`. */

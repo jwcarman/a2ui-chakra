@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum} from './catalog/index';
+import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, unwrapSchema} from './catalog/index';
 import type {ComponentApi} from './catalog/index';
 
 const SHARED_ENUMS: Record<string, z.ZodTypeAny> = {tone: TONE, size: SIZE, gap: SIZE, format: FORMAT, orientation: ORIENTATION};
@@ -9,8 +9,7 @@ const TEXT_COMPONENTS = new Set(['Text', 'Heading', 'Badge', 'Link', 'Blockquote
 const INPUT_PROPS = ['label', 'value', '@checks', '@accessibility', 'action'];
 const ANALYTICS = /sql|@result|revenue|spend|analytics|query/i;
 
-const unwrap = (schema: z.ZodTypeAny): z.ZodTypeAny => (schema instanceof z.ZodOptional ? (schema.unwrap() as z.ZodTypeAny) : schema);
-const describedAs = (schema: z.ZodTypeAny): string | undefined => schema.description ?? unwrap(schema).description;
+const describedAs = (schema: z.ZodTypeAny): string | undefined => schema.description ?? unwrapSchema(schema).description;
 
 /**
  * Checks component APIs against the Chakra catalog rules; returns one message per broken rule (empty when all

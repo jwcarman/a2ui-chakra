@@ -76,6 +76,9 @@ describe('checkRules', () => {
     it('flags a fresh enum with the same values', () => {
       expect(checkRules([api('Probe', {[prop]: z.enum(values).optional().describe('P.')})])).toEqual([expect.stringContaining(prop)]);
     });
+    it('flags a fresh enum built from the shared options array itself', () => {
+      expect(checkRules([api('Probe', {[prop]: z.enum(shared.options as [string, ...string[]]).describe('P.')})])).toEqual([expect.stringContaining(prop)]);
+    });
     it('accepts the shared enum in either wrapper order', () => {
       expect(checkRules([api('Probe', {[prop]: shared.optional().describe('P.')})])).toEqual([]);
       expect(checkRules([api('Probe', {[prop]: shared.describe('P.').optional()})])).toEqual([]);
