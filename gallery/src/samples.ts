@@ -28,6 +28,8 @@ const CHAKRA_GROUPS: {label: string; family: Family}[] = [
   {label: 'Chakra · Layout', family: 'layout'},
   {label: 'Chakra · Text', family: 'text'},
   {label: 'Chakra · Inputs', family: 'inputs'},
+  {label: 'Chakra · Overlays', family: 'overlays'},
+  {label: 'Chakra · Navigation', family: 'navigation'},
 ];
 
 /**

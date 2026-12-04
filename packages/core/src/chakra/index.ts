@@ -2,6 +2,8 @@ import type {ReactComponentImplementation} from '@a2ui/react';
 import type {Family} from '../catalog/index';
 import {INPUTS_UI} from './inputs/index';
 import {LAYOUT_UI} from './layout';
+import {NAVIGATION_UI} from './navigation';
+import {OVERLAYS_UI} from './overlays';
 import {TEXT_UI} from './text';
 
 export {paletteFor} from './tone';
@@ -13,8 +15,8 @@ export const FAMILY_UI: Record<Family, ReactComponentImplementation[]> = {
   layout: LAYOUT_UI,
   text: TEXT_UI,
   inputs: INPUTS_UI,
-  overlays: [],
-  navigation: [],
+  overlays: OVERLAYS_UI,
+  navigation: NAVIGATION_UI,
   status: [],
   data: [],
 };

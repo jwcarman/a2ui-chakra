@@ -1,0 +1,194 @@
+[
+  {
+    "title": "Order details from the end",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Drawer",
+              "trigger": "open",
+              "title": "Order 1042",
+              "description": "Placed on 3 December",
+              "child": "body",
+              "actions": [
+                "print"
+              ]
+            },
+            {
+              "id": "open",
+              "component": "Button",
+              "label": "View details",
+              "action": {
+                "event": {
+                  "name": "open",
+                  "context": {}
+                }
+              }
+            },
+            {
+              "id": "body",
+              "component": "Text",
+              "text": "Two items, shipping to Portland. Paid by card."
+            },
+            {
+              "id": "print",
+              "component": "Button",
+              "label": "Print",
+              "action": {
+                "event": {
+                  "name": "print",
+                  "context": {
+                    "id": "1042"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Filters from the start",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Drawer",
+              "trigger": "open",
+              "title": "Filters",
+              "child": "form",
+              "placement": "start",
+              "actions": [
+                "apply"
+              ]
+            },
+            {
+              "id": "open",
+              "component": "Button",
+              "label": "Filters",
+              "icon": "settings",
+              "action": {
+                "event": {
+                  "name": "open",
+                  "context": {}
+                }
+              }
+            },
+            {
+              "id": "form",
+              "component": "CheckboxGroup",
+              "label": "Status",
+              "value": {
+                "@path": "/status"
+              },
+              "options": [
+                {
+                  "label": "Open",
+                  "value": "open"
+                },
+                {
+                  "label": "Shipped",
+                  "value": "shipped"
+                }
+              ]
+            },
+            {
+              "id": "apply",
+              "component": "Button",
+              "label": "Apply",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "apply",
+                  "context": {
+                    "status": {
+                      "@path": "/status"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "status": [
+              "open"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Help from the bottom",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Drawer",
+              "trigger": "open",
+              "title": "Need help?",
+              "child": "body",
+              "placement": "bottom"
+            },
+            {
+              "id": "open",
+              "component": "Button",
+              "label": "Help",
+              "variant": "ghost",
+              "action": {
+                "event": {
+                  "name": "open",
+                  "context": {}
+                }
+              }
+            },
+            {
+              "id": "body",
+              "component": "Text",
+              "text": "Chat with support from 9am to 5pm."
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

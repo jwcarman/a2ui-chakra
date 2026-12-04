@@ -1,0 +1,244 @@
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {act, cleanup, screen, waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {FAMILIES, defineChakraCatalog, isContainerApi} from '../../src/catalog/index';
+import type {A2uiComponent} from '../../src/catalog/index';
+import {createChakraCatalog} from '../../src/create-catalog';
+import {FAMILY_UI} from '../../src/chakra/index';
+import './resize-observer';
+import {checkRules, renderMessages, surface} from '../../src/testing';
+
+afterEach(cleanup);
+
+const ID = 'https://example.test/chakra/overlays-navigation/v1';
+const def = defineChakraCatalog({id: ID});
+const catalog = createChakraCatalog(def);
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+
+type Processor = ReturnType<typeof renderMessages>['processor'];
+
+function modelValue(processor: Processor, path: string): unknown {
+  const s = processor.model.surfacesMap.get('s1');
+  if (!s) throw new Error('surface s1 missing');
+  return s.dataModel.get(path);
+}
+
+function valuesWhenSent(processor: Processor, path: string): unknown[] {
+  const seen: unknown[] = [];
+  const s = processor.model.surfacesMap.get('s1');
+  if (!s) throw new Error('surface s1 missing');
+  s.onAction.subscribe(() => {
+    seen.push(s.dataModel.get(path));
+  });
+  return seen;
+}
+
+describe('overlays and navigation families', () => {
+  it('registers every component with an implementation', () => {
+    expect(FAMILIES.overlays.apis.map(a => a.name)).toEqual(['Dialog', 'Drawer']);
+    expect(FAMILY_UI.overlays.map(i => i.name)).toEqual(['Dialog', 'Drawer']);
+    expect(FAMILIES.navigation.apis.map(a => a.name)).toEqual(['Breadcrumb', 'Pagination']);
+    expect(FAMILY_UI.navigation.map(i => i.name)).toEqual(['Breadcrumb', 'Pagination']);
+    expect(FAMILIES.overlays.instructions).not.toBe('');
+    expect(FAMILIES.navigation.instructions).not.toBe('');
+  });
+
+  it('passes the rules check, and Dialog and Drawer are built with defineContainer', () => {
+    expect(checkRules(FAMILIES.overlays.apis)).toEqual([]);
+    expect(checkRules(FAMILIES.navigation.apis)).toEqual([]);
+    for (const api of FAMILIES.overlays.apis) expect(isContainerApi(api), api.name).toBe(true);
+  });
+
+  it('keeps model-facing text free of analytics terms', () => {
+    const text = [...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis].map(a => JSON.stringify(a.schema.description)).join(' ') + FAMILIES.overlays.instructions + FAMILIES.navigation.instructions;
+    expect(text).not.toMatch(/sql|@result|revenue|spend|analytics|query/i);
+  });
+});
+
+describe.each(['Dialog', 'Drawer'])('%s', name => {
+  const components = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
+    {id: 'root', component: name, trigger: 'open', title: 'Order 1042', description: 'Shipping to Portland', child: 'body', actions: ['confirm'], ...extra},
+    {id: 'open', component: 'Button', label: 'Details', action: {event: {name: 'noop', context: {}}}},
+    {id: 'body', component: 'Text', text: 'Two items in the box.'},
+    {id: 'confirm', component: 'Button', label: 'Confirm', variant: 'solid', action: {event: {name: 'confirm', context: {id: '1042'}}}},
+  ];
+
+  it('stays closed until the trigger is pressed, then shows title, description, child and actions', async () => {
+    mount(components());
+    expect(screen.getByRole('button', {name: 'Details'})).toBeTruthy();
+    expect(screen.queryByText('Order 1042')).toBeNull();
+    await userEvent.click(screen.getByRole('button', {name: 'Details'}));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toContain('Order 1042');
+    expect(dialog.textContent).toContain('Shipping to Portland');
+    expect(dialog.textContent).toContain('Two items in the box.');
+    expect(screen.getByRole('button', {name: 'Confirm'})).toBeTruthy();
+    expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
+  });
+
+  it('sends an action pressed inside it', async () => {
+    const {actions} = mount(components());
+    await userEvent.click(screen.getByRole('button', {name: 'Details'}));
+    await userEvent.click(await screen.findByRole('button', {name: 'Confirm'}));
+    // The trigger is a Button too, so its own action was sent when it opened the overlay.
+    expect(actions.map(a => (a as {name: string}).name)).toEqual(['noop', 'confirm']);
+    expect(actions[1]).toMatchObject({context: {id: '1042'}});
+  });
+
+  it('closes on Escape and with the close button', async () => {
+    mount(components());
+    await userEvent.click(screen.getByRole('button', {name: 'Details'}));
+    // jsdom plays no exit animation, so a closed overlay stays mounted with data-state="closed" instead of being removed.
+    const isOpen = () => screen.queryByRole('dialog')?.getAttribute('data-state') === 'open';
+    await screen.findByRole('dialog');
+    expect(isOpen()).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(isOpen()).toBe(false));
+    await userEvent.click(screen.getByRole('button', {name: 'Details'}));
+    await waitFor(() => expect(isOpen()).toBe(true));
+    await userEvent.click(await screen.findByRole('button', {name: 'Close'}));
+    await waitFor(() => expect(isOpen()).toBe(false));
+  });
+
+  it('works with only a title and a child', async () => {
+    mount([
+      {id: 'root', component: name, trigger: 'open', title: 'Plain', child: 'body'},
+      {id: 'open', component: 'Button', label: 'Open', action: {event: {name: 'noop', context: {}}}},
+      {id: 'body', component: 'Text', text: 'Body only'},
+    ]);
+    await userEvent.click(screen.getByRole('button', {name: 'Open'}));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toContain('Body only');
+  });
+});
+
+describe('Drawer placement', () => {
+  const drawer = (placement?: string): A2uiComponent[] => [
+    {id: 'root', component: 'Drawer', trigger: 'open', title: 'Filters', child: 'body', ...(placement ? {placement} : {})},
+    {id: 'open', component: 'Button', label: 'Open', action: {event: {name: 'noop', context: {}}}},
+    {id: 'body', component: 'Text', text: 'Body'},
+  ];
+
+  /** The generated style class of the open drawer: it differs per placement, since the edge is a style variant. */
+  async function styleClass(placement?: string): Promise<string> {
+    mount(drawer(placement));
+    await userEvent.click(screen.getByRole('button', {name: 'Open'}));
+    const content = (await screen.findByRole('dialog')).className;
+    cleanup();
+    return content;
+  }
+
+  it('slides in from the end by default and from the edge named otherwise', async () => {
+    const [none, end, start, bottom] = [await styleClass(), await styleClass('end'), await styleClass('start'), await styleClass('bottom')];
+    expect(none).toBe(end);
+    expect(new Set([end, start, bottom]).size).toBe(3);
+  });
+});
+
+describe('Breadcrumb', () => {
+  const trail = [
+    {label: 'Home', action: {event: {name: 'home', context: {}}}},
+    {label: 'Orders', action: {event: {name: 'orders', context: {id: {'@path': '/id'}}}}},
+    {label: 'Order 1042'},
+  ];
+
+  it('makes earlier items with an action buttons and the last item the current page', () => {
+    mount([{id: 'root', component: 'Breadcrumb', items: trail}], {id: '1042'});
+    expect(screen.getByRole('button', {name: 'Home'})).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Orders'})).toBeTruthy();
+    expect(screen.queryByRole('button', {name: 'Order 1042'})).toBeNull();
+    const current = screen.getByText('Order 1042');
+    expect(current.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('resolves @path references in an item\'s action context', async () => {
+    const {actions} = mount([{id: 'root', component: 'Breadcrumb', items: trail}], {id: '1042'});
+    await userEvent.click(screen.getByRole('button', {name: 'Orders'}));
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(actions[0]).toMatchObject({name: 'orders', context: {id: '1042'}});
+    await userEvent.click(screen.getByRole('button', {name: 'Home'}));
+    await waitFor(() => expect(actions).toHaveLength(2));
+    expect(actions[1]).toMatchObject({name: 'home'});
+  });
+
+  it('shows an earlier item without an action as plain text', () => {
+    mount([{id: 'root', component: 'Breadcrumb', items: [{label: 'Shop'}, {label: 'Cart'}]}]);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Shop')).toBeTruthy();
+    expect(screen.getByText('Cart').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('reads items from a binding and skips malformed entries', () => {
+    mount([{id: 'root', component: 'Breadcrumb', items: {'@path': '/trail'}}], {trail: [null, {label: ''}, 4, {label: 'Home'}, {label: 'Here'}]});
+    expect(screen.getByText('Home')).toBeTruthy();
+    expect(screen.getByText('Here').getAttribute('aria-current')).toBe('page');
+  });
+});
+
+describe('Pagination', () => {
+  const pager = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
+    {id: 'root', component: 'Pagination', value: {'@path': '/page'}, total: 50, pageSize: 10, action: {event: {name: 'page', context: {p: {'@path': '/page'}}}}, ...extra},
+  ];
+
+  it('writes the chosen page first, then sends the action with it in context', async () => {
+    const {actions, processor} = mount(pager(), {page: 1});
+    const seen = valuesWhenSent(processor, '/page');
+    await userEvent.click(screen.getByRole('button', {name: 'Page 3'}));
+    expect(modelValue(processor, '/page')).toBe(3);
+    expect(seen).toEqual([3]);
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(actions[0]).toMatchObject({name: 'page', context: {p: 3}});
+  });
+
+  it('steps with the previous and next buttons', async () => {
+    const {processor} = mount(pager(), {page: 2});
+    await userEvent.click(screen.getByRole('button', {name: 'Next page'}));
+    expect(modelValue(processor, '/page')).toBe(3);
+    await userEvent.click(screen.getByRole('button', {name: 'Previous page'}));
+    expect(modelValue(processor, '/page')).toBe(2);
+  });
+
+  it('works without an action', async () => {
+    const {actions, processor} = mount(pager({action: undefined}), {page: 1});
+    await userEvent.click(screen.getByRole('button', {name: 'Page 2'}));
+    expect(modelValue(processor, '/page')).toBe(2);
+    expect(actions).toEqual([]);
+  });
+
+  it('renders nothing when total is 0', () => {
+    const {container} = mount(pager({total: 0}), {page: 1});
+    expect(container.querySelector('nav')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('defaults pageSize to 10 and marks the current page', () => {
+    mount(pager({pageSize: undefined, total: 25}), {page: 2});
+    expect(screen.getByRole('button', {name: 'Page 3'})).toBeTruthy();
+    expect(screen.queryByRole('button', {name: 'Page 4'})).toBeNull();
+    expect(screen.getByRole('button', {name: 'Page 2'}).getAttribute('aria-current')).toBe('page');
+  });
+});
+
+describe('samples', () => {
+  type Sample = {title: string; messages: unknown[]};
+  const dir = join(import.meta.dirname, '../../samples/chakra');
+  const toThisCatalog = (m: unknown) => (typeof m === 'object' && m !== null && 'createSurface' in m ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}} : m);
+  let errorSpy: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => errorSpy.mockRestore());
+
+  it.each([...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis].map(a => a.name))('%s has at least two samples that render without console errors', async name => {
+    const samples = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')) as Sample[];
+    expect(samples.length).toBeGreaterThanOrEqual(2);
+    for (const sample of samples) {
+      expect(() => renderMessages(sample.messages.map(toThisCatalog), {catalog}), sample.title).not.toThrow();
+      await act(async () => {});
+      cleanup();
+    }
+    expect(errorSpy.mock.calls).toEqual([]);
+  });
+});

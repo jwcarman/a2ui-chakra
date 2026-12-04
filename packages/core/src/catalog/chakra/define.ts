@@ -3,6 +3,8 @@ import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
 import {INPUTS_APIS, INPUTS_INSTRUCTIONS} from './inputs';
 import {LAYOUT_APIS, LAYOUT_INSTRUCTIONS} from './layout';
+import {NAVIGATION_APIS, NAVIGATION_INSTRUCTIONS} from './navigation';
+import {OVERLAYS_APIS, OVERLAYS_INSTRUCTIONS} from './overlays';
 import {CONVENTIONS} from './rules';
 import {TEXT_APIS, TEXT_INSTRUCTIONS, validateText} from './text';
 
@@ -19,8 +21,8 @@ export const FAMILIES: Record<Family, FamilyDef> = {
   layout: {name: 'layout', apis: LAYOUT_APIS, instructions: LAYOUT_INSTRUCTIONS},
   text: {name: 'text', apis: TEXT_APIS, instructions: TEXT_INSTRUCTIONS, validate: validateText},
   inputs: {name: 'inputs', apis: INPUTS_APIS, instructions: INPUTS_INSTRUCTIONS},
-  overlays: {name: 'overlays', apis: [], instructions: ''},
-  navigation: {name: 'navigation', apis: [], instructions: ''},
+  overlays: {name: 'overlays', apis: OVERLAYS_APIS, instructions: OVERLAYS_INSTRUCTIONS},
+  navigation: {name: 'navigation', apis: NAVIGATION_APIS, instructions: NAVIGATION_INSTRUCTIONS},
   status: {name: 'status', apis: [], instructions: ''},
   data: {name: 'data', apis: [], instructions: ''},
 };

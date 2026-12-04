@@ -5,7 +5,7 @@ import {SAMPLE_GROUPS, findComponent} from '../src/samples';
 
 describe('gallery samples', () => {
   it('lists Core, Layout, Data, Charts, Status, Content, Forms and Navigation components, then the Chakra catalog families', () => {
-    expect(SAMPLE_GROUPS.map(g => g.label)).toEqual(['Core', 'Layout', 'Data', 'Charts', 'Status', 'Content', 'Forms', 'Navigation', 'Chakra · Layout', 'Chakra · Text', 'Chakra · Inputs']);
+    expect(SAMPLE_GROUPS.map(g => g.label)).toEqual(['Core', 'Layout', 'Data', 'Charts', 'Status', 'Content', 'Forms', 'Navigation', 'Chakra · Layout', 'Chakra · Text', 'Chakra · Inputs', 'Chakra · Overlays', 'Chakra · Navigation']);
     const names = (label: string) => SAMPLE_GROUPS.find(g => g.label === label)?.components.map(c => c.name);
     expect(names('Core')).toContain('Button');
     expect(names('Core')).not.toContain('Grid');
@@ -21,6 +21,8 @@ describe('gallery samples', () => {
     expect(names('Chakra · Inputs')).toEqual([
       'Button', 'Checkbox', 'CheckboxGroup', 'DateTimeInput', 'Fieldset', 'Menu', 'NumberInput', 'PinInput', 'RadioGroup', 'Rating', 'SegmentedControl', 'Select', 'Slider', 'Switch', 'TagsInput', 'TextField',
     ]);
+    expect(names('Chakra · Overlays')).toEqual(['Dialog', 'Drawer']);
+    expect(names('Chakra · Navigation')).toEqual(['Breadcrumb', 'Pagination']);
   });
 
   it('gives each component a route; the Chakra catalog repeats names, so its routes are prefixed and every route is unique', () => {

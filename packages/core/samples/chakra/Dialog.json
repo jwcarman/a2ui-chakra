@@ -1,0 +1,152 @@
+[
+  {
+    "title": "Confirm a cancellation",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Dialog",
+              "trigger": "open",
+              "title": "Cancel order 1042?",
+              "description": "The customer is notified by email.",
+              "child": "body",
+              "actions": [
+                "yes",
+                "no"
+              ]
+            },
+            {
+              "id": "open",
+              "component": "Button",
+              "label": "Cancel order",
+              "tone": "error",
+              "action": {
+                "event": {
+                  "name": "open",
+                  "context": {}
+                }
+              }
+            },
+            {
+              "id": "body",
+              "component": "Text",
+              "text": "Two items will be returned to stock."
+            },
+            {
+              "id": "yes",
+              "component": "Button",
+              "label": "Cancel order",
+              "variant": "solid",
+              "tone": "error",
+              "action": {
+                "event": {
+                  "name": "cancel",
+                  "context": {
+                    "id": "1042"
+                  }
+                }
+              }
+            },
+            {
+              "id": "no",
+              "component": "Button",
+              "label": "Keep order",
+              "action": {
+                "event": {
+                  "name": "keep",
+                  "context": {
+                    "id": "1042"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Details with a form",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Dialog",
+              "trigger": "open",
+              "title": "Shipping note",
+              "child": "form",
+              "actions": [
+                "save"
+              ]
+            },
+            {
+              "id": "open",
+              "component": "Button",
+              "label": "Add a note",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "open",
+                  "context": {}
+                }
+              }
+            },
+            {
+              "id": "form",
+              "component": "TextField",
+              "label": "Note",
+              "value": {
+                "@path": "/note"
+              },
+              "type": "multiline"
+            },
+            {
+              "id": "save",
+              "component": "Button",
+              "label": "Save",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "save",
+                  "context": {
+                    "note": {
+                      "@path": "/note"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "note": ""
+          }
+        }
+      }
+    ]
+  }
+]

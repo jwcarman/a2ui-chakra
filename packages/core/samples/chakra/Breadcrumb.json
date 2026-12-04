@@ -1,0 +1,147 @@
+[
+  {
+    "title": "Three levels",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Breadcrumb",
+              "items": [
+                {
+                  "label": "Home",
+                  "action": {
+                    "event": {
+                      "name": "go",
+                      "context": {
+                        "to": "home"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Orders",
+                  "action": {
+                    "event": {
+                      "name": "go",
+                      "context": {
+                        "to": "orders"
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Order 1042"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "From the data model",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Breadcrumb",
+              "items": {
+                "@path": "/trail"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "trail": [
+              {
+                "label": "Settings",
+                "action": {
+                  "event": {
+                    "name": "go",
+                    "context": {
+                      "to": "settings"
+                    }
+                  }
+                }
+              },
+              {
+                "label": "Profile"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "A trail that carries data",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Breadcrumb",
+              "items": [
+                {
+                  "label": "Orders",
+                  "action": {
+                    "event": {
+                      "name": "go",
+                      "context": {
+                        "order": {
+                          "@path": "/id"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "label": "Details"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "id": "1042"
+          }
+        }
+      }
+    ]
+  }
+]

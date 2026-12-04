@@ -1,0 +1,129 @@
+[
+  {
+    "title": "Fifty items, ten a page",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Pagination",
+              "value": {
+                "@path": "/page"
+              },
+              "action": {
+                "event": {
+                  "name": "page",
+                  "context": {
+                    "page": {
+                      "@path": "/page"
+                    }
+                  }
+                }
+              },
+              "total": 50,
+              "pageSize": 10
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "page": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Default page size",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Pagination",
+              "value": {
+                "@path": "/page"
+              },
+              "action": {
+                "event": {
+                  "name": "page",
+                  "context": {
+                    "page": {
+                      "@path": "/page"
+                    }
+                  }
+                }
+              },
+              "total": 95
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "page": 3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Single page shows nothing",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Pagination",
+              "value": {
+                "@path": "/page"
+              },
+              "action": {
+                "event": {
+                  "name": "page",
+                  "context": {
+                    "page": {
+                      "@path": "/page"
+                    }
+                  }
+                }
+              },
+              "total": 8
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "page": 1
+          }
+        }
+      }
+    ]
+  }
+]
