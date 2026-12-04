@@ -17,13 +17,16 @@ type Manifest = {
 const root = resolve(import.meta.dirname, '..');
 const PACKAGES = ['core', 'charts'];
 
+// Both packages release together, at the monorepo's version.
+const VERSION = (JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {version: string}).version;
+
 const manifest = (dir: string): Manifest => JSON.parse(readFileSync(resolve(root, 'packages', dir, 'package.json'), 'utf8')) as Manifest;
 
 describe.each(PACKAGES)('packages/%s', dir => {
   const pkg = manifest(dir);
 
   it('has the shared publishing metadata', () => {
-    expect(pkg.version).toBe('0.2.0');
+    expect(pkg.version).toBe(VERSION);
     expect(pkg.license).toBe('Apache-2.0');
     expect(pkg.repository.url).toBe('git+https://github.com/jwcarman/a2ui-chakra.git');
     expect(pkg.publishConfig.access).toBe('public');
