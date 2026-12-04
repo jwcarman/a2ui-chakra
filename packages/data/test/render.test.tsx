@@ -39,6 +39,22 @@ describe('Stat', () => {
   });
 });
 
+describe('Stat sizes and trends', () => {
+  it.each([
+    ['a long value', 'A rather long value', 'down'],
+    ['a medium value', '1,234,567.89 USD', 'flat'],
+  ])('shows %s with its trend arrow', (_n, value, trend) => {
+    mount([{id: 'root', component: 'Stat', label: 'L', value, change: 'vs last week', trend}]);
+    expect(screen.getByTitle(value)).toBeTruthy();
+    expect(screen.getByLabelText(trend)).toBeTruthy();
+  });
+
+  it('shows no arrow for an unknown trend', () => {
+    const {container} = mount([{id: 'root', component: 'Stat', label: 'L', value: '1', change: 'vs 0'}]);
+    expect(container.querySelector('svg[aria-label]')).toBeNull();
+  });
+});
+
 describe('Insight', () => {
   it('renders a warning alert with title and text', () => {
     mount([{id: 'root', component: 'Insight', title: 'Partial year', text: 'Only 3 months of data.', tone: 'warning'}]);

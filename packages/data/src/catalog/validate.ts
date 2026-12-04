@@ -9,8 +9,8 @@ export const validate: Validator = (components: A2uiComponent[], dataModel: unkn
   for (const c of components) {
     if (c.component !== 'DataTable') continue;
     const ref = isObject(c.rows) ? c.rows['@path'] : undefined;
-    if (!ref) continue;
-    const name = `DataTable "${c.id}" reads ${String(ref)}`;
+    if (typeof ref !== 'string' || !ref) continue;
+    const name = `DataTable "${c.id}" reads ${ref}`;
     const rows = rowsAt(dataModel, ref);
     if (!Array.isArray(rows) || rows.length === 0) {
       out.push(`${name}, but nothing was ever put there`);

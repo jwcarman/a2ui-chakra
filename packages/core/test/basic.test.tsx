@@ -164,6 +164,77 @@ describe('input components write to the data model', () => {
   });
 });
 
+describe('input variants', () => {
+  it.each([
+    ['number', 'number'],
+    ['obscured', 'password'],
+    ['shortText', 'text'],
+  ])('TextField %s renders an input of type %s', (variant, type) => {
+    renderMessages(surface([{id: 'root', component: 'TextField', label: 'Field', variant, value: {'@path': '/v'}}], {v: ''}));
+    expect((screen.getByLabelText('Field') as HTMLInputElement).type).toBe(type);
+  });
+
+  it('TextField longText renders a textarea', () => {
+    renderMessages(surface([{id: 'root', component: 'TextField', label: 'Notes', variant: 'longText', value: {'@path': '/v'}}], {v: ''}));
+    expect(screen.getByLabelText('Notes').tagName).toBe('TEXTAREA');
+  });
+
+  it.each(['primary', 'borderless', 'default'])('Button %s renders and fires', async variant => {
+    const {actions} = renderMessages(
+      surface([
+        {id: 'root', component: 'Button', variant, child: 't', action: {event: {name: 'go'}}},
+        {id: 't', component: 'Text', text: 'Go'},
+      ]),
+    );
+    await userEvent.click(await screen.findByRole('button', {name: 'Go'}));
+    expect(actions).toHaveLength(1);
+  });
+
+  it('ChoicePicker chips toggle in multiple selection', async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
+    const {processor} = renderMessages(
+      surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'multipleSelection', displayStyle: 'chips', options, value: {'@path': '/picked'}}], {picked: ['a']}),
+    );
+    await userEvent.click(await screen.findByRole('button', {name: 'Beta'}));
+    expect(modelValue(processor, '/picked')).toEqual(['a', 'b']);
+    await userEvent.click(screen.getByRole('button', {name: 'Alpha'}));
+    expect(modelValue(processor, '/picked')).toEqual(['b']);
+  });
+
+  it('ChoicePicker chips replace the choice in single selection', async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
+    const {processor} = renderMessages(
+      surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'mutuallyExclusive', displayStyle: 'chips', options, value: {'@path': '/picked'}}], {picked: ['a']}),
+    );
+    await userEvent.click(await screen.findByRole('button', {name: 'Beta'}));
+    expect(modelValue(processor, '/picked')).toEqual(['b']);
+  });
+
+  it('ChoicePicker filters its options by label', async () => {
+    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
+    renderMessages(surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', filterable: true, options, value: {'@path': '/p'}}], {p: []}));
+    await userEvent.type(screen.getByPlaceholderText('Filter…'), 'be');
+    expect(screen.queryByText('Alpha')).toBeNull();
+    expect(screen.getByText('Beta')).toBeTruthy();
+  });
+
+  it('DateTimeInput passes min and max through', () => {
+    renderMessages(surface([{id: 'root', component: 'DateTimeInput', label: 'When', enableDate: true, min: '2026-01-01', max: '2026-12-31', value: {'@path': '/w'}}], {w: ''}));
+    const input = screen.getByLabelText('When') as HTMLInputElement;
+    expect(input.min).toBe('2026-01-01');
+    expect(input.max).toBe('2026-12-31');
+  });
+
+  it.each([
+    ['a time with no valid HH:MM', {enableTime: true}, 'noon'],
+    ['a datetime with an invalid date', {enableDate: true, enableTime: true}, '2026-1-3T09:30'],
+    ['an impossible zoned datetime', {enableDate: true, enableTime: true}, '2026-02-31T25:99Z'],
+  ])('DateTimeInput leaves %s blank', (_n, flags, value) => {
+    renderMessages(surface([{id: 'root', component: 'DateTimeInput', label: 'When', ...flags, value: {'@path': '/w'}}], {w: value}));
+    expect((screen.getByLabelText('When') as HTMLInputElement).value).toBe('');
+  });
+});
+
 describe('Tabs', () => {
   it('shows the second tab child when its trigger is clicked', async () => {
     renderMessages(
