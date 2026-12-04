@@ -1,0 +1,879 @@
+{
+  "BarChart": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "BarChart"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/byRegion\"} to such an array in the data model."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row that names the category, e.g. \"region\"."
+      },
+      "series": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "The field of each row that holds this number."
+            },
+            "label": {
+              "type": "string",
+              "description": "Legend and column name for this series."
+            }
+          },
+          "required": [
+            "key",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 4,
+        "description": "The number fields to draw (at most 4): the row field and a label for each."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "stacked": {
+        "type": "boolean",
+        "description": "True to stack the series so each bar is their total."
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "vertical"
+        ],
+        "description": "\"vertical\" draws columns (default); \"horizontal\" draws bars from the left, best for long names."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "x",
+      "series"
+    ]
+  },
+  "DonutChart": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "DonutChart"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/share\"} to such an array in the data model."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row that names the slice."
+      },
+      "y": {
+        "type": "string",
+        "description": "Field of each row that holds the slice size, a number that is not negative."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "x",
+      "y"
+    ]
+  },
+  "LineChart": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "LineChart"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/trend\"} to such an array in the data model."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row for the horizontal axis, in order, e.g. \"month\"."
+      },
+      "series": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "The field of each row that holds this number."
+            },
+            "label": {
+              "type": "string",
+              "description": "Legend and column name for this series."
+            }
+          },
+          "required": [
+            "key",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 3,
+        "description": "The number fields to draw (at most 3): the row field and a label for each."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "normalize": {
+        "type": "boolean",
+        "description": "True to index every line to 100 at its first point, so measures on different scales can be compared by trend. The table still shows the real values."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "x",
+      "series"
+    ]
+  },
+  "AreaChart": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "AreaChart"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/trend\"} to such an array in the data model."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row for the horizontal axis, in order, e.g. \"month\"."
+      },
+      "series": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "The field of each row that holds this number."
+            },
+            "label": {
+              "type": "string",
+              "description": "Legend and column name for this series."
+            }
+          },
+          "required": [
+            "key",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 3,
+        "description": "The number fields to draw (at most 3): the row field and a label for each."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "stacked": {
+        "type": "boolean",
+        "description": "True to stack the series so the top edge is their total: use it for how a total is made up over time."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "x",
+      "series"
+    ]
+  },
+  "BarList": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "BarList"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/top\"} to such an array in the data model."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row that names the item."
+      },
+      "y": {
+        "type": "string",
+        "description": "Field of each row that holds the item's number. Items are shown largest first; 15 or fewer."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "x",
+      "y"
+    ]
+  },
+  "BarSegment": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "BarSegment"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/mix\"} to such an array in the data model."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row that names the part."
+      },
+      "y": {
+        "type": "string",
+        "description": "Field of each row that holds the part's size, a number that is not negative. 2 to 6 parts."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "x",
+      "y"
+    ]
+  },
+  "ScatterChart": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "ScatterChart"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/points\"} to such an array in the data model."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row with the number on the horizontal axis."
+      },
+      "y": {
+        "type": "string",
+        "description": "Field of each row with the number on the vertical axis."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "pointLabel": {
+        "type": "string",
+        "description": "Field of each row that names its point (shown on hover), e.g. \"name\"."
+      },
+      "xFormat": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How x values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How y values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "x",
+      "y"
+    ]
+  },
+  "RadarChart": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "RadarChart"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/profile\"} to such an array in the data model."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row that names the spoke, e.g. \"skill\"."
+      },
+      "series": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "The field of each row that holds this number."
+            },
+            "label": {
+              "type": "string",
+              "description": "Legend and column name for this series."
+            }
+          },
+          "required": [
+            "key",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 3,
+        "description": "The number fields to draw (at most 3): the row field and a label for each."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "x",
+      "series"
+    ]
+  },
+  "Sparkline": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "const": "Sparkline"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          }
+        ],
+        "description": "The rows, one per category or point: an array of objects, or a binding like {\"@path\": \"/spark\"} to such an array in the data model."
+      },
+      "y": {
+        "type": "string",
+        "description": "Field of each row that holds the number to draw."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Title shown above the chart."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "x": {
+        "type": "string",
+        "description": "Field of each row that orders the points, e.g. \"month\"; shown in the table."
+      },
+      "tone": {
+        "type": "string",
+        "enum": [
+          "neutral",
+          "info",
+          "success",
+          "warning",
+          "error"
+        ],
+        "description": "Line color: \"success\" when the trend is favourable, \"error\" when not, \"warning\" for attention. Default \"neutral\"."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "integer",
+          "decimal",
+          "currency",
+          "percent",
+          "compact"
+        ],
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": true,
+        "minimum": 0,
+        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+      }
+    },
+    "required": [
+      "component",
+      "data",
+      "y"
+    ]
+  }
+}

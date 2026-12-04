@@ -285,6 +285,17 @@ describe('NumberInput', () => {
     await waitFor(() => expect(field().value).toBe('9'));
   });
 
+  it.each([
+    ['integer', 3.7, '4'],
+    ['decimal', 1.256, '1.26'],
+    ['percent', 0.255, '25.5%'],
+    ['compact', 1234, '1234'],
+    [undefined, 1234.5, '1234.5'],
+  ])('shows a %s value in its format', (format, value, shown) => {
+    mountNumber(value, format === undefined ? {} : {format});
+    expect(field().value).toBe(shown);
+  });
+
   it('steps with the buttons by `step`, within min and max', async () => {
     const {processor} = mountNumber(2, {min: 0, max: 3, step: 1});
     await userEvent.click(screen.getByRole('button', {name: /increment/i}));

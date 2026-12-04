@@ -4,6 +4,7 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import {COMMON, FORMAT, ORIENTATION, SIZE, TONE, WEIGHT, defineContainer, defineInput, listOf} from '../../src/catalog/index';
 import {checkRules} from '../../src/rules';
+import {isContainerApi, isInputApi, isListOf, isSharedEnum, unwrapSchema} from '../../src/catalog/chakra/rules';
 
 const api = (name: string, shape: z.ZodRawShape, describe: string | null = 'A probe component.') => {
   const schema = z.object({...shape, ...COMMON}).strict();
@@ -19,6 +20,48 @@ describe('checkRules', () => {
       api('Table', {title: text, data: listOf(z.object({a: z.string()})).describe('Rows.'), format: FORMAT.optional().describe('Format.')}),
     ];
     expect(checkRules(apis)).toEqual([]);
+  });
+
+  it('flags a schema that is not an object', () => {
+    expect(checkRules([{name: 'Probe', schema: z.string().describe('Nope.')}])).toEqual(['Probe: the schema is not an object']);
+  });
+
+  it('flags an input whose label is optional', () => {
+    const probe = api('Probe', {
+      label: text.optional(),
+      value: text,
+      '@checks': z.array(C.CheckRule).optional().describe('Checks.'),
+      '@accessibility': C.AccessibilityAttributes.optional().describe('Accessibility.'),
+      action: C.Action.optional().describe('Action.'),
+    });
+    expect(checkRules([probe])).toContain('Probe: the input\'s "label" must be required');
+  });
+
+  it('names the exact problem in each message', () => {
+    expect(checkRules([api('Probe', {gap: z.enum(['sm', 'md', 'lg']).optional().describe('Gap.')})])).toEqual(['Probe: "gap" is not the shared size enum']);
+    expect(checkRules([api('Probe', {tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('T.')})])).toEqual(['Probe: "tone" is not the shared tone enum']);
+    expect(checkRules([api('Probe', {legend: text})])).toEqual(['Probe: "legend" is a banned prop name']);
+    expect(checkRules([api('Probe', {options: z.array(z.string()).describe('O.')})])).toEqual(['Probe: "options" must be built with listOf']);
+    expect(checkRules([api('Probe', {a: z.string()})])).toEqual(['Probe: "a" has no describe text']);
+    expect(checkRules([api('Probe', {a: z.string().describe('The sql rows.')})])).toEqual(['Probe: "a" describe text uses analytics or SQL wording']);
+    expect(checkRules([api('Probe', {a: text}, null)])).toEqual(['Probe: the component has no describe text']);
+    expect(checkRules([api('Probe', {a: text}, 'Shows revenue.')])).toEqual(['Probe: the component\'s describe text uses analytics or SQL wording']);
+  });
+
+  it('only asks a chart for fields when it takes data', () => {
+    expect(checkRules([api('Bar', {title: text})], {charts: true})).toEqual([]);
+    const data = listOf(z.object({a: z.string()})).describe('Rows.');
+    expect(checkRules([api('Bar', {data})], {charts: true})).toEqual(['Bar: a chart that takes data must name "x"', 'Bar: a chart that takes data must name "y" or "series"']);
+    expect(checkRules([api('Bar', {data})])).toEqual([]);
+  });
+
+  it('lists an input\'s missing props one by one', () => {
+    const probe = api('Probe', {label: text, value: text, '@accessibility': C.AccessibilityAttributes.optional().describe('A.')});
+    expect(checkRules([probe])).toEqual(['Probe: an input needs "@checks"', 'Probe: an input needs "action"']);
+  });
+
+  it('flags a component without an input\'s value as no input at all', () => {
+    expect(checkRules([api('Probe', {label: text, '@accessibility': C.AccessibilityAttributes.optional().describe('A.')})])).toEqual([]);
   });
 
   it('flags an input without a label', () => {
@@ -120,13 +163,46 @@ describe('checkRules', () => {
     });
   });
 
+  describe('the schema helpers', () => {
+    it('unwrapSchema strips optional, nullable and default in any order', () => {
+      const inner = z.string();
+      expect(unwrapSchema(inner.optional())).toBe(inner);
+      expect(unwrapSchema(inner.nullable().optional())).toBe(inner);
+      expect(unwrapSchema(inner.default('x').nullable())).toBe(inner);
+      expect(unwrapSchema(inner)).toBe(inner);
+    });
+
+    it('isSharedEnum needs an enum, and a shared one to compare with', () => {
+      expect(isSharedEnum(TONE.optional(), TONE)).toBe(true);
+      expect(isSharedEnum(SIZE, TONE)).toBe(false);
+      expect(isSharedEnum(z.string(), TONE)).toBe(false);
+      const plain = z.enum(['a', 'b']);
+      expect(isSharedEnum(plain, plain)).toBe(false);
+    });
+
+    it('isListOf accepts only an array-or-binding union built by listOf', () => {
+      expect(isListOf(listOf(z.string()).optional())).toBe(true);
+      expect(isListOf(z.array(z.string()))).toBe(false);
+      expect(isListOf(z.union([z.array(z.string()), z.string()]))).toBe(false);
+      expect(isListOf(z.union([z.string(), C.DataBinding]))).toBe(false);
+      expect(isListOf(z.union([z.array(z.string()), C.DataBinding, z.null()]))).toBe(false);
+    });
+
+    it('tells inputs and containers apart', () => {
+      const input = defineInput('Probe', text, {}, 'A probe input.');
+      const container = defineContainer('Box', {}, 'A probe container.');
+      expect([isInputApi(input), isContainerApi(input)]).toEqual([true, false]);
+      expect([isInputApi(container), isContainerApi(container)]).toEqual([false, true]);
+    });
+  });
+
   describe('the shared weight', () => {
     const bare = (shape: z.ZodRawShape) => ({name: 'Probe', schema: z.object(shape).strict().describe('A probe component.')});
     it('flags a component without weight', () => {
-      expect(checkRules([bare({title: text})])).toEqual([expect.stringContaining('weight')]);
+      expect(checkRules([bare({title: text})])).toEqual(['Probe: the component needs the shared "weight"']);
     });
     it('flags a fresh z.number() weight', () => {
-      expect(checkRules([bare({weight: z.number().positive().optional().describe('W.')})])).toEqual([expect.stringContaining('not the shared weight')]);
+      expect(checkRules([bare({weight: z.number().positive().optional().describe('W.')})])).toEqual(['Probe: "weight" is not the shared weight']);
     });
     it('flags a weight that is not the last prop, since positional calls would fill it first', () => {
       expect(checkRules([bare({weight: WEIGHT, title: text})])).toEqual([expect.stringContaining('"weight" must be the last prop')]);

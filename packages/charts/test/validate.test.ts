@@ -58,6 +58,54 @@ describe('charts.validate', () => {
     expect(validate([c('BarChart', {x: 'm', series, format: 'currency'})], {d: [{m: 'a', a: 25}]})).toEqual([]);
   });
 
+  it('ignores a binding that is empty or not a path', () => {
+    expect(validate([c('BarChart', {x: 'm', series, data: {'@path': ''}})], {})).toEqual([]);
+    expect(validate([c('BarChart', {x: 'm', series, data: {path: '/d'}})], {})).toEqual([]);
+    expect(validate([c('BarChart', {x: 'm', series, data: null})], {})).toEqual([]);
+  });
+
+  it('says exactly what is wrong, so the agent can fix it', () => {
+    expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x'}]})).toEqual([
+      'BarChart "c" reads /d, but its rows have fields [m] and no a (x, y and every series key must be fields)',
+    ]);
+    expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x', a: 'n'}]})).toEqual([
+      'BarChart "c" reads /d, but a is not a number in every row (rows have fields [m, a]; y and every series key must hold numbers)',
+    ]);
+    expect(validate([c('BarChart', {x: 'm', series})], {d: []})).toEqual(['BarChart "c" reads /d, but nothing was ever put there']);
+    expect(validate([c('BarChart', {x: 'm', series, format: 'percent'})], {d: [{m: 'x', a: 25}]})).toEqual([
+      'BarChart "c" reads /d, but format is "percent" and every value of a is above 1: percent reads fractions; 0.25 means 25%',
+    ]);
+  });
+
+  it('flags a number field when a later row is not an object or holds no finite number', () => {
+    expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x', a: 1}, 'oops']})).toEqual([expect.stringContaining('a is not a number in every row')]);
+    expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x', a: 1}, {m: 'y', a: Infinity}]})).toEqual([expect.stringContaining('a is not a number in every row')]);
+    expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x', a: 1}, null]})).toEqual([expect.stringContaining('a is not a number in every row')]);
+  });
+
+  it('reports every named field missing when the first row is not an object', () => {
+    expect(validate([c('BarChart', {x: 'm', series})], {d: ['oops']})).toEqual([
+      'BarChart "c" reads /d, but its rows have fields [] and no m, a (x, y and every series key must be fields)',
+    ]);
+  });
+
+  it('does not check the x of a chart other than a scatter for numbers', () => {
+    expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'Jan', a: 1}]})).toEqual([]);
+    expect(validate([c('ScatterChart', {x: 'a', y: 'b'})], {d: [{a: 'Jan', b: 1}]})).toEqual([expect.stringContaining('a is not a number in every row')]);
+  });
+
+  it('skips malformed series entries and an empty x or y', () => {
+    const odd = [{key: 'a', label: 'A'}, {label: 'no key'}, null, {key: 7}];
+    expect(validate([c('BarChart', {x: 'm', series: odd})], {d: [{m: 'x', a: 1}]})).toEqual([]);
+    expect(validate([c('BarList', {x: '', y: 'n'})], {d: [{n: 1}]})).toEqual([]);
+    expect(validate([c('BarList', {x: 'k', y: ''})], {d: [{k: 'x'}]})).toEqual([]);
+  });
+
+  it('does not flag percent when no value is a number, or when a value is a fraction', () => {
+    expect(validate([c('BarChart', {x: 'm', series, format: 'percent'})], {d: [{m: 'x', a: Number.NaN}]})).toEqual([expect.stringContaining('not a number')]);
+    expect(validate([c('BarChart', {x: 'm', series, format: 'percent'})], {d: [{m: 'x', a: 1}]})).toEqual([]);
+  });
+
   it('checks a scatter chart\'s xFormat against its x field', () => {
     const out = validate([c('ScatterChart', {x: 'a', y: 'b', xFormat: 'percent'})], {d: [{a: 30, b: 0.2}]});
     expect(out).toEqual([expect.stringContaining('every value of a is above 1')]);

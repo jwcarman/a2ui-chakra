@@ -46,4 +46,24 @@ describe('axisLabel', () => {
     expect(axisLabel('2025-03-07')).toBe('Mar 7');
     expect(axisLabel('other')).toBe('other');
   });
+
+  it('covers the first and last month, and drops a leading zero from the day', () => {
+    expect(axisLabel('2025-01')).toBe('Jan 25');
+    expect(axisLabel('2025-12')).toBe('Dec 25');
+    expect(axisLabel('2025-Q1')).toBe('Q1 25');
+    expect(axisLabel('2025-Q4')).toBe('Q4 25');
+    expect(axisLabel('2025-01-01')).toBe('Jan 1');
+    expect(axisLabel('2025-12-31')).toBe('Dec 31');
+  });
+
+  it.each(['2025-00', '2025-13', '2025-Q0', '2025-Q5', '2025-00-07', '2025-13-07', 'x2025-03', '2025-03x', 'x2025-Q2', '2025-Q2x', 'x2025-03-07', '2025-03-07x', '25-03'])(
+    'shows %s as is: it is not a month, quarter or day',
+    label => {
+      expect(axisLabel(label)).toBe(label);
+    },
+  );
+
+  it('shows a number as its text', () => {
+    expect(axisLabel(2025)).toBe('2025');
+  });
 });

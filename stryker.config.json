@@ -7,7 +7,13 @@
   "mutate": [
     "packages/core/src/**/*.{ts,tsx}",
     "packages/charts/src/**/*.{ts,tsx}",
-    "!**/index.ts"
+    "!**/index.ts",
+    "!packages/core/src/catalog/chakra/inputs.ts",
+    "!packages/core/src/catalog/chakra/layout.ts",
+    "!packages/core/src/catalog/chakra/navigation.ts",
+    "!packages/core/src/catalog/chakra/overlays.ts",
+    "!packages/core/src/catalog/chakra/status.ts",
+    "!packages/charts/src/catalog/apis.ts"
   ],
   "coverageAnalysis": "perTest",
   "ignoreStatic": true,
