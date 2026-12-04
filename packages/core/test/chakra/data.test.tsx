@@ -64,6 +64,26 @@ describe('Stat', () => {
     expect(screen.getByText('+12% vs last week')).toBeTruthy();
     expect(screen.getByLabelText('up')).toBeTruthy();
   });
+
+  it('shows nothing for a bound value that is not a finite number', () => {
+    mount([{id: 'root', component: 'Stat', label: 'Ratio', value: {'@path': '/r'}}], {r: Infinity});
+    expect(screen.getByText('Ratio')).toBeTruthy();
+    expect(screen.queryByText('∞')).toBeNull();
+  });
+
+  it('shrinks a long value so a row of tiles stays even', () => {
+    const sizeOf = (value: string) => {
+      mount([{id: 'root', component: 'Stat', label: 'L', value}]);
+      const size = parseFloat(getComputedStyle(screen.getByText(value)).fontSize);
+      cleanup();
+      return size;
+    };
+    const short = sizeOf('$4,200');
+    const medium = sizeOf('12,345 orders');
+    const long = sizeOf('Waiting on the warehouse');
+    expect(short).toBeGreaterThan(medium);
+    expect(medium).toBeGreaterThan(long);
+  });
 });
 
 describe('DataTable', () => {
@@ -109,6 +129,12 @@ describe('DataTable', () => {
   it('shows a skeleton while the bound data is missing', () => {
     const {container} = mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns}]);
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+  });
+
+  it('leaves a cell blank when its number is not finite', () => {
+    mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: [{key: 'name', label: 'Customer'}, {key: 'total', label: 'Total', format: 'integer'}]}], {rows: [{name: 'Ada', total: Number.NaN}]});
+    const cells = [...(screen.getByText('Ada').closest('tr') as HTMLElement).querySelectorAll('td')].map(td => td.textContent);
+    expect(cells).toEqual(['Ada', '']);
   });
 
   it('skips malformed rows and columns', () => {

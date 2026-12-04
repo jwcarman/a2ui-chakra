@@ -20,7 +20,10 @@ export function ChartFrame({title, description, table, children}: Readonly<{titl
   const [view, setView] = useState('chart');
   const {format} = useFormatter();
   const columns = keyed(table.columns);
-  const cell = (v: unknown, f?: NumberFormat) => (typeof v === 'number' ? (Number.isFinite(v) ? format(v, f) : '') : axisLabel(v));
+  const cell = (v: unknown, f?: NumberFormat): string => {
+    if (typeof v !== 'number') return axisLabel(v);
+    return Number.isFinite(v) ? format(v, f) : '';
+  };
   const numeric = (c: TableColumn) => c.format !== undefined;
   return (
     <Box>

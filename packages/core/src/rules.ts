@@ -4,8 +4,8 @@ import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, isS
 import type {ComponentApi} from './catalog/index';
 
 const SHARED_ENUMS: Record<string, z.ZodTypeAny> = {tone: TONE, size: SIZE, gap: SIZE, format: FORMAT, orientation: ORIENTATION};
-const LIST_PROPS = ['items', 'options', 'data'];
-const BANNED = ['detail', 'helperText', 'legend', 'caption', 'cite', 'src', 'rows', 'steps', 'tabs', 'content', 'unit', 'suffix', 'checks', 'accessibility'];
+const LIST_PROPS = new Set(['items', 'options', 'data']);
+const BANNED = new Set(['detail', 'helperText', 'legend', 'caption', 'cite', 'src', 'rows', 'steps', 'tabs', 'content', 'unit', 'suffix', 'checks', 'accessibility']);
 const TEXT_COMPONENTS = new Set(['Text', 'Heading', 'Badge', 'Link', 'Blockquote']);
 const INPUT_PROPS = ['label', 'value', '@checks', '@accessibility', 'action'];
 const ANALYTICS = /sql|@result|revenue|spend|analytics|query/i;
@@ -22,52 +22,75 @@ export function checkRules(apis: ComponentApi[], opts: {charts?: boolean} = {}):
 
 function checkApi(api: ComponentApi, charts: boolean): string[] {
   const {name} = api;
-  const problems: string[] = [];
   if (!(api.schema instanceof z.ZodObject)) return [`${name}: the schema is not an object`];
   const shape = api.schema.shape as Record<string, z.ZodTypeAny>;
   const props = Object.keys(shape);
+  return [
+    ...inputProblems(api, shape, props),
+    ...weightProblems(name, shape, props),
+    ...orderProblems(name, shape, props),
+    ...Object.entries(shape).flatMap(([prop, schema]) => propProblems(name, prop, schema)),
+    ...(charts ? chartProblems(name, props) : []),
+    ...describeProblems(`${name}: the component`, `${name}: the component's`, api.schema.description),
+  ];
+}
 
-  // An input holds a value: built with defineInput, or by hand with a value plus checks or accessibility. A Button with
-  // @checks (a submit that waits for valid fields) has no value and is not an input.
-  if (isInputApi(api) || (props.includes('value') && (props.includes('@checks') || props.includes('@accessibility')))) {
-    for (const key of INPUT_PROPS) {
-      if (!props.includes(key)) problems.push(`${name}: an input needs "${key}"`);
-    }
-    if (shape.label?.isOptional()) problems.push(`${name}: the input's "label" must be required`);
-  }
-
-  if (!shape.weight) problems.push(`${name}: the component needs the shared "weight"`);
-  else if (!isSharedWeight(shape.weight)) problems.push(`${name}: "weight" is not the shared weight`);
-  // Agents may call a component positionally, in prop order: weight goes last (as in the basic catalog) so it is never filled first.
-  else if (props.at(-1) !== 'weight') problems.push(`${name}: "weight" must be the last prop`);
-
-  // Agents may call a component positionally, in prop order: a required prop after an optional one gets the wrong argument.
-  // `weight` has its own rule (last), so it is left out here.
-  const ordered = props.filter(p => p !== 'weight');
-  const firstOptional = ordered.find(p => shape[p]!.isOptional());
-  if (firstOptional !== undefined) {
-    for (const prop of ordered.slice(ordered.indexOf(firstOptional) + 1)) {
-      if (!shape[prop]!.isOptional()) problems.push(`${name}: required "${prop}" follows optional "${firstOptional}"; required props come first`);
-    }
-  }
-
-  for (const [prop, schema] of Object.entries(shape)) {
-    const shared = SHARED_ENUMS[prop];
-    if (shared && !isSharedEnum(schema, shared)) problems.push(`${name}: "${prop}" is not the shared ${prop === 'gap' ? 'size' : prop} enum`);
-    if (BANNED.includes(prop) || (prop === 'text' && !TEXT_COMPONENTS.has(name))) problems.push(`${name}: "${prop}" is a banned prop name`);
-    if (LIST_PROPS.includes(prop) && !isListOf(schema)) problems.push(`${name}: "${prop}" must be built with listOf`);
-    const text = describedAs(schema);
-    if (!text) problems.push(`${name}: "${prop}" has no describe text`);
-    else if (ANALYTICS.test(text)) problems.push(`${name}: "${prop}" describe text uses analytics or SQL wording`);
-  }
-
-  if (charts && props.includes('data')) {
-    if (!props.includes('x')) problems.push(`${name}: a chart that takes data must name "x"`);
-    if (!props.includes('y') && !props.includes('series')) problems.push(`${name}: a chart that takes data must name "y" or "series"`);
-  }
-
-  const own = api.schema.description;
-  if (!own) problems.push(`${name}: the component has no describe text`);
-  else if (ANALYTICS.test(own)) problems.push(`${name}: the component's describe text uses analytics or SQL wording`);
+/**
+ * An input holds a value: built with defineInput, or by hand with a value plus checks or accessibility. A Button with
+ * @checks (a submit that waits for valid fields) has no value and is not an input.
+ */
+function inputProblems(api: ComponentApi, shape: Record<string, z.ZodTypeAny>, props: string[]): string[] {
+  const isInput = isInputApi(api) || (props.includes('value') && (props.includes('@checks') || props.includes('@accessibility')));
+  if (!isInput) return [];
+  const problems = INPUT_PROPS.filter(key => !props.includes(key)).map(key => `${api.name}: an input needs "${key}"`);
+  if (shape.label?.isOptional()) problems.push(`${api.name}: the input's "label" must be required`);
   return problems;
+}
+
+/** Agents may call a component positionally, in prop order: weight goes last (as in the basic catalog) so it is never filled first. */
+function weightProblems(name: string, shape: Record<string, z.ZodTypeAny>, props: string[]): string[] {
+  if (!shape.weight) return [`${name}: the component needs the shared "weight"`];
+  if (!isSharedWeight(shape.weight)) return [`${name}: "weight" is not the shared weight`];
+  if (props.at(-1) !== 'weight') return [`${name}: "weight" must be the last prop`];
+  return [];
+}
+
+/**
+ * Agents may call a component positionally, in prop order: a required prop after an optional one gets the wrong argument.
+ * `weight` has its own rule (last), so it is left out here.
+ */
+function orderProblems(name: string, shape: Record<string, z.ZodTypeAny>, props: string[]): string[] {
+  const ordered = props.filter(p => p !== 'weight');
+  const first = ordered.findIndex(p => shape[p]!.isOptional());
+  if (first < 0) return [];
+  return ordered
+    .slice(first + 1)
+    .filter(prop => !shape[prop]!.isOptional())
+    .map(prop => `${name}: required "${prop}" follows optional "${ordered[first]}"; required props come first`);
+}
+
+/** One prop: the shared enums, banned names, lists built with listOf, and its describe text. */
+function propProblems(name: string, prop: string, schema: z.ZodTypeAny): string[] {
+  const problems: string[] = [];
+  const shared = SHARED_ENUMS[prop];
+  if (shared && !isSharedEnum(schema, shared)) problems.push(`${name}: "${prop}" is not the shared ${prop === 'gap' ? 'size' : prop} enum`);
+  if (BANNED.has(prop) || (prop === 'text' && !TEXT_COMPONENTS.has(name))) problems.push(`${name}: "${prop}" is a banned prop name`);
+  if (LIST_PROPS.has(prop) && !isListOf(schema)) problems.push(`${name}: "${prop}" must be built with listOf`);
+  return [...problems, ...describeProblems(`${name}: "${prop}"`, `${name}: "${prop}"`, describedAs(schema))];
+}
+
+/** A chart that takes data names the fields it reads. */
+function chartProblems(name: string, props: string[]): string[] {
+  if (!props.includes('data')) return [];
+  const problems: string[] = [];
+  if (!props.includes('x')) problems.push(`${name}: a chart that takes data must name "x"`);
+  if (!props.includes('y') && !props.includes('series')) problems.push(`${name}: a chart that takes data must name "y" or "series"`);
+  return problems;
+}
+
+/** Describe text is required, and must not use analytics or SQL wording. */
+function describeProblems(subject: string, owner: string, text: string | undefined): string[] {
+  if (!text) return [`${subject} has no describe text`];
+  if (ANALYTICS.test(text)) return [`${owner} describe text uses analytics or SQL wording`];
+  return [];
 }

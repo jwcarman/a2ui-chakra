@@ -169,6 +169,14 @@ describe('Icon', () => {
     expect(screen.getByTestId('test-star')).toBeTruthy();
   });
 
+  it('draws the fallback, hidden from screen readers, when the bound name is missing', () => {
+    const Fallback: IconComponent = props => <svg data-testid="fallback-icon" aria-hidden={props['aria-hidden']} aria-label={props['aria-label']} />;
+    mount([{id: 'root', component: 'Icon', name: {'@path': '/icon'}}], {icon: 42}, {icons: {fallback: Fallback}});
+    const icon = screen.getByTestId('fallback-icon');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.hasAttribute('aria-label')).toBe(false);
+  });
+
   it('draws the fallback for a bound name that is not an icon', () => {
     const Fallback: IconComponent = () => <svg data-testid="fallback-icon" />;
     mount([{id: 'root', component: 'Icon', name: {'@path': '/icon'}}], {icon: 'constructor'}, {icons: {fallback: Fallback}});

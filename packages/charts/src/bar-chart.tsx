@@ -23,13 +23,16 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
   const labelled = series.length === 1 && !props.stacked;
   const label = labelled ? {position: horizontal ? ('right' as const) : ('top' as const), formatter: fmt, fontSize: 'var(--chakra-font-sizes-xs)', fill: chart.color('fg')} : false;
   const grid = chart.color('border.muted');
+  // A horizontal chart grows with its bars: one band per row, one bar per series unless they stack.
+  const barsPerRow = props.stacked ? 1 : Math.max(1, series.length);
+  const height = horizontal ? `${Math.max(160, data.length * 36 * barsPerRow)}px` : '280px';
   return (
     <ChartFrame
       title={title}
       description={textOf(props.description)}
       table={{columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: f}))], rows: data}}
     >
-      <Chart.Root chart={chart} h={horizontal ? `${Math.max(160, data.length * 36 * Math.max(1, props.stacked ? 1 : series.length))}px` : '280px'}>
+      <Chart.Root chart={chart} h={height}>
         <RechartsBarChart responsive data={chart.data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{left: 8, right: horizontal ? 56 : 16}}>
           <CartesianGrid stroke={grid} horizontal={!horizontal} vertical={horizontal} />
           {horizontal ? (

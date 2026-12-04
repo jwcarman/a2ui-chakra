@@ -6,7 +6,7 @@ import {useA2uiTheme} from '../theme';
 import {keyed, toText} from '../text';
 import {Markdown} from './markdown';
 import {readList} from './lists';
-import {paletteFor} from './tone';
+import {toneFg} from './tone';
 import {CodeCopyButton} from './copy-button';
 import type {ViewProps} from './view';
 
@@ -21,11 +21,10 @@ export const HeadingView = ({props}: ViewProps<typeof HeadingApi>) => {
 
 export const ChakraHeading = createComponentImplementation(HeadingApi, HeadingView);
 
-const toneColor = (tone: unknown): string | undefined => (tone === undefined || tone === 'neutral' ? undefined : `${paletteFor(String(tone))}.fg`);
 const TEXT_SIZE: Record<string, string> = {sm: 'sm', md: 'md', lg: 'lg'};
 
 export const TextView = ({props}: ViewProps<typeof TextApi>) => (
-  <Text as="div" fontSize={TEXT_SIZE[String(props.size)] ?? 'md'} color={toneColor(props.tone)}>
+  <Text as="div" fontSize={TEXT_SIZE[String(props.size)] ?? 'md'} color={toneFg(props.tone)}>
     <Markdown text={toText(props.text)} />
   </Text>
 );
@@ -139,7 +138,7 @@ export const IconView = ({props}: ViewProps<typeof IconApi>) => {
   const icons = useA2uiTheme().icons;
   const name = typeof props.name === 'string' ? props.name : '';
   const Glyph = Object.hasOwn(icons, name) ? ((icons as Partial<Record<string, IconComponent>>)[name] ?? icons.fallback) : icons.fallback;
-  const color = toneColor(props.tone);
+  const color = toneFg(props.tone);
   return (
     <Box as="span" display="inline-flex" alignSelf="flex-start" color={color}>
       <Glyph aria-label={name || undefined} aria-hidden={name ? undefined : true} size={ICON_PX[sizeFor(props.size)]} />

@@ -20,7 +20,7 @@ const textOrNothing = optionalText;
 const buttonIn = (root: HTMLElement | null): HTMLElement | null => root?.querySelector<HTMLElement>('button, [href], [tabindex]') ?? null;
 
 /** The close button; `Dialog.CloseTrigger` and `Drawer.CloseTrigger` hand it their props (`onClick`, ref) through `asChild`. */
-function CloseButton(props: ButtonProps) {
+function CloseButton(props: Readonly<ButtonProps>) {
   return (
     <Button {...props} variant="ghost" size="sm" position="absolute" top="2" insetEnd="2" aria-label="Close">
       <LuX />
@@ -43,33 +43,31 @@ export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => 
   const descriptionText = textOrNothing(props.description);
   const footer = footerOf(props.actions, buildChild, () => setOpen(false));
   return (
-    <>
-      <Dialog.Root open={open} onOpenChange={e => setOpen(e.open)} placement="center" scrollBehavior="inside" finalFocusEl={() => buttonIn(wrapper.current)}>
-        <Dialog.Trigger asChild>
-          <Box ref={wrapper} display="inline-block">
-            {one(props.trigger as Kid, buildChild)}
-          </Box>
-        </Dialog.Trigger>
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content>
-              {titleText === undefined && descriptionText === undefined ? null : (
-                <Dialog.Header flexDirection="column" alignItems="flex-start" gap="1">
-                  {titleText === undefined ? null : <Dialog.Title>{titleText}</Dialog.Title>}
-                  {descriptionText === undefined ? null : <Dialog.Description>{descriptionText}</Dialog.Description>}
-                </Dialog.Header>
-              )}
-              <Dialog.Body pt={titleText === undefined && descriptionText === undefined ? '6' : undefined}>{one(props.child as Kid, buildChild)}</Dialog.Body>
-              {footer === null ? null : <Dialog.Footer justifyContent="flex-start">{footer}</Dialog.Footer>}
-              <Dialog.CloseTrigger asChild>
-                <CloseButton />
-              </Dialog.CloseTrigger>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
-    </>
+    <Dialog.Root open={open} onOpenChange={e => setOpen(e.open)} placement="center" scrollBehavior="inside" finalFocusEl={() => buttonIn(wrapper.current)}>
+      <Dialog.Trigger asChild>
+        <Box ref={wrapper} display="inline-block">
+          {one(props.trigger as Kid, buildChild)}
+        </Box>
+      </Dialog.Trigger>
+      <Portal>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content>
+            {titleText === undefined && descriptionText === undefined ? null : (
+              <Dialog.Header flexDirection="column" alignItems="flex-start" gap="1">
+                {titleText === undefined ? null : <Dialog.Title>{titleText}</Dialog.Title>}
+                {descriptionText === undefined ? null : <Dialog.Description>{descriptionText}</Dialog.Description>}
+              </Dialog.Header>
+            )}
+            <Dialog.Body pt={titleText === undefined && descriptionText === undefined ? '6' : undefined}>{one(props.child as Kid, buildChild)}</Dialog.Body>
+            {footer === null ? null : <Dialog.Footer justifyContent="flex-start">{footer}</Dialog.Footer>}
+            <Dialog.CloseTrigger asChild>
+              <CloseButton />
+            </Dialog.CloseTrigger>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
   );
 };
 
@@ -88,33 +86,31 @@ export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, bu
   const descriptionText = textOrNothing(props.description);
   const footer = footerOf(props.actions, buildChild, () => setOpen(false));
   return (
-    <>
-      <Drawer.Root open={open} onOpenChange={e => setOpen(e.open)} placement={placementOf(props.placement)} size="md" finalFocusEl={() => buttonIn(wrapper.current)}>
-        <Drawer.Trigger asChild>
-          <Box ref={wrapper} display="inline-block">
-            {one(props.trigger as Kid, buildChild)}
-          </Box>
-        </Drawer.Trigger>
-        <Portal>
-          <Drawer.Backdrop />
-          <Drawer.Positioner>
-            <Drawer.Content>
-              {titleText === undefined && descriptionText === undefined ? null : (
-                <Drawer.Header flexDirection="column" alignItems="flex-start" gap="1">
-                  {titleText === undefined ? null : <Drawer.Title>{titleText}</Drawer.Title>}
-                  {descriptionText === undefined ? null : <Drawer.Description>{descriptionText}</Drawer.Description>}
-                </Drawer.Header>
-              )}
-              <Drawer.Body>{one(props.child as Kid, buildChild)}</Drawer.Body>
-              {footer === null ? null : <Drawer.Footer justifyContent="flex-start">{footer}</Drawer.Footer>}
-              <Drawer.CloseTrigger asChild>
-                <CloseButton />
-              </Drawer.CloseTrigger>
-            </Drawer.Content>
-          </Drawer.Positioner>
-        </Portal>
-      </Drawer.Root>
-    </>
+    <Drawer.Root open={open} onOpenChange={e => setOpen(e.open)} placement={placementOf(props.placement)} size="md" finalFocusEl={() => buttonIn(wrapper.current)}>
+      <Drawer.Trigger asChild>
+        <Box ref={wrapper} display="inline-block">
+          {one(props.trigger as Kid, buildChild)}
+        </Box>
+      </Drawer.Trigger>
+      <Portal>
+        <Drawer.Backdrop />
+        <Drawer.Positioner>
+          <Drawer.Content>
+            {titleText === undefined && descriptionText === undefined ? null : (
+              <Drawer.Header flexDirection="column" alignItems="flex-start" gap="1">
+                {titleText === undefined ? null : <Drawer.Title>{titleText}</Drawer.Title>}
+                {descriptionText === undefined ? null : <Drawer.Description>{descriptionText}</Drawer.Description>}
+              </Drawer.Header>
+            )}
+            <Drawer.Body>{one(props.child as Kid, buildChild)}</Drawer.Body>
+            {footer === null ? null : <Drawer.Footer justifyContent="flex-start">{footer}</Drawer.Footer>}
+            <Drawer.CloseTrigger asChild>
+              <CloseButton />
+            </Drawer.CloseTrigger>
+          </Drawer.Content>
+        </Drawer.Positioner>
+      </Portal>
+    </Drawer.Root>
   );
 });
 

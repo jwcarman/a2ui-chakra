@@ -214,6 +214,12 @@ describe('Tabs', () => {
     await settle();
     expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['One', 'Two']);
   });
+
+  it('renders an empty tab list when there are no sections', async () => {
+    mount([{id: 'root', component: 'Tabs', items: {'@path': '/tabs'}}, ...kids], {tabs: []});
+    await settle();
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+  });
 });
 
 describe('Accordion', () => {

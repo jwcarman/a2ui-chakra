@@ -26,6 +26,9 @@ type InputShellProps = Readonly<{
   children: ReactNode | ((accessibilityRef: Ref<HTMLElement> | undefined) => ReactNode);
 }>;
 
+/** The description under a control, or nothing when there is none. */
+const helperOf = (description: ReactNode): ReactNode => (description == null ? null : <Field.HelperText>{description}</Field.HelperText>);
+
 /**
  * The one layout every Chakra catalog input shares: label above, the control, then the description below. While a
  * check fails the first error replaces the description and the control is marked invalid.
@@ -40,7 +43,7 @@ export function InputShell({label, description, isValid, disabled, validationErr
       {label == null ? null : <Field.Label>{label}</Field.Label>}
       {typeof children === 'function' ? children(accessibilityRef) : children}
       <div ref={validationErrorsRef}>
-        {invalid && error ? <Field.ErrorText>{error}</Field.ErrorText> : description == null ? null : <Field.HelperText>{description}</Field.HelperText>}
+        {invalid && error ? <Field.ErrorText>{error}</Field.ErrorText> : helperOf(description)}
       </div>
     </Field.Root>
   );

@@ -6,7 +6,7 @@ import {DataTableApi, StatApi} from '../catalog/chakra/data';
 import {useFormatter} from '../format';
 import type {NumberFormat} from '../format';
 import {keyed, toText} from '../text';
-import {paletteFor} from './tone';
+import {toneFg} from './tone';
 
 // The data family. Bound values come straight from the data model, so everything is read defensively: malformed rows and
 // columns are skipped, never thrown on.
@@ -27,12 +27,11 @@ const TREND_ICON = new Map<unknown, ReactNode>([
   ['flat', <LuMinus key="flat" aria-label="flat" />],
 ]);
 
-const toneColor = (tone: unknown): string | undefined => (tone === undefined || tone === 'neutral' ? undefined : `${paletteFor(String(tone))}.fg`);
 
 /** A headline number. A number is shown with its format, text as it is. While a bound value is unset it shows a skeleton. */
 export const ChakraStat = createComponentImplementation(StatApi, ({props}) => {
   const {format} = useFormatter();
-  const color = toneColor(props.tone);
+  const color = toneFg(props.tone);
   // Not yet bound: A2UI sends components before their data.
   if (props.value === undefined || props.value === null) {
     return (
@@ -75,11 +74,16 @@ type Column = {key: string; label: string; align?: 'left' | 'right'; format?: Nu
 const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object' && !Array.isArray(v);
 const isColumn = (c: unknown): c is Column => isObject(c) && typeof c.key === 'string' && typeof c.label === 'string';
 
+/** Where a column's cells sit: right-aligned when it says so, or when it has a format and says nothing. */
+function align(c: Column): 'start' | 'end' {
+  const side = c.align ?? (asFormat(c.format) ? 'right' : 'left');
+  return side === 'right' ? 'end' : 'start';
+}
+
 /** Rows of records, formatted per column. A column is right-aligned when it says so or has a format. */
 export const ChakraDataTable = createComponentImplementation(DataTableApi, ({props}) => {
   const {format} = useFormatter();
   const columns = (Array.isArray(props.columns) ? (props.columns as unknown[]) : []).filter(isColumn);
-  const align = (c: Column) => ((c.align ?? (asFormat(c.format) ? 'right' : 'left')) === 'right' ? 'end' : 'start');
   // Not yet bound: A2UI sends components before their data.
   if (props.data === undefined || props.data === null) {
     return (

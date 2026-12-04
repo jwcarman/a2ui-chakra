@@ -77,8 +77,8 @@ export function LinearLayout({direction, scroll, gap, justify, align, children}:
       data-a2ui-layout=""
       direction={direction}
       gap={gapToken(gap)}
-      justify={JUSTIFY[String(justify ?? 'start')]}
-      align={ALIGN[String(align ?? 'stretch')]}
+      justify={JUSTIFY[typeof justify === 'string' ? justify : 'start']}
+      align={ALIGN[typeof align === 'string' ? align : 'stretch']}
       wrap={row && !scrolls ? 'wrap' : 'nowrap'}
       overflowX={scrolls ? 'auto' : undefined}
     >

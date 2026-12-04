@@ -343,6 +343,11 @@ describe('Slider in a disabled Fieldset', () => {
 });
 
 describe('Slider', () => {
+  it.each([false, true])('names its thumb with its label (showValue %s)', showValue => {
+    mount([{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 10, showValue, value: {'@path': '/v'}}], {v: 4});
+    expect(screen.getByRole('slider', {hidden: true}).getAttribute('aria-label')).toBe('Volume');
+  });
+
   it('shows its value when showValue is set', () => {
     mount([{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 10, showValue: true, value: {'@path': '/v'}}], {v: 4});
     expect(screen.getByText('4')).toBeTruthy();
@@ -398,6 +403,15 @@ describe('Checkbox and Switch', () => {
 });
 
 describe('PinInput and TagsInput and Rating', () => {
+  it('PinInput takes a new code from the data model, but keeps its own boxes for the code it wrote', async () => {
+    const {processor} = mount([{id: 'root', component: 'PinInput', label: 'Code', length: 4, value: {'@path': '/v'}}], {v: '12'});
+    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]')].map(b => b.value);
+    act(() => {
+      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value: '9876'}}]);
+    });
+    await waitFor(() => expect(boxes()).toEqual(['9', '8', '7', '6']));
+  });
+
   it('PinInput shows one box per character, hides them when masked', () => {
     mount([{id: 'root', component: 'PinInput', label: 'Code', length: 5, mask: true, value: {'@path': '/v'}}], {v: '12'});
     const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]')];

@@ -30,31 +30,32 @@ function fieldsOf(c: A2uiComponent) {
 }
 
 /** Checks that every chart's bound rows exist, have the fields it names, hold numbers where numbers are drawn, and fit a percent format. */
-export const validate: Validator = (components: A2uiComponent[], dataModel: unknown) => {
-  const out: string[] = [];
-  for (const c of components) {
+export const validate: Validator = (components: A2uiComponent[], dataModel: unknown) =>
+  components.flatMap(c => {
     const ref = isObject(c.data) ? c.data['@path'] : undefined;
-    if (!CHARTS.has(c.component) || typeof ref !== 'string' || !ref) continue;
-    const name = `${c.component} "${c.id}" reads ${ref}`;
-    const rows = rowsAt(dataModel, ref);
-    if (!Array.isArray(rows) || rows.length === 0) {
-      out.push(`${name}, but nothing was ever put there`);
-      continue;
-    }
-    const first = isObject(rows[0]) ? rows[0] : {};
-    const have = Object.keys(first).join(', ');
-    const {named, numbers, formats} = fieldsOf(c);
-    const objects = rows.filter(isObject);
-    const missing = named.filter(k => !(k in first));
-    if (missing.length) out.push(`${name}, but its rows have fields [${have}] and no ${missing.join(', ')} (x, y and every series key must be fields)`);
-    const notNumbers = numbers.filter(k => k in first && !(objects.length === rows.length && objects.every(r => finite(r[k]))));
-    if (notNumbers.length) out.push(`${name}, but ${notNumbers.join(', ')} is not a number in every row (rows have fields [${have}]; y and every series key must hold numbers)`);
-    for (const {format, fields} of formats) {
-      const values = fields.flatMap(k => objects.map(r => r[k])).filter(finite);
-      if (format === 'percent' && values.length > 0 && values.every(v => v > 1)) {
-        out.push(`${name}, but format is "percent" and every value of ${fields.join(', ')} is above 1: percent reads fractions; 0.25 means 25%`);
-      }
+    return CHARTS.has(c.component) && typeof ref === 'string' && ref ? checkChart(c, ref, dataModel) : [];
+  });
+
+/** One chart reading the rows at `ref`. */
+function checkChart(c: A2uiComponent, ref: string, dataModel: unknown): string[] {
+  const name = `${c.component} "${c.id}" reads ${ref}`;
+  const rows = rowsAt(dataModel, ref);
+  if (!Array.isArray(rows) || rows.length === 0) return [`${name}, but nothing was ever put there`];
+  const out: string[] = [];
+  const first = isObject(rows[0]) ? rows[0] : {};
+  const have = Object.keys(first).join(', ');
+  const {named, numbers, formats} = fieldsOf(c);
+  const objects = rows.filter(isObject);
+  const missing = named.filter(k => !(k in first));
+  if (missing.length) out.push(`${name}, but its rows have fields [${have}] and no ${missing.join(', ')} (x, y and every series key must be fields)`);
+  const allNumbers = (k: string) => objects.length === rows.length && objects.every(r => finite(r[k]));
+  const notNumbers = numbers.filter(k => k in first && !allNumbers(k));
+  if (notNumbers.length) out.push(`${name}, but ${notNumbers.join(', ')} is not a number in every row (rows have fields [${have}]; y and every series key must hold numbers)`);
+  for (const {format, fields} of formats) {
+    const values = fields.flatMap(k => objects.map(r => r[k])).filter(finite);
+    if (format === 'percent' && values.length > 0 && values.every(v => v > 1)) {
+      out.push(`${name}, but format is "percent" and every value of ${fields.join(', ')} is above 1: percent reads fractions; 0.25 means 25%`);
     }
   }
   return out;
-};
+}

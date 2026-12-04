@@ -55,7 +55,10 @@ export const NumberInputView = ({props, accessibilityRef, validationErrorsRef}: 
   const current = toNumber(value);
   const options = formatOptions(props.format, currency);
   // What the field shows for a number: in its format (0.25 as "25%"), so Chakra, which reads the text in that format, agrees.
-  const display = (n: number | undefined): string => (n === undefined ? '' : options ? new Intl.NumberFormat(locale, options).format(n) : n.toString());
+  const display = (n: number | undefined): string => {
+    if (n === undefined) return '';
+    return options ? new Intl.NumberFormat(locale, options).format(n) : n.toString();
+  };
   // The field keeps what the user is typing ("-", "1.") even while it is not yet a number; a new value from the data
   // model replaces it. `written` is the number the field last wrote itself, so that echo is not mistaken for a new value.
   const [text, setText] = useState(() => display(current));
@@ -117,7 +120,6 @@ export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewP
           step={props.step ?? 1}
           value={[current]}
           disabled={off}
-          aria-label={[label]}
           onValueChange={e => write(e.value[0])}
         >
           {props.showValue === true ? (
@@ -130,7 +132,7 @@ export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewP
             <Slider.Track>
               <Slider.Range />
             </Slider.Track>
-            <Slider.Thumbs />
+            <Slider.Thumbs aria-label={label} />
           </Slider.Control>
         </Slider.Root>
       )}
