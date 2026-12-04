@@ -1,0 +1,115 @@
+[
+  {
+    "title": "Warning callout",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/data/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Insight",
+              "title": "This year is incomplete",
+              "text": "Only three months of data are in, so totals are not comparable with last year.",
+              "tone": "warning"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Good news",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/data/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Insight",
+              "title": "Churn fell for the third month running",
+              "tone": "good"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Bad news",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/data/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Insight",
+              "title": "Response times doubled",
+              "text": "The median is now 4.2 seconds.",
+              "tone": "bad"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Information",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/data/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Insight",
+              "title": "Figures are in US dollars"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

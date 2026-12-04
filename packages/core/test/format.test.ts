@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {axisLabel, createFormatter} from '../src/format';
+import type {NumberFormat} from '../src/format';
 
 describe('createFormatter', () => {
   const us = createFormatter({locale: 'en-US', currency: 'USD'});
@@ -15,6 +16,11 @@ describe('createFormatter', () => {
     expect(us.format('n/a', 'int')).toBe('n/a');
     expect(us.format(null)).toBe('');
     expect(us.format(1234.5)).toBe('1234.5');
+  });
+
+  it('treats an unknown or inherited format name as plain text', () => {
+    expect(us.format(5, 'toString' as NumberFormat)).toBe('5');
+    expect(us.format(5, 'nope' as NumberFormat)).toBe('5');
   });
 
   it('honours locale and currency', () => {

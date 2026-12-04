@@ -1,0 +1,111 @@
+[
+  {
+    "title": "Formatted columns",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/data/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataTable",
+              "caption": "Sales by region",
+              "columns": [
+                {
+                  "key": "region",
+                  "label": "Region"
+                },
+                {
+                  "key": "sales",
+                  "label": "Sales",
+                  "format": "currency"
+                },
+                {
+                  "key": "share",
+                  "label": "Share",
+                  "format": "pct"
+                },
+                {
+                  "key": "days",
+                  "label": "Avg. days",
+                  "format": "decimal1"
+                },
+                {
+                  "key": "orders",
+                  "label": "Orders",
+                  "format": "int"
+                }
+              ],
+              "rows": {
+                "@path": "/rows"
+              },
+              "highlightRow": 0
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "rows": [
+              {
+                "region": "North",
+                "sales": 412300,
+                "share": 0.42,
+                "days": 6.12,
+                "orders": 1840
+              },
+              {
+                "region": "South",
+                "sales": 288900,
+                "share": 0.29,
+                "days": 7.4,
+                "orders": 1210
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Rows not yet bound",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/data/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataTable",
+              "columns": [
+                {
+                  "key": "a",
+                  "label": "A"
+                }
+              ],
+              "rows": {
+                "@path": "/rows"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]

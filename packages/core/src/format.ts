@@ -19,7 +19,7 @@ export function createFormatter({locale, currency}: {locale?: string; currency: 
   };
   const oneDecimal = formats.decimal1;
   return {
-    format: (v, f) => (typeof v === 'number' && f && formats[f] ? formats[f].format(v) : v == null ? '' : String(v)),
+    format: (v, f) => (typeof v === 'number' && f && Object.hasOwn(formats, f) ? formats[f].format(v) : v == null ? '' : String(v)),
     nice: (n, unit = '', suffix = '') =>
       `${unit}${Number.isInteger(n) || Math.abs(n) >= 100 ? int.format(n) : oneDecimal.format(n)}${suffix}`,
   };

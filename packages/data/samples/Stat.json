@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Headline with comparison",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/data/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stat",
+              "label": "Revenue, last 30 days",
+              "value": {
+                "@path": "/revenue"
+              },
+              "change": "+12.4% vs prior 30 days",
+              "trend": "up",
+              "tone": "good",
+              "detail": "Across all regions"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "revenue": "$412,300"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Value not yet bound",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/data/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stat",
+              "label": "Open issues",
+              "value": {
+                "@path": "/open"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
+  }
+]
