@@ -3,7 +3,7 @@ import {createComponentImplementation} from '@a2ui/react';
 import {Button, Checkbox, CheckboxGroup, Flex, NativeSelect, RadioGroup, SegmentGroup, Switch, Text, Wrap} from '@chakra-ui/react';
 import {CheckboxApi, CheckboxGroupApi, RadioGroupApi, SegmentedControlApi, SelectApi, SwitchApi} from '../../catalog/chakra/inputs';
 import {toText} from '../../text';
-import {InputShell, useInputValue} from '../shells';
+import {InputShell, useDisabled, useInputValue} from '../shells';
 import {optionalText, optionsFrom, refAs, toStringList} from './shared';
 
 // The inputs that pick from a few fixed answers. Each one renders through InputShell and writes through useInputValue.
@@ -12,11 +12,12 @@ import {optionalText, optionsFrom, refAs, toStringList} from './shared';
 
 /** A yes or no answer. Writes a boolean. */
 export const ChakraCheckbox = createComponentImplementation(CheckboxApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (
     <InputShell {...props} label={undefined}>
       {ref => (
-        <Checkbox.Root checked={value === true} disabled={props.disabled === true} onCheckedChange={e => write(e.checked === true)}>
+        <Checkbox.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked === true)}>
           <Checkbox.HiddenInput ref={refAs(ref)} />
           <Checkbox.Control />
           <Checkbox.Label>{props.label}</Checkbox.Label>
@@ -28,11 +29,12 @@ export const ChakraCheckbox = createComponentImplementation(CheckboxApi, ({props
 
 /** An on/off setting. Writes a boolean. */
 export const ChakraSwitch = createComponentImplementation(SwitchApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (
     <InputShell {...props} label={undefined}>
       {ref => (
-        <Switch.Root checked={value === true} disabled={props.disabled === true} onCheckedChange={e => write(e.checked)}>
+        <Switch.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked)}>
           <Switch.HiddenInput ref={refAs(ref)} />
           <Switch.Control>
             <Switch.Thumb />
@@ -46,13 +48,14 @@ export const ChakraSwitch = createComponentImplementation(SwitchApi, ({props}) =
 
 /** One choice from a few, all visible. Writes the chosen option's value. */
 export const ChakraRadioGroup = createComponentImplementation(RadioGroupApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const current = toText(value);
   return (
     <InputShell {...props}>
       {() => (
-        <RadioGroup.Root value={options.some(o => o.value === current) ? current : null} disabled={props.disabled === true} aria-label={toText(props.label)} onValueChange={e => write(e.value ?? '')}>
+        <RadioGroup.Root value={options.some(o => o.value === current) ? current : null} disabled={off} aria-label={toText(props.label)} onValueChange={e => write(e.value ?? '')}>
           <Flex direction="column" gap="2">
             {options.map(o => (
               <RadioGroup.Item key={o.value} value={o.value} alignItems="flex-start">
@@ -77,6 +80,7 @@ export const ChakraRadioGroup = createComponentImplementation(RadioGroupApi, ({p
 
 /** One choice from a long list, as a native dropdown. Writes the chosen option's value. */
 export const ChakraSelect = createComponentImplementation(SelectApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const current = toText(value);
@@ -86,7 +90,7 @@ export const ChakraSelect = createComponentImplementation(SelectApi, ({props}) =
   return (
     <InputShell {...props}>
       {ref => (
-        <NativeSelect.Root disabled={props.disabled === true}>
+        <NativeSelect.Root disabled={off}>
           <NativeSelect.Field ref={refAs(ref)} value={current} onChange={e => write(e.currentTarget.value)}>
             {blank ? <option value="">{placeholder ?? ''}</option> : null}
             {options.map(o => (
@@ -104,6 +108,7 @@ export const ChakraSelect = createComponentImplementation(SelectApi, ({props}) =
 
 /** A few views or modes side by side. Writes the chosen option's value. */
 export const ChakraSegmentedControl = createComponentImplementation(SegmentedControlApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const current = toText(value);
@@ -114,7 +119,7 @@ export const ChakraSegmentedControl = createComponentImplementation(SegmentedCon
           ref={refAs(ref)}
           aria-label={toText(props.label)}
           value={options.some(o => o.value === current) ? current : null}
-          disabled={props.disabled === true}
+          disabled={off}
           onValueChange={e => write(e.value ?? '')}
           maxW="100%"
           overflowX="auto"
@@ -134,12 +139,12 @@ export const ChakraSegmentedControl = createComponentImplementation(SegmentedCon
 
 /** Any number of choices from a list: ticked boxes, or toggle chips. Writes the array of chosen values. */
 export const ChakraCheckboxGroup = createComponentImplementation(CheckboxGroupApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const uid = useId();
   const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const known = new Set(options.map(o => o.value));
   const selected = toStringList(value).filter(v => known.has(v));
-  const disabled = props.disabled === true;
   const toggle = (v: string) => write(selected.includes(v) ? selected.filter(s => s !== v) : [...selected, v]);
   return (
     <InputShell {...props}>
@@ -149,14 +154,14 @@ export const ChakraCheckboxGroup = createComponentImplementation(CheckboxGroupAp
             {options.map(o => {
               const on = selected.includes(o.value);
               return (
-                <Button key={o.value} size="sm" rounded="full" variant={on ? 'solid' : 'outline'} colorPalette={on ? undefined : 'gray'} aria-pressed={on} disabled={disabled} onClick={() => toggle(o.value)}>
+                <Button key={o.value} size="sm" rounded="full" variant={on ? 'solid' : 'outline'} colorPalette={on ? undefined : 'gray'} aria-pressed={on} disabled={off} onClick={() => toggle(o.value)}>
                   {o.label}
                 </Button>
               );
             })}
           </Wrap>
         ) : (
-          <CheckboxGroup value={selected} disabled={disabled} onValueChange={write}>
+          <CheckboxGroup value={selected} disabled={off} onValueChange={write}>
             <Flex direction="column" gap="2">
               {options.map(o => (
                 <Checkbox.Root key={o.value} value={o.value} alignItems="flex-start" ids={{hiddenInput: `${uid}-${o.value}`}}>

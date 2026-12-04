@@ -1,3 +1,4 @@
+import {useContext} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Button, Fieldset, Menu, Portal, Stack} from '@chakra-ui/react';
 import {LuChevronDown} from 'react-icons/lu';
@@ -7,6 +8,7 @@ import type {Kid} from '../../basic/layout';
 import {keyed, toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
 import type {IconComponent} from '../../icons';
+import {FieldsetDisabledContext} from '../shells';
 import {paletteFor} from '../tone';
 import {actionOf, objects, optionalText} from './shared';
 
@@ -22,15 +24,19 @@ const BUTTON_SIZE: Record<string, 'sm' | 'md' | 'lg'> = {sm: 'sm', md: 'md', lg:
 
 /** Related inputs under a title. `disabled` makes every input in it read-only. */
 export const ChakraFieldset = createComponentImplementation(FieldsetApi, ({props, buildChild}) => {
+  const inDisabledFieldset = useContext(FieldsetDisabledContext);
+  const disabled = props.disabled === true || inDisabledFieldset;
   const description = optionalText(props.description);
   return (
-    <Fieldset.Root disabled={props.disabled === true}>
-      <Stack gap="1">
-        <Fieldset.Legend>{props.title}</Fieldset.Legend>
-        {description === undefined ? null : <Fieldset.HelperText>{description}</Fieldset.HelperText>}
-      </Stack>
-      <Fieldset.Content>{many(props.children as Kid[] | undefined, buildChild)}</Fieldset.Content>
-    </Fieldset.Root>
+    <FieldsetDisabledContext.Provider value={disabled}>
+      <Fieldset.Root disabled={disabled}>
+        <Stack gap="1">
+          <Fieldset.Legend>{props.title}</Fieldset.Legend>
+          {description === undefined ? null : <Fieldset.HelperText>{description}</Fieldset.HelperText>}
+        </Stack>
+        <Fieldset.Content>{many(props.children as Kid[] | undefined, buildChild)}</Fieldset.Content>
+      </Fieldset.Root>
+    </FieldsetDisabledContext.Provider>
   );
 });
 

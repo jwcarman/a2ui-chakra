@@ -5,17 +5,18 @@ import {DateTimeInputApi, NumberInputApi, PinInputApi, RatingApi, SliderApi, Tag
 import {useFormatter} from '../../format';
 import {useA2uiTheme} from '../../theme';
 import {toText} from '../../text';
-import {InputShell, useInputValue} from '../shells';
+import {InputShell, useDisabled, useInputValue} from '../shells';
 import {clampInt, optionalText, refAs, toNumber, toStringList} from './shared';
 
 // The inputs that take typed or dragged values. Each one renders through InputShell and writes through useInputValue.
 
 export const ChakraTextField = createComponentImplementation(TextFieldApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const common = {
     value: toText(value),
     placeholder: optionalText(props.placeholder),
-    disabled: props.disabled === true,
+    disabled: off,
     onChange: (e: {target: {value: string}}) => write(e.target.value),
   };
   return (
@@ -24,8 +25,6 @@ export const ChakraTextField = createComponentImplementation(TextFieldApi, ({pro
     </InputShell>
   );
 });
-
-const asText = (n: number | undefined): string => (n === undefined ? '' : n.toString());
 
 /** The Intl options of each `format`; the currency comes from the provider. */
 const formatOptions = (format: unknown, currency: string): Intl.NumberFormatOptions | undefined => {
@@ -38,8 +37,8 @@ const formatOptions = (format: unknown, currency: string): Intl.NumberFormatOpti
       return {style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 0};
     case 'percent':
       return {style: 'percent', maximumFractionDigits: 1};
-    case 'compact':
-      return {notation: 'compact', maximumFractionDigits: 1};
+    case 'compact': // "1.2K" cannot be typed back, so a compact number is edited in full, like an unformatted one
+      return undefined;
     default:
       return undefined;
   }
@@ -47,16 +46,24 @@ const formatOptions = (format: unknown, currency: string): Intl.NumberFormatOpti
 
 /** An exact number with steppers. Writes a number, never text; an emptied field writes null, a partial entry ("-", "1.") nothing. */
 export const ChakraNumberInput = createComponentImplementation(NumberInputApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {locale, currency} = useA2uiTheme();
   const {value, write} = useInputValue(props);
   const current = toNumber(value);
+  const options = formatOptions(props.format, currency);
+  // What the field shows for a number: in its format (0.25 as "25%"), so Chakra, which reads the text in that format, agrees.
+  const display = (n: number | undefined): string => (n === undefined ? '' : options ? new Intl.NumberFormat(locale, options).format(n) : n.toString());
   // The field keeps what the user is typing ("-", "1.") even while it is not yet a number; a new value from the data
-  // model replaces it.
-  const [text, setText] = useState(asText(current));
+  // model replaces it. `written` is the number the field last wrote itself, so that echo is not mistaken for a new value.
+  const [text, setText] = useState(() => display(current));
   const [seen, setSeen] = useState(current);
+  const [written, setWritten] = useState(current);
   if (seen !== current) {
     setSeen(current);
-    if (toNumber(text) !== current) setText(asText(current));
+    if (written !== current) {
+      setText(display(current));
+      setWritten(current);
+    }
   }
   return (
     <InputShell {...props}>
@@ -67,14 +74,18 @@ export const ChakraNumberInput = createComponentImplementation(NumberInputApi, (
           max={props.max}
           step={props.step ?? 1}
           locale={locale}
-          formatOptions={formatOptions(props.format, currency)}
-          disabled={props.disabled === true}
+          formatOptions={options}
+          disabled={off}
           onValueChange={e => {
             setText(e.value);
+            const n = e.valueAsNumber;
             if (e.value === '') {
+              setWritten(undefined);
               if (current !== undefined) write(null); // already empty: nothing changed, so nothing to send
+            } else if (Number.isFinite(n) && n !== current) {
+              setWritten(n);
+              write(n); // "1." parses to the 1 already written, so it sends nothing
             }
-            else if (Number.isFinite(e.valueAsNumber) && e.valueAsNumber !== current) write(e.valueAsNumber); // "1." parses to the 1 already written
           }}
         >
           <NumberInput.Control />
@@ -86,6 +97,7 @@ export const ChakraNumberInput = createComponentImplementation(NumberInputApi, (
 });
 
 export const ChakraSlider = createComponentImplementation(SliderApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const formatter = useFormatter();
   const {value, write} = useInputValue(props);
   const min = props.min ?? 0;
@@ -99,7 +111,7 @@ export const ChakraSlider = createComponentImplementation(SliderApi, ({props}) =
           max={props.max}
           step={props.step ?? 1}
           value={[current]}
-          disabled={props.disabled === true}
+          disabled={off}
           aria-label={[label]}
           onValueChange={e => write(e.value[0])}
         >
@@ -152,6 +164,7 @@ function displayValue(type: InputKind, value: unknown): string {
 const KIND: Record<string, InputKind> = {date: 'date', time: 'time', datetime: 'datetime-local'};
 
 export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const type = KIND[String(props.type)] ?? 'date';
   return (
@@ -163,7 +176,7 @@ export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputAp
           value={displayValue(type, value)}
           min={optionalText(props.min)}
           max={optionalText(props.max)}
-          disabled={props.disabled === true}
+          disabled={off}
           onChange={e => write(e.target.value)}
         />
       )}
@@ -185,6 +198,7 @@ const boxesOf = (code: string): string[] => [...code];
  * boxes only when it is not the string this component wrote itself (the agent, or another input, changed it).
  */
 export const ChakraPinInput = createComponentImplementation(PinInputApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const length = clampInt(props.length, 4, 8, 6);
   const {value, write} = useInputValue(props);
   const code = toText(value);
@@ -205,7 +219,7 @@ export const ChakraPinInput = createComponentImplementation(PinInputApi, ({props
           mask={props.mask === true}
           type="alphanumeric"
           otp
-          disabled={props.disabled === true}
+          disabled={off}
           aria-label={toText(props.label)}
           onValueChange={e => {
             setBoxes(e.value);
@@ -228,12 +242,13 @@ export const ChakraPinInput = createComponentImplementation(PinInputApi, ({props
 
 /** A star rating. Writes the number of stars chosen. */
 export const ChakraRating = createComponentImplementation(RatingApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const count = clampInt(props.count, 1, 10, 5);
   const {value, write} = useInputValue(props);
   return (
     <InputShell {...props}>
       {ref => (
-        <RatingGroup.Root count={count} value={toNumber(value) ?? 0} disabled={props.disabled === true} aria-label={toText(props.label)} onValueChange={e => write(e.value)}>
+        <RatingGroup.Root count={count} value={toNumber(value) ?? 0} disabled={off} aria-label={toText(props.label)} onValueChange={e => write(e.value)}>
           <RatingGroup.HiddenInput />
           <RatingGroup.Control ref={refAs(ref)}>
             <RatingGroup.Items />
@@ -246,12 +261,13 @@ export const ChakraRating = createComponentImplementation(RatingApi, ({props}) =
 
 /** A free-form list of short entries. Writes the list of strings; an entry left in the input is added when it loses focus. */
 export const ChakraTagsInput = createComponentImplementation(TagsInputApi, ({props}) => {
+  const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (
     // Chakra points the field's label at the hidden input, so the label sits inside the TagsInput, where it names the typing box.
     <InputShell {...props} label={undefined}>
       {ref => (
-        <TagsInput.Root value={toStringList(value)} max={toNumber(props.max)} blurBehavior="add" addOnPaste disabled={props.disabled === true} onValueChange={e => write(e.value)}>
+        <TagsInput.Root value={toStringList(value)} max={toNumber(props.max)} blurBehavior="add" addOnPaste disabled={off} onValueChange={e => write(e.value)}>
           <TagsInput.Label>{props.label}</TagsInput.Label>
           <TagsInput.Control>
             <TagsInput.Items />

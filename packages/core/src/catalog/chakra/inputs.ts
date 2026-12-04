@@ -35,7 +35,7 @@ export const NumberInputApi: ComponentApi = defineInput(
     min: z.number().optional().describe('The smallest allowed value.'),
     max: z.number().optional().describe('The largest allowed value.'),
     step: z.number().positive().optional().describe('How much the steppers add or take away; default 1.'),
-    format: FORMAT.optional().describe('How the number is shown, as everywhere: "integer", "decimal", "currency", "percent" (a fraction: 0.25 is 25%) or "compact".'),
+    format: FORMAT.optional().describe('How the number is shown, as everywhere: "integer", "decimal", "currency", "percent" (a fraction: 0.25 is 25%) or "compact" (edited in full, since "1.2K" cannot be typed back).'),
   },
   'An exact number with plus and minus steppers.',
 );

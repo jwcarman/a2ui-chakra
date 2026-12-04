@@ -1,7 +1,17 @@
+import {createContext, useContext} from 'react';
 import type {ReactNode, Ref} from 'react';
 import {Box, Field, Flex, Heading, Text} from '@chakra-ui/react';
 import {many} from '../basic/layout';
 import type {Build, Kid} from '../basic/layout';
+
+/** True inside a disabled Fieldset: Chakra's own controls (a slider's thumb, say) are not native form controls, so the native `<fieldset disabled>` does not reach them. */
+export const FieldsetDisabledContext = createContext(false);
+
+/** True when the input is disabled itself or sits in a disabled Fieldset; undefined otherwise, so Chakra keeps its own default. */
+export function useDisabled(disabled: unknown): true | undefined {
+  const inDisabledFieldset = useContext(FieldsetDisabledContext);
+  return disabled === true || inDisabledFieldset ? true : undefined;
+}
 
 type InputShellProps = Readonly<{
   label?: ReactNode;
@@ -23,8 +33,10 @@ type InputShellProps = Readonly<{
 export function InputShell({label, description, isValid, disabled, validationErrors, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
   const error = validationErrors?.[0];
   const invalid = isValid === false;
+  const inDisabledFieldset = useContext(FieldsetDisabledContext);
+  const off = disabled === true || inDisabledFieldset;
   return (
-    <Field.Root invalid={invalid} disabled={disabled === true ? true : undefined}>
+    <Field.Root invalid={invalid} disabled={off || undefined}>
       {label == null ? null : <Field.Label>{label}</Field.Label>}
       {typeof children === 'function' ? children(accessibilityRef) : children}
       <div ref={validationErrorsRef}>

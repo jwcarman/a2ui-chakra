@@ -72,7 +72,6 @@ const driven: {name: string; props: Record<string, unknown>; model: unknown; dri
   {
     name: 'NumberInput', props: {}, model: 0,
     drive: async () => {
-      await userEvent.clear(screen.getByLabelText('L'));
       await userEvent.type(screen.getByLabelText('L'), '7');
     },
     expected: 7,
@@ -182,11 +181,11 @@ describe.each(driven)('$name', ({name, props, model, drive, expected}) => {
 
   it('does not write when disabled', async () => {
     const {processor, actions} = mount(comp({disabled: true, action: changed}), {v: model});
-    try {
-      await drive();
-    } catch {
-      // a disabled control may refuse the interaction outright
-    }
+    // The control must really be disabled, not merely unreachable: find what the family renders for it.
+    const controls = [...document.querySelectorAll<HTMLElement>('input:not([hidden]), textarea, select, button, [role="slider"], [data-scope="rating-group"][data-part="item"]')];
+    expect(controls.length).toBeGreaterThan(0);
+    expect(controls.every(el => el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('data-disabled'))).toBe(true);
+    await drive();
     expect(modelValue(processor, '/v')).toEqual(model);
     expect(actions).toHaveLength(0);
   });
@@ -276,12 +275,52 @@ describe('NumberInput', () => {
     expect(modelValue(processor, '/n')).toBe(3);
   });
 
+  it('percent reads a fraction: 0.25 shows 25% and typing 25 writes 0.25', async () => {
+    const {processor} = mountNumber(0.25, {format: 'percent'});
+    expect(field().value).toBe('25%');
+    await userEvent.clear(field());
+    await userEvent.type(field(), '40');
+    expect(modelValue(processor, '/n')).toBe(0.4);
+    expect(field().value).toBe('40');
+    act(() => {
+      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/n', value: 0.5}}]);
+    });
+    await waitFor(() => expect(field().value).toBe('50%'));
+  });
+
+  it('compact is edited in full: 1200 stays 1200 and typing 3500 writes 3500', async () => {
+    const {processor} = mountNumber(1200, {format: 'compact'});
+    expect(field().value).toBe('1200');
+    await userEvent.clear(field());
+    await userEvent.type(field(), '3500');
+    expect(modelValue(processor, '/n')).toBe(3500);
+    expect(field().value).toBe('3500');
+  });
+
   it('shows a number in the requested format', () => {
     mountNumber(1234, {format: 'integer'});
     expect(field().value).toBe('1,234');
     cleanup();
     mountNumber(1234, {format: 'currency'});
     expect(field().value).toBe('$1,234');
+  });
+});
+
+describe('Slider in a disabled Fieldset', () => {
+  it('is read-only: the thumb is disabled and the keyboard does not move it', async () => {
+    const {processor, actions} = mount(
+      [
+        {id: 'root', component: 'Fieldset', title: 'Audio', disabled: true, children: ['vol']},
+        {id: 'vol', component: 'Slider', label: 'Volume', max: 100, value: {'@path': '/v'}, action: changed},
+      ],
+      {v: 10},
+    );
+    const thumb = screen.getByRole('slider', {hidden: true});
+    expect(thumb.matches(':disabled') || thumb.getAttribute('aria-disabled') === 'true' || thumb.hasAttribute('data-disabled')).toBe(true);
+    thumb.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(modelValue(processor, '/v')).toBe(10);
+    expect(actions).toHaveLength(0);
   });
 });
 
@@ -514,6 +553,15 @@ describe('Menu', () => {
     expect(red.getAttribute('data-tone')).toBe('error');
     expect(plain.getAttribute('data-tone')).toBeNull();
     expect(red.className).not.toBe(plain.className);
+  });
+
+  it('resolves @path references in an item\'s action context', async () => {
+    const withPath = [{label: 'Cancel order', action: {event: {name: 'cancel', context: {id: {'@path': '/id'}}}}}];
+    const {actions} = mount([{id: 'root', component: 'Menu', label: 'Actions', items: withPath}], {id: '1042'});
+    await userEvent.click(screen.getByRole('button', {name: 'Actions'}));
+    await userEvent.click(await screen.findByRole('menuitem', {name: /Cancel order/}));
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(actions[0]).toMatchObject({name: 'cancel', context: {id: '1042'}});
   });
 
   it('reads items from a binding and skips malformed entries', async () => {
