@@ -1,0 +1,93 @@
+[
+  {
+    "title": "Billing period",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "SegmentedControl",
+              "label": "Billing period",
+              "options": [
+                {
+                  "label": "Monthly",
+                  "value": "monthly"
+                },
+                {
+                  "label": "Yearly",
+                  "value": "yearly"
+                }
+              ],
+              "value": {
+                "@path": "/plan/period"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "plan": {
+              "period": "monthly"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "View switcher without a label",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "SegmentedControl",
+              "options": [
+                {
+                  "label": "Open",
+                  "value": "open"
+                },
+                {
+                  "label": "Pending",
+                  "value": "pending"
+                },
+                {
+                  "label": "Closed",
+                  "value": "closed"
+                }
+              ],
+              "value": {
+                "@path": "/tickets/view"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "tickets": {
+              "view": "pending"
+            }
+          }
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,89 @@
+[
+  {
+    "title": "Ticket labels",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "TagsInput",
+              "label": "Labels",
+              "placeholder": "Add a label",
+              "value": {
+                "@path": "/ticket/labels"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "ticket": {
+              "labels": [
+                "billing",
+                "urgent"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Invite by email, at most three",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "TagsInput",
+              "label": "Invite by email",
+              "placeholder": "name@example.com",
+              "max": 3,
+              "value": {
+                "@path": "/team/invites"
+              },
+              "@checks": [
+                {
+                  "condition": {
+                    "@call": "required",
+                    "args": {
+                      "value": {
+                        "@path": "/team/invites"
+                      }
+                    }
+                  },
+                  "message": "Add at least one email address."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "team": {
+              "invites": []
+            }
+          }
+        }
+      }
+    ]
+  }
+]

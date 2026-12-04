@@ -4,6 +4,7 @@
 
 - `@jwcarman/a2ui-chakra-status`: Badge, Progress (bar and circle, indeterminate when unbound), Steps, Timeline, EmptyState.
 - `@jwcarman/a2ui-chakra-content`: Avatar, Blockquote, CodeBlock (copy button), Link (http, https and mailto only), DataList (literal or bound items), QrCode.
+- `@jwcarman/a2ui-chakra-forms`: Switch, Select (native dropdown), NumberInput (writes numbers), PinInput, SegmentedControl, RatingGroup, TagsInput, Fieldset; every input takes `checks` and `accessibility` like the basic inputs.
 
 ## 0.1.0
 

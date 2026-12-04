@@ -1,0 +1,85 @@
+[
+  {
+    "title": "Six-digit verification code",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "PinInput",
+              "label": "Verification code",
+              "value": {
+                "@path": "/signup/code"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "signup": {
+              "code": ""
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Four characters, masked",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "PinInput",
+              "label": "Door code",
+              "length": 4,
+              "mask": true,
+              "value": {
+                "@path": "/delivery/doorCode"
+              },
+              "@checks": [
+                {
+                  "condition": {
+                    "@call": "required",
+                    "args": {
+                      "value": {
+                        "@path": "/delivery/doorCode"
+                      }
+                    }
+                  },
+                  "message": "Enter the door code."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "delivery": {
+              "doorCode": "12"
+            }
+          }
+        }
+      }
+    ]
+  }
+]

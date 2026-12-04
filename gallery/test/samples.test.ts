@@ -3,14 +3,15 @@ import {processMessages} from '../src/catalog';
 import {SAMPLE_GROUPS} from '../src/samples';
 
 describe('gallery samples', () => {
-  it('lists Core, Data, Charts, Status and Content components', () => {
-    expect(SAMPLE_GROUPS.map(g => g.label)).toEqual(['Core', 'Data', 'Charts', 'Status', 'Content']);
+  it('lists Core, Data, Charts, Status, Content and Forms components', () => {
+    expect(SAMPLE_GROUPS.map(g => g.label)).toEqual(['Core', 'Data', 'Charts', 'Status', 'Content', 'Forms']);
     const names = (label: string) => SAMPLE_GROUPS.find(g => g.label === label)?.components.map(c => c.name);
     expect(names('Core')).toContain('Button');
     expect(names('Data')).toEqual(['DataTable', 'Insight', 'Stat']);
     expect(names('Charts')).toContain('Sparkline');
     expect(names('Status')).toEqual(['Badge', 'EmptyState', 'Progress', 'Steps', 'Timeline']);
     expect(names('Content')).toEqual(['Avatar', 'Blockquote', 'CodeBlock', 'DataList', 'Link', 'QrCode']);
+    expect(names('Forms')).toEqual(['Fieldset', 'NumberInput', 'PinInput', 'RatingGroup', 'SegmentedControl', 'Select', 'Switch', 'TagsInput']);
   });
 
   it('processes every sample without error', () => {

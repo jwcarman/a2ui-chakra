@@ -1,0 +1,93 @@
+[
+  {
+    "title": "Settings that take effect immediately",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "email",
+                "sms"
+              ]
+            },
+            {
+              "id": "email",
+              "component": "Switch",
+              "label": "Email notifications",
+              "value": {
+                "@path": "/settings/email"
+              }
+            },
+            {
+              "id": "sms",
+              "component": "Switch",
+              "label": "Text message alerts",
+              "value": {
+                "@path": "/settings/sms"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "settings": {
+              "email": true,
+              "sms": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "With a check",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Switch",
+              "label": "Share my order history with support",
+              "value": {
+                "@path": "/share"
+              },
+              "@checks": [
+                {
+                  "condition": {
+                    "@path": "/share"
+                  },
+                  "message": "Support needs this to look up your order."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "share": false
+          }
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,168 @@
+[
+  {
+    "title": "Country with a placeholder",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Select",
+              "label": "Country",
+              "placeholder": "Choose a country",
+              "options": [
+                {
+                  "label": "Australia",
+                  "value": "australia"
+                },
+                {
+                  "label": "Brazil",
+                  "value": "brazil"
+                },
+                {
+                  "label": "Canada",
+                  "value": "canada"
+                },
+                {
+                  "label": "France",
+                  "value": "france"
+                },
+                {
+                  "label": "Germany",
+                  "value": "germany"
+                },
+                {
+                  "label": "India",
+                  "value": "india"
+                },
+                {
+                  "label": "Japan",
+                  "value": "japan"
+                },
+                {
+                  "label": "Mexico",
+                  "value": "mexico"
+                },
+                {
+                  "label": "United Kingdom",
+                  "value": "united-kingdom"
+                },
+                {
+                  "label": "United States",
+                  "value": "united-states"
+                }
+              ],
+              "value": {
+                "@path": "/shipping/country"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "shipping": {
+              "country": ""
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Required, already chosen",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/forms/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Select",
+              "label": "Ship to",
+              "options": [
+                {
+                  "label": "Australia",
+                  "value": "australia"
+                },
+                {
+                  "label": "Brazil",
+                  "value": "brazil"
+                },
+                {
+                  "label": "Canada",
+                  "value": "canada"
+                },
+                {
+                  "label": "France",
+                  "value": "france"
+                },
+                {
+                  "label": "Germany",
+                  "value": "germany"
+                },
+                {
+                  "label": "India",
+                  "value": "india"
+                },
+                {
+                  "label": "Japan",
+                  "value": "japan"
+                },
+                {
+                  "label": "Mexico",
+                  "value": "mexico"
+                },
+                {
+                  "label": "United Kingdom",
+                  "value": "united-kingdom"
+                },
+                {
+                  "label": "United States",
+                  "value": "united-states"
+                }
+              ],
+              "value": {
+                "@path": "/shipping/country"
+              },
+              "@checks": [
+                {
+                  "condition": {
+                    "@call": "required",
+                    "args": {
+                      "value": {
+                        "@path": "/shipping/country"
+                      }
+                    }
+                  },
+                  "message": "Choose where to ship the order."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "shipping": {
+              "country": "canada"
+            }
+          }
+        }
+      }
+    ]
+  }
+]

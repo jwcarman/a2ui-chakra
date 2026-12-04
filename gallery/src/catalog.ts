@@ -11,13 +11,15 @@ import {statusUi} from '@jwcarman/a2ui-chakra-status';
 import {status} from '@jwcarman/a2ui-chakra-status/catalog';
 import {contentUi} from '@jwcarman/a2ui-chakra-content';
 import {content} from '@jwcarman/a2ui-chakra-content/catalog';
+import {formsUi} from '@jwcarman/a2ui-chakra-forms';
+import {forms} from '@jwcarman/a2ui-chakra-forms/catalog';
 
 export const GALLERY_CATALOG_ID = 'https://jwcarman.github.io/a2ui-chakra/gallery/v1';
 
-const galleryDefinition = defineCatalog({id: GALLERY_CATALOG_ID, collections: [data, charts, status, content]});
+const galleryDefinition = defineCatalog({id: GALLERY_CATALOG_ID, collections: [data, charts, status, content, forms]});
 
-/** The basic catalog (`BASIC_CATALOG_ID`) and the gallery's catalog (basic + data + charts + status + content), so either id renders. */
-const CATALOGS = [createChakraCatalog(), createChakraCatalog(galleryDefinition, [dataUi, chartsUi, statusUi, contentUi])];
+/** The basic catalog (`BASIC_CATALOG_ID`) and the gallery's catalog (basic + data + charts + status + content + forms), so either id renders. */
+const CATALOGS = [createChakraCatalog(), createChakraCatalog(galleryDefinition, [dataUi, chartsUi, statusUi, contentUi, formsUi])];
 
 export type ActionListener = (action: unknown) => void;
 
