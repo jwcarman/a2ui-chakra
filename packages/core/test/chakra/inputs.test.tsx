@@ -485,6 +485,12 @@ function cssOf(el: Element): string {
 }
 
 describe('Button', () => {
+  it('without an action renders and sends nothing when pressed', async () => {
+    const {actions} = mount([{id: 'root', component: 'Button', label: 'Open'}]);
+    await userEvent.click(screen.getByRole('button', {name: 'Open'}));
+    expect(actions).toEqual([]);
+  });
+
   const press = {event: {name: 'press', context: {id: '1042'}}};
 
   it('renders its label and sends its action', async () => {

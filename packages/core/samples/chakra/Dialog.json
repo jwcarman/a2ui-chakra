@@ -24,13 +24,7 @@
               "id": "open",
               "component": "Button",
               "label": "Cancel order",
-              "tone": "error",
-              "action": {
-                "event": {
-                  "name": "open",
-                  "context": {}
-                }
-              }
+              "tone": "error"
             },
             {
               "id": "body",
@@ -101,13 +95,7 @@
               "id": "open",
               "component": "Button",
               "label": "Add a note",
-              "variant": "solid",
-              "action": {
-                "event": {
-                  "name": "open",
-                  "context": {}
-                }
-              }
+              "variant": "solid"
             },
             {
               "id": "form",

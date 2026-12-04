@@ -163,7 +163,7 @@ export const ButtonApi: ComponentApi = {
       tone: TONE.optional().describe('Colours the button; "error" for an action that deletes or cancels something. Default "neutral".'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       disabled: C.DynamicBoolean.optional().describe('True to make the button unusable.'),
-      action: C.Action.describe('Sent when the button is pressed. Put the data it needs in its context.'),
+      action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out only on a Button that is the trigger of a Dialog or Drawer, which opens the overlay by itself.'),
     })
     .strict()
     .describe('A button that sends an action when pressed.'),

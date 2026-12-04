@@ -22,13 +22,7 @@
             {
               "id": "open",
               "component": "Button",
-              "label": "View details",
-              "action": {
-                "event": {
-                  "name": "open",
-                  "context": {}
-                }
-              }
+              "label": "View details"
             },
             {
               "id": "body",
@@ -85,13 +79,7 @@
               "id": "open",
               "component": "Button",
               "label": "Filters",
-              "icon": "settings",
-              "action": {
-                "event": {
-                  "name": "open",
-                  "context": {}
-                }
-              }
+              "icon": "settings"
             },
             {
               "id": "form",
@@ -165,13 +153,7 @@
               "id": "open",
               "component": "Button",
               "label": "Help",
-              "variant": "ghost",
-              "action": {
-                "event": {
-                  "name": "open",
-                  "context": {}
-                }
-              }
+              "variant": "ghost"
             },
             {
               "id": "body",

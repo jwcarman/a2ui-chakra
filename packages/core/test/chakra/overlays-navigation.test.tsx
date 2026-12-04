@@ -60,7 +60,7 @@ describe('overlays and navigation families', () => {
 describe.each(['Dialog', 'Drawer'])('%s', name => {
   const components = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
     {id: 'root', component: name, trigger: 'open', title: 'Order 1042', description: 'Shipping to Portland', child: 'body', actions: ['confirm'], ...extra},
-    {id: 'open', component: 'Button', label: 'Details', action: {event: {name: 'noop', context: {}}}},
+    {id: 'open', component: 'Button', label: 'Details'},
     {id: 'body', component: 'Text', text: 'Two items in the box.'},
     {id: 'confirm', component: 'Button', label: 'Confirm', variant: 'solid', action: {event: {name: 'confirm', context: {id: '1042'}}}},
   ];
@@ -82,9 +82,36 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
     const {actions} = mount(components());
     await userEvent.click(screen.getByRole('button', {name: 'Details'}));
     await userEvent.click(await screen.findByRole('button', {name: 'Confirm'}));
-    // The trigger is a Button too, so its own action was sent when it opened the overlay.
-    expect(actions.map(a => (a as {name: string}).name)).toEqual(['noop', 'confirm']);
-    expect(actions[1]).toMatchObject({context: {id: '1042'}});
+    // The trigger has no action, so opening the overlay sent nothing; only Confirm did.
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({name: 'confirm', context: {id: '1042'}});
+  });
+
+  it('opens from a trigger with no action and dispatches nothing', async () => {
+    const {actions} = mount(components());
+    await userEvent.click(screen.getByRole('button', {name: 'Details'}));
+    await screen.findByRole('dialog');
+    expect(actions).toEqual([]);
+  });
+
+  it('fires an action Button\'s action and then closes the overlay', async () => {
+    const {actions} = mount(components());
+    await userEvent.click(screen.getByRole('button', {name: 'Details'}));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(screen.getByRole('button', {name: 'Confirm'}));
+    expect(actions).toHaveLength(1);
+    await waitFor(() => expect(dialog.getAttribute('data-state')).toBe('closed'));
+  });
+
+  it('wires the trigger through the overlay\'s Trigger part and returns focus to it on Escape', async () => {
+    mount(components());
+    const trigger = screen.getByRole('button', {name: 'Details'});
+    expect(trigger.closest('[data-scope="dialog"][data-part="trigger"]')).not.toBeNull();
+    await userEvent.click(trigger);
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog.getAttribute('data-state')).toBe('closed'));
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
   it('closes on Escape and with the close button', async () => {
@@ -105,7 +132,7 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
   it('works with only a title and a child', async () => {
     mount([
       {id: 'root', component: name, trigger: 'open', title: 'Plain', child: 'body'},
-      {id: 'open', component: 'Button', label: 'Open', action: {event: {name: 'noop', context: {}}}},
+      {id: 'open', component: 'Button', label: 'Open'},
       {id: 'body', component: 'Text', text: 'Body only'},
     ]);
     await userEvent.click(screen.getByRole('button', {name: 'Open'}));
@@ -117,7 +144,7 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
 describe('Drawer placement', () => {
   const drawer = (placement?: string): A2uiComponent[] => [
     {id: 'root', component: 'Drawer', trigger: 'open', title: 'Filters', child: 'body', ...(placement ? {placement} : {})},
-    {id: 'open', component: 'Button', label: 'Open', action: {event: {name: 'noop', context: {}}}},
+    {id: 'open', component: 'Button', label: 'Open'},
     {id: 'body', component: 'Text', text: 'Body'},
   ];
 

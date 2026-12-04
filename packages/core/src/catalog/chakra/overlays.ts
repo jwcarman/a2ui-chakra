@@ -25,5 +25,5 @@ export const DrawerApi: ComponentApi = defineContainer(
 export const OVERLAYS_APIS: ComponentApi[] = [DialogApi, DrawerApi];
 
 export const OVERLAYS_INSTRUCTIONS =
-  'Overlays: Dialog and Drawer stay closed until their trigger (the id of a Button) is pressed. Use Dialog for a short task or a confirmation and Drawer for longer secondary detail. ' +
-  'Give each a title; put the main content in child and its Buttons in actions.';
+  'Overlays: Dialog and Drawer stay closed until their trigger (the id of a Button) is pressed; give that Button no action, since pressing it opens the overlay by itself. Use Dialog for a short task or a confirmation and Drawer for longer secondary detail. ' +
+  'Give each a title; put the main content in child and its Buttons in actions; pressing one of those sends its action and then closes the overlay.';

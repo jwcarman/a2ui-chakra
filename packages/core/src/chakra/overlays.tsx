@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Box, Button, Dialog, Drawer, Flex, Portal} from '@chakra-ui/react';
@@ -13,16 +13,10 @@ import {optionalText} from './inputs/shared';
 // rendered in place; the overlay itself renders in a portal.
 
 /** The text of a title or description, or undefined when there is none. */
-const textOrNothing = (v: unknown) => optionalText(v);
+const textOrNothing = optionalText;
 
-/** The trigger, wrapped so a press anywhere on it opens the overlay. */
-function Trigger({trigger, buildChild, onOpen}: Readonly<{trigger: unknown; buildChild: Build; onOpen: () => void}>) {
-  return (
-    <Box display="inline-block" onClick={onOpen}>
-      {one(trigger as Kid, buildChild)}
-    </Box>
-  );
-}
+/** The element focus returns to when the overlay closes: the trigger's own button, inside the wrapper the Trigger part renders. */
+const buttonIn = (root: HTMLElement | null): HTMLElement | null => root?.querySelector<HTMLElement>('button, [href], [tabindex]') ?? null;
 
 /** The close button; `Dialog.CloseTrigger` and `Drawer.CloseTrigger` hand it their props (`onClick`, ref) through `asChild`. */
 function CloseButton(props: ButtonProps) {
@@ -34,21 +28,27 @@ function CloseButton(props: ButtonProps) {
 }
 
 /** The footer holding the action buttons, or nothing when there are none. */
-function footerOf(actions: unknown, buildChild: Build): ReactNode {
+function footerOf(actions: unknown, buildChild: Build, onPress: () => void): ReactNode {
   const buttons = many(actions as Kid[] | undefined, buildChild);
-  return buttons.length ? <Flex gap="2" wrap="wrap">{buttons}</Flex> : null;
+  // A press inside bubbles up here after the button has sent its own action, so the overlay closes once it has fired.
+  return buttons.length ? <Flex gap="2" wrap="wrap" onClick={onPress}>{buttons}</Flex> : null;
 }
 
 /** A centred window over the page. */
 export const ChakraDialog = createComponentImplementation(DialogApi, ({props, buildChild}) => {
   const [open, setOpen] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
   const titleText = textOrNothing(props.title);
   const descriptionText = textOrNothing(props.description);
-  const footer = footerOf(props.actions, buildChild);
+  const footer = footerOf(props.actions, buildChild, () => setOpen(false));
   return (
     <>
-      <Trigger trigger={props.trigger} buildChild={buildChild} onOpen={() => setOpen(true)} />
-      <Dialog.Root open={open} onOpenChange={e => setOpen(e.open)} placement="center" scrollBehavior="inside">
+      <Dialog.Root open={open} onOpenChange={e => setOpen(e.open)} placement="center" scrollBehavior="inside" finalFocusEl={() => buttonIn(wrapper.current)}>
+        <Dialog.Trigger asChild>
+          <Box ref={wrapper} display="inline-block">
+            {one(props.trigger as Kid, buildChild)}
+          </Box>
+        </Dialog.Trigger>
         <Portal>
           <Dialog.Backdrop />
           <Dialog.Positioner>
@@ -80,13 +80,18 @@ const placementOf = (v: unknown): 'start' | 'end' | 'bottom' => (typeof v === 's
 /** A panel that slides in from an edge. */
 export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, buildChild}) => {
   const [open, setOpen] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
   const titleText = textOrNothing(props.title);
   const descriptionText = textOrNothing(props.description);
-  const footer = footerOf(props.actions, buildChild);
+  const footer = footerOf(props.actions, buildChild, () => setOpen(false));
   return (
     <>
-      <Trigger trigger={props.trigger} buildChild={buildChild} onOpen={() => setOpen(true)} />
-      <Drawer.Root open={open} onOpenChange={e => setOpen(e.open)} placement={placementOf(props.placement)} size="md">
+      <Drawer.Root open={open} onOpenChange={e => setOpen(e.open)} placement={placementOf(props.placement)} size="md" finalFocusEl={() => buttonIn(wrapper.current)}>
+        <Drawer.Trigger asChild>
+          <Box ref={wrapper} display="inline-block">
+            {one(props.trigger as Kid, buildChild)}
+          </Box>
+        </Drawer.Trigger>
         <Portal>
           <Drawer.Backdrop />
           <Drawer.Positioner>
