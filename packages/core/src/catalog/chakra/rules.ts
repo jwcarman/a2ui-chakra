@@ -24,9 +24,28 @@ export function listOf<T extends z.ZodTypeAny>(item: T): z.ZodTypeAny {
   return z.union([z.array(item), C.DataBinding]);
 }
 
-/** True when the schema was built with `listOf` (optionally wrapped in `.optional()`). */
+/** Strips `.optional()`, `.nullable()` and `.default()` wrappers; `.describe()` keeps the type, so it needs no stripping. */
+export function unwrapSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
+  let current = schema;
+  for (;;) {
+    if (current instanceof z.ZodOptional || current instanceof z.ZodNullable) current = current.unwrap() as z.ZodTypeAny;
+    else if (current instanceof z.ZodDefault) current = current.removeDefault() as z.ZodTypeAny;
+    else return current;
+  }
+}
+
+/**
+ * True when `schema` is the shared enum `shared`, however it was wrapped with `.optional()` or `.describe()`. `.describe()`
+ * clones the schema but keeps its `values` array, so that array's identity is what tells the shared enum from a fresh one.
+ */
+export function isSharedEnum(schema: z.ZodTypeAny, shared: z.ZodTypeAny): boolean {
+  const inner = unwrapSchema(schema);
+  return inner instanceof z.ZodEnum && shared instanceof z.ZodEnum && (inner._def as {values: unknown}).values === (shared._def as {values: unknown}).values;
+}
+
+/** True when the schema was built with `listOf`, however it was wrapped with `.optional()` or `.describe()`. */
 export function isListOf(schema: z.ZodTypeAny): boolean {
-  const inner = schema instanceof z.ZodOptional ? (schema.unwrap() as z.ZodTypeAny) : schema;
+  const inner = unwrapSchema(schema);
   if (!(inner instanceof z.ZodUnion)) return false;
   const options = inner.options as z.ZodTypeAny[];
   return options.length === 2 && options[0] instanceof z.ZodArray && options[1] === C.DataBinding;

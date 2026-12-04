@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf} from './catalog/index';
+import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum} from './catalog/index';
 import type {ComponentApi} from './catalog/index';
 
 const SHARED_ENUMS: Record<string, z.ZodTypeAny> = {tone: TONE, size: SIZE, gap: SIZE, format: FORMAT, orientation: ORIENTATION};
@@ -36,7 +36,7 @@ function checkApi(api: ComponentApi, charts: boolean): string[] {
 
   for (const [prop, schema] of Object.entries(shape)) {
     const shared = SHARED_ENUMS[prop];
-    if (shared && unwrap(schema) !== shared) problems.push(`${name}: "${prop}" is not the shared ${prop === 'gap' ? 'size' : prop} enum`);
+    if (shared && !isSharedEnum(schema, shared)) problems.push(`${name}: "${prop}" is not the shared ${prop === 'gap' ? 'size' : prop} enum`);
     if (BANNED.includes(prop) || (prop === 'text' && !TEXT_COMPONENTS.has(name))) problems.push(`${name}: "${prop}" is a banned prop name`);
     if (LIST_PROPS.includes(prop) && !isListOf(schema)) problems.push(`${name}: "${prop}" must be built with listOf`);
     const text = describedAs(schema);

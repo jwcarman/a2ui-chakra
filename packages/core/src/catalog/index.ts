@@ -15,6 +15,7 @@ export {
   isContainerApi,
   isInputApi,
   isListOf,
+  isSharedEnum,
   listOf,
 } from './chakra/index';
 export type {ChakraCatalogDefinition, Family, FamilyDef, Format, Size, Tone} from './chakra/index';

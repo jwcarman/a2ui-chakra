@@ -2,7 +2,7 @@
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {FORMAT, SIZE, TONE, defineInput, listOf} from '../../src/catalog/index';
+import {FORMAT, ORIENTATION, SIZE, TONE, defineInput, listOf} from '../../src/catalog/index';
 import {checkRules} from '../../src/rules';
 
 const api = (name: string, shape: z.ZodRawShape, describe: string | null = 'A probe component.') => {
@@ -63,5 +63,30 @@ describe('checkRules', () => {
     expect(checkRules([api('Probe', {a: text}, null)])).toEqual([expect.stringContaining('describe')]);
     expect(checkRules([api('Probe', {a: z.string()})])).toEqual([expect.stringContaining('describe')]);
     expect(checkRules([api('Probe', {a: z.string().describe('Rows from the sql query.')})])).toEqual([expect.stringContaining('wording')]);
+  });
+
+  describe.each([
+    ['tone', TONE],
+    ['size', SIZE],
+    ['gap', SIZE],
+    ['format', FORMAT],
+    ['orientation', ORIENTATION],
+  ])('the shared %s enum', (prop, shared) => {
+    const values = [...shared.options] as [string, ...string[]];
+    it('flags a fresh enum with the same values', () => {
+      expect(checkRules([api('Probe', {[prop]: z.enum(values).optional().describe('P.')})])).toEqual([expect.stringContaining(prop)]);
+    });
+    it('accepts the shared enum in either wrapper order', () => {
+      expect(checkRules([api('Probe', {[prop]: shared.optional().describe('P.')})])).toEqual([]);
+      expect(checkRules([api('Probe', {[prop]: shared.describe('P.').optional()})])).toEqual([]);
+      expect(checkRules([api('Probe', {[prop]: shared.describe('P.')})])).toEqual([]);
+    });
+  });
+
+  it.each(['items', 'options', 'data'])('accepts %s built with listOf in either wrapper order', prop => {
+    const list = listOf(z.object({a: z.string()}));
+    expect(checkRules([api('Probe', {[prop]: list.optional().describe('L.')})])).toEqual([]);
+    expect(checkRules([api('Probe', {[prop]: list.describe('L.').optional()})])).toEqual([]);
+    expect(checkRules([api('Probe', {[prop]: list.describe('L.')})])).toEqual([]);
   });
 });
