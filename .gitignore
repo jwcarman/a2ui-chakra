@@ -4,3 +4,5 @@ dist
 .superpowers
 .idea
 coverage
+reports
+.stryker-tmp

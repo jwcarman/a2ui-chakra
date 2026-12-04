@@ -17,7 +17,8 @@
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "mutation": "stryker run"
   },
   "devDependencies": {
     "@a2ui/markdown-it": "^0.2.5",
@@ -26,6 +27,8 @@
     "@chakra-ui/charts": "^3.38.0",
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
