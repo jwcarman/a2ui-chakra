@@ -156,13 +156,14 @@ export const ButtonApi = {
   name: 'Button',
   schema: z
     .object({
+      // action follows label: agents may call Button(label, action) positionally, so it must be the second prop.
       label: C.DynamicString.describe('What pressing it does, a short phrase, e.g. "Save".'),
+      action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out only on a Button that is the trigger of a Dialog or Drawer, which opens the overlay by itself.'),
       icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
       variant: z.enum(['solid', 'outline', 'ghost']).optional().describe('"solid" for the main action, "outline" (default) or "ghost" for a quiet one.'),
       tone: TONE.optional().describe('Colours the button; "error" for an action that deletes or cancels something. Default "neutral".'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       disabled: C.DynamicBoolean.optional().describe('True to make the button unusable.'),
-      action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out only on a Button that is the trigger of a Dialog or Drawer, which opens the overlay by itself.'),
       ...COMMON,
     })
     .strict()

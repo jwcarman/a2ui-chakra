@@ -491,6 +491,11 @@ function cssOf(el: Element): string {
 }
 
 describe('Button', () => {
+  it('takes action right after label, so an agent calling Button("Save", action) positionally fills action', () => {
+    const button = FAMILIES.inputs.apis.find(api => api.name === 'Button')!;
+    expect(Object.keys((button.schema as unknown as {shape: Record<string, unknown>}).shape).slice(0, 2)).toEqual(['label', 'action']);
+  });
+
   it('without an action renders and sends nothing when pressed', async () => {
     const {actions} = mount([{id: 'root', component: 'Button', label: 'Open'}]);
     await userEvent.click(screen.getByRole('button', {name: 'Open'}));
