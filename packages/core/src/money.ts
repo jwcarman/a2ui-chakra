@@ -153,7 +153,7 @@ export function parseAmount(text: string, opts: {currency: string; digits: numbe
   if (s === '') return {empty: true};
   const {negative, number} = signedNumber(s, currencyMarks(currency, locale));
   const {decimal, group} = numberMarks(locale);
-  const [whole, fraction = '', ...rest] = asciiDigits(number, locale).split(decimal);
+  const [whole = '', fraction = '', ...rest] = asciiDigits(number, locale).split(decimal);
   const wholeRead = /^\d*$/.test(whole) || groupedWhole(group).test(whole);
   if (rest.length > 0 || !wholeRead || !/^\d*$/.test(fraction) || !/\d/.test(whole + fraction)) return {message: AMOUNT_MESSAGE};
   if (fraction.length > digits) {
