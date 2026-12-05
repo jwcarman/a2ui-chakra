@@ -3,10 +3,11 @@
 ## Install
 
 ```sh
-npm install @jwcarman/a2ui-chakra @a2ui/react @a2ui/web_core @chakra-ui/react @emotion/react react-icons zod
+npm install @jwcarman/a2ui-chakra @a2ui/react @a2ui/web_core @chakra-ui/react @emotion/react react-icons
 ```
 
-Add `@jwcarman/a2ui-chakra-charts @chakra-ui/charts recharts` for [charts](../components/charts.md).
+Add `@jwcarman/a2ui-chakra-charts @chakra-ui/charts recharts` for [charts](../components/charts.md). zod 3 comes with
+the package, so an app on zod 4 needs nothing extra.
 
 ## Define the catalog once
 

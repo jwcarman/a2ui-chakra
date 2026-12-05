@@ -24,6 +24,9 @@ An app adds its own components as an extension, in two halves that match by name
   are Zod schemas with model-facing `.describe()` text. It is React-free, so the agent server can import it.
 - A `CollectionUi`, `{name, implementations}`, passed to `createChakraCatalog`.
 
+The schemas use zod 3's API, as A2UI does. The package brings its own zod 3, so an app on zod 4 installs it as it is and
+builds its extension schemas with `zod/v3` (or a zod 3 alias); schemas from any zod 3 copy work together.
+
 ```ts
 // catalog.ts
 export const catalogDef = defineChakraCatalog({id: 'https://myapp.example/catalog/v1', extensions: [myCollection]});

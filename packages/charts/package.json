@@ -48,6 +48,9 @@
     "build": "tsup",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
   "peerDependencies": {
     "@a2ui/react": "^0.17.0",
     "@a2ui/web_core": "^0.17.0",
@@ -57,7 +60,6 @@
     "@jwcarman/a2ui-chakra": "^0.3.0",
     "react": "^18 || ^19",
     "react-dom": "^18 || ^19",
-    "recharts": "^3.11.0",
-    "zod": "^3.25.76"
+    "recharts": "^3.11.0"
   }
 }

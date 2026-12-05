@@ -10,7 +10,7 @@ families (layout, text, inputs, overlays, navigation, status, data), plus the st
 through adapters onto the same components.
 
 ```sh
-npm install @jwcarman/a2ui-chakra @a2ui/react @a2ui/web_core @chakra-ui/react @emotion/react react-icons zod
+npm install @jwcarman/a2ui-chakra @a2ui/react @a2ui/web_core @chakra-ui/react @emotion/react react-icons
 ```
 
 ```tsx

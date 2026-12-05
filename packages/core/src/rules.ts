@@ -14,6 +14,7 @@ import {
   isSharedEnum,
   isSharedVisible,
   isSharedWeight,
+  isZod,
   unwrapSchema,
 } from './catalog/chakra/rules';
 import type {ComponentApi} from './catalog/index';
@@ -62,7 +63,7 @@ export function checkRules(apis: ComponentApi[], opts: {charts?: boolean} = {}):
 
 function checkApi(api: ComponentApi, charts: boolean): string[] {
   const {name} = api;
-  if (!(api.schema instanceof z.ZodObject)) return [`${name}: the schema is not an object`];
+  if (!isZod(api.schema, 'ZodObject')) return [`${name}: the schema is not an object`];
   const shape = api.schema.shape as Record<string, z.ZodTypeAny>;
   const props = Object.keys(shape);
   return [
@@ -122,9 +123,9 @@ function orderProblems(name: string, shape: Record<string, z.ZodTypeAny>, props:
 /** The object each entry of a list prop is, when it is one: the array of `listOf(...)` or `childItems(...)`. */
 function itemObject(schema: z.ZodTypeAny): z.ZodObject<z.ZodRawShape> | undefined {
   const inner = unwrapSchema(schema);
-  const array = inner instanceof z.ZodUnion ? (inner.options as z.ZodTypeAny[])[0] : inner;
-  const element = array instanceof z.ZodArray ? unwrapSchema(array.element as z.ZodTypeAny) : undefined;
-  return element instanceof z.ZodObject ? element : undefined;
+  const array = isZod(inner, 'ZodUnion') ? (inner.options as z.ZodTypeAny[])[0] : inner;
+  const element = isZod(array, 'ZodArray') ? unwrapSchema(array.element as z.ZodTypeAny) : undefined;
+  return isZod(element, 'ZodObject') ? element : undefined;
 }
 
 /** One prop: the shared enums, banned names, lists built with listOf, and its describe text. */

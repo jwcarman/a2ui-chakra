@@ -13,6 +13,7 @@ import {
   SIZE,
   TONE,
   VALUE_FORMAT,
+  isZod,
   listOf,
   valueSchema,
 } from './rules';
@@ -24,9 +25,9 @@ import {
  * schema no longer has that shape, instead of failing later on a bad cast.
  */
 export function iconNamesFrom(schema: unknown): z.ZodEnum<[string, ...string[]]> {
-  const name = schema instanceof z.ZodObject ? (schema.shape as Record<string, unknown>).name : undefined;
-  const first = name instanceof z.ZodUnion ? (name.options as unknown[])[0] : name;
-  if (!(first instanceof z.ZodEnum))
+  const name = isZod(schema, 'ZodObject') ? (schema.shape as Record<string, unknown>).name : undefined;
+  const first = isZod(name, 'ZodUnion') ? (name.options as unknown[])[0] : name;
+  if (!isZod(first, 'ZodEnum'))
     throw new Error(
       'The basic catalog Icon schema changed: expected "name" to be an enum of icon names (or a union starting with one)',
     );

@@ -35,7 +35,7 @@ stock A2UI basic catalog, which still renders through adapters onto the same Cha
 ## Quick start
 
 ```sh
-npm install @jwcarman/a2ui-chakra @a2ui/react @a2ui/web_core @chakra-ui/react @emotion/react react-icons zod
+npm install @jwcarman/a2ui-chakra @a2ui/react @a2ui/web_core @chakra-ui/react @emotion/react react-icons
 ```
 
 Define the catalog once, in a React-free module that the browser and the agent server share, so they cannot drift:

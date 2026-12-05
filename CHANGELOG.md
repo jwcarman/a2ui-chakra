@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Installs beside zod 4.** zod 3 is now a dependency of both packages rather than a peer, as it is of
+  `@a2ui/web_core`, so an app on zod 4 installs them without `--legacy-peer-deps`. npm then gives each package its own
+  zod 3, so the catalog no longer uses `instanceof` to look inside a schema: it reads the schema's type name, which every
+  zod 3 copy shares. An app on zod 4 builds extension schemas with `zod/v3`. Reported by roux.
 - **BarSegment shows its values in the chart's format.** The values over the bar and the hover tooltip showed the drawn
   number (`150.5` for 15050 cents, `0.25` for 25%); they now show `$150.50` and `25%`, as the legend and table do.
 - The line, area and bar charts share their series setup, and BarList, BarSegment and DonutChart their slice setup

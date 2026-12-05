@@ -2,6 +2,28 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {ComponentApi} from '../define';
 
+/** The zod classes the catalog looks inside, by the name every zod 3 copy gives them. */
+type ZodKinds = {
+  ZodObject: z.ZodObject<z.ZodRawShape>;
+  ZodUnion: z.ZodUnion<[z.ZodTypeAny, ...z.ZodTypeAny[]]>;
+  ZodArray: z.ZodArray<z.ZodTypeAny>;
+  ZodEnum: z.ZodEnum<[string, ...string[]]>;
+  ZodNumber: z.ZodNumber;
+  ZodOptional: z.ZodOptional<z.ZodTypeAny>;
+  ZodNullable: z.ZodNullable<z.ZodTypeAny>;
+  ZodDefault: z.ZodDefault<z.ZodTypeAny>;
+};
+
+/**
+ * True when `schema` is a zod schema of `kind`, whichever copy of zod 3 built it. An app on zod 4 has one copy under
+ * @a2ui/web_core, one under this package and its own for extensions, so `instanceof` would refuse the others' schemas;
+ * the type name on the definition is the same in every copy.
+ */
+export function isZod<K extends keyof ZodKinds>(schema: unknown, kind: K): schema is ZodKinds[K] {
+  const def = schema != null && typeof schema === 'object' ? (schema as {_def?: unknown})._def : undefined;
+  return def != null && typeof def === 'object' && (def as {typeName?: unknown}).typeName === kind;
+}
+
 // The rules every Chakra catalog component follows, written once as code. Only Zod schemas live here (no React).
 
 const MARKER = 'a2uiShared';
@@ -110,7 +132,7 @@ export function isSharedVisible(schema: z.ZodTypeAny): boolean {
 /** True when the schema is the shared `weight`, however it was wrapped with `.optional()` or `.describe()`. */
 export function isSharedWeight(schema: z.ZodTypeAny): boolean {
   const inner = unwrapSchema(schema);
-  return inner instanceof z.ZodNumber && ((inner as z.ZodTypeAny)._def as Record<string, unknown>)[MARKER] === 'weight';
+  return isZod(inner, 'ZodNumber') && ((inner as z.ZodTypeAny)._def as Record<string, unknown>)[MARKER] === 'weight';
 }
 
 /** A list prop (`items`, `options`, `data`): a literal array, or a binding read from the data model. */
@@ -135,9 +157,8 @@ export function isChildItems(schema: z.ZodTypeAny): boolean {
 export function unwrapSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
   let current = schema;
   for (;;) {
-    if (current instanceof z.ZodOptional || current instanceof z.ZodNullable)
-      current = current.unwrap() as z.ZodTypeAny;
-    else if (current instanceof z.ZodDefault) current = current.removeDefault() as z.ZodTypeAny;
+    if (isZod(current, 'ZodOptional') || isZod(current, 'ZodNullable')) current = current.unwrap();
+    else if (isZod(current, 'ZodDefault')) current = current.removeDefault();
     else return current;
   }
 }
@@ -149,15 +170,15 @@ export function unwrapSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
 export function isSharedEnum(schema: z.ZodTypeAny, shared: z.ZodTypeAny): boolean {
   const inner = unwrapSchema(schema);
   const mark = (e: z.ZodTypeAny): unknown => (e._def as Record<string, unknown>)[MARKER];
-  return inner instanceof z.ZodEnum && mark(shared) !== undefined && mark(inner) === mark(shared);
+  return isZod(inner, 'ZodEnum') && mark(shared) !== undefined && mark(inner) === mark(shared);
 }
 
 /** True when the schema was built with `listOf`, however it was wrapped with `.optional()` or `.describe()`. */
 export function isListOf(schema: z.ZodTypeAny): boolean {
   const inner = unwrapSchema(schema);
-  if (!(inner instanceof z.ZodUnion)) return false;
+  if (!isZod(inner, 'ZodUnion')) return false;
   const options = inner.options as z.ZodTypeAny[];
-  return options.length === 2 && options[0] instanceof z.ZodArray && options[1] === C.DataBinding;
+  return options.length === 2 && isZod(options[0], 'ZodArray') && options[1] === C.DataBinding;
 }
 
 /**

@@ -53,6 +53,9 @@
     "build": "tsup",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
   "peerDependencies": {
     "@a2ui/react": "^0.17.0",
     "@a2ui/web_core": "^0.17.0",
@@ -61,7 +64,6 @@
     "react": "^18 || ^19",
     "react-dom": "^18 || ^19",
     "react-icons": "^5",
-    "zod": "^3.25.76",
     "@a2ui/markdown-it": "^0.2.5",
     "@testing-library/react": "^16"
   },

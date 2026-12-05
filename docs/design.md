@@ -102,7 +102,7 @@ the library means adding a package. Cost: more packages to release, handled by r
 
 | Package | Contents | Dependencies (peer) |
 |---|---|---|
-| `@jwcarman/a2ui-chakra` | Core: the Chakra catalog (every family), the basic catalog's adapters, `A2uiChakraProvider`, `createA2uiSystem`, theme hooks, `defineChakraCatalog()` / `createChakraCatalog()` / `createBasicCatalog()` (below), formatting helpers extensions share | React, Chakra, Emotion, `@a2ui/react`, `@a2ui/web_core`, `react-icons`, `zod` |
+| `@jwcarman/a2ui-chakra` | Core: the Chakra catalog (every family), the basic catalog's adapters, `A2uiChakraProvider`, `createA2uiSystem`, theme hooks, `defineChakraCatalog()` / `createChakraCatalog()` / `createBasicCatalog()` (below), formatting helpers extensions share | React, Chakra, Emotion, `@a2ui/react`, `@a2ui/web_core`, `react-icons`; zod 3 as its own dependency |
 | `@jwcarman/a2ui-chakra-charts` | The charts extension | core, `@chakra-ui/charts`, `recharts` |
 
 Each package has two entry points, the split Acme already uses:
