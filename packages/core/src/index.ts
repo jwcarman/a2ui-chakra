@@ -1,4 +1,4 @@
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 export {LUCIDE_ICONS} from './icons';
 export type {IconComponent, IconName, IconSet} from './icons';
 export {A2uiThemeContext, DEFAULT_THEME, createA2uiSystem, defaultSystem, useA2uiTheme} from './theme';

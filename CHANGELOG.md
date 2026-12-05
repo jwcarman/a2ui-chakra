@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - **Breaking: `accent` is gone; components follow the app's own palette** (#10, #11). `A2uiChakraProvider` no longer
   takes `accent` or wraps surfaces in a blue `colorPalette`, and `A2uiTheme` has no `accent`. Components take the app's
