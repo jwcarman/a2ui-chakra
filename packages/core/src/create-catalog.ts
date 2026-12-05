@@ -4,7 +4,7 @@ import type {Catalog as WebCatalog} from '@a2ui/web_core/v1_0';
 import {BASIC_ADAPTERS} from './basic-adapter/index';
 import {BASIC_CATALOG_ID} from './catalog/define';
 import type {ChakraCatalogDefinition, Family} from './catalog/index';
-import {FAMILY_UI} from './chakra/index';
+import {FAMILY_UI, INSTANT_INPUTS_UI} from './chakra/index';
 import {withNode} from './chakra/node';
 import {withVisible} from './chakra/visible';
 
@@ -45,7 +45,7 @@ export function createChakraCatalog(
   for (const collection of def.collections) {
     // A family is built in; every other collection is an extension that brings its own UI.
     const pool = families.includes(collection.name)
-      ? FAMILY_UI[collection.name as Family]
+      ? familyUi(collection.name as Family, def)
       : uis.find(u => u.name === collection.name)?.implementations;
     for (const api of collection.apis) {
       const impl = pool?.find(i => i.name === api.name);
@@ -55,6 +55,10 @@ export function createChakraCatalog(
   }
   return derive(def.id, implementations, def.instructions);
 }
+
+/** A family's implementations; in a catalog whose datetimes are instants, the inputs' DateTimeInput writes instants. */
+const familyUi = (family: Family, def: ChakraCatalogDefinition): ReactComponentImplementation[] =>
+  family === 'inputs' && def.dateTime === 'instant' ? INSTANT_INPUTS_UI : FAMILY_UI[family];
 
 /**
  * The stock A2UI basic catalog (`BASIC_CATALOG_ID`): its 18 components, instructions and functions, each component

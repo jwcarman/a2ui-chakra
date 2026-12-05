@@ -12,6 +12,7 @@ import {
   listOf,
 } from '../../src/catalog/index';
 import {isContainerApi, isInputApi, isListOf} from '../../src/catalog/chakra/rules';
+import {checkRules} from '../../src/rules';
 
 const probe = (name: string) => ({name, schema: z.object({label: z.string()})});
 
@@ -204,6 +205,47 @@ describe('excludeComponents', () => {
 
   it('throws on a name no family defines, so a typo fails loudly', () => {
     expect(() => defineChakraCatalog({id: 'x', excludeComponents: ['DataTabel']})).toThrow(/"DataTabel"/);
+  });
+});
+
+describe('dateTime', () => {
+  const INSTANT = '"2026-11-30T14:30:00.000Z"';
+  const valueText = (def: ReturnType<typeof defineChakraCatalog>) => {
+    const api = def.collections.flatMap(c => c.apis).find(a => a.name === 'DateTimeInput');
+    const shape = (api?.schema as z.ZodObject<z.ZodRawShape>).shape;
+    return [shape.value?.description ?? '', shape.min?.description ?? '', shape.max?.description ?? ''];
+  };
+
+  it('is "local" by default: a date and time has no zone', () => {
+    const def = defineChakraCatalog({id: 'x'});
+    expect(def.dateTime).toBe('local');
+    expect(defineChakraCatalog({id: 'x', dateTime: 'local'}).instructions).toBe(def.instructions);
+    expect(def.instructions).not.toContain(INSTANT);
+    expect(valueText(def).join(' ')).not.toContain(INSTANT);
+  });
+
+  it('with "instant", describes a date and time as a UTC instant, in the props and in the instructions', () => {
+    const def = defineChakraCatalog({id: 'x', dateTime: 'instant'});
+    expect(def.dateTime).toBe('instant');
+    expect(checkRules(def.collections.flatMap(c => c.apis))).toEqual([]);
+    const [value, min, max] = valueText(def);
+    expect(value).toContain(INSTANT);
+    expect(min).toContain(INSTANT);
+    expect(max).toContain(INSTANT);
+    const lines = def.instructions.split('\n').filter(l => l.includes(INSTANT));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/UTC instant/);
+    // Every other component and line is the same as without it.
+    const plain = defineChakraCatalog({id: 'x'});
+    expect([...def.catalog.components.keys()]).toEqual([...plain.catalog.components.keys()]);
+    expect(def.instructions.split('\n').filter(l => !l.includes(INSTANT))).toEqual(
+      plain.instructions.split('\n').filter(l => !l.startsWith('- DateTimeInput:')),
+    );
+  });
+
+  it('drops the instant line with DateTimeInput when it is excluded', () => {
+    const def = defineChakraCatalog({id: 'x', dateTime: 'instant', excludeComponents: ['DateTimeInput']});
+    expect(def.instructions).not.toContain(INSTANT);
   });
 });
 

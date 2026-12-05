@@ -177,6 +177,20 @@ describe('the value-schema annotations', () => {
     expect(typed('time')).toEqual({when: {type: 'string', pattern: String.raw`^\d{2}:\d{2}(:\d{2})?$`}});
   });
 
+  it('give a date and time as a date-time instant when the catalog says datetimes are instants', () => {
+    const instantDoc = defineChakraCatalog({
+      id: 'https://example.test/chakra/v1',
+      dateTime: 'instant',
+    }).catalog.toJson() as unknown as CatalogDocument;
+    const typed = (type?: string) =>
+      surfaceSchema(instantDoc, [
+        {id: 'when', component: 'DateTimeInput', label: 'When', value: {'@path': '/when'}, ...(type ? {type} : {})},
+      ]).submit.properties;
+    expect(typed('datetime')).toEqual({when: {type: 'string', format: 'date-time'}});
+    expect(typed()).toEqual({when: {type: 'string', format: 'date'}});
+    expect(typed('time')).toEqual({when: {type: 'string', pattern: String.raw`^\d{2}:\d{2}(:\d{2})?$`}});
+  });
+
   it("give a text field's value by its type: a phone, an email or a web address", () => {
     const typed = (type?: string) =>
       surfaceSchema(doc, [

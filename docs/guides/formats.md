@@ -73,6 +73,42 @@ writes:
 The provider's `phone.message` and `messages` (`{email?, url?, amount?}`) replace the built-in texts. How these messages
 behave inside a Form is on [Forms & Validation](forms.md#built-in-messages-and-forms).
 
+## Dates and times
+
+[DateTimeInput](../components/inputs.md#datetimeinput) writes ISO 8601 text: `"2026-12-03"` for a date and `"09:30"` for
+a time. What it writes for a date and time is the catalog's choice, made once in `defineChakraCatalog`:
+
+- `dateTime: "local"` (the default): a zone-less wall time, `"2026-12-03T09:30"`, whatever the provider's `timeZone`.
+- `dateTime: "instant"`: a UTC instant, `"2026-11-30T14:30:00.000Z"`. The agent's instructions and the value's
+  annotation (JSON Schema `date-time`) say so. The field shows and takes the wall time in the provider's `timeZone`
+  (default the browser's), so one catalog serves users in any zone.
+
+```ts
+export const catalogDef = defineChakraCatalog({id: 'https://myapp.example/catalog/v1', dateTime: 'instant'});
+```
+
+```tsx
+<A2uiChakraProvider timeZone="America/New_York">...</A2uiChakraProvider>
+```
+
+With `"instant"`:
+
+- Any ISO 8601 instant is read, with `Z` or an offset (`"2026-11-30T15:30:00+01:00"`). A zone-less value already in the
+  data is read as a wall time in the provider's zone, so data saved before the switch still shows right; it fails the
+  `date-time` annotation until it is edited.
+- A value is written only when the user edits it, never when it is shown. Edits are whole minutes.
+- `min` and `max` are read the same way as the value.
+- A wall time the zone skips (spring forward) moves forward by the gap: 02:30 on 8 March 2026 in New York is written as
+  03:30 EDT. One that happens twice (fall back) is the earlier instant: 01:30 on 1 November 2026 in New York is the EDT
+  one. The later repeated hour cannot be typed.
+- `type: "date"` and `type: "time"` are unchanged: a date and a time of day have no instant.
+
+!!! note "The `formatDate` function does not use the provider's zone"
+    The basic catalog's `formatDate` function, which an agent may call in a Text, shows a time in the offset it was
+    written with: `"2026-11-30T14:30:00.000Z"` formatted `HH:mm` is `14:30` (UTC), even where the provider's `timeZone`
+    shows it in a DateTimeInput as 09:30, so the two can disagree on one screen. To keep them in step, have your server
+    write the times a Text formats with the zone's offset: `"2026-11-30T09:30:00-05:00"` formats as `09:30`.
+
 ## Dates on chart axes
 
 Chart axes and tooltips shorten time keys: `2025-03` reads Mar 25, `2025-Q2` reads Q2 25, and `2025-03-07` reads

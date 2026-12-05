@@ -19,6 +19,7 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 | `accent` | The Chakra palette behind primary buttons, selected tabs and focus rings. |
 | `system` | Your own Chakra system. `createA2uiSystem(overrides)` is Chakra's `defaultConfig` plus your overrides. |
 | `locale` | The locale numbers are formatted in, through `Intl.NumberFormat`. Default: the browser's. See [Formats](formats.md). |
+| `timeZone` | The IANA time zone, such as `"America/New_York"`, whose wall clock shows and takes datetime instants (a catalog defined with `dateTime: "instant"`). Default: the browser's. A name `Intl` does not know throws a `RangeError`. See [Dates and times](formats.md#dates-and-times). |
 | `currency` | The currency of every `currency` format. Default: `USD`. |
 | `currencyDigits` | Minor-unit digits by currency code, overriding Intl's, for example `{HUF: 2}`. See [Money](formats.md#money). |
 | `phone` | Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. |
@@ -73,5 +74,6 @@ const ICONS = {star: LuStar, fallback: MyDotIcon};   // module constant: keep th
 | `excludeComponents` | Single components to leave out by name, with their guidance line and checks. |
 | `extensions` | Collections that add components, such as [charts](../components/charts.md) or your own. |
 | `instructions` | Extra instructions for the agent, added to the catalog's own. |
+| `dateTime` | What a DateTimeInput's date and time is: `"local"` (default), a zone-less `"2026-12-03T09:30"`, or `"instant"`, a UTC instant such as `"2026-11-30T14:30:00.000Z"`. See [Dates and times](formats.md#dates-and-times). |
 
-[Extending the Catalog](extending.md) covers the last three in detail.
+[Extending the Catalog](extending.md) covers `excludeFamilies`, `excludeComponents` and `extensions` in detail.

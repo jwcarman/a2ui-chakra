@@ -110,32 +110,55 @@ export const SliderApi = defineInput(
   'A rough amount chosen by dragging along a range.',
 );
 
-export const DateTimeInputApi = defineInput(
-  'DateTimeInput',
-  C.DynamicString.describe(
-    `${BOUND}an ISO 8601 text is written there: "2026-12-03" for a date, "09:30" for a time, "2026-12-03T09:30" for both.`,
-  ),
-  {
-    type: z.enum(['date', 'time', 'datetime']).optional().describe('"date" (default), "time" or "datetime".'),
-    min: C.DynamicString.optional().describe('The earliest allowed value, in the same format as the value.'),
-    max: C.DynamicString.optional().describe('The latest allowed value, in the same format as the value.'),
-  },
-  'A picker for a date, a time or both.',
-  // The text written follows the type; a date and time has no zone ("2026-12-03T09:30"), so it isn't JSON Schema's
-  // date-time format.
-  valueSchema({
-    value: {
-      mode: 'readWrite',
-      select: '/type',
-      cases: {
-        date: 'date',
-        time: 'time',
-        datetime: {type: 'string', pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`},
-      },
-      default: 'date',
+const DATE_TIME_TYPE = z
+  .enum(['date', 'time', 'datetime'])
+  .optional()
+  .describe('"date" (default), "time" or "datetime".');
+
+/** What a DateTimeInput writes, by its type; only a date and time differs between the local and instant variants. */
+const dateTimeApi = (dateTime: string, bound: string, datetimeCase: unknown) =>
+  defineInput(
+    'DateTimeInput',
+    C.DynamicString.describe(
+      `${BOUND}an ISO 8601 text is written there: "2026-12-03" for a date, "09:30" for a time, ${dateTime}.`,
+    ),
+    {
+      type: DATE_TIME_TYPE,
+      min: C.DynamicString.optional().describe(`The earliest allowed value, in the same format as the value${bound}.`),
+      max: C.DynamicString.optional().describe(`The latest allowed value, in the same format as the value${bound}.`),
     },
-  }),
+    'A picker for a date, a time or both.',
+    valueSchema({
+      value: {
+        mode: 'readWrite',
+        select: '/type',
+        cases: {date: 'date', time: 'time', datetime: datetimeCase},
+        default: 'date',
+      },
+    }),
+  );
+
+// A date and time has no zone ("2026-12-03T09:30"), so it isn't JSON Schema's date-time format.
+export const DateTimeInputApi = dateTimeApi('"2026-12-03T09:30" for both', '', {
+  type: 'string',
+  pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`,
+});
+
+/** The example instant every instant description uses. */
+const INSTANT_EXAMPLE = '"2026-11-30T14:30:00.000Z"';
+
+/**
+ * DateTimeInput in a catalog defined with `dateTime: "instant"`: a date and time is a UTC instant (JSON Schema's
+ * date-time format), shown and typed in the provider's time zone. A date and a time of day are as in DateTimeInputApi.
+ */
+export const DateTimeInstantApi = dateTimeApi(
+  `and for both a UTC instant such as ${INSTANT_EXAMPLE}`,
+  ` (for both, an instant such as ${INSTANT_EXAMPLE})`,
+  'dateTime',
 );
+
+/** The DateTimeInput guidance line in a catalog whose datetimes are instants. */
+export const DATE_TIME_INSTANT_GUIDANCE = `for a date, a time, or both; a date and time is a UTC instant such as ${INSTANT_EXAMPLE}, shown in the user's time zone.`;
 
 export const CheckboxApi = defineInput(
   'Checkbox',

@@ -50,4 +50,7 @@ is `money`); `MoneyInput` edits `{minorUnits, currency}`; TextField takes `type:
 checks; the provider takes `currencyDigits`, `phone` and `messages`. The helpers `formatMoney`, `parseAmount`, `isMoney`,
 `digitsOf`, `toE164`, `phoneDisplay`, `isEmail`, `isWebUrl` and `ValueCell` are exported from `@jwcarman/a2ui-chakra`.
 
+Dates and times: `defineChakraCatalog({dateTime: "instant"})` makes a DateTimeInput's date and time a UTC instant
+(`"2026-11-30T14:30:00.000Z"`), shown and typed in the provider's `timeZone` (default the browser's).
+
 Theming, icons, charts and the full guide, on the docs site: <https://jwcarman.github.io/a2ui-chakra/>

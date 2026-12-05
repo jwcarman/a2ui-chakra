@@ -2,7 +2,15 @@ import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
 import {DATA_APIS, DATA_GUIDANCE, DATA_INTRO, validateData, validateStatMoney, validateTableMoney} from './data';
-import {INPUTS_APIS, INPUTS_GUIDANCE, INPUTS_INTRO, validateInputs} from './inputs';
+import {
+  DATE_TIME_INSTANT_GUIDANCE,
+  DateTimeInputApi,
+  DateTimeInstantApi,
+  INPUTS_APIS,
+  INPUTS_GUIDANCE,
+  INPUTS_INTRO,
+  validateInputs,
+} from './inputs';
 import {LAYOUT_APIS, LAYOUT_GUIDANCE, LAYOUT_INTRO} from './layout';
 import {NAVIGATION_APIS, NAVIGATION_GUIDANCE, NAVIGATION_INTRO} from './navigation';
 import {OVERLAYS_APIS, OVERLAYS_GUIDANCE, OVERLAYS_INTRO} from './overlays';
@@ -27,7 +35,10 @@ export type FamilyDef = {
   readonly instructions: string;
 };
 
-export type ChakraCatalogDefinition = CatalogDefinition & {families: Family[]};
+/** What a DateTimeInput's date and time is: a zone-less wall time (`"local"`) or a UTC instant (`"instant"`). */
+export type DateTimeMode = 'local' | 'instant';
+
+export type ChakraCatalogDefinition = CatalogDefinition & {families: Family[]; dateTime: DateTimeMode};
 
 export const ALL_FAMILIES: Family[] = ['layout', 'text', 'inputs', 'overlays', 'navigation', 'status', 'data'];
 
@@ -74,6 +85,19 @@ export const FAMILIES: Record<Family, FamilyDef> = {
   }),
 };
 
+/** The inputs family with DateTimeInput's date and time as a UTC instant, in its schema and its guidance line. */
+const INSTANT_INPUTS: FamilyDef = family(
+  'inputs',
+  INPUTS_APIS.map(a => (a === DateTimeInputApi ? DateTimeInstantApi : a)),
+  INPUTS_INTRO,
+  {...INPUTS_GUIDANCE, DateTimeInput: DATE_TIME_INSTANT_GUIDANCE},
+  FAMILIES.inputs.validators,
+);
+
+/** A family's definition in a catalog of `dateTime` mode. */
+const familyFor = (f: Family, dateTime: DateTimeMode): FamilyDef =>
+  f === 'inputs' && dateTime === 'instant' ? INSTANT_INPUTS : FAMILIES[f];
+
 /** A family as a collection, without the components in `dropped`: their guidance lines and checks go with them. */
 function asCollection(f: FamilyDef, dropped: ReadonlySet<string>): Collection {
   const apis = f.apis.filter(a => !dropped.has(a.name));
@@ -95,7 +119,8 @@ function asCollection(f: FamilyDef, dropped: ReadonlySet<string>): Collection {
  * Builds the Chakra catalog: every family not excluded plus the extensions, the conventions and family guidance as
  * instructions, and a combined validator. Keeps the basic catalog's functions, not its components. `excludeFamilies` leaves
  * whole families out; `excludeComponents` leaves single components out, with their guidance and checks, so an
- * extension can supply its own component of that name. Throws when two owners define the same component, or when
+ * extension can supply its own component of that name. `dateTime: "instant"` makes DateTimeInput's date and time a UTC
+ * instant rather than a zone-less wall time (default `"local"`). Throws when two owners define the same component, or when
  * `excludeComponents` names a component no family defines.
  */
 export function defineChakraCatalog(opts: {
@@ -104,7 +129,9 @@ export function defineChakraCatalog(opts: {
   excludeComponents?: string[];
   extensions?: Collection[];
   instructions?: string;
+  dateTime?: DateTimeMode;
 }): ChakraCatalogDefinition {
+  const dateTime = opts.dateTime ?? 'local';
   const dropped = new Set(opts.excludeComponents ?? []);
   const known = new Set(ALL_FAMILIES.flatMap(f => FAMILIES[f].apis.map(a => a.name)));
   for (const name of dropped)
@@ -119,7 +146,7 @@ export function defineChakraCatalog(opts: {
       throw new Error(`Extension "${e.name}" has the name of an included family; give it another name`);
   }
   const collections: Collection[] = [
-    ...families.map(f => asCollection(FAMILIES[f], dropped)),
+    ...families.map(f => asCollection(familyFor(f, dateTime), dropped)),
     ...(opts.extensions ?? []),
   ];
   assertUniqueNames(collections);
@@ -137,5 +164,5 @@ export function defineChakraCatalog(opts: {
   });
   const validate: Validator = (components, dataModel) =>
     collections.flatMap(c => c.validate?.(components, dataModel) ?? []);
-  return {id: opts.id, collections, catalog, instructions, validate, families};
+  return {id: opts.id, collections, catalog, instructions, validate, families, dateTime};
 }

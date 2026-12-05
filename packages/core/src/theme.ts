@@ -12,6 +12,11 @@ export type A2uiTheme = {
   chartColors: string[];
   /** BCP 47 locale for numbers; undefined uses the browser's. */
   locale?: string;
+  /**
+   * IANA time zone, e.g. "America/New_York", whose wall clock shows and takes datetime instants (a catalog defined with
+   * `dateTime: "instant"`); undefined uses the browser's.
+   */
+  timeZone?: string;
   /** ISO 4217 currency code for the `currency` number format. */
   currency: string;
   /** Minor-unit digits by currency code, overriding Intl's (for example `{HUF: 2}`). */

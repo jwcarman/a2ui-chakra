@@ -3,6 +3,7 @@ import {createComponentImplementation} from '@a2ui/react';
 import {Field, Input, NumberInput, PinInput, RatingGroup, Slider, TagsInput, Textarea} from '@chakra-ui/react';
 import {
   DateTimeInputApi,
+  DateTimeInstantApi,
   NumberInputApi,
   PinInputApi,
   RatingApi,
@@ -14,6 +15,7 @@ import {EMAIL_MESSAGE, PHONE_MESSAGE, URL_MESSAGE, isEmail, isWebUrl, phoneDispl
 import {useFormatter} from '../../format';
 import {useA2uiTheme} from '../../theme';
 import {toText} from '../../text';
+import {instantOf, wallTime} from '../../zone';
 import {useHostedField} from '../form';
 import {InputShell, useDisabled, useInputValue} from '../shells';
 import type {ViewProps} from '../view';
@@ -279,25 +281,35 @@ function displayValue(type: InputKind, value: unknown): string {
 
 const KIND: Record<string, InputKind> = {date: 'date', time: 'time', datetime: 'datetime-local'};
 
+/**
+ * A date, a time, or a date and time. With `instant`, a date and time is read as an instant and shown in the provider's
+ * time zone, and what the user types there is written as a UTC instant; a date and a time are as without it.
+ */
 export const DateTimeInputView = ({
   props,
   accessibilityRef,
   validationErrorsRef,
-}: ViewProps<typeof DateTimeInputApi>) => {
+  instant = false,
+}: ViewProps<typeof DateTimeInputApi> & {instant?: boolean}) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
+  const {timeZone} = useA2uiTheme();
   const type = KIND[String(props.type)] ?? 'date';
+  const zoned = instant && type === 'datetime-local';
+  const shown = (v: unknown) => (zoned ? wallTime(toText(v), timeZone) : displayValue(type, v));
+  const bound = (v: unknown) => (zoned ? optionalText(shown(v)) : optionalText(v));
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <Input
           ref={refAs(ref)}
           type={type}
-          value={displayValue(type, value)}
-          min={optionalText(props.min)}
-          max={optionalText(props.max)}
+          value={shown(value)}
+          min={bound(props.min)}
+          max={bound(props.max)}
           disabled={off}
-          onChange={e => write(e.target.value)}
+          // Written only here, on an edit: showing a value, or leaving the field unchanged, never rewrites it.
+          onChange={e => write(zoned ? (instantOf(e.target.value, timeZone) ?? e.target.value) : e.target.value)}
         />
       )}
     </InputShell>
@@ -305,6 +317,11 @@ export const DateTimeInputView = ({
 };
 
 export const ChakraDateTimeInput = createComponentImplementation(DateTimeInputApi, DateTimeInputView);
+
+/** DateTimeInput in a catalog defined with `dateTime: "instant"`. */
+export const ChakraDateTimeInstantInput = createComponentImplementation(DateTimeInstantApi, view => (
+  <DateTimeInputView {...view} instant />
+));
 
 /** The positions of the boxes, 0 to length - 1. */
 const slotsOf = (length: number): number[] => Array.from({length}, (_, slot) => slot);

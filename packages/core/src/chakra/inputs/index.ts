@@ -9,6 +9,7 @@ import {
 import {ChakraButton, ChakraFieldset, ChakraForm, ChakraMenu} from './actions';
 import {
   ChakraDateTimeInput,
+  ChakraDateTimeInstantInput,
   ChakraNumberInput,
   ChakraPinInput,
   ChakraRating,
@@ -39,3 +40,6 @@ export const INPUTS_UI = [
   ChakraButton,
   ChakraMenu,
 ];
+
+/** The inputs of a catalog defined with `dateTime: "instant"`: DateTimeInput reads and writes UTC instants. */
+export const INSTANT_INPUTS_UI = INPUTS_UI.map(i => (i === ChakraDateTimeInput ? ChakraDateTimeInstantInput : i));

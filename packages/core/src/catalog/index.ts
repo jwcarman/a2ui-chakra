@@ -26,4 +26,4 @@ export {
   NUMBER_CASES,
   valueSchema,
 } from './chakra/index';
-export type {ChakraCatalogDefinition, Family, FamilyDef, Format, Size, Tone} from './chakra/index';
+export type {ChakraCatalogDefinition, DateTimeMode, Family, FamilyDef, Format, Size, Tone} from './chakra/index';

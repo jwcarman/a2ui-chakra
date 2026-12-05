@@ -1,5 +1,5 @@
 export {ALL_FAMILIES, FAMILIES, defineChakraCatalog} from './define';
-export type {ChakraCatalogDefinition, Family, FamilyDef} from './define';
+export type {ChakraCatalogDefinition, DateTimeMode, Family, FamilyDef} from './define';
 export {
   CHART_FORMAT,
   COMMON,
