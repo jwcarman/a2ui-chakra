@@ -186,6 +186,60 @@ describe('the value-schema annotations', () => {
     });
   });
 
+  it('type a column or fact by the new format words, a table cell staying nullable', () => {
+    const {populate, unresolved} = surfaceSchema(doc, [
+      {id: 'root', component: 'Column', children: ['orders', 'facts']},
+      {
+        id: 'orders',
+        component: 'DataTable',
+        data: {'@path': '/orders'},
+        columns: [
+          {key: 'placed', label: 'Placed', format: 'date'},
+          {key: 'shipped', label: 'Shipped', format: 'dateTime'},
+          {key: 'slot', label: 'Slot', format: 'time'},
+          {key: 'paid', label: 'Paid', format: 'boolean'},
+          {key: 'tags', label: 'Tags', format: 'list'},
+          {key: 'status', label: 'Status', format: 'badge'},
+        ],
+      },
+      {
+        id: 'facts',
+        component: 'DataList',
+        items: [
+          {label: 'Placed', value: {'@path': '/order/placed'}, format: 'date'},
+          {label: 'Shipped', value: {'@path': '/order/shipped'}, format: 'dateTime'},
+          {label: 'Slot', value: {'@path': '/order/slot'}, format: 'time'},
+          {label: 'Paid', value: {'@path': '/order/paid'}, format: 'boolean'},
+          {label: 'Tags', value: {'@path': '/order/tags'}, format: 'list'},
+          {label: 'Status', value: {'@path': '/order/status'}, format: 'badge'},
+        ],
+      },
+    ]);
+    expect(unresolved).toEqual([]);
+    const wall = {type: 'string', pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`};
+    const instant = {type: 'string', format: 'date-time'};
+    const day = {type: 'string', format: 'date'};
+    const time = {type: 'string', pattern: String.raw`^\d{2}:\d{2}(:\d{2})?$`};
+    const order = (populate.properties as Record<string, {properties: Record<string, unknown>}>).order;
+    expect(order?.properties).toEqual({
+      placed: {anyOf: [day, instant, wall]},
+      shipped: {anyOf: [instant, wall]},
+      slot: time,
+      paid: {type: 'boolean'},
+      tags: {type: 'array', items: {type: ['string', 'number']}},
+      status: {type: ['string', 'number', 'boolean']},
+    });
+    const orders = (populate.properties as Record<string, {items: {properties: Record<string, unknown>}}>).orders;
+    expect(orders?.items.properties).toEqual({
+      placed: {anyOf: [{anyOf: [day, instant, wall]}, {type: 'null'}]},
+      shipped: {anyOf: [{anyOf: [instant, wall]}, {type: 'null'}]},
+      slot: {...time, type: ['string', 'null']},
+      paid: {type: ['boolean', 'null']},
+      tags: {type: ['array', 'null'], items: {type: ['string', 'number']}},
+      status: {type: ['string', 'number', 'boolean', 'null']},
+    });
+  });
+
   it('give a date or a time by the picker type', () => {
     const typed = (type?: string) =>
       surfaceSchema(doc, [

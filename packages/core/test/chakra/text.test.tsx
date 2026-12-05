@@ -295,7 +295,7 @@ describe('DataList', () => {
       options: [{element: z.ZodObject<z.ZodRawShape>}];
     };
     const fact = list.options[0].element;
-    expect(Object.keys(fact.shape)).toEqual(['label', 'value', 'format']);
+    expect(Object.keys(fact.shape)).toEqual(['label', 'value', 'format', 'tones', 'labels', 'emptyText']);
     expect(fact.shape.format!.isOptional()).toBe(true);
   });
 
@@ -307,8 +307,41 @@ describe('DataList', () => {
   it('validation reports a bound path with no array, and items without label and value', () => {
     const components: A2uiComponent[] = [{id: 'f', component: 'DataList', items: {'@path': '/facts'}}];
     expect(FAMILIES.text.validators?.DataList?.(components, {})[0]).toContain('no array there');
-    expect(FAMILIES.text.validators?.DataList?.(components, {facts: [{label: 'a'}]})[0]).toContain('label and a value');
+    expect(FAMILIES.text.validators?.DataList?.(components, {facts: [{value: 'a'}]})[0]).toContain('has a label');
+    // An item without a value is allowed: the view leaves it out, or shows its emptyText.
+    expect(FAMILIES.text.validators?.DataList?.(components, {facts: [{label: 'a', value: null}]})).toEqual([]);
+    expect(FAMILIES.text.validators?.DataList?.(components, {facts: [{label: 'a'}]})).toEqual([]);
     expect(FAMILIES.text.validators?.DataList?.(components, {facts: [{label: 'a', value: 1}]})).toEqual([]);
+  });
+});
+
+describe('DataList value format options', () => {
+  const validate = FAMILIES.text.validators?.DataList;
+  const list = (items: unknown): A2uiComponent[] => [{id: 'facts', component: 'DataList', items} as A2uiComponent];
+
+  it('reports tones and labels that do not go with the item format, for literal items', () => {
+    expect(
+      validate?.(
+        list([
+          {label: 'Status', value: 'a', format: 'currency', tones: {a: 'info'}},
+          {label: 'Day', value: 'a', format: 'date', labels: {a: 'A'}},
+          {label: 'Code', value: 'a', labels: {a: 'A'}},
+          {label: 'State', value: 'a', format: 'badge', tones: {a: 'info'}, labels: {a: 'A'}},
+        ]),
+        {},
+      ),
+    ).toEqual([
+      'DataList "facts" item Status has tones, which only apply with format "badge"',
+      'DataList "facts" item Day has labels, which only apply with format "badge" or no format',
+    ]);
+  });
+
+  it('takes a fact with the new format words and options', () => {
+    const fact = (unwrapSchema(DataListApi.schema.shape.items) as unknown as {options: [{element: z.ZodTypeAny}]})
+      .options[0].element;
+    for (const format of ['date', 'dateTime', 'time', 'badge', 'list', 'boolean'])
+      expect(fact.safeParse({label: 'L', value: 'v', format, emptyText: '-'}).success, format).toBe(true);
+    expect(fact.safeParse({label: 'L', value: 'v', tones: {v: 'danger'}}).success).toBe(false);
   });
 });
 

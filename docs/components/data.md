@@ -32,7 +32,7 @@ One headline number with a label, for a row of key figures.
 
 Rows of records shown as a table, with formatted columns.
 
-**When to use it:** rows of records: put the rows in the data model and bind data to them with {"@path": "/..."}, then list columns as {key, label, align?, format?} where every key is a field of the rows; format numeric columns with format and right-align them.
+**When to use it:** rows of records: put the rows in the data model and bind data to them with {"@path": "/..."}, then list columns as {key, label, align?, format?, labels?, tones?, emptyText?} where every key is a field of the rows; format numeric columns with format and right-align them.
 
 | Property | Type | Description |
 | --- | --- | --- |

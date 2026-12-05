@@ -7,8 +7,9 @@ import {toText} from './text';
 /** How a number is shown: the catalog's five formats. */
 export type NumberFormat = Format;
 
-/** What a value can be shown as: a number format, or money, phone, email or url. */
-export type ValueFormat = NumberFormat | 'money' | 'phone' | 'email' | 'url';
+/** What a value can be shown as: a number format, or money, phone, email, url, date, dateTime, time, badge, list or boolean. */
+export type ValueFormat =
+  NumberFormat | 'money' | 'phone' | 'email' | 'url' | 'date' | 'dateTime' | 'time' | 'badge' | 'list' | 'boolean';
 
 export type Formatter = {
   /** Display-only formatting: the value itself is never altered. Non-numbers are shown as text, null/undefined as ''. */

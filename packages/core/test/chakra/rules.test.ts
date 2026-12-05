@@ -236,12 +236,24 @@ describe('checkRules', () => {
   });
 
   describe('the format enums', () => {
-    it('add money, and phone, email and url, to the number formats', () => {
+    it('add money, phone, email, url, dates, badge, list and boolean to the number formats', () => {
       const numbers = ['integer', 'decimal', 'currency', 'percent', 'compact'];
       expect(FORMAT.options).toEqual(numbers);
       expect(STAT_FORMAT.options).toEqual([...numbers, 'money']);
       expect(CHART_FORMAT.options).toEqual([...numbers, 'money']);
-      expect(VALUE_FORMAT.options).toEqual([...numbers, 'money', 'phone', 'email', 'url']);
+      expect(VALUE_FORMAT.options).toEqual([
+        ...numbers,
+        'money',
+        'phone',
+        'email',
+        'url',
+        'date',
+        'dateTime',
+        'time',
+        'badge',
+        'list',
+        'boolean',
+      ]);
     });
 
     it('are each their own shared enum', () => {

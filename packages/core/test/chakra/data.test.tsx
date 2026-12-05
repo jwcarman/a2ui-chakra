@@ -349,6 +349,57 @@ describe('data validation', () => {
   });
 });
 
+describe('value format options', () => {
+  const column = DataTableApi.schema.shape.columns.element;
+  const base = {key: 'status', label: 'Status'};
+
+  it('accepts a badge column with tones, labels and emptyText', () => {
+    const col = {
+      ...base,
+      format: 'badge',
+      tones: {paid: 'success'},
+      labels: {paid: 'Paid'},
+      emptyText: '\u2014',
+    };
+    expect(column.safeParse(col).success).toBe(true);
+  });
+
+  it('accepts each of the new format words', () => {
+    for (const format of ['date', 'dateTime', 'time', 'badge', 'list', 'boolean'])
+      expect(column.safeParse({...base, format}).success, format).toBe(true);
+  });
+
+  it('refuses a tone outside the list, with a message naming the allowed tones', () => {
+    const result = column.safeParse({...base, format: 'badge', tones: {paid: 'danger'}});
+    expect(result.success).toBe(false);
+    const message = result.success ? '' : result.error.issues.map(i => i.message).join(' ');
+    for (const tone of ['neutral', 'info', 'success', 'warning', 'error']) expect(message).toContain(tone);
+  });
+
+  it('reports tones on a column that is not a badge, and labels on one with another format', () => {
+    const components = (cols: unknown[]): A2uiComponent[] => [
+      {id: 'orders', component: 'DataTable', data: [], columns: cols} as A2uiComponent,
+    ];
+    const validate = FAMILIES.data.validators?.DataTable;
+    expect(validate?.(components([{...base, format: 'currency', tones: {a: 'info'}}]), {})).toEqual([
+      'DataTable "orders" column status has tones, which only apply with format "badge"',
+    ]);
+    expect(validate?.(components([{...base, format: 'date', labels: {a: 'A'}}]), {})).toEqual([
+      'DataTable "orders" column status has labels, which only apply with format "badge" or no format',
+    ]);
+    expect(validate?.(components([{...base, tones: {a: 'info'}}]), {})).toHaveLength(1);
+    expect(
+      validate?.(
+        components([
+          {...base, format: 'badge', tones: {a: 'info'}, labels: {a: 'A'}},
+          {...base, labels: {}},
+        ]),
+        {},
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe('money validation', () => {
   const money = {minorUnits: 15050, currency: 'USD'};
   const stat = (format: string, value: unknown = {'@path': '/price'}): A2uiComponent[] => [

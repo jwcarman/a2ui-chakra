@@ -62,8 +62,71 @@ export const STAT_FORMAT = shared('statFormat', z.enum([...FORMAT.options, 'mone
 /** How a chart's values are shown: the number formats, and `money`. */
 export const CHART_FORMAT = shared('chartFormat', z.enum([...FORMAT.options, 'money']));
 
-/** How a value in a table column or a list of facts is shown: the number formats, `money`, and `phone`, `email` and `url` (links). */
-export const VALUE_FORMAT = shared('valueFormat', z.enum([...FORMAT.options, 'money', 'phone', 'email', 'url']));
+/**
+ * How a value in a table column or a list of facts is shown: the number formats, `money`, `phone`, `email` and `url`
+ * (links), `date`, `dateTime` and `time`, `badge` (a tone-coloured label), `list` (an array joined with commas) and `boolean`.
+ */
+export const VALUE_FORMAT = shared(
+  'valueFormat',
+  z.enum([...FORMAT.options, 'money', 'phone', 'email', 'url', 'date', 'dateTime', 'time', 'badge', 'list', 'boolean']),
+);
+
+/**
+ * The props a table column and a fact share to say how their value is looked up and what an empty one shows. All are fixed
+ * text, not bindable. `tones` is a lookup by the value itself, not the if/then rules `conditional()` takes, so a cell needs
+ * no separate boolean field.
+ */
+export const VALUE_OPTIONS = {
+  tones: z
+    .record(z.string(), TONE)
+    .optional()
+    .describe(
+      'With format "badge": the tone of each value, e.g. {"paid": "success", "overdue": "error"}; "neutral", "info", "success", "warning" or "error". A value not listed is "neutral".',
+    ),
+  labels: z
+    .record(z.string(), z.string())
+    .optional()
+    .describe(
+      'With format "badge" or no format: the text shown for each value, e.g. {"paid": "Paid", "overdue": "Overdue"}. A value not listed is shown as it is. A number or true/false is looked up by its text ("3", "true"). Ignored with any other format.',
+    ),
+  emptyText: z
+    .string()
+    .optional()
+    .describe(
+      'Shown, muted, in place of a value that is empty (null, "", an empty list or no number), with any format, e.g. "-". Without it an empty table cell is blank and an empty fact is left out.',
+    ),
+};
+
+/**
+ * What a `date`, `dateTime` or `time` field holds. A date reads a calendar day, an instant, or a wall time; a dateTime an
+ * instant or a wall time (a zone-less "2026-11-30T09:30"). Each takes more than one string form, so each is an `anyOf` of them.
+ */
+const DAY = {type: 'string', format: 'date'};
+const INSTANT = {type: 'string', format: 'date-time'};
+const WALL_TIME = {type: 'string', pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`};
+export const TEMPORAL_CASES = {
+  date: {anyOf: [DAY, INSTANT, WALL_TIME]},
+  dateTime: {anyOf: [INSTANT, WALL_TIME]},
+  time: 'time',
+};
+
+/** What the other new formats hold: `boolean` a boolean, `list` an array of strings or numbers, `badge` a string, number or boolean. */
+export const SHAPE_CASES = {
+  boolean: 'boolean',
+  list: {type: 'array', items: {type: ['string', 'number']}},
+  badge: {type: ['string', 'number', 'boolean']},
+};
+
+/** What a misplaced `tones` or `labels` is reported as, for a column or fact named `where`; empty when both are placed well. */
+export function misplacedOptions(where: string, entry: unknown): string[] {
+  if (entry == null || typeof entry !== 'object') return [];
+  const {format, tones, labels} = entry as Record<string, unknown>;
+  const out: string[] = [];
+  if (tones !== undefined && format !== 'badge') out.push(`${where} has tones, which only apply with format "badge"`);
+  if (labels !== undefined && format !== 'badge' && format !== undefined)
+    out.push(`${where} has labels, which only apply with format "badge" or no format`);
+  return out;
+}
 
 /** What `currency` reads and what `money` reads, for the describe text of every format prop that offers money. */
 export const CURRENCY_OR_MONEY =
@@ -313,7 +376,8 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
 export const CONVENTIONS =
   'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). A component\'s own tone, and Stat\'s trend, may instead be a list of {"if", "then"} rules where the first rule whose if is true gives the value and a last rule without if is the otherwise; the tone of an item in a list (a menu item, a timeline event) stays one word. ' +
   "size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact; currency is a plain number in the app's currency. " +
-  'Where a format also offers money, money is an amount in its own currency, {"minorUnits", "currency"}: {"minorUnits": 15000, "currency": "USD"} is $150.00. Table columns and listed facts also offer phone, email and url, shown as links. ' +
+  'Where a format also offers money, money is an amount in its own currency, {"minorUnits", "currency"}: {"minorUnits": 15000, "currency": "USD"} is $150.00. Table columns and listed facts also offer phone, email and url, shown as links; date, dateTime and time; badge, list and boolean. ' +
+  'A column or fact\'s tones map is a lookup by the value itself ({"paid": "success"}), not an {"if", "then"} rule list. ' +
   'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model, except items that name child components, which are always literal. ' +
   'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. ' +
   'action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a "click" event that nothing needs. ' +

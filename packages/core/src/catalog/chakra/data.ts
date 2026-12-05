@@ -8,12 +8,16 @@ import {
   CURRENCY_OR_MONEY,
   MONEY_SCHEMA,
   NUMBER_CASES,
+  SHAPE_CASES,
   STAT_FORMAT,
+  TEMPORAL_CASES,
   TONE,
   TREND,
   VALUE_FORMAT,
+  VALUE_OPTIONS,
   conditional,
   listOf,
+  misplacedOptions,
   valueSchema,
 } from './rules';
 
@@ -65,8 +69,9 @@ const COLUMN = z
       .optional()
       .describe('Use "right" for numbers. Default right for a number format or money, left otherwise.'),
     format: VALUE_FORMAT.optional().describe(
-      `How to show the cells: integer, decimal, currency, percent or compact read numbers; money reads amounts; phone (an E.164 number such as "+16145550142"), email and url (http or https) read text and show links. ${CURRENCY_OR_MONEY} A cell its format cannot read is shown as it is.`,
+      `How to show the cells: integer, decimal, currency, percent or compact read numbers; money reads amounts; phone (an E.164 number such as "+16145550142"), email and url (http or https) read text and show links; date ("2026-11-30" or an instant), dateTime (an instant or "2026-11-30T09:30") and time ("16:30") read text; badge shows the value as a coloured label (see tones and labels); list reads an array and joins it with commas; boolean shows Yes or No. ${CURRENCY_OR_MONEY} A cell its format cannot read is shown as it is.`,
     ),
+    ...VALUE_OPTIONS,
   })
   .strict();
 
@@ -93,7 +98,7 @@ export const DataTableApi = {
         {
           name: '/columns/*/key',
           select: '/columns/*/format',
-          cases: {...NUMBER_CASES, money: MONEY_SCHEMA, ...CONTACT_CASES},
+          cases: {...NUMBER_CASES, money: MONEY_SCHEMA, ...CONTACT_CASES, ...TEMPORAL_CASES, ...SHAPE_CASES},
           default: {type: ['string', 'number', 'boolean']},
           nullable: true,
         },
@@ -111,7 +116,7 @@ export const DATA_INTRO = 'Data: show numbers and records from the data model.';
 export const DATA_GUIDANCE: Record<string, string> = {
   Stat: 'one headline figure with a label, for a row of key numbers; give it a number value and a format rather than pre-formatted text, and use change with trend for a comparison.',
   DataTable:
-    'rows of records: put the rows in the data model and bind data to them with {"@path": "/..."}, then list columns as {key, label, align?, format?} where every key is a field of the rows; format numeric columns with format and right-align them.',
+    'rows of records: put the rows in the data model and bind data to them with {"@path": "/..."}, then list columns as {key, label, align?, format?, labels?, tones?, emptyText?} where every key is a field of the rows; format numeric columns with format and right-align them.',
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object';
@@ -120,11 +125,20 @@ const isObject = (v: unknown): v is Record<string, unknown> => v != null && type
 const fieldsIn = (rows: unknown[]): string =>
   [...new Set(rows.filter(isObject).flatMap(r => Object.keys(r)))].join(', ');
 
+/** Reports a column whose tones or labels go with a format other than its own. */
+const misplacedColumnOptions = (table: A2uiComponent): string[] =>
+  (Array.isArray(table.columns) ? (table.columns as unknown[]) : []).flatMap(col =>
+    isObject(col) && typeof col.key === 'string'
+      ? misplacedOptions(`DataTable "${table.id}" column ${col.key}`, col)
+      : [],
+  );
+
 /** Checks that every DataTable's bound data holds rows and that every column key is a field of them. */
 export const validateData: Validator = (components: A2uiComponent[], dataModel: unknown) => {
   const out: string[] = [];
   for (const c of components) {
     if (c.component !== 'DataTable') continue;
+    out.push(...misplacedColumnOptions(c));
     const ref = isObject(c.data) ? c.data['@path'] : undefined;
     if (typeof ref !== 'string' || !ref) continue;
     const name = `DataTable "${c.id}" reads ${ref}`;

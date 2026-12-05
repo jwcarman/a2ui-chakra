@@ -10,12 +10,16 @@ import {
   MONEY_SCHEMA,
   NUMBER_CASES,
   ORIENTATION,
+  SHAPE_CASES,
   SIZE,
+  TEMPORAL_CASES,
   TONE,
   VALUE_FORMAT,
+  VALUE_OPTIONS,
   conditional,
   isZod,
   listOf,
+  misplacedOptions,
   valueSchema,
 } from './rules';
 
@@ -204,8 +208,9 @@ const FACT = z
         'The fact, e.g. "Shipped", or a binding like {"@path": "/order/total"} to it in the data model. Shown as text unless format says otherwise.',
       ),
     format: VALUE_FORMAT.optional().describe(
-      `How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount; phone (an E.164 number such as "+16145550142"), email and url (http or https) read text and show links. ${CURRENCY_OR_MONEY} Leave it out to show the value as text.`,
+      `How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount; phone (an E.164 number such as "+16145550142"), email and url (http or https) read text and show links; date ("2026-11-30" or an instant), dateTime (an instant or "2026-11-30T09:30") and time ("16:30") read text; badge shows the value as a coloured label (see tones and labels); list reads an array bound with {"@path": "/..."} and joins it with commas; boolean shows Yes or No. ${CURRENCY_OR_MONEY} Leave it out to show the value as text.`,
     ),
+    ...VALUE_OPTIONS,
   })
   .strict();
 
@@ -227,7 +232,7 @@ export const DataListApi = {
   metadata: valueSchema({
     '/items/*/value': {
       select: '/items/*/format',
-      cases: {...NUMBER_CASES, money: MONEY_SCHEMA, ...CONTACT_CASES},
+      cases: {...NUMBER_CASES, money: MONEY_SCHEMA, ...CONTACT_CASES, ...TEMPORAL_CASES, ...SHAPE_CASES},
       default: {type: ['string', 'number', 'boolean']},
     },
   }),
@@ -268,13 +273,23 @@ export const TEXT_GUIDANCE: Record<string, string> = {
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object';
-const isFact = (v: unknown): boolean => isObject(v) && typeof v.label === 'string' && v.label !== '' && v.value != null;
+// A fact needs a label; an empty value is allowed, since the view leaves such a fact out or shows its emptyText.
+const isFact = (v: unknown): boolean => isObject(v) && typeof v.label === 'string' && v.label !== '';
 
-/** Checks that every DataList bound to a path finds an array of {label, value} there. */
+/** Reports a literal item whose tones or labels go with a format other than its own. A bound list is not read here. */
+const misplacedItemOptions = (list: A2uiComponent): string[] =>
+  (Array.isArray(list.items) ? (list.items as unknown[]) : []).flatMap(item =>
+    isObject(item) && typeof item.label === 'string'
+      ? misplacedOptions(`DataList "${list.id}" item ${item.label}`, item)
+      : [],
+  );
+
+/** Checks that every DataList bound to a path finds an array of {label, value} there, and that no item's tones or labels are misplaced. */
 export const validateText: Validator = (components: A2uiComponent[], dataModel: unknown) => {
   const out: string[] = [];
   for (const c of components) {
     if (c.component !== 'DataList') continue;
+    out.push(...misplacedItemOptions(c));
     const ref = isObject(c.items) ? c.items['@path'] : undefined;
     if (typeof ref !== 'string' || !ref) continue;
     const name = `DataList "${c.id}" reads ${ref}`;
@@ -282,7 +297,7 @@ export const validateText: Validator = (components: A2uiComponent[], dataModel: 
     if (!Array.isArray(items))
       out.push(`${name}, but there is no array there (put an array of {label, value} objects at that path)`);
     else if (!items.every(isFact))
-      out.push(`${name}, but not every item has both a label and a value (each item must be {label, value})`);
+      out.push(`${name}, but not every item has a label (each item must be {label, value})`);
   }
   return out;
 };
