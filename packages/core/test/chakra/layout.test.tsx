@@ -161,7 +161,11 @@ describe('inputs in a Row', () => {
     [el, ...ancestors(el)].find(a => a.parentElement?.dataset.a2uiLayout !== undefined) as HTMLElement;
   const field = (label: string) => screen.getByLabelText(label);
 
-  it('share the row, each growing from the width of a Grid column', async () => {
+  // Every input in a row grows from nothing, so weights compare: an unweighted input counts as weight 1. The minimum
+  // width, a Grid column's (or the row's own, when narrower), is where the row wraps.
+  const MIN = ['min(14rem, 100%)', 'min(224px, 100%)']; // jsdom resolves the rem
+
+  it('share the row equally, each at least as wide as a Grid column', async () => {
     mount([
       {id: 'root', component: 'Row', children: ['city', 'zip']},
       {id: 'city', component: 'TextField', label: 'City', value: {'@path': '/city'}},
@@ -172,9 +176,46 @@ describe('inputs in a Row', () => {
       const item = getComputedStyle(itemOf(field(label)));
       expect(item.flexGrow).toBe('1');
       expect(item.flexShrink).toBe('1');
-      expect(['14rem', '224px']).toContain(item.flexBasis);
-      expect(item.minWidth).toBe('0px');
+      expect(item.flexBasis).toMatch(/^0(px|%)?$/);
+      expect(MIN).toContain(item.minWidth);
     }
+  });
+
+  it('give a weighted input its weight against unweighted ones, from the same start', async () => {
+    mount([
+      {id: 'root', component: 'Row', children: ['item', 'date']},
+      {id: 'item', component: 'TextField', label: 'New item', value: {'@path': '/item'}, weight: 2},
+      {id: 'date', component: 'TextField', label: 'Due', value: {'@path': '/due'}},
+    ]);
+    await settle();
+    const weighted = getComputedStyle(itemOf(field('New item')));
+    const plain = getComputedStyle(itemOf(field('Due')));
+    expect([weighted.flexGrow, plain.flexGrow]).toEqual(['2', '1']);
+    expect(weighted.flexBasis).toBe(plain.flexBasis);
+    expect(MIN).toContain(weighted.minWidth);
+  });
+
+  // Chakra's NumberInput takes its own natural width; it fills its field, as a text box does, so it shares the row too.
+  it('lets a NumberInput fill its share, as a TextField does', async () => {
+    mount([
+      {id: 'root', component: 'Row', children: ['mins', 'name']},
+      {id: 'mins', component: 'NumberInput', label: 'Estimate (minutes)', value: {'@path': '/mins'}},
+      {id: 'name', component: 'TextField', label: 'Name', value: {'@path': '/name'}},
+    ]);
+    await settle();
+    const root = document.querySelector('[data-scope="number-input"][data-part="root"]') as HTMLElement;
+    expect(getComputedStyle(root).width).toBe('100%');
+  });
+
+  // A Slider has no width of its own: unless it fills its field, its track collapses to nothing.
+  it('lets a Slider fill its field', async () => {
+    mount([
+      {id: 'root', component: 'Row', children: ['vol']},
+      {id: 'vol', component: 'Slider', label: 'Volume', min: 0, max: 10, value: {'@path': '/vol'}},
+    ]);
+    await settle();
+    const root = document.querySelector('[data-scope="slider"][data-part="root"]') as HTMLElement;
+    expect(getComputedStyle(root).width).toBe('100%');
   });
 
   // A Checkbox or Switch has its label beside it, not above, so at the top of the row it would sit level with the other

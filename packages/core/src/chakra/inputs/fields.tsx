@@ -175,6 +175,7 @@ export const NumberInputView = ({props, accessibilityRef, validationErrorsRef}: 
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <NumberInput.Root
+          width="full"
           value={text}
           min={props.min}
           max={props.max}
@@ -220,6 +221,7 @@ export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewP
     >
       {ref => (
         <Slider.Root
+          width="full"
           min={min}
           max={props.max}
           step={props.step ?? 1}

@@ -30,9 +30,13 @@
 - **Value axes take round steps** (#6): ticks are 1, 2, 2.5 or 5 times a power of ten, about five of them, and whole
   numbers under the `integer` format, so labels no longer repeat or land on odd decimals.
 - **Chart legends follow the series order** (#7), not the alphabet.
-- **Inputs in a Row share the row** (#8). An input without a `weight` in a Row grows from the width of a Grid column
-  and wraps only when the row is narrower, instead of filling the line so that inputs stack. A `weight` keeps its
-  meaning, and buttons keep their own width. A Checkbox or Switch in such a row sits level with the input boxes.
+- **Inputs in a Row share the row** (#8). Every input in a Row grows from nothing by its `weight`, an unweighted one
+  by 1, so a `weight` compares with the inputs beside it: weight 2 next to two unweighted inputs is twice as wide as each.
+  Each is at least as wide as a Grid column (or the row, when narrower) and wraps onto the next line below that, instead
+  of filling the line so that inputs stack. Buttons keep their own width. A Checkbox or Switch in such a row sits level
+  with the input boxes.
+- **NumberInput and Slider fill their field**, as a text box does. A NumberInput kept its own width, leaving a gap in a
+  Row, and a Slider's track collapsed to nothing.
 - **Weighted children fill their share of a Row.** Cards side by side with different weights are now as tall as each
   other, as unweighted ones already were; a Row aligned to `start`, `center` or `end` still leaves each its own height.
   Found by roux.

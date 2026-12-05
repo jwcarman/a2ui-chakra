@@ -31,8 +31,10 @@ const JUSTIFY: Record<string, string> = {
 };
 const ALIGN: Record<string, string> = {start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch'};
 
-/** The narrowest a Grid column, or an unweighted input sharing a row, becomes before it wraps onto the next line. */
+/** The narrowest a Grid column, or an input sharing a row, becomes before it wraps onto the next line. */
 const MIN_COLUMN = '14rem';
+/** An input's minimum in a row: a Grid column, or the row's own width when that is narrower (a phone). */
+const MIN_INPUT = `min(${MIN_COLUMN}, 100%)`;
 
 /** True for a child that is an input: its component takes a `label` and a bound `value`, as every `defineInput` does. */
 function isInputNode(node: ComponentNode): boolean {
@@ -51,15 +53,16 @@ const INLINE_CONTROL_ROW = {
 };
 
 /**
- * An unweighted input in a row: it grows from the width of a Grid column. A label beside the control (`inline`) would
+ * An input in a row. Every input grows from nothing by its weight, an unweighted one by 1, so weights compare; its
+ * minimum width, a Grid column's, is where the row wraps. A label beside the control (`inline`) would
  * sit level with the other inputs' labels; instead the field sits at the foot of the row, where theirs end, and its
  * control row is as tall as an input box with the control centred, so the control lines up with their boxes.
  */
-function RowInput({inline, children}: Readonly<{inline: boolean; children: ReactNode}>) {
+function RowInput({grow, inline, children}: Readonly<{grow: number; inline: boolean; children: ReactNode}>) {
   return (
     <Box
-      flex={`1 1 ${MIN_COLUMN}`}
-      minW="0"
+      flex={`${grow} 1 0`}
+      minW={MIN_INPUT}
       alignSelf={inline ? 'flex-end' : undefined}
       css={inline ? INLINE_CONTROL_ROW : undefined}
     >
@@ -81,13 +84,16 @@ function WeightedChild({
   const hidden = useHidden(node);
   if (hidden) return null;
   const raw = resolved?.weight;
-  const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
-  if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) {
-    // An input fills its line, so unweighted inputs in a row would stack; they share it instead, wrapping when narrow.
-    if (axis === 'row' && isInputNode(node))
-      return <RowInput inline={INLINE_LABEL.has(node.type)}>{children}</RowInput>;
-    return <>{children}</>;
-  }
+  const given = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
+  const weight = typeof given === 'number' && given > 0 ? given : undefined; // NaN is not > 0
+  // An input fills its line, so inputs in a row would stack; they share it instead, by weight, wrapping when narrow.
+  if (axis === 'row' && isInputNode(node))
+    return (
+      <RowInput grow={weight ?? 1} inline={INLINE_LABEL.has(node.type)}>
+        {children}
+      </RowInput>
+    );
+  if (weight === undefined) return <>{children}</>;
   // A one-cell grid: the wrapper is what the layout stretches, and its one item fills it, so weighted Cards side by side
   // are as tall as each other. Under a Row aligned to start, center or end, the wrapper takes its child's own height.
   // A minmax(0, 1fr) column lets a wide child (a table) shrink with the wrapper, as it did in a block.
