@@ -47,7 +47,7 @@ const INTROS: Record<Family | 'charts', {title: string; intro: string}> = {
   overlays: {title: 'Overlays', intro: 'Windows that open over the page when their trigger is pressed. Both take a bindable `open`, so the app can close one when its action worked (see [Forms & Validation](../guides/forms.md#submitting-and-closing-a-dialog-when-it-worked)).'},
   navigation: {title: 'Navigation', intro: 'Components that move the user between pages: where they are, and the next page of a long list.'},
   status: {title: 'Status', intro: 'Components that say where things stand: a state label, a message, progress, the steps of a process, what happened when, and what to do when there is nothing to show.'},
-  data: {title: 'Data', intro: 'Components that show figures and records: headline numbers, and rows of records as a formatted table. Number and date columns use the shared [formats](../guides/formats.md).'},
+  data: {title: 'Data', intro: 'Components that show figures and records: headline numbers, and rows of records as a formatted table. Number columns use the shared [formats](../guides/formats.md).'},
   charts: {title: 'Charts', intro: 'The charts come in a separate package, `@jwcarman/a2ui-chakra-charts`, built on Chakra UI Charts and Recharts. Install it and add its collection to the catalog as shown below. Every chart names the fields of its rows (`x`, plus `y` or `series`), so no chart needs rows with fixed field names.'},
 };
 

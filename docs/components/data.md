@@ -2,7 +2,7 @@
 
 # Data
 
-Components that show figures and records: headline numbers, and rows of records as a formatted table. Number and date columns use the shared [formats](../guides/formats.md).
+Components that show figures and records: headline numbers, and rows of records as a formatted table. Number columns use the shared [formats](../guides/formats.md).
 
 !!! note "On every component"
     Every component also takes `visible` and `weight`:

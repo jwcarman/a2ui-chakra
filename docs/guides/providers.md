@@ -1,1 +1,73 @@
 # Providers & Settings
+
+## A2uiChakraProvider
+
+Mount `A2uiChakraProvider` once, above every surface. It mounts its own `ChakraProvider`, so an app that already has a
+Chakra setup should pass its own system with `system={theirSystem}`.
+
+```tsx
+const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter, sans-serif'}}}}});
+
+<A2uiChakraProvider accent="teal" system={mySystem} locale="en-GB" currency="GBP" chartColors={CHART_COLORS} icons={ICONS}>
+  ...
+</A2uiChakraProvider>
+```
+
+| Prop | What it sets |
+| --- | --- |
+| `accent` | The Chakra palette behind primary buttons, selected tabs and focus rings. |
+| `system` | Your own Chakra system. `createA2uiSystem(overrides)` is Chakra's `defaultConfig` plus your overrides. |
+| `locale` | The locale numbers are formatted in, through `Intl.NumberFormat`. Default: the browser's. See [Formats](formats.md). |
+| `currency` | The currency of every `currency` format. Default: `USD`. |
+| `chartColors` | Series colors for the [charts](../components/charts.md), as Chakra color tokens. |
+| `icons` | Your own drawings for the agent's icon names; see [Icons](#icons). |
+
+!!! warning "Keep `icons` and `chartColors` stable"
+    Pass module constants, or values from `useMemo`. Inline literals are new objects on every render and re-create the
+    theme each time.
+
+Light and dark mode are the app's concern: use Chakra's color mode, for example through next-themes, as the gallery
+does. The components follow Chakra's semantic tokens.
+
+## A2uiFormProvider
+
+`A2uiFormProvider` gives a surface's inputs rules and errors from outside the surface: from a form library, or from a
+contract your server shares. See [Forms & Validation](forms.md#form-rules-and-errors-from-the-app).
+
+## Theming
+
+Theming is Chakra theming. Components use only semantic tokens, the inherited `colorPalette` and theme context, so a
+theme you pass through `system` reaches every component.
+
+!!! danger "Keep Chakra's CSS reset (preflight) on"
+    Chakra components set a border width and rely on the reset for `border-style`; without it every border
+    disappears. `createA2uiSystem` keeps `preflight: true`; do not turn it off.
+
+## Icons
+
+The agent's icon vocabulary is the basic catalog's fixed list of Icon names (`home`, `search`, `star`, ...). It does
+not change, so the agent never needs to know which library draws them. Your app swaps the drawing through `icons`: a
+partial map from those names, plus `fallback` for unknown names, to any React component. Anything you do not supply
+uses the built-in [Lucide](https://lucide.dev) set through `react-icons` (exported as `LUCIDE_ICONS`).
+
+```tsx
+import {LuStar} from 'react-icons/lu';
+
+const ICONS = {star: LuStar, fallback: MyDotIcon};   // module constant: keep the reference stable
+
+<A2uiChakraProvider icons={ICONS}>...</A2uiChakraProvider>
+```
+
+## Catalog settings
+
+`defineChakraCatalog` takes the settings that decide what an agent may use:
+
+| Setting | What it does |
+| --- | --- |
+| `id` | The catalog's id, which surfaces name. Required. |
+| `excludeFamilies` | Families to leave out, to shrink the prompt: any of `'layout'`, `'text'`, `'inputs'`, `'overlays'`, `'navigation'`, `'status'`, `'data'`. |
+| `excludeComponents` | Single components to leave out by name, with their guidance line and checks. |
+| `extensions` | Collections that add components, such as [charts](../components/charts.md) or your own. |
+| `instructions` | Extra instructions for the agent, added to the catalog's own. |
+
+[Extending the Catalog](extending.md) covers the last three in detail.

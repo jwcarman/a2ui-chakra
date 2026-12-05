@@ -92,7 +92,7 @@ plugins:
           - components/layout.md: Row, Column, Grid, Card, Tabs, Accordion, Divider
           - components/text.md: text, media and icons
           - components/inputs.md: fields, Form, Button and Menu
-          - components/overlays.md: Dialog, Drawer and friends
+          - components/overlays.md: Dialog and Drawer
           - components/navigation.md: Breadcrumb and Pagination
           - components/status.md: Badge, Alert, Progress, Steps, Timeline, EmptyState
           - components/data.md: Stat and DataTable
