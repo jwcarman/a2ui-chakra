@@ -60,6 +60,33 @@ function showByFormat(value: unknown, format: ValueFormat | undefined, ctx: Cont
  * A badge format shows the value as a coloured label, `labels` swaps a value for its label and `tones` colours a
  * badge. An empty value shows `emptyText` (muted) or nothing. A value its format cannot read is shown as text.
  */
+/** What an empty value shows: `emptyText`, muted, or nothing. */
+function EmptyValue({emptyText}: Readonly<{emptyText?: string}>) {
+  if (typeof emptyText !== 'string' || emptyText === '') return null;
+  return (
+    <Text as="span" color="fg.muted">
+      {emptyText}
+    </Text>
+  );
+}
+
+/** The words a boolean shows: the provider's, else "Yes" and "No". */
+const yesNo = (messages: {yes?: string; no?: string} | undefined) => ({
+  yes: messages?.yes ?? 'Yes',
+  no: messages?.no ?? 'No',
+});
+
+/** Text, as a link when the value has one: a web address opens in a new tab. */
+function LinkedText({text, href, web}: Readonly<{text: string; href: string | undefined; web: boolean}>) {
+  if (!href) return <>{text}</>;
+  if (!web) return <Link href={href}>{text}</Link>;
+  return (
+    <Link href={href} target="_blank" rel="noopener noreferrer">
+      {text}
+    </Link>
+  );
+}
+
 export function ValueCell({
   value,
   format,
@@ -75,13 +102,7 @@ export function ValueCell({
 }>) {
   const {format: show} = useFormatter();
   const {locale, timeZone, messages} = useA2uiTheme();
-  if (isEmptyValue(value)) {
-    return typeof emptyText === 'string' && emptyText !== '' ? (
-      <Text as="span" color="fg.muted">
-        {emptyText}
-      </Text>
-    ) : null;
-  }
+  if (isEmptyValue(value)) return <EmptyValue emptyText={emptyText} />;
   const key = lookupKey(value);
   const label = lookup<unknown>(labels, key);
   const labelText = typeof label === 'string' ? label : undefined;
@@ -93,18 +114,6 @@ export function ValueCell({
     );
   }
   if (labelText !== undefined && format === undefined) return <>{labelText}</>;
-  const shown = showByFormat(value, format, {
-    locale,
-    timeZone,
-    words: {yes: messages?.yes ?? 'Yes', no: messages?.no ?? 'No'},
-  });
-  const text = shown ?? show(value, format);
-  const href = hrefOf(value, format);
-  if (!href) return <>{text}</>;
-  const web = format === 'url';
-  return (
-    <Link href={href} target={web ? '_blank' : undefined} rel={web ? 'noopener noreferrer' : undefined}>
-      {text}
-    </Link>
-  );
+  const shown = showByFormat(value, format, {locale, timeZone, words: yesNo(messages)});
+  return <LinkedText text={shown ?? show(value, format)} href={hrefOf(value, format)} web={format === 'url'} />;
 }
