@@ -160,6 +160,21 @@ describe('inputs in a Row', () => {
     }
   });
 
+  // A Checkbox or Switch has its label beside it, not above, so at the top of the row it would sit level with the other
+  // inputs' labels. It sits at the foot of the row instead, centred in a box as tall as an input's.
+  it.each(['Checkbox', 'Switch'])('lines a %s up with the input boxes beside it', async component => {
+    mount([
+      {id: 'root', component: 'Row', children: ['phone', 'texts']},
+      {id: 'phone', component: 'TextField', label: 'Phone', value: {'@path': '/phone'}},
+      {id: 'texts', component, label: 'Send texts', value: {'@path': '/texts'}},
+    ]);
+    await settle();
+    const item = itemOf(field('Send texts'));
+    expect(getComputedStyle(item).alignSelf).toBe('flex-end');
+    expect(getComputedStyle(item).alignItems).toBe('center');
+    expect(getComputedStyle(itemOf(field('Phone'))).alignSelf).not.toBe('flex-end');
+  });
+
   it('keeps an explicit weight', async () => {
     mount([
       {id: 'root', component: 'Row', children: ['city', 'zip']},

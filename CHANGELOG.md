@@ -32,7 +32,7 @@
 - **Chart legends follow the series order** (#7), not the alphabet.
 - **Inputs in a Row share the row** (#8). An input without a `weight` in a Row grows from the width of a Grid column
   and wraps only when the row is narrower, instead of filling the line so that inputs stack. A `weight` keeps its
-  meaning, and buttons keep their own width.
+  meaning, and buttons keep their own width. A Checkbox or Switch in such a row sits level with the input boxes.
 - **Action rows sit on the right** (#9). The actions of a Form, Card, Dialog and Drawer are right-aligned, in the order
   given. The new `FormExtraActionsContext` lets an app put its own buttons, such as its dialog's Cancel, in a Form's
   action row, before the Form's own.

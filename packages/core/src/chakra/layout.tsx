@@ -40,6 +40,9 @@ function isInputNode(node: ComponentNode): boolean {
   return shape !== undefined && 'label' in shape && 'value' in shape;
 }
 
+/** Inputs whose label sits beside the control, not above it. */
+const INLINE_LABEL = new Set(['Checkbox', 'Switch']);
+
 // A child's `weight` is a property of the child's own component, but only its parent knows it sits in a flex
 // container. Row and Column therefore render through the node-based `view` of @a2ui/react, which hands the parent each
 // child as a live node, and wrap a weighted child in a flex item that grows by that factor.
@@ -56,12 +59,23 @@ function WeightedChild({
   const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
   if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) {
     // An input fills its line, so unweighted inputs in a row would stack; they share it instead, wrapping when narrow.
-    if (axis === 'row' && isInputNode(node))
+    if (axis === 'row' && isInputNode(node)) {
+      // A label beside the control would sit level with the other inputs' labels; at the foot of the row, centred in
+      // an input's height, it sits level with their boxes.
+      const inline = INLINE_LABEL.has(node.type);
       return (
-        <Box flex={`1 1 ${MIN_COLUMN}`} minW="0">
+        <Box
+          flex={`1 1 ${MIN_COLUMN}`}
+          minW="0"
+          alignSelf={inline ? 'flex-end' : undefined}
+          display={inline ? 'flex' : undefined}
+          alignItems={inline ? 'center' : undefined}
+          minH={inline ? '10' : undefined}
+        >
           {children}
         </Box>
       );
+    }
     return <>{children}</>;
   }
   return (
