@@ -165,13 +165,35 @@ An extension input looks and behaves like the catalog's own when it is built fro
 - `defineInput(name, value, extra, describe)` from `@jwcarman/a2ui-chakra/catalog` gives it the shared input props.
 - `InputShell` lays it out (label, control, description) and shows the first failing `@checks` message in place of the
   description. Put a Chakra control (`Input`, `NumberInput.Root`, ...) inside it: the control reads the field
-  `InputShell` sets up, which is how the label, the invalid state and the disabled state reach it. Pass the shell's
-  `accessibilityRef` to the control.
-- `useInputValue(props)` returns the bound `value` and a `write(next)` that sets it, then sends the input's `action`.
+  `InputShell` sets up, which is how the label, the invalid state and the disabled state reach it. Pass it the
+  component's `context`, and pass the ref it hands its children (the `accessibilityRef`) to the control.
+- `useInputValue(props, context)` returns the bound `value` and a `write(next)` that sets it, then sends the input's
+  `action`.
 - `useDisabled(props.disabled)` is true when the input is disabled or sits in a disabled `Fieldset`.
 
 `useCloseOverlay()` closes the Dialog or Drawer a component is inside (undefined outside one), for a component such as
 a form that closes its Dialog once its command succeeds. It sends nothing to the agent.
+
+## Form rules and errors from the app
+
+A form library or a contract outside the surface can give its inputs rules and errors with `FormProvider`, keyed by
+the absolute data-model path each input's `value` is bound to (a field in a template resolves against its row, so a
+`qty` field in the fourth item is `/items/3/qty`; a literal value is never asked about):
+
+```tsx
+<FormProvider rulesFor={path => contract.rulesFor(path)} errors={errors} clearError={path => drop(path)}>
+  <A2uiSurface surface={surface} />
+</FormProvider>
+```
+
+- `rulesFor(path)` returns the field's fixed rules, `{required?, maxLength?, validate?}`, or undefined. `required`
+  shows Chakra's indicator on the label and sets `aria-required` on the control; `maxLength` caps a TextField;
+  `validate(value)` returns a message or undefined, and runs once the user has left the field once.
+- `errors` holds the current errors by path: the server's, or the app's own check at submit. Each shows until the user
+  edits its field, which calls `clearError(path)`.
+
+A field shows one message at a time: the error from `errors`, then `validate`'s, then its first failing `@checks`.
+Without a `FormProvider` nothing changes. Every input in the catalog, and an extension input built as above, takes part.
 
 ## Development
 

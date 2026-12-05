@@ -10,6 +10,7 @@ import {createChakraCatalog} from '../../src/create-catalog';
 import {FAMILY_UI} from '../../src/chakra/index';
 import './resize-observer';
 import {checkRules, renderMessages, surface} from '../../src/testing';
+import {hostIn, hosting} from './form-host';
 
 afterEach(cleanup);
 
@@ -178,6 +179,25 @@ describe.each(driven)('$name', ({name, props, model, drive, expected}) => {
     cleanup();
     mount(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {v: Array.isArray(model) ? ['x'] : model === 0 || model === false ? 'x' : 'x'});
     expect(screen.getByText('Helper text')).toBeTruthy();
+  });
+
+  it('shows the form host\'s error for its bound path over a failing check, and clears it when edited', async () => {
+    const h = hosting({}, {'/v': 'Taken already.'});
+    renderMessages(surface(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {v: model}, ID), {catalog, wrap: hostIn(h)});
+    expect(screen.getByText('Taken already.')).toBeTruthy();
+    expect(screen.queryByText('Fill this in.')).toBeNull();
+    expect(screen.queryByText('Helper text')).toBeNull();
+    expect(h.asked).toContain('/v');
+    await drive();
+    await waitFor(() => expect(screen.queryByText('Taken already.')).toBeNull());
+    expect(h.cleared).toContain('/v');
+  });
+
+  it('is marked required when the form host\'s rules require it', () => {
+    renderMessages(surface(comp(), {v: model}, ID), {catalog, wrap: hostIn(hosting({'/v': {required: true}}))});
+    // ARIA has no aria-required for a slider or a group of checkboxes: their label's required indicator says it instead.
+    if (name === 'Slider' || name === 'CheckboxGroup') expect(document.querySelector('.chakra-field__requiredIndicator')).not.toBeNull();
+    else expect(document.querySelector('[aria-required="true"]')).not.toBeNull();
   });
 
   it('does not write when disabled', async () => {

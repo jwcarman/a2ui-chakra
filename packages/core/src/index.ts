@@ -11,3 +11,5 @@ export type {A2uiChakraProviderProps} from './provider';
 export {createBasicCatalog, createChakraCatalog} from './create-catalog';
 export type {CollectionUi} from './create-catalog';
 export {ContainerShell, FAMILY_UI, InputShell, paletteFor, readList, useCloseOverlay, useDisabled, useInputValue} from './chakra/index';
+export {FormProvider} from './chakra/form';
+export type {FieldRules, FormProviderProps} from './chakra/form';

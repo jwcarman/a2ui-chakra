@@ -9,6 +9,7 @@ import {InputShell, createChakraCatalog, useDisabled, useInputValue} from '../sr
 import {defineChakraCatalog, defineInput} from '../src/catalog/index';
 import type {A2uiComponent} from '../src/catalog/index';
 import {checkRules, renderMessages, surface} from '../src/testing';
+import {hostIn, hosting} from './chakra/form-host';
 
 // An app's own input, built only from the package's exported building blocks (as an app's money or date field would
 // be): it must look and behave like the catalog's own inputs. The control inside InputShell is a Chakra control: it
@@ -18,12 +19,12 @@ afterEach(cleanup);
 
 const CentsApi = defineInput('Cents', C.DynamicNumber.describe('The amount in cents. Bind it, e.g. {"@path": "/order/total"}.'), {}, 'An amount of money, typed in dollars and stored in cents.');
 
-const Cents = createComponentImplementation(CentsApi, ({props, accessibilityRef, validationErrorsRef}) => {
+const Cents = createComponentImplementation(CentsApi, ({props, context, accessibilityRef, validationErrorsRef}) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props);
+  const {value, write} = useInputValue(props, context);
   const cents = typeof value === 'number' ? value : undefined;
   return (
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <Input
           ref={ref as Ref<HTMLInputElement>}
@@ -39,7 +40,8 @@ const Cents = createComponentImplementation(CentsApi, ({props, accessibilityRef,
 const ID = 'https://example.test/extension-input/v1';
 const def = defineChakraCatalog({id: ID, extensions: [{name: 'money', apis: [CentsApi], instructions: ''}]});
 const catalog = createChakraCatalog(def, [{name: 'money', implementations: [Cents]}]);
-const mount = (components: A2uiComponent[], model: Record<string, unknown>) => renderMessages(surface(components, model, ID), {catalog});
+const mount = (components: A2uiComponent[], model: Record<string, unknown>, wrap?: Parameters<typeof renderMessages>[1]['wrap']) =>
+  renderMessages(surface(components, model, ID), {catalog, wrap});
 const modelValue = (processor: ReturnType<typeof mount>['processor'], path: string) => processor.model.surfacesMap.get('s1')!.dataModel.get(path);
 
 describe('an extension input built from the exported building blocks', () => {
@@ -85,5 +87,16 @@ describe('an extension input built from the exported building blocks', () => {
       {total: 100},
     );
     expect((screen.getByLabelText('Total') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('takes rules and errors from a FormProvider when it passes its context on', async () => {
+    const h = hosting({'/total': {required: true}}, {'/total': 'Over the limit.'});
+    mount([{id: 'root', component: 'Cents', label: 'Total', value: {'@path': '/total'}}], {total: 1250}, hostIn(h));
+    const field = screen.getByLabelText(/Total/);
+    expect(screen.getByText('Over the limit.')).toBeTruthy();
+    expect(field.getAttribute('aria-required')).toBe('true');
+    await userEvent.type(field, '0');
+    await waitFor(() => expect(screen.queryByText('Over the limit.')).toBeNull());
+    expect(h.cleared).toEqual(['/total']);
   });
 });

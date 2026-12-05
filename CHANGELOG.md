@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **`FormProvider`: rules and errors from outside the surface.** A form library or contract gives each input rules and
+  its current error, keyed by the absolute data-model path its `value` is bound to (a templated row's field resolves
+  against its row; a literal value asks nothing). `rulesFor(path)` returns `{required?, maxLength?, validate?}`:
+  `required` shows Chakra's indicator and sets `aria-required`, `maxLength` caps a TextField, and `validate` runs once
+  the field has been left once. `errors` holds current errors by path, each shown until its field is edited, which
+  calls `clearError(path)`. One message at a time: the outside error, then `validate`, then `@checks`. Without a
+  provider nothing changes. Extension inputs take part by passing their `context` to `InputShell` and
+  `useInputValue(props, context)`. Asked for by roux.
+- **`useCloseOverlay()`** closes the Dialog or Drawer a component is inside without sending an action; undefined
+  outside one. Asked for by roux.
+- **`useDisabled` is exported** beside `InputShell`, `useInputValue` and `ContainerShell`, so an app's own input
+  behaves like the catalog's; the README shows how to build one.
+- `renderMessages` from `/testing` takes `wrap`, to put something (a `FormProvider`) around the surfaces.
+
 - **Value-schema annotations.** Components whose bound paths inference can't type now say what they hold, under
   `metadata.extensions.com_jwcarman_valueSchema` ([a2ui-surface-schema](https://jwcarman.github.io/a2ui-surface-schema/)): a
   DataTable's rows (a field per column key, numbers where the column has a format), each chart's rows (its `x`, `y`

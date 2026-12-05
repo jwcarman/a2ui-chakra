@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react';
 import {render} from '@testing-library/react';
 import type {RenderResult} from '@testing-library/react';
 import {A2uiSurface, MarkdownContext} from '@a2ui/react';
@@ -22,23 +23,21 @@ export function surface(components: A2uiComponent[], data: Record<string, unknow
 /**
  * Mounts the provider and a message processor (the basic catalog unless `opts.catalog` is given), feeds it `messages`,
  * and renders every surface. `actions` collects what the user triggers. Markdown is wired to `@a2ui/markdown-it`.
+ * `opts.wrap` puts something around the surfaces, inside the provider (a `FormProvider`, say).
  */
 export function renderMessages(
   messages: unknown[],
-  opts: {catalog?: WebCatalog<ReactCatalogComponent>; theme?: Omit<A2uiChakraProviderProps, 'children'>} = {},
+  opts: {catalog?: WebCatalog<ReactCatalogComponent>; theme?: Omit<A2uiChakraProviderProps, 'children'>; wrap?: (surfaces: ReactNode) => ReactNode} = {},
 ): {actions: unknown[]; processor: MessageProcessor} & RenderResult {
   const actions: unknown[] = [];
   const processor = new MessageProcessor<ReactCatalogComponent>([opts.catalog ?? createBasicCatalog()], a => {
     actions.push(a);
   });
   processor.processMessages(messages as ProcessableMessagePayload);
+  const surfaces = Array.from(processor.model.surfacesMap.values()).map(s => <A2uiSurface key={s.id} surface={s} />);
   const result = render(
     <A2uiChakraProvider {...opts.theme}>
-      <MarkdownContext.Provider value={renderMarkdown}>
-        {Array.from(processor.model.surfacesMap.values()).map(s => (
-          <A2uiSurface key={s.id} surface={s} />
-        ))}
-      </MarkdownContext.Provider>
+      <MarkdownContext.Provider value={renderMarkdown}>{opts.wrap ? opts.wrap(surfaces) : surfaces}</MarkdownContext.Provider>
     </A2uiChakraProvider>,
   );
   return {actions, processor, ...result};
