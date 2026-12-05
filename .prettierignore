@@ -1,0 +1,14 @@
+dist
+coverage
+reports
+site
+.stryker-tmp
+.venv-docs
+.superpowers
+package-lock.json
+# Written by the tests from JSON.stringify; the tests compare them byte for byte.
+**/__snapshots__
+# Copies of upstream files (the A2UI basic catalog, roux's contracts), kept byte for byte so drift is easy to see.
+packages/*/test/fixtures
+# MkDocs reads Markdown as Python-Markdown, whose 4-space list indents Prettier rewrites; the prose is formatted by hand.
+*.md
