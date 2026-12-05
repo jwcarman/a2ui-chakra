@@ -1231,6 +1231,35 @@ describe('Select', () => {
     expect(box().value).toBe('Ann (deactivated)');
   });
 
+  it('shows an option whose value is empty as chosen', () => {
+    select(
+      {v: ''},
+      {
+        options: [
+          {label: 'Any', value: ''},
+          {label: 'Small', value: 'sm'},
+        ],
+      },
+    );
+    expect(box().value).toBe('Any');
+  });
+
+  it('searches from scratch when the user types over a chosen label', async () => {
+    select({v: 'lg'});
+    // The caret after the label, where the browser leaves it once the list opens.
+    await userEvent.type(box(), 'Sma', {initialSelectionStart: 5, initialSelectionEnd: 5});
+    const options = await screen.findAllByRole('option');
+    expect(options.map(o => o.textContent)).toEqual(['Small']);
+  });
+
+  it('picks the first match on Enter after typing', async () => {
+    const {processor} = select({v: ''});
+    await userEvent.type(box(), 'lar');
+    await screen.findByRole('option', {name: 'Large'});
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(modelValue(processor, '/v')).toBe('lg'));
+  });
+
   it('shows an unknown value as itself', () => {
     select({v: 'zz'});
     expect(box().value).toBe('zz');
@@ -1281,6 +1310,14 @@ describe('MultiSelect', () => {
     expect(box().value).toBe('');
   });
 
+  it('adds the first match on Enter after typing', async () => {
+    const {processor} = multi({v: ['sm']});
+    await userEvent.type(box(), 'lar');
+    await screen.findByRole('option', {name: 'Large'});
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['sm', 'lg']));
+  });
+
   it('removes a ticked option when it is picked again', async () => {
     const {processor} = multi({v: ['lg']});
     await userEvent.click(box());
@@ -1296,6 +1333,20 @@ describe('MultiSelect', () => {
     cleanup();
     multi({v: ['lg']}, {}, {remove: 'Drop'});
     expect(screen.getByRole('button', {name: 'Drop Large'})).toBeTruthy();
+  });
+
+  it('moves focus to the next chip after a remove, and to the box after the last', async () => {
+    multi({v: ['sm', 'lg']});
+    await userEvent.click(screen.getByRole('button', {name: 'Remove Small'}));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', {name: 'Remove Large'})));
+    await userEvent.click(screen.getByRole('button', {name: 'Remove Large'}));
+    await waitFor(() => expect(document.activeElement).toBe(box()));
+  });
+
+  it('moves focus to the chip before when the last one is removed', async () => {
+    multi({v: ['sm', 'lg']});
+    await userEvent.click(screen.getByRole('button', {name: 'Remove Large'}));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', {name: 'Remove Small'})));
   });
 
   it('removes the last chip on Backspace in an empty box', async () => {

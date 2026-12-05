@@ -1,4 +1,4 @@
-import {useState, type KeyboardEvent, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type SyntheticEvent} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Combobox, Flex, Portal, Tag, Text, Wrap, createListCollection} from '@chakra-ui/react';
 import {MultiSelectApi, SelectApi} from '../../catalog/chakra/inputs';
@@ -75,10 +75,19 @@ export function useTyping() {
   const [typing, setTyping] = useState<string | null>(null);
   return {
     typing,
+    /** Selects the box's idle text, a chosen label, so what the user types next replaces it and searches afresh. */
+    selectIdle: (e: SyntheticEvent<HTMLInputElement>) => {
+      if (typing === null) e.currentTarget.select();
+    },
     bind: (idle: string) => ({
       inputValue: typing ?? idle,
-      onInputValueChange: (e: {inputValue: string; reason?: string}) =>
-        setTyping(e.reason === 'input-change' ? e.inputValue : null),
+      onInputValueChange: (e: {inputValue: string; reason?: string}) => {
+        if (e.reason !== 'input-change') setTyping(null);
+        // Typing after a chosen label starts a new search rather than extending the label.
+        else if (typing === null && idle !== '' && e.inputValue.startsWith(idle))
+          setTyping(e.inputValue.slice(idle.length));
+        else setTyping(e.inputValue);
+      },
       onOpenChange: (e: {open: boolean}) => {
         if (!e.open) setTyping(null);
       },
@@ -112,7 +121,9 @@ export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewP
   const texts = useChooserTexts();
   const options = optionsFrom(props.options);
   const current = toText(value);
-  const {typing, bind} = useTyping();
+  // "" is nothing chosen, unless an option has it as its value (an "Any" choice).
+  const picked = current !== '' || options.some(o => o.value === '');
+  const {typing, bind, selectIdle} = useTyping();
   const items = matching(options, typing ?? '');
   const collection = createListCollection({items, itemToString, itemToValue});
   return (
@@ -120,16 +131,22 @@ export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewP
       {ref => (
         <Combobox.Root
           collection={collection}
-          value={current === '' ? [] : [current]}
+          value={picked ? [current] : []}
           onValueChange={e => write(e.value[0] ?? '')}
-          {...bind(current === '' ? '' : shownLabel(options, current, texts.inactive))}
+          {...bind(picked ? shownLabel(options, current, texts.inactive) : '')}
           openOnClick
+          inputBehavior="autohighlight"
           disabled={off}
           width="full"
           onKeyDown={keepEnter}
         >
           <Combobox.Control>
-            <Combobox.Input ref={refAs(ref)} placeholder={optionalText(props.placeholder)} />
+            <Combobox.Input
+              ref={refAs(ref)}
+              placeholder={optionalText(props.placeholder)}
+              onFocus={selectIdle}
+              onClick={selectIdle}
+            />
             <Combobox.IndicatorGroup>
               <Combobox.ClearTrigger />
               <Combobox.Trigger />
@@ -167,10 +184,28 @@ export const MultiSelectView = ({props, accessibilityRef, validationErrorsRef}: 
   const removeLast = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !typing && chosen.length > 0) write(chosen.slice(0, -1));
   };
+  // A removed chip's button leaves the page, so focus moves on, to the next chip's button, else the one before, else the
+  // box: a keyboard user keeps their place.
+  const holder = useRef<HTMLDivElement>(null);
+  const [refocus, setRefocus] = useState<{value: string | null} | null>(null);
+  useEffect(() => {
+    if (!refocus || !holder.current) return;
+    const buttons = [...holder.current.querySelectorAll<HTMLElement>('[data-chip-value]')];
+    const next =
+      buttons.find(b => b.dataset.chipValue === refocus.value) ??
+      holder.current.querySelector<HTMLElement>('[data-scope="combobox"][data-part="input"]');
+    next?.focus();
+    setRefocus(null);
+  }, [refocus]);
+  const removeChip = (v: string) => {
+    const at = chosen.indexOf(v);
+    setRefocus({value: chosen[at + 1] ?? chosen[at - 1] ?? null});
+    write(chosen.filter(c => c !== v));
+  };
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
-        <Flex direction="column" gap="1.5" width="full">
+        <Flex ref={holder} direction="column" gap="1.5" width="full">
           {chosen.length === 0 ? null : (
             <Wrap gap="1.5">
               {chosen.map(v => {
@@ -181,8 +216,9 @@ export const MultiSelectView = ({props, accessibilityRef, validationErrorsRef}: 
                     <Tag.EndElement>
                       <Tag.CloseTrigger
                         aria-label={`${texts.remove} ${text}`}
+                        data-chip-value={v}
                         disabled={off}
-                        onClick={() => write(chosen.filter(c => c !== v))}
+                        onClick={() => removeChip(v)}
                       />
                     </Tag.EndElement>
                   </Tag.Root>
@@ -198,6 +234,7 @@ export const MultiSelectView = ({props, accessibilityRef, validationErrorsRef}: 
             onValueChange={e => write(e.value)}
             {...bind('')}
             openOnClick
+            inputBehavior="autohighlight"
             disabled={off}
             width="full"
             onKeyDown={keepEnter}

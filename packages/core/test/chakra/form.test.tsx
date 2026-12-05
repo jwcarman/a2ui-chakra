@@ -135,6 +135,7 @@ describe('Form', () => {
       {size: ''},
     );
     await userEvent.click(screen.getByRole('combobox', {name: 'Size'}));
+    await screen.findByRole('option', {name: 'Small'});
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await waitFor(() => expect(processor.model.surfacesMap.get('s1')!.dataModel.get('/size')).toBe('sm'));
     expect(actions).toEqual([]);
@@ -162,8 +163,10 @@ describe('Form', () => {
       {sizes: ['lg']},
     );
     const box = screen.getByRole('combobox', {name: 'Sizes'});
-    if (keys.startsWith('{ArrowDown}')) await userEvent.click(box);
-    else box.focus();
+    if (keys.startsWith('{ArrowDown}')) {
+      await userEvent.click(box);
+      await screen.findByRole('option', {name: 'Small'});
+    } else box.focus();
     await userEvent.keyboard(keys);
     await waitFor(() => expect(processor.model.surfacesMap.get('s1')!.dataModel.get('/sizes')).toEqual(expected));
     expect(actions).toEqual([]);
