@@ -206,6 +206,16 @@ series key; ScatterChart's x too when `xFormat` is `money`), so a server sends m
 DataTable's row annotation (`NUMBER_CASES` today) learns the new cases: money → the money object (non-null),
 phone/email/url → the string schemas above. Stat's value annotation learns money.
 
+### Known gaps
+
+- **DataList item values are not annotated.** The goal "every new bound value is annotated" is not met for a binding
+  inside a DataList item (`items: [{"label": "Total", "value": {"@path": "/order/total"}, "format": "money"}]`). The
+  a2ui-surface-schema extension (0.3.0) keys `binds` by top-level prop name, and it does not walk the items of a
+  literal array prop, so neither `binds: {"items": ...}` nor a pointer such as `/items/*/value` reaches the binding:
+  the path is left out of the derived schema altogether (verified; pinned by `value-schema.test.ts`). The fix belongs
+  upstream in the extension (bindings nested in literal array items, selected on a sibling such as `/items/*/format`).
+  Until then a server must type those paths itself. DataTable columns, Stat and the charts are annotated.
+
 ## Open for the builder
 
 - File placement for the money and phone helpers (a `money.ts` and `phone.ts` beside `format.ts` is the obvious

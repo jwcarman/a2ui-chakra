@@ -294,6 +294,15 @@ order and in the Form's hold. `ValueCell` renders a value in any `format`. The h
 `isWebUrl`, and the types `Money` and `ValueFormat`. The format enums `STAT_FORMAT`, `CHART_FORMAT`, `VALUE_FORMAT` and
 `MONEY_SCHEMA` are React-free and live in `@jwcarman/a2ui-chakra/catalog`.
 
+### Known gap: DataList values in a derived data-model schema
+
+Stat, DataTable columns, the charts' rows, TextField and MoneyInput say what their bound paths hold
+(`com_jwcarman_valueSchema`), so a server deriving a surface's data-model schema with `@jwcarman/a2ui-surface-schema`
+gets money as `MONEY_SCHEMA` and phone, email and URL as strings. A binding inside a DataList item
+(`{"label": "Total", "value": {"@path": "/order/total"}, "format": "money"}`) is not: the extension (0.3.0) cannot
+annotate a binding inside a literal array item, and leaves the path out of the derived schema. Until it can, type those
+paths on the server.
+
 ## Development
 
 ```sh

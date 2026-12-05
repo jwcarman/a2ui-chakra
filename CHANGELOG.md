@@ -11,6 +11,9 @@
   http/https links in a new tab); DataList items take `format` and a bindable `value`. TextField takes `type: "tel" | "url"`
   beside email, with built-in checks (roux's rules and messages), canonical writes (E.164, trimmed) and a (614) 555-0142
   display after blur. Asked for by roux.
+- **Known gap:** a value bound inside a DataList item (`/items/*/value`) has no value-schema annotation, so
+  `@jwcarman/a2ui-surface-schema` (0.3.0) leaves its path out of a derived data-model schema: the extension cannot yet
+  annotate a binding inside a literal array item. Stat, DataTable, chart, TextField and MoneyInput bindings are annotated.
 - **Built-in messages and Forms.** A built-in message shows once the field has been left once. Inside a Form, submit and
   Enter are held while an input shows a built-in or parse error and focus moves to the first; a held submit also starts the
   app's own `validate` on it. Order: host error, parse error, host `validate`, built-in, `@checks`. Asked for by roux.

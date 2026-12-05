@@ -106,6 +106,18 @@ describe('the value-schema annotations', () => {
     expect(populate.required ?? []).not.toContain('price');
   });
 
+  // Known gap: the extension (0.3.0) keys `binds` by top-level prop name and does not walk a literal array's items, so a
+  // binding in a DataList item (`/items/*/value`, typed by `/items/*/format`) cannot be annotated, and the path is left
+  // out of the derived schema. When the extension learns this, annotate DataListApi and this test will say so.
+  it('leave a DataList item\'s bound value out: the extension cannot express a binding inside a literal item', () => {
+    const {populate, unresolved} = surfaceSchema(doc, [
+      {id: 'facts', component: 'DataList', items: [{label: 'Total', value: {'@path': '/order/total'}, format: 'money'}]},
+    ]);
+    expect(populate.properties).toEqual({});
+    expect(unresolved).toEqual([]);
+    expect(doc.components.DataList?.metadata?.extensions?.com_jwcarman_valueSchema).toBeUndefined();
+  });
+
   it('give a date or a time by the picker type', () => {
     const typed = (type?: string) =>
       surfaceSchema(doc, [{id: 'when', component: 'DateTimeInput', label: 'When', value: {'@path': '/when'}, ...(type ? {type} : {})}]).submit.properties;
