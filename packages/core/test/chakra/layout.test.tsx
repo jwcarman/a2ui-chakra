@@ -202,6 +202,72 @@ describe('Card', () => {
     expect(screen.queryByRole('heading')).toBeNull();
     expect(screen.getByText('Card body')).toBeTruthy();
   });
+
+  const follows = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const cssOf = (el: Element): string => {
+    const classes = [...el.classList];
+    return [...document.styleSheets]
+      .flatMap(sheet => [...sheet.cssRules])
+      .filter(rule => classes.some(c => rule.cssText.includes(`.${c}`)))
+      .map(rule => rule.cssText)
+      .join('\n');
+  };
+  const rootOf = () => screen.getByText('Card body').closest('.chakra-card__root')!;
+
+  it('puts the actions in the title row for the header placement', async () => {
+    mount(card({title: 'Order 42', actions: ['ok'], actionsPlacement: 'header'}));
+    await settle();
+    const title = screen.getByRole('heading', {name: 'Order 42'});
+    const button = screen.getByRole('button', {name: 'Approve'});
+    const body = screen.getByText('Card body');
+    expect(follows(title, button)).toBe(true);
+    expect(follows(button, body)).toBe(true);
+    expect(ancestors(title).some(a => a.contains(button) && !a.contains(body))).toBe(true);
+  });
+
+  it('still puts header actions before the content without a title', async () => {
+    mount(card({actions: ['ok'], actionsPlacement: 'header'}));
+    await settle();
+    expect(follows(screen.getByRole('button', {name: 'Approve'}), screen.getByText('Card body'))).toBe(true);
+  });
+
+  it('keeps the actions after the content by default', async () => {
+    mount(card({title: 'Order 42', actions: ['ok']}));
+    await settle();
+    expect(follows(screen.getByText('Card body'), screen.getByRole('button', {name: 'Approve'}))).toBe(true);
+  });
+
+  it('borders the card in the palette of its tone, and leaves neutral and no tone alone', async () => {
+    mount(card({tone: 'warning'}));
+    await settle();
+    expect(cssOf(rootOf())).toMatch(/orange/);
+    cleanup();
+    mount(card({tone: 'neutral'}));
+    await settle();
+    const neutral = cssOf(rootOf());
+    expect(neutral).not.toMatch(/orange|gray\.emphasized/);
+    cleanup();
+    mount(card({}));
+    await settle();
+    expect(cssOf(rootOf())).toBe(neutral);
+  });
+
+  it('follows a tone rule list like a Badge does', async () => {
+    const tone = [{if: {'@path': '/late'}, then: 'error'}, {then: 'success'}];
+    mount(card({tone}), {late: true});
+    await settle();
+    expect(cssOf(rootOf())).toMatch(/red/);
+    cleanup();
+    mount(card({tone}), {late: false});
+    await settle();
+    expect(cssOf(rootOf())).toMatch(/green/);
+  });
+
+  it('rejects an unknown actionsPlacement', () => {
+    const schema = FAMILIES.layout.apis.find(a => a.name === 'Card')!.schema;
+    expect(schema.safeParse({child: 'b', actionsPlacement: 'header'}).success).toBe(true);
+    expect(schema.safeParse({child: 'b', actionsPlacement: 'side'}).success).toBe(false);
+  });
 });
 
 describe('Divider', () => {

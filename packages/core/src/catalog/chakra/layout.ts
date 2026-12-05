@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {ComponentApi} from '../define';
-import {COMMON, ORIENTATION, SIZE, childItems, defineContainer} from './rules';
+import {COMMON, ORIENTATION, SIZE, TONE, childItems, conditional, defineContainer} from './rules';
 
 // The layout family: containers that arrange other components. Only Zod schemas live here (no React).
 
@@ -69,8 +69,20 @@ export const GridApi = {
 
 export const CardApi = defineContainer(
   'Card',
-  {},
-  'A bordered panel that groups related content under an optional title, with optional action buttons at the bottom.',
+  {
+    tone: conditional(TONE)
+      .optional()
+      .describe(
+        'Colors the card border: "success", "warning", "error" or "info". Default "neutral", the plain border. Can follow the data with if/then rules.',
+      ),
+    actionsPlacement: z
+      .enum(['footer', 'header'])
+      .optional()
+      .describe(
+        'Where the action buttons go: "footer" (default) after the content, or "header" in the title row, for a card whose actions are always in reach.',
+      ),
+  },
+  'A bordered panel that groups related content under an optional title, with optional action buttons in the footer or the header.',
 );
 
 const SECTION = z
@@ -134,7 +146,7 @@ export const LAYOUT_GUIDANCE: Record<string, string> = {
   Row: 'lines up a few items side by side; it can also repeat one child per item of a data list.',
   Column: 'stacks items top to bottom; it can also repeat one child per item of a data list.',
   Grid: 'many like items (tiles, cards) in even columns.',
-  Card: 'groups related content under a title, with its buttons in actions as its footer.',
+  Card: 'groups related content under a title, with its buttons in actions as its footer, or in its header with actionsPlacement "header"; a tone border is quiet, so also state the reason in text.',
   Tabs: 'sections of which exactly one shows at a time.',
   Accordion: 'secondary detail the user opens on demand.',
   Divider: 'separates groups.',

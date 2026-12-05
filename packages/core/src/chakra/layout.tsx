@@ -10,6 +10,7 @@ import {RevealPanelContext} from './form-errors';
 import type {Kid} from './children';
 import {readList} from './lists';
 import {ContainerShell} from './shells';
+import {paletteFor, toneFg} from './tone';
 import {useHidden} from './visible';
 import type {ViewProps} from './view';
 
@@ -163,13 +164,17 @@ export const ChakraGrid = createComponentImplementation(GridApi, ({props, buildC
   );
 });
 
+/** The card's border color: its tone's palette, or the plain border for neutral or no tone. */
+const toneBorder = (tone: unknown): string | undefined => (toneFg(tone) ? `${paletteFor(tone)}.emphasized` : undefined);
+
 export const CardView = ({props, buildChild}: ViewProps<typeof CardApi>) => (
-  <Card.Root variant="outline">
+  <Card.Root variant="outline" borderColor={toneBorder(props.tone)}>
     <Card.Body>
       <ContainerShell
         title={props.title}
         description={props.description}
         actions={props.actions}
+        actionsPlacement={props.actionsPlacement}
         buildChild={buildChild}
       >
         {one(props.child as Kid, buildChild)}

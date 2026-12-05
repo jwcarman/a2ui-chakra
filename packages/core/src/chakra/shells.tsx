@@ -170,25 +170,46 @@ type ContainerShellProps = Readonly<{
   title?: ReactNode;
   description?: ReactNode;
   actions?: unknown;
+  /** Where the action buttons go: after the content (the default) or in the title row. */
+  actionsPlacement?: 'footer' | 'header';
   buildChild: Build;
   children: ReactNode;
 }>;
 
-/** The one layout every container shares: title, description, the content, then the action buttons. */
-export function ContainerShell({title, description, actions, buildChild, children}: ContainerShellProps) {
-  const footer = many(actions as Kid[] | undefined, buildChild);
+/** The one layout every container shares: title, description, the content, then the action buttons (or them beside the title). */
+export function ContainerShell({
+  title,
+  description,
+  actions,
+  actionsPlacement = 'footer',
+  buildChild,
+  children,
+}: ContainerShellProps) {
+  const buttons = many(actions as Kid[] | undefined, buildChild);
+  const inHeader = actionsPlacement === 'header' && buttons.length > 0;
+  const heading =
+    title == null && description == null ? null : (
+      <Box flex="1" minW="0">
+        {title == null ? null : <Heading size="md">{title}</Heading>}
+        {description == null ? null : <Text color="fg.muted">{description}</Text>}
+      </Box>
+    );
   return (
     <Flex direction="column" gap="3">
-      {title == null && description == null ? null : (
-        <Box>
-          {title == null ? null : <Heading size="md">{title}</Heading>}
-          {description == null ? null : <Text color="fg.muted">{description}</Text>}
-        </Box>
+      {inHeader ? (
+        <Flex gap="3" align="flex-start" wrap="wrap">
+          {heading ?? <Box flex="1" minW="0" />}
+          <Flex gap="2" wrap="wrap">
+            {buttons}
+          </Flex>
+        </Flex>
+      ) : (
+        heading
       )}
       {children}
-      {footer.length ? (
+      {buttons.length && !inHeader ? (
         <Flex gap="2" wrap="wrap">
-          {footer}
+          {buttons}
         </Flex>
       ) : null}
     </Flex>

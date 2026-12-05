@@ -4,7 +4,7 @@ Layout: arrange content with these, and show short content directly rather than 
 - Row: lines up a few items side by side; it can also repeat one child per item of a data list.
 - Column: stacks items top to bottom; it can also repeat one child per item of a data list.
 - Grid: many like items (tiles, cards) in even columns.
-- Card: groups related content under a title, with its buttons in actions as its footer.
+- Card: groups related content under a title, with its buttons in actions as its footer, or in its header with actionsPlacement "header"; a tone border is quiet, so also state the reason in text.
 - Tabs: sections of which exactly one shows at a time.
 - Accordion: secondary detail the user opens on demand.
 - Divider: separates groups.

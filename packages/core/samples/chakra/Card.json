@@ -138,5 +138,55 @@
         }
       }
     ]
+  },
+  {
+    "title": "Card with a tone border and actions in the header",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Card",
+              "title": "Order 1042",
+              "description": "Payment is overdue",
+              "tone": "warning",
+              "actionsPlacement": "header",
+              "child": "body",
+              "actions": ["remind"]
+            },
+            {
+              "id": "body",
+              "component": "Text",
+              "text": "Two items, shipping to Portland."
+            },
+            {
+              "id": "remind",
+              "component": "Button",
+              "label": "Send reminder",
+              "action": {
+                "event": {
+                  "name": "remind",
+                  "context": {
+                    "id": "1042"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {}
+        }
+      }
+    ]
   }
 ]

@@ -56,9 +56,9 @@ Lays out like items in even columns.
 
 ## Card
 
-A bordered panel that groups related content under an optional title, with optional action buttons at the bottom.
+A bordered panel that groups related content under an optional title, with optional action buttons in the footer or the header.
 
-**When to use it:** groups related content under a title, with its buttons in actions as its footer.
+**When to use it:** groups related content under a title, with its buttons in actions as its footer, or in its header with actionsPlacement "header"; a tone border is quiet, so also state the reason in text.
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -66,6 +66,8 @@ A bordered panel that groups related content under an optional title, with optio
 | `title` | string (bindable) | The container's heading. |
 | `description` | string (bindable) | Supporting text under the title. |
 | `actions` | string[] (bindable) | Ids of Buttons shown as the container's actions. |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | Colors the card border: "success", "warning", "error" or "info". Default "neutral", the plain border. Can follow the data with if/then rules. |
+| `actionsPlacement` | "footer", "header" | Where the action buttons go: "footer" (default) after the content, or "header" in the title row, for a card whose actions are always in reach. |
 
 [Live example](../../gallery/#/Card){ .md-button }
 
