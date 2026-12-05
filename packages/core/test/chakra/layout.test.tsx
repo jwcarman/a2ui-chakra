@@ -161,18 +161,23 @@ describe('inputs in a Row', () => {
   });
 
   // A Checkbox or Switch has its label beside it, not above, so at the top of the row it would sit level with the other
-  // inputs' labels. It sits at the foot of the row instead, centred in a box as tall as an input's.
-  it.each(['Checkbox', 'Switch'])('lines a %s up with the input boxes beside it', async component => {
+  // inputs' labels. Its field sits at the foot of the row, as theirs end, and its control row is as tall as an input box,
+  // with the control centred in it: the control lines up with their boxes whatever sits under each field.
+  it.each([
+    ['Checkbox', 'checkbox'],
+    ['Switch', 'switch'],
+  ])('lines a %s up with the input boxes beside it', async (component, scope) => {
     mount([
       {id: 'root', component: 'Row', children: ['phone', 'texts']},
       {id: 'phone', component: 'TextField', label: 'Phone', value: {'@path': '/phone'}},
       {id: 'texts', component, label: 'Send texts', value: {'@path': '/texts'}},
     ]);
     await settle();
-    const item = itemOf(field('Send texts'));
-    expect(getComputedStyle(item).alignSelf).toBe('flex-end');
-    expect(getComputedStyle(item).alignItems).toBe('center');
+    expect(getComputedStyle(itemOf(field('Send texts'))).alignSelf).toBe('flex-end');
     expect(getComputedStyle(itemOf(field('Phone'))).alignSelf).not.toBe('flex-end');
+    const control = document.querySelector(`[data-scope="${scope}"][data-part="root"]`) as HTMLElement;
+    expect(['2.5rem', '40px']).toContain(getComputedStyle(control).minHeight);
+    expect(getComputedStyle(control).alignItems).toBe('center');
   });
 
   it('keeps an explicit weight', async () => {

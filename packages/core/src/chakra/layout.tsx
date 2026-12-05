@@ -42,6 +42,31 @@ function isInputNode(node: ComponentNode): boolean {
 
 /** Inputs whose label sits beside the control, not above it. */
 const INLINE_LABEL = new Set(['Checkbox', 'Switch']);
+/** Their control row, as tall as an input box (Chakra's `md` input is `10`), with the control centred in it. */
+const INLINE_CONTROL_ROW = {
+  '& [data-scope="checkbox"][data-part="root"], & [data-scope="switch"][data-part="root"]': {
+    minHeight: '10',
+    alignItems: 'center',
+  },
+};
+
+/**
+ * An unweighted input in a row: it grows from the width of a Grid column. A label beside the control (`inline`) would
+ * sit level with the other inputs' labels; instead the field sits at the foot of the row, where theirs end, and its
+ * control row is as tall as an input box with the control centred, so the control lines up with their boxes.
+ */
+function RowInput({inline, children}: Readonly<{inline: boolean; children: ReactNode}>) {
+  return (
+    <Box
+      flex={`1 1 ${MIN_COLUMN}`}
+      minW="0"
+      alignSelf={inline ? 'flex-end' : undefined}
+      css={inline ? INLINE_CONTROL_ROW : undefined}
+    >
+      {children}
+    </Box>
+  );
+}
 
 // A child's `weight` is a property of the child's own component, but only its parent knows it sits in a flex
 // container. Row and Column therefore render through the node-based `view` of @a2ui/react, which hands the parent each
@@ -59,23 +84,8 @@ function WeightedChild({
   const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
   if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) {
     // An input fills its line, so unweighted inputs in a row would stack; they share it instead, wrapping when narrow.
-    if (axis === 'row' && isInputNode(node)) {
-      // A label beside the control would sit level with the other inputs' labels; at the foot of the row, centred in
-      // an input's height, it sits level with their boxes.
-      const inline = INLINE_LABEL.has(node.type);
-      return (
-        <Box
-          flex={`1 1 ${MIN_COLUMN}`}
-          minW="0"
-          alignSelf={inline ? 'flex-end' : undefined}
-          display={inline ? 'flex' : undefined}
-          alignItems={inline ? 'center' : undefined}
-          minH={inline ? '10' : undefined}
-        >
-          {children}
-        </Box>
-      );
-    }
+    if (axis === 'row' && isInputNode(node))
+      return <RowInput inline={INLINE_LABEL.has(node.type)}>{children}</RowInput>;
     return <>{children}</>;
   }
   return (
