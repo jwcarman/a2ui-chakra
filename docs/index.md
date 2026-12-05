@@ -1,4 +1,24 @@
-# a2ui-chakra
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="jw-hero" markdown>
+
+# ![](assets/favicon.svg){ .chakra-hero__mark } a2ui-chakra
+
+<p class="jw-hero__tagline">React and Chakra UI components for A2UI surfaces.</p>
+
+A2UI v1.0 · Chakra UI v3 · React · TypeScript
+
+<p class="jw-hero__actions">
+  <a class="md-button md-button--primary" href="guides/getting-started/">Get started</a>
+  <a class="md-button" href="gallery/">Try the live gallery</a>
+  <a class="md-button" href="https://github.com/jwcarman/a2ui-chakra">View on GitHub</a>
+</p>
+
+</div>
 
 A [Chakra UI](https://chakra-ui.com) renderer for [A2UI](https://a2ui.org) v1.0. An agent describes a screen as A2UI
 messages; a2ui-chakra draws it with Chakra components in your React app.
