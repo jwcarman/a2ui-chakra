@@ -52,8 +52,9 @@ describe('isEmail', () => {
     expect(isEmail(text)).toBe(false);
   });
 
+  // A `-` at the end of a character class needs no escape; roux's pattern escapes it, ours doesn't. Otherwise the same.
   it("compiles roux's pattern", () => {
-    expect(emailPattern.source).toBe(new RegExp(email.pattern).source);
+    expect(emailPattern.source).toBe(new RegExp(email.pattern.replaceAll('\\-]', '-]')).source);
   });
 
   it("uses roux's message", () => {

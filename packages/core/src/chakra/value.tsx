@@ -29,7 +29,7 @@ function hrefOf(value: unknown, format: ValueFormat | undefined): string | undef
  * link and a web address as a link that opens in a new tab. A value its format cannot read is shown as text, and a
  * number that is not finite as nothing.
  */
-export function ValueCell({value, format}: {value: unknown; format?: ValueFormat}) {
+export function ValueCell({value, format}: Readonly<{value: unknown; format?: ValueFormat}>) {
   const {format: show} = useFormatter();
   if (typeof value === 'number' && !Number.isFinite(value)) return null;
   const text = show(value, format);

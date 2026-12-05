@@ -179,6 +179,16 @@ export const validateStatMoney: Validator = (components: A2uiComponent[], dataMo
   return out;
 };
 
+/** The money and currency columns of a DataTable, as {key, format} pairs. */
+function moneyColumns(columns: unknown): {key: string; format: keyof typeof READS}[] {
+  const out: {key: string; format: keyof typeof READS}[] = [];
+  for (const col of Array.isArray(columns) ? (columns as unknown[]) : []) {
+    if (isObject(col) && typeof col.key === 'string' && (col.format === 'money' || col.format === 'currency'))
+      out.push({key: col.key, format: col.format});
+  }
+  return out;
+}
+
 /** Reports a DataTable column that is money over plain numbers, or currency over money. Each column is read only until its first wrong cell. */
 export const validateTableMoney: Validator = (components: A2uiComponent[], dataModel: unknown) => {
   const out: string[] = [];
@@ -187,14 +197,9 @@ export const validateTableMoney: Validator = (components: A2uiComponent[], dataM
     const ref = pathOf(c.data);
     const rows = ref ? rowsAt(dataModel, ref) : undefined;
     if (!Array.isArray(rows)) continue; // validateData reports a path with no rows
-    for (const col of Array.isArray(c.columns) ? (c.columns as unknown[]) : []) {
-      if (!isObject(col) || typeof col.key !== 'string') continue;
-      const key = col.key;
-      if (col.format !== 'money' && col.format !== 'currency') continue;
-      if (rows.some(r => isObject(r) && wrongShape(col.format, r[key])))
-        out.push(
-          `DataTable "${c.id}" reads ${ref}, but its ${key} column is ${col.format}, which ${READS[col.format]}`,
-        );
+    for (const {key, format} of moneyColumns(c.columns)) {
+      if (rows.some(r => isObject(r) && wrongShape(format, r[key])))
+        out.push(`DataTable "${c.id}" reads ${ref}, but its ${key} column is ${format}, which ${READS[format]}`);
     }
   }
   return out;

@@ -254,15 +254,17 @@ export const TabsView = ({props, buildChild}: ViewProps<typeof TabsApi>) => {
 
 export const ChakraTabs = createComponentImplementation(TabsApi, TabsView);
 
+/** The open sections once `section` is opened: added to them if several may be open, else alone. */
+function opened(current: string[], section: string, multiple: boolean): string[] {
+  if (current.includes(section)) return current;
+  return multiple ? [...current, section] : [section];
+}
+
 /** Sections the user expands. One open at a time unless `multiple`; an open section can be closed again. */
 export const ChakraAccordion = createComponentImplementation(AccordionApi, ({props, buildChild}) => {
   const multiple = props.multiple === true;
   const [open, setOpen] = useState<string[]>([]);
-  const show = useCallback(
-    (section: string) =>
-      setOpen(current => (current.includes(section) ? current : multiple ? [...current, section] : [section])),
-    [multiple],
-  );
+  const show = useCallback((section: string) => setOpen(current => opened(current, section, multiple)), [multiple]);
   return (
     <Accordion.Root multiple={multiple} collapsible value={open} onValueChange={details => setOpen(details.value)}>
       {sectionsOf(props.items).map(s => (

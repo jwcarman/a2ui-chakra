@@ -68,7 +68,7 @@ export const MONEY_SCHEMA = {
 
 /** What a `phone`, `email` or `url` field holds: an E.164 number, an email address, a web address. */
 export const CONTACT_CASES = {
-  phone: {type: 'string', pattern: '^\\+[1-9]\\d{7,14}$'},
+  phone: {type: 'string', pattern: String.raw`^\+[1-9]\d{7,14}$`},
   email: {type: 'string', format: 'email'},
   url: {type: 'string', format: 'uri'},
 };
