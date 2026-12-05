@@ -5,12 +5,12 @@ import {surfaceSchema, type CatalogDocument} from '@jwcarman/a2ui-surface-schema
 import extension from '@jwcarman/a2ui-surface-schema/schema/value-schema.schema.json';
 import {defineChakraCatalog} from '../src/catalog/index';
 
-// A few components say what their bound paths hold (metadata.extensions.valueSchema) where inference from their props
+// A few components say what their bound paths hold (metadata.extensions.com_jwcarman_valueSchema) where inference from their props
 // can't: a table's rows, a date's format, a page number the user changes. The annotations must be valid, and a server
 // deriving a surface's data-model schema from the catalog must get the types they describe.
 describe('the value-schema annotations', () => {
   const doc = defineChakraCatalog({id: 'https://example.test/chakra/v1'}).catalog.toJson() as unknown as CatalogDocument;
-  const annotated = Object.entries(doc.components).filter(([, schema]) => schema.metadata?.extensions?.valueSchema);
+  const annotated = Object.entries(doc.components).filter(([, schema]) => schema.metadata?.extensions?.com_jwcarman_valueSchema);
 
   it('are on these components, and valid', () => {
     expect(annotated.map(([name]) => name)).toEqual(['DateTimeInput', 'Pagination', 'Stat', 'DataTable']);
@@ -18,7 +18,7 @@ describe('the value-schema annotations', () => {
     ajv.addSchema(extension);
     const check = ajv.compile({$ref: `${extension.$id}#/$defs/ComponentExtension`});
     for (const [name, schema] of annotated) {
-      expect(check(schema.metadata?.extensions?.valueSchema), `${name}: ${ajv.errorsText(check.errors)}`).toBe(true);
+      expect(check(schema.metadata?.extensions?.com_jwcarman_valueSchema), `${name}: ${ajv.errorsText(check.errors)}`).toBe(true);
     }
   });
 
@@ -44,7 +44,7 @@ describe('the value-schema annotations', () => {
         items: {
           type: 'object',
           properties: {
-            customer: {anyOf: [{type: ['string', 'number', 'boolean']}, {type: 'null'}]},
+            customer: {type: ['string', 'number', 'boolean', 'null']},
             items: {type: ['integer', 'null']},
             total: {type: ['number', 'null']},
           },

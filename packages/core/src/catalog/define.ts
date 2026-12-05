@@ -10,7 +10,7 @@ export type Validator = (components: A2uiComponent[], dataModel: unknown) => str
 
 /**
  * A component's contract: its name, the Zod schema of its props and, optionally, its catalog metadata (such as the
- * `valueSchema` extension saying what its bound paths hold). No rendering code.
+ * `com_jwcarman_valueSchema` extension saying what its bound paths hold). No rendering code.
  */
 export type ComponentApi = {name: string; schema: z.ZodTypeAny; metadata?: A2uiMetadata};
 

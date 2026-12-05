@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Value-schema annotations.** Components whose bound paths inference can't type now say what they hold, under
-  `metadata.extensions.valueSchema` ([a2ui-surface-schema](https://jwcarman.github.io/a2ui-surface-schema/)): a
+  `metadata.extensions.com_jwcarman_valueSchema` ([a2ui-surface-schema](https://jwcarman.github.io/a2ui-surface-schema/)): a
   DataTable's rows (a field per column key, numbers where the column has a format), each chart's rows (its `x`, `y`
   and series fields), a DateTimeInput's text by its `type`, a Stat's value (a number when formatted), and a
   Pagination's page (an integer from 1 that the user changes). A server can derive the JSON Schema of the data a

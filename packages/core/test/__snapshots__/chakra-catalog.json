@@ -1824,7 +1824,7 @@
       ],
       "metadata": {
         "extensions": {
-          "valueSchema": {
+          "com_jwcarman_valueSchema": {
             "binds": {
               "value": {
                 "mode": "readWrite",
@@ -4247,7 +4247,7 @@
       ],
       "metadata": {
         "extensions": {
-          "valueSchema": {
+          "com_jwcarman_valueSchema": {
             "binds": {
               "value": {
                 "type": "integer",
@@ -4886,7 +4886,7 @@
       ],
       "metadata": {
         "extensions": {
-          "valueSchema": {
+          "com_jwcarman_valueSchema": {
             "binds": {
               "value": {
                 "select": "/format",
@@ -5004,7 +5004,7 @@
       ],
       "metadata": {
         "extensions": {
-          "valueSchema": {
+          "com_jwcarman_valueSchema": {
             "binds": {
               "data": {
                 "container": "array",

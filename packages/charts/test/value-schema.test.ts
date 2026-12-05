@@ -6,7 +6,7 @@ import extension from '@jwcarman/a2ui-surface-schema/schema/value-schema.schema.
 import {defineChakraCatalog} from '@jwcarman/a2ui-chakra/catalog';
 import {charts} from '../src/catalog';
 
-// Each chart says what its rows hold (metadata.extensions.valueSchema), so a server can derive the schema of the data
+// Each chart says what its rows hold (metadata.extensions.com_jwcarman_valueSchema), so a server can derive the schema of the data
 // a chart's surface needs. The annotations must be valid, and the derived schema must type the fields each chart names.
 describe("the charts' value-schema annotations", () => {
   const doc = defineChakraCatalog({id: 'https://example.test/charts/v1', extensions: [charts]}).catalog.toJson() as unknown as CatalogDocument;
@@ -16,7 +16,7 @@ describe("the charts' value-schema annotations", () => {
     ajv.addSchema(extension);
     const check = ajv.compile({$ref: `${extension.$id}#/$defs/ComponentExtension`});
     for (const api of charts.apis) {
-      const annotation = doc.components[api.name]?.metadata?.extensions?.valueSchema;
+      const annotation = doc.components[api.name]?.metadata?.extensions?.com_jwcarman_valueSchema;
       expect(annotation, api.name).toBeDefined();
       expect(check(annotation), `${api.name}: ${ajv.errorsText(check.errors)}`).toBe(true);
     }

@@ -115,7 +115,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",
@@ -225,7 +225,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",
@@ -358,7 +358,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",
@@ -491,7 +491,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",
@@ -601,7 +601,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",
@@ -711,7 +711,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",
@@ -836,7 +836,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",
@@ -964,7 +964,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",
@@ -1084,7 +1084,7 @@
     ],
     "metadata": {
       "extensions": {
-        "valueSchema": {
+        "com_jwcarman_valueSchema": {
           "binds": {
             "data": {
               "container": "array",

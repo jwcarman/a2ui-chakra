@@ -10,7 +10,7 @@ const TITLE = C.DynamicString.optional().describe('Title shown above the chart.'
 const DESCRIPTION = C.DynamicString.optional().describe('Supporting text under the title, e.g. what the figures cover.');
 const DATA = (example: string) =>
   listOf(z.record(z.string(), z.unknown())).describe(`The rows, one per category or point: an array of objects, or a binding like {"@path": "${example}"} to such an array in the data model.`);
-// What each chart's rows hold (a2ui-surface-schema's valueSchema): the fields its props name, numbers where it draws
+// What each chart's rows hold (a2ui-surface-schema's com_jwcarman_valueSchema extension): the fields its props name, numbers where it draws
 // them. A category may be a name or a number (a year).
 const CATEGORY = {type: ['string', 'number']};
 const ROWS = (fields: {name: string; type: unknown}[]) => valueSchema({data: {container: 'array', fields}});

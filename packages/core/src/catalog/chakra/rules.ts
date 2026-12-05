@@ -26,12 +26,12 @@ export const FORMAT = shared('format', z.enum(['integer', 'decimal', 'currency',
 export type Format = z.infer<typeof FORMAT>;
 
 /**
- * A component's `valueSchema` metadata: what the paths its props bind hold, as JSON Schema, for tools that derive a
+ * A component's `com_jwcarman_valueSchema` metadata: what the paths its props bind hold, as JSON Schema, for tools that derive a
  * surface's data-model schema (https://jwcarman.github.io/a2ui-surface-schema/). Inference covers most props; these
  * annotations steer the rest (a table's rows, a date's format, a page number the user changes).
  */
-export function valueSchema(binds: Record<string, unknown>): {extensions: {valueSchema: {binds: Record<string, unknown>}}} {
-  return {extensions: {valueSchema: {binds}}};
+export function valueSchema(binds: Record<string, unknown>): {extensions: {com_jwcarman_valueSchema: {binds: Record<string, unknown>}}} {
+  return {extensions: {com_jwcarman_valueSchema: {binds}}};
 }
 
 /** What each number format shows: the value type a field of that format holds. */
