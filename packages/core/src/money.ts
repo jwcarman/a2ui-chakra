@@ -38,33 +38,54 @@ export function decimalTextOf(minorUnits: number, digits: number): string {
   return `${sign}${text.slice(0, -digits)}.${text.slice(-digits)}`;
 }
 
+/** `minorUnits` with exactly `digits` fraction digits, formatted by `options` in `locale`. */
+function formatMinor(minorUnits: number, digits: number, locale: string | undefined, options: Intl.NumberFormatOptions = {}): string {
+  // A decimal string, not a number, so no amount passes through floating point on its way out.
+  return new Intl.NumberFormat(locale, {...options, minimumFractionDigits: digits, maximumFractionDigits: digits}).format(
+    decimalTextOf(minorUnits, digits) as unknown as number,
+  );
+}
+
+/** `minorUnits` with `digits` fraction digits in `locale`'s marks (`150.50`, `1.234,56`), with no symbol; `parseAmount` reads it back. */
+export function amountText(minorUnits: number, digits: number, locale?: string): string {
+  return formatMinor(minorUnits, digits, locale);
+}
+
 /** `v` as money in `locale` (`$150.00`, `¥150`, `1.234,56 €`), or its plain text when it is not money. */
 export function formatMoney(v: unknown, opts: {locale?: string; digits?: Record<string, number>}): string {
   if (!isMoney(v)) return toText(v);
   try {
-    const digits = digitsOf(v.currency, opts.digits);
-    // A decimal string, not a number, so no amount passes through floating point on its way out.
-    return new Intl.NumberFormat(opts.locale, {
-      style: 'currency',
-      currency: v.currency,
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    }).format(decimalTextOf(v.minorUnits, digits) as unknown as number);
+    return formatMinor(v.minorUnits, digitsOf(v.currency, opts.digits), opts.locale, {style: 'currency', currency: v.currency});
   } catch {
     return toText(v);
   }
 }
 
-/** Text as a person types it: any space a plain one, any apostrophe a straight one. */
+/** Marks some locales put around a number to fix its direction; they carry no meaning for its value. */
+const BIDI_MARKS = /[\u200E\u200F\u061C]/g;
+
+/** Minus signs other than the ASCII hyphen-minus: the minus sign, and its small and full-width forms. */
+const MINUS_SIGNS = /[\u2212\uFE63\uFF0D]/g;
+
+/** Text as a person types it: any space a plain one, any apostrophe a straight one, any minus sign a hyphen, no bidi marks. */
 export function typed(text: string): string {
-  return text.replaceAll(/\s/g, ' ').replaceAll('’', "'");
+  return text.replaceAll(/\s/g, ' ').replaceAll('’', "'").replaceAll(MINUS_SIGNS, '-').replaceAll(BIDI_MARKS, '');
 }
 
 /** The decimal mark and thousands separator `locale` writes numbers with, as `typed` makes them. */
 export function numberMarks(locale?: string): {decimal: string; group: string} {
-  const format = new Intl.NumberFormat(locale);
-  // 10000 because some locales group only past four digits.
-  return {decimal: typed(format.format(1.5).charAt(1)), group: typed(format.format(10000).charAt(2))};
+  // 10000.5 because some locales group only past four digits.
+  const parts = new Intl.NumberFormat(locale).formatToParts(10000.5);
+  const mark = (type: string, fallback: string) => typed(parts.find(part => part.type === type)?.value ?? fallback);
+  return {decimal: mark('decimal', '.'), group: mark('group', ',')};
+}
+
+/** `text` with `locale`'s own digits (Arabic-Indic, say) written as ASCII ones. */
+function asciiDigits(text: string, locale?: string): string {
+  const format = new Intl.NumberFormat(locale, {useGrouping: false});
+  const digits = new Map<string, string>();
+  for (let d = 0; d <= 9; d++) digits.set(format.format(d), String(d));
+  return [...text].map(c => digits.get(c) ?? c).join('');
 }
 
 /** The currency's narrow symbol and the side of the amount `locale` writes it on. */
@@ -97,22 +118,48 @@ function currencyMarks(currency: string, locale?: string): string[] {
 /** The message for text that is not an amount; a provider's `messages.amount` replaces it. */
 export const AMOUNT_MESSAGE = 'Must be an amount';
 
+/** `s` without a leading `mark` (`front`) or a trailing one, and the space beside it; undefined when there is none. */
+function without(s: string, marks: string[], front: boolean): string | undefined {
+  const mark = marks.find(m => (front ? s.startsWith(m) : s.endsWith(m)));
+  if (mark === undefined) return undefined;
+  return (front ? s.slice(mark.length) : s.slice(0, -mark.length)).trim();
+}
+
+/** `s` with a currency mark at its start and at its end taken off, and the sign before, between or after them. */
+function signedNumber(s: string, marks: string[]): {negative: boolean; number: string} {
+  let negative = false;
+  const sign = () => {
+    if (negative || !s.startsWith('-')) return;
+    negative = true;
+    s = s.slice(1).trim();
+  };
+  sign();
+  s = without(s, marks, true) ?? s;
+  sign();
+  s = without(s, marks, false) ?? s;
+  return {negative, number: s};
+}
+
+/** Digits grouped as a locale groups them: one to three, then groups of one to three, the last of exactly three. */
+function groupedWhole(group: string): RegExp {
+  const g = group.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^\\d{1,3}(?:${g}\\d{1,3})*${g}\\d{3}$`);
+}
+
 /** Reads typed `text` as an amount of `currency` with `digits` minor-unit digits, in `locale`'s marks. Never throws. */
 export function parseAmount(text: string, opts: {currency: string; digits: number; locale?: string}): Parsed {
   const {currency, digits, locale} = opts;
-  let s = typed(text).trim();
+  const s = typed(text).trim();
   if (s === '') return {empty: true};
-  for (const mark of currencyMarks(currency, locale)) s = s.replaceAll(mark, '');
+  const {negative, number} = signedNumber(s, currencyMarks(currency, locale));
   const {decimal, group} = numberMarks(locale);
-  s = s.trim().replaceAll(group, '');
-  if (decimal !== '.') s = s.replaceAll(decimal, '.');
-  if (!/^-?\d*(\.\d*)?$/.test(s) || !/\d/.test(s)) return {message: AMOUNT_MESSAGE};
-  const negative = s.startsWith('-');
-  const [whole, fraction = ''] = (negative ? s.slice(1) : s).split('.');
+  const [whole, fraction = '', ...rest] = asciiDigits(number, locale).split(decimal);
+  const wholeRead = /^\d*$/.test(whole) || groupedWhole(group).test(whole);
+  if (rest.length > 0 || !wholeRead || !/^\d*$/.test(fraction) || !/\d/.test(whole + fraction)) return {message: AMOUNT_MESSAGE};
   if (fraction.length > digits) {
     return {message: digits === 0 ? 'Must be a whole amount' : `Must have at most ${digits} decimal places`};
   }
-  const minor = Number(whole + fraction.padEnd(digits, '0'));
+  const minor = Number(whole.replaceAll(group, '') + fraction.padEnd(digits, '0'));
   if (!Number.isSafeInteger(minor)) return {message: AMOUNT_MESSAGE};
   return {minorUnits: negative && minor !== 0 ? -minor : minor};
 }

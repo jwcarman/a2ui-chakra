@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Input, InputGroup} from '@chakra-ui/react';
 import {MoneyInputApi} from '../../catalog/chakra/inputs';
-import {AMOUNT_MESSAGE, currencyPlacement, decimalTextOf, digitsOf, formatMoney, isMoney, parseAmount} from '../../money';
+import {AMOUNT_MESSAGE, amountText, currencyPlacement, digitsOf, formatMoney, isMoney, parseAmount} from '../../money';
 import type {Money} from '../../money';
 import {toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
@@ -12,12 +12,6 @@ import {refAs} from './shared';
 
 /** A currency code Intl takes; anything else makes Intl throw, so it is never handed one. */
 const isCode = (v: unknown): v is string => typeof v === 'string' && /^[A-Z]{3}$/.test(v);
-
-/** `minorUnits` with `digits` fraction digits in `locale`'s marks (`150.50`, `1.234,56`), with no symbol. */
-function amountText(minorUnits: number, digits: number, locale: string | undefined): string {
-  // A decimal string, not a number, so no amount passes through floating point on its way to the screen.
-  return new Intl.NumberFormat(locale, {minimumFractionDigits: digits, maximumFractionDigits: digits}).format(decimalTextOf(minorUnits, digits) as unknown as number);
-}
 
 /** What the field shows for a bound value: an amount, the raw minor units of one whose currency is not a code, or its text. */
 function shownText(value: unknown, locale: string | undefined, overrides: Record<string, number> | undefined): string {
