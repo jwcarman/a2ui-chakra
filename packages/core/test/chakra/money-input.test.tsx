@@ -164,9 +164,37 @@ describe('MoneyInput', () => {
     await waitFor(() => expect(field().value).toBe('1.50'));
   });
 
-  it('shows the raw minor units of a value whose currency is not a code, without throwing', () => {
+  it('never reads a bound value that is not money as an amount, without throwing', async () => {
     expect(() => money({minorUnits: 1, currency: 'ZZ'})).not.toThrow();
-    expect(field().value).toBe('1');
+    for (const bad of [{minorUnits: 15050, currency: 'usd'}, {minorUnits: 1.5, currency: 'USD'}, 15050]) {
+      cleanup();
+      const {processor} = money(bad);
+      // Its own text, not its minor units read as major ones ("15050" for $150.50).
+      expect(field().value).toBe(JSON.stringify(bad));
+      field().focus();
+      await leave();
+      expect(screen.getByText('Must be an amount')).toBeDefined();
+      expect(field().value).toBe(JSON.stringify(bad));
+      expect(modelValue(processor)).toEqual(bad);
+    }
+  });
+
+  it('holds its Form while the bound value is not money, until an amount is typed', async () => {
+    const components: A2uiComponent[] = [
+      {id: 'root', component: 'Form', submit: 'save', child: 'price', actions: ['save']},
+      {id: 'price', component: 'MoneyInput', label: 'Price', value: {'@path': '/v'}},
+      {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save', context: {v: {'@path': '/v'}}}}},
+    ];
+    const {actions} = renderMessages(surface(components, {v: {minorUnits: 15050, currency: 'usd'}}, ID), {catalog, theme: {locale: 'en-US'}});
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await act(async () => {});
+    expect(actions).toHaveLength(0);
+    expect(screen.getByText('Must be an amount')).toBeDefined();
+    expect(document.activeElement).toBe(field());
+    await retype('150.50');
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(actions[0]).toMatchObject({context: {v: {minorUnits: 15050, currency: 'USD'}}});
   });
 
   it('takes the provider\'s amount message', async () => {

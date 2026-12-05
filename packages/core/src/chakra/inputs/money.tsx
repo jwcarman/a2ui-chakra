@@ -13,12 +13,17 @@ import {refAs} from './shared';
 /** A currency code Intl takes; anything else makes Intl throw, so it is never handed one. */
 const isCode = (v: unknown): v is string => typeof v === 'string' && /^[A-Z]{3}$/.test(v);
 
-/** What the field shows for a bound value: an amount, the raw minor units of one whose currency is not a code, or its text. */
+/** What the field shows for a bound value: an amount, or the text of a value that is not money (JSON for an object). */
 function shownText(value: unknown, locale: string | undefined, overrides: Record<string, number> | undefined): string {
   if (isMoney(value)) return amountText(value.minorUnits, digitsOf(value.currency, overrides), locale);
-  if (value != null && typeof value === 'object' && typeof (value as {minorUnits?: unknown}).minorUnits === 'number') return String((value as {minorUnits: number}).minorUnits);
   return toText(value);
 }
+
+/**
+ * Whether the bound value is something other than money or nothing (`15050`, a lowercase currency). Its minor units are
+ * never read as an amount, which would be off by the currency's digits; the field asks for an amount instead.
+ */
+const notMoney = (value: unknown): boolean => value != null && value !== '' && !isMoney(value);
 
 /** One key per bound value, so the field can tell its own write's echo from a new value. */
 const keyOf = (value: unknown): string => (isMoney(value) ? `${value.minorUnits} ${value.currency}` : JSON.stringify(value ?? null));
@@ -53,7 +58,8 @@ export const MoneyInputView = ({props, accessibilityRef, validationErrorsRef}: V
   // With no currency code anywhere (a misconfigured app) nothing can be read or written: the field shows its text only.
   const off = disabled ?? (currency === undefined ? true : undefined);
   const digits = currency === undefined ? 0 : digitsOf(currency, currencyDigits);
-  const parsed = currency === undefined ? undefined : parseAmount(text, {currency, digits, locale});
+  // Until the user types, a bound value that is not money reads as no amount: it shows the amount message and holds the Form.
+  const parsed = currency === undefined ? undefined : notMoney(value) ? {message: AMOUNT_MESSAGE} : parseAmount(text, {currency, digits, locale});
   const parseError = parsed !== undefined && 'message' in parsed ? (parsed.message === AMOUNT_MESSAGE ? (messages?.amount ?? AMOUNT_MESSAGE) : parsed.message) : undefined;
   const asMoney = (minorUnits: number) => formatMoney({minorUnits, currency}, {locale, digits: currencyDigits});
   let rangeError: string | undefined;
