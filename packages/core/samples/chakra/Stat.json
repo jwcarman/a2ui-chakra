@@ -154,5 +154,45 @@
         }
       }
     ]
+  },
+  {
+    "title": "Money in its own currency",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stat",
+              "label": "Outstanding balance",
+              "value": {
+                "@path": "/balance"
+              },
+              "format": "money",
+              "description": "Across 14 open invoices",
+              "change": "-8% vs last month",
+              "trend": "down",
+              "tone": "success"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "balance": {
+              "minorUnits": 1849950,
+              "currency": "USD"
+            }
+          }
+        }
+      }
+    ]
   }
 ]

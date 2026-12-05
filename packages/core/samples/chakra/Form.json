@@ -162,5 +162,85 @@
         }
       }
     ]
+  },
+  {
+    "title": "Save is held by a bad phone number",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Form",
+              "title": "New contact",
+              "submit": "save",
+              "child": "fields",
+              "actions": [
+                "save"
+              ]
+            },
+            {
+              "id": "fields",
+              "component": "Column",
+              "children": [
+                "name",
+                "phone"
+              ]
+            },
+            {
+              "id": "name",
+              "component": "TextField",
+              "label": "Name",
+              "value": {
+                "@path": "/name"
+              }
+            },
+            {
+              "id": "phone",
+              "component": "TextField",
+              "label": "Phone",
+              "type": "tel",
+              "description": "Press Save: the number has no area code, so the form shows why and sends nothing.",
+              "value": {
+                "@path": "/phone"
+              }
+            },
+            {
+              "id": "save",
+              "component": "Button",
+              "label": "Save",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "saveContact",
+                  "context": {
+                    "name": {
+                      "@path": "/name"
+                    },
+                    "phone": {
+                      "@path": "/phone"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "name": "Dana Whitfield",
+            "phone": "555-0142"
+          }
+        }
+      }
+    ]
   }
 ]

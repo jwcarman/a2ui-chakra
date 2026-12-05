@@ -165,5 +165,89 @@
         }
       }
     ]
+  },
+  {
+    "title": "Revenue in dollars",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://example.test/charts/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "BarChart",
+              "title": "Revenue by month",
+              "description": "First half, in USD",
+              "data": {
+                "@path": "/d"
+              },
+              "x": "month",
+              "series": [
+                {
+                  "key": "revenue",
+                  "label": "Revenue"
+                }
+              ],
+              "format": "money"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "d": [
+              {
+                "month": "Jan",
+                "revenue": {
+                  "minorUnits": 1825000,
+                  "currency": "USD"
+                }
+              },
+              {
+                "month": "Feb",
+                "revenue": {
+                  "minorUnits": 1693050,
+                  "currency": "USD"
+                }
+              },
+              {
+                "month": "Mar",
+                "revenue": {
+                  "minorUnits": 2104575,
+                  "currency": "USD"
+                }
+              },
+              {
+                "month": "Apr",
+                "revenue": {
+                  "minorUnits": 1987000,
+                  "currency": "USD"
+                }
+              },
+              {
+                "month": "May",
+                "revenue": {
+                  "minorUnits": 2312040,
+                  "currency": "USD"
+                }
+              },
+              {
+                "month": "Jun",
+                "revenue": {
+                  "minorUnits": 2450999,
+                  "currency": "USD"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 ]

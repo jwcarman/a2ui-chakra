@@ -142,5 +142,59 @@
         }
       }
     ]
+  },
+  {
+    "title": "Phone and website, with built-in checks",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "mobile",
+                "site"
+              ]
+            },
+            {
+              "id": "mobile",
+              "component": "TextField",
+              "label": "Mobile",
+              "type": "tel",
+              "description": "Ten digits, or + and the country code. Saved as +16145550142.",
+              "value": {
+                "@path": "/mobile"
+              }
+            },
+            {
+              "id": "site",
+              "component": "TextField",
+              "label": "Website",
+              "type": "url",
+              "placeholder": "https://",
+              "description": "Only http and https addresses pass: leave this field to see its message.",
+              "value": {
+                "@path": "/site"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "mobile": "+16145550142",
+            "site": "ftp://files.example.com"
+          }
+        }
+      }
+    ]
   }
 ]

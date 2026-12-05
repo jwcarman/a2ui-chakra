@@ -83,5 +83,66 @@
         }
       }
     ]
+  },
+  {
+    "title": "Facts with formats, the total bound as money",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataList",
+              "items": [
+                {
+                  "label": "Customer",
+                  "value": "Maria Lopez"
+                },
+                {
+                  "label": "Total",
+                  "value": {
+                    "@path": "/order/total"
+                  },
+                  "format": "money"
+                },
+                {
+                  "label": "Phone",
+                  "value": "+16145550142",
+                  "format": "phone"
+                },
+                {
+                  "label": "Email",
+                  "value": "maria.lopez@example.com",
+                  "format": "email"
+                },
+                {
+                  "label": "Tracking",
+                  "value": "https://tracking.example.com/1Z999AA10123456784",
+                  "format": "url"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "order": {
+              "total": {
+                "minorUnits": 24875,
+                "currency": "USD"
+              }
+            }
+          }
+        }
+      }
+    ]
   }
 ]
