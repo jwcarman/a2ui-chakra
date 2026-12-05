@@ -20,12 +20,12 @@ function withIcons(overrides?: Partial<IconSet>): IconSet {
 /** Mount once, above every <A2uiSurface>. Supplies Chakra, and the accent, chart colors, locale, currency and icons the components use. */
 export function A2uiChakraProvider({
   children, system = defaultSystem, accent = DEFAULT_THEME.accent, chartColors = DEFAULT_THEME.chartColors,
-  locale, currency = DEFAULT_THEME.currency, icons,
+  locale, currency = DEFAULT_THEME.currency, currencyDigits, phone, messages, icons,
 }: A2uiChakraProviderProps) {
-  const formatter = useCreateFormatter(locale, currency);
+  const formatter = useCreateFormatter(locale, currency, currencyDigits);
   const theme = useMemo<A2uiTheme>(
-    () => ({accent, chartColors, locale, currency, icons: withIcons(icons)}),
-    [accent, chartColors, locale, currency, icons],
+    () => ({accent, chartColors, locale, currency, currencyDigits, phone, messages, icons: withIcons(icons)}),
+    [accent, chartColors, locale, currency, currencyDigits, phone, messages, icons],
   );
   return (
     <ChakraProvider value={system}>

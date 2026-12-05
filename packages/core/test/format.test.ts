@@ -39,6 +39,33 @@ describe('createFormatter', () => {
   });
 });
 
+describe('currency and money', () => {
+  const us = createFormatter({locale: 'en-US', currency: 'USD'});
+  const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
+
+  it('shows cents when there are some and none when there are not', () => {
+    expect(us.format(1234.56, 'currency')).toBe('$1,234.56');
+    expect(us.format(1234.5, 'currency')).toBe('$1,234.50');
+    expect(us.format(1235, 'currency')).toBe('$1,235');
+  });
+
+  it('formats money in the currency\'s own digits', () => {
+    const de = createFormatter({locale: 'de-DE', currency: 'USD'});
+    expect(plain(de.format({minorUnits: 15050, currency: 'EUR'}, 'money'))).toBe('150,50 €');
+  });
+
+  it('honours currencyDigits overrides', () => {
+    const f = createFormatter({locale: 'en-US', currency: 'USD', currencyDigits: {HUF: 2}});
+    expect(plain(f.format({minorUnits: 15050, currency: 'HUF'}, 'money'))).toContain('150.50');
+  });
+
+  it('shows a phone number the North American way, and email and url as text', () => {
+    expect(us.format('+16145550142', 'phone')).toBe('(614) 555-0142');
+    expect(us.format('a@b.com', 'email')).toBe('a@b.com');
+    expect(us.format('https://x.io', 'url')).toBe('https://x.io');
+  });
+});
+
 describe('axisLabel', () => {
   it('shortens time labels', () => {
     expect(axisLabel('2025-03')).toBe('Mar 25');

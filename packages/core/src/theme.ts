@@ -14,6 +14,12 @@ export type A2uiTheme = {
   locale?: string;
   /** ISO 4217 currency code for the `currency` number format. */
   currency: string;
+  /** Minor-unit digits by currency code, overriding Intl's (for example `{HUF: 2}`). */
+  currencyDigits?: Record<string, number>;
+  /** Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. */
+  phone?: {northAmerican?: boolean; message?: string};
+  /** Replacement texts for the email, url and amount validation messages. */
+  messages?: {email?: string; url?: string; amount?: string};
   /** Icon components by catalog name. */
   icons: IconSet;
 };

@@ -39,4 +39,20 @@ describe('A2uiChakraProvider', () => {
     render(<A2uiChakraProvider><Probe /></A2uiChakraProvider>);
     expect(screen.getByTestId('accent').textContent).toBe(DEFAULT_THEME.accent);
   });
+
+  it('exposes currencyDigits, phone and messages from its props', () => {
+    let theme: ReturnType<typeof useA2uiTheme> | undefined;
+    const Probe = () => {
+      theme = useA2uiTheme();
+      return null;
+    };
+    render(
+      <A2uiChakraProvider currencyDigits={{HUF: 2}} phone={{northAmerican: false}} messages={{email: 'Bad email'}}>
+        <Probe />
+      </A2uiChakraProvider>,
+    );
+    expect(theme?.currencyDigits).toEqual({HUF: 2});
+    expect(theme?.phone).toEqual({northAmerican: false});
+    expect(theme?.messages).toEqual({email: 'Bad email'});
+  });
 });

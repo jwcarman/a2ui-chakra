@@ -40,7 +40,7 @@ const formatOptions = (format: unknown, currency: string): Intl.NumberFormatOpti
     case 'decimal':
       return {maximumFractionDigits: 2};
     case 'currency':
-      return {style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 0};
+      return {style: 'currency', currency, trailingZeroDisplay: 'stripIfInteger'};
     case 'percent':
       return {style: 'percent', maximumFractionDigits: 1};
     case 'compact': // "1.2K" cannot be typed back, so a compact number is edited in full, like an unformatted one

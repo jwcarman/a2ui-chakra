@@ -352,6 +352,9 @@ describe('NumberInput', () => {
     cleanup();
     mountNumber(1234, {format: 'currency'});
     expect(field().value).toBe('$1,234');
+    cleanup();
+    mountNumber(1234.5, {format: 'currency'});
+    expect(field().value).toBe('$1,234.50');
   });
 });
 
