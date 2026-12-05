@@ -159,6 +159,21 @@ describe('data validation', () => {
     expect(message).toContain('nothing was ever put there');
   });
 
+  it('accepts a field that only later rows have: an optional field is a field', () => {
+    expect(validate?.(table({'@path': '/rows'}), {rows: [{name: 'Ada'}, {name: 'Grace', total: 3}]})).toEqual([]);
+  });
+
+  it('reads no row past the first when the first has every key', () => {
+    const untouchable = new Proxy({}, {has: () => { throw new Error('read'); }, ownKeys: () => { throw new Error('read'); }});
+    expect(validate?.(table({'@path': '/rows'}), {rows: [{name: 'Ada', total: 1}, untouchable]})).toEqual([]);
+  });
+
+  it('lists the fields of every row when a key is in none of them', () => {
+    const [message] = validate?.(table({'@path': '/rows'}), {rows: [{name: 'Ada'}, 'oops', {name: 'Grace', amount: 3}]}) ?? [];
+    expect(message).toContain('fields [name, amount]');
+    expect(message).toContain('no total');
+  });
+
   it('accepts a bound path holding an empty list: no rows is a real answer', () => {
     expect(validate?.(table({'@path': '/rows'}), {rows: []})).toEqual([]);
   });

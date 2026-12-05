@@ -85,6 +85,21 @@ describe('charts.validate', () => {
     expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x', a: 1}, null]})).toEqual([expect.stringContaining('a is not a number in every row')]);
   });
 
+  it('looks for a named field no further than the first row that has it', () => {
+    const later = new Proxy({m: 'y', a: 2}, {ownKeys: () => { throw new Error('read'); }});
+    expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x', a: 1}, later]})).toEqual([]);
+  });
+
+  it('lists the fields of every row when a named field is in none of them', () => {
+    expect(validate([c('BarChart', {x: 'm', series})], {d: ['oops', {m: 'x', b: 1}]})).toEqual([
+      'BarChart "c" reads /d, but its rows have fields [m, b] and no a (x, y and every series key must be fields)',
+    ]);
+  });
+
+  it('flags a number field that only later rows have when an earlier row lacks it', () => {
+    expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x'}, {m: 'y', a: 1}]})).toEqual([expect.stringContaining('a is not a number in every row')]);
+  });
+
   it('reports every named field missing when the first row is not an object', () => {
     expect(validate([c('BarChart', {x: 'm', series})], {d: ['oops']})).toEqual([
       'BarChart "c" reads /d, but its rows have fields [] and no m, a (x, y and every series key must be fields)',

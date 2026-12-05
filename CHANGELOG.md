@@ -23,7 +23,8 @@
   `aria-required`.
 - **Fixes:** Pagination drops a stale chosen page when its bound page changes; a line chart with `normalize` indexes
   each line to its first non-zero value (a line with none is not drawn); empty data lists pass the data and chart
-  validators; Menu and Breadcrumb item actions resolve at their row and report a failed resolution on the surface's
+  validators, which now take a field any row has (an optional field left out of the first row is no longer
+  reported missing); Menu and Breadcrumb item actions resolve at their row and report a failed resolution on the surface's
   `onError`; an extension with the name of an included family throws; an implementation without a view throws a clear
   error; wrapped implementations are cached, so two catalogs share them.
 - Component and prop descriptions reworded so no description names another component.

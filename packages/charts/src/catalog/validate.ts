@@ -43,15 +43,17 @@ function checkChart(c: A2uiComponent, ref: string, dataModel: unknown): string[]
   if (!Array.isArray(rows)) return [`${name}, but nothing was ever put there`];
   if (rows.length === 0) return []; // no rows is a real answer; there are no fields to check yet
   const out: string[] = [];
-  const first = isObject(rows[0]) ? rows[0] : {};
-  const have = Object.keys(first).join(', ');
-  const {named, numbers, formats} = fieldsOf(c);
   const objects = rows.filter(isObject);
-  const missing = named.filter(k => !(k in first));
-  if (missing.length) out.push(`${name}, but its rows have fields [${have}] and no ${missing.join(', ')} (x, y and every series key must be fields)`);
+  // A field any row has is a field; one that numbers are drawn from must then hold a number in every row. The search
+  // stops at the first row that has the field, and every row's fields are listed only in a message.
+  const has = (k: string) => objects.some(r => k in r);
+  const have = () => [...new Set(objects.flatMap(r => Object.keys(r)))].join(', ');
+  const {named, numbers, formats} = fieldsOf(c);
+  const missing = named.filter(k => !has(k));
+  if (missing.length) out.push(`${name}, but its rows have fields [${have()}] and no ${missing.join(', ')} (x, y and every series key must be fields)`);
   const allNumbers = (k: string) => objects.length === rows.length && objects.every(r => finite(r[k]));
-  const notNumbers = numbers.filter(k => k in first && !allNumbers(k));
-  if (notNumbers.length) out.push(`${name}, but ${notNumbers.join(', ')} is not a number in every row (rows have fields [${have}]; y and every series key must hold numbers)`);
+  const notNumbers = numbers.filter(k => has(k) && !allNumbers(k));
+  if (notNumbers.length) out.push(`${name}, but ${notNumbers.join(', ')} is not a number in every row (rows have fields [${have()}]; y and every series key must hold numbers)`);
   for (const {format, fields} of formats) {
     const values = fields.flatMap(k => objects.map(r => r[k])).filter(finite);
     if (format === 'percent' && values.length > 0 && values.every(v => v > 1)) {

@@ -72,6 +72,9 @@ export const DATA_GUIDANCE: Record<string, string> = {
 
 const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object';
 
+/** Every field any row has, for a message. */
+const fieldsIn = (rows: unknown[]): string => [...new Set(rows.filter(isObject).flatMap(r => Object.keys(r)))].join(', ');
+
 /** Checks that every DataTable's bound data holds rows and that every column key is a field of them. */
 export const validateData: Validator = (components: A2uiComponent[], dataModel: unknown) => {
   const out: string[] = [];
@@ -86,11 +89,11 @@ export const validateData: Validator = (components: A2uiComponent[], dataModel: 
       continue;
     }
     if (rows.length === 0) continue; // no rows is a real answer; there are no fields to check yet
-    const first = isObject(rows[0]) ? rows[0] : {};
-    const have = Object.keys(first).join(', ');
     const wanted = (Array.isArray(c.columns) ? (c.columns as unknown[]) : []).flatMap(col => (isObject(col) && typeof col.key === 'string' ? [col.key] : []));
-    const missing = wanted.filter(k => !(k in first));
-    if (missing.length) out.push(`${name}, but its rows have fields [${have}] and no ${missing.join(', ')} (every column key must be a field)`);
+    // A field any row has is a field: an optional one may be left out of the first rows. The search stops at the first
+    // row that has it, so rows past the first are read only for a key the first lacks.
+    const missing = wanted.filter(k => !rows.some(r => isObject(r) && k in r));
+    if (missing.length) out.push(`${name}, but its rows have fields [${fieldsIn(rows)}] and no ${missing.join(', ')} (every column key must be a field)`);
   }
   return out;
 };
