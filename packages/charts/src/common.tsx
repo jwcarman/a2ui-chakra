@@ -2,6 +2,7 @@ import {useMemo} from 'react';
 import {Box, Heading, Skeleton} from '@chakra-ui/react';
 import {digitsOf, formatMoney, isMoney, readList, toText, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import type {NumberFormat} from '@jwcarman/a2ui-chakra';
+import type {ChartTable} from './chart-frame';
 
 export type Row = Record<string, unknown>;
 export type SeriesDef = {key: string; label: string};
@@ -107,17 +108,78 @@ export const seriesTable = (rows: Row[], x: string, series: SeriesDef[], plot: P
     ...Object.fromEntries(series.map(s => [s.key, plot(r[s.key]) === undefined ? null : r[s.key]])),
   }));
 
+/** One category's value: `value` as the chart draws it, `shown` as the row holds it. */
+export type Slice = {name: string; value: number; shown: unknown};
+
 /** {name, value, shown} rows from a category field and a value field: `value` as drawn, `shown` as the row holds it; rows `plot` cannot draw are skipped. */
-export const slices = (
-  rows: Row[],
-  x: string,
-  y: string,
-  plot: Plot,
-): {name: string; value: number; shown: unknown}[] =>
+export const slices = (rows: Row[], x: string, y: string, plot: Plot): Slice[] =>
   rows.flatMap(r => {
     const value = plot(r[y]);
     return value === undefined ? [] : [{name: toText(r[x]), value, shown: r[y]}];
   });
+
+/**
+ * What the line, area and bar charts share: their series (at most `max`), how their values are read and shown, the data
+ * they draw and the table behind the Chart/Table toggle.
+ */
+export function useSeriesChart(
+  props: Readonly<{data: unknown; series: unknown; x: string; format?: ChartFormat}>,
+  max: number,
+): ValueFormat & {plot: Plot; series: SeriesDef[]; data: Row[]; table: ChartTable} {
+  const {x} = props;
+  const rows = rowsOf(props.data);
+  const series = seriesOf(props.series, max);
+  const values = useChartValues(
+    props.format,
+    rows,
+    series.map(s => s.key),
+  );
+  return {
+    ...values,
+    series,
+    data: seriesData(rows, x, series, values.plot),
+    table: {
+      columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: values.tip}))],
+      rows: seriesTable(rows, x, series, values.plot),
+    },
+  };
+}
+
+/** The `useChart` series for `series`: one theme colour each, in order, all in one stack when `stacked`. */
+export const chartSeries = (series: SeriesDef[], colors: readonly string[], stacked?: boolean) =>
+  series.map((s, i) => ({
+    name: s.key,
+    color: colorAt(colors, i),
+    label: s.label,
+    stackId: stacked ? 'a' : undefined,
+  }));
+
+/**
+ * What the charts of one value per category share: the value formatters, the {name, value, shown} slices, and the two
+ * table columns (the category, then the value as the row holds it, in the chart's format).
+ */
+export function useSliceChart(
+  props: Readonly<{data: unknown; x: string; y: string; format?: ChartFormat}>,
+): ValueFormat & {
+  slices: Slice[];
+  columns: ChartTable['columns'];
+} {
+  const {x, y} = props;
+  const rows = rowsOf(props.data);
+  const values = useChartValues(props.format, rows, [y]);
+  return {
+    ...values,
+    slices: slices(rows, x, y, values.plot),
+    columns: [
+      {key: 'name', label: cap(x)},
+      {key: 'shown', label: cap(y), format: values.tip},
+    ],
+  };
+}
+
+/** The parts of a whole: the slices that are not negative, each in its own theme colour, in order. */
+export const partsOf = (all: Slice[], colors: readonly string[]): (Slice & {color: string})[] =>
+  all.filter(d => d.value >= 0).map((d, i) => ({...d, color: colorAt(colors, i)}));
 
 /** A chart whose rows are not bound yet (A2UI sends components before their data) shows this, not empty axes. */
 export const isPending = (v: unknown) => v === undefined || v === null;

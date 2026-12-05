@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **BarSegment shows its values in the chart's format.** The values over the bar and the hover tooltip showed the drawn
+  number (`150.5` for 15050 cents, `0.25` for 25%); they now show `$150.50` and `25%`, as the legend and table do.
+- The line, area and bar charts share their series setup, and BarList, BarSegment and DonutChart their slice setup
+  (`useSeriesChart`, `useSliceChart` in the charts package). No change in what they draw.
+
 ## 0.3.0
 
 - **Money.** The format follows the stored shape: a plain number is `currency`, `{minorUnits, currency}` is `money`.

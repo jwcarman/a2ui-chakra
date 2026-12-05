@@ -6,32 +6,18 @@ import type {PieSectorShapeProps} from 'recharts';
 import {keyed, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {DonutChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {Waiting, cap, colorAt, isPending, rowsOf, slices, textOf, useChartValues} from './common';
+import {Waiting, colorAt, isPending, partsOf, textOf, useSliceChart} from './common';
 
 /** A ring for the parts of a whole, one color per slice, with a legend of each value. */
 export const ChakraDonutChart = createComponentImplementation(DonutChartApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
-  const rows = rowsOf(props.data);
-  const {x, y} = props;
-  const {plot, tip} = useChartValues(props.format, rows, [y]);
-  const data = slices(rows, x, y, plot)
-    .filter(d => d.value >= 0)
-    .map((d, i) => ({...d, color: colorAt(chartColors, i)}));
+  const {tip, slices, columns} = useSliceChart(props);
+  const data = partsOf(slices, chartColors);
   const chart = useChart({data, series: [{name: 'value', color: colorAt(chartColors, 0)}]});
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} h="200px" />;
   return (
-    <ChartFrame
-      title={title}
-      description={textOf(props.description)}
-      table={{
-        columns: [
-          {key: 'name', label: cap(x)},
-          {key: 'shown', label: cap(y), format: tip},
-        ],
-        rows: data,
-      }}
-    >
+    <ChartFrame title={title} description={textOf(props.description)} table={{columns, rows: data}}>
       <Flex gap="6" align="center" wrap="wrap">
         <Chart.Root boxSize="48" chart={chart}>
           <PieChart responsive>

@@ -202,3 +202,40 @@ describe('money in the drawn chart', () => {
     expect(tip).toMatch(/Alpha\s*\$150\.50/);
   });
 });
+
+describe('BarSegment values', () => {
+  /** The text of every leaf element: the values over the bar, the legend and a shown tooltip, one string each. */
+  const leaves = (container: HTMLElement) =>
+    [...container.querySelectorAll('*')].filter(e => e.children.length === 0).map(e => e.textContent ?? '');
+
+  it('shows each value over the bar in the chart format, not as the drawn number', async () => {
+    const {container} = mount({component: 'BarSegment', x: 'm', y: 'a', format: 'money'}, money);
+    await settle();
+    expect(leaves(container)).not.toContain('150.5');
+    expect(leaves(container).filter(t => t === '$150.50').length).toBeGreaterThan(1);
+  });
+
+  it('shows a percent value as a percent over the bar', async () => {
+    const {container} = mount({component: 'BarSegment', x: 'm', y: 'a', format: 'percent'}, [
+      {m: 'North', a: 0.25},
+      {m: 'South', a: 0.75},
+    ]);
+    await settle();
+    expect(leaves(container)).not.toContain('0.25');
+    expect(leaves(container).filter(t => t === '25%').length).toBeGreaterThan(1);
+  });
+
+  it('shows a hovered segment in the chart format', async () => {
+    const {container} = mount({component: 'BarSegment', x: 'm', y: 'a', format: 'money'}, money);
+    await settle();
+    const before = leaves(container).filter(t => t === '$150.50').length;
+    // The bar's segments are the sized boxes with no text of their own until hovered; North's is the first.
+    const segment = [...container.querySelectorAll<HTMLElement>('[style*="--bar-percent"]')].find(e => !e.textContent);
+    expect(segment).toBeDefined();
+    await act(async () => {
+      fireEvent.mouseMove(segment!);
+    });
+    expect(leaves(container)).not.toContain('150.5');
+    expect(leaves(container).filter(t => t === '$150.50').length).toBe(before + 1);
+  });
+});

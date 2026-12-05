@@ -4,51 +4,18 @@ import {Area, AreaChart as RechartsAreaChart, CartesianGrid, Legend, Tooltip, XA
 import {axisLabel, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {AreaChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {
-  Waiting,
-  cap,
-  colorAt,
-  isPending,
-  rowsOf,
-  seriesData,
-  seriesOf,
-  seriesTable,
-  textOf,
-  useChartValues,
-} from './common';
+import {Waiting, chartSeries, isPending, textOf, useSeriesChart} from './common';
 
 /** Up to three areas over an ordered field, optionally stacked into a total. */
 export const ChakraAreaChart = createComponentImplementation(AreaChartApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
-  const rows = rowsOf(props.data);
-  const series = seriesOf(props.series, 3);
   const {x} = props;
-  const {plot, tick, tip} = useChartValues(
-    props.format,
-    rows,
-    series.map(s => s.key),
-  );
-  const data = seriesData(rows, x, series, plot);
-  const chart = useChart({
-    data,
-    series: series.map((s, i) => ({
-      name: s.key,
-      color: colorAt(chartColors, i),
-      label: s.label,
-      stackId: props.stacked ? 'a' : undefined,
-    })),
-  });
+  const {series, tick, tip, data, table} = useSeriesChart(props, 3);
+  const chart = useChart({data, series: chartSeries(series, chartColors, props.stacked)});
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} />;
   return (
-    <ChartFrame
-      title={title}
-      description={textOf(props.description)}
-      table={{
-        columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: tip}))],
-        rows: seriesTable(rows, x, series, plot),
-      }}
-    >
+    <ChartFrame title={title} description={textOf(props.description)} table={table}>
       <Chart.Root chart={chart} h="280px">
         <RechartsAreaChart responsive data={chart.data} margin={{left: 8, right: 16}}>
           <CartesianGrid stroke={chart.color('border.muted')} vertical={false} />

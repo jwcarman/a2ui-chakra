@@ -5,19 +5,7 @@ import {CartesianGrid, Legend, Line, LineChart as RechartsLineChart, Tooltip, XA
 import {axisLabel, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {LineChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {
-  Waiting,
-  cap,
-  colorAt,
-  finite,
-  isPending,
-  rowsOf,
-  seriesData,
-  seriesOf,
-  seriesTable,
-  textOf,
-  useChartValues,
-} from './common';
+import {Waiting, chartSeries, finite, isPending, textOf, useSeriesChart} from './common';
 
 /** The value a normalized line is indexed from: its first finite, non-zero value; undefined when it has none. */
 export const indexBase = (rows: ReadonlyArray<Record<string, unknown>>, key: string): number | undefined =>
@@ -27,16 +15,9 @@ export const indexBase = (rows: ReadonlyArray<Record<string, unknown>>, key: str
 export const ChakraLineChart = createComponentImplementation(LineChartApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
   const {format} = useFormatter();
-  const rows = rowsOf(props.data);
-  const series = seriesOf(props.series, 3);
   const {x} = props;
-  const {plot, tick, tip} = useChartValues(
-    props.format,
-    rows,
-    series.map(s => s.key),
-  );
+  const {series, tick, tip, data: real, table} = useSeriesChart(props, 3);
   const norm = props.normalize === true;
-  const real = seriesData(rows, x, series, plot);
   // Indexing to 100 at the first non-zero value lets measures on different scales share one axis. A line with no such
   // value has nothing to index from, so it is not drawn.
   const bases = new Map(series.map(s => [s.key, indexBase(real, s.key)]));
@@ -52,10 +33,7 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
         ),
       }))
     : real;
-  const chart = useChart({
-    data,
-    series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label})),
-  });
+  const chart = useChart({data, series: chartSeries(series, chartColors)});
   const yfmt = norm ? (v: unknown) => format(v, 'integer') : tick;
   // The tooltip shows the real value in the chart's format, like the table. A normalized line draws v / base * 100, so
   // the tooltip reverses that with the base of the series it names (by label, which is what the tooltip passes).
@@ -67,14 +45,7 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} />;
   return (
-    <ChartFrame
-      title={title}
-      description={textOf(props.description)}
-      table={{
-        columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: tip}))],
-        rows: seriesTable(rows, x, series, plot),
-      }}
-    >
+    <ChartFrame title={title} description={textOf(props.description)} table={table}>
       {norm ? (
         <Text fontSize="sm" color="fg.muted" mb="1">
           Each line indexed to 100 at its first non-zero value
