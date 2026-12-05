@@ -172,21 +172,34 @@ type ContainerShellProps = Readonly<{
   actions?: unknown;
   /** Where the action buttons go: after the content (the default) or in the title row. */
   actionsPlacement?: 'footer' | 'header';
+  /** Buttons of the host's, drawn before `actions` in the same row (a Form's FormExtraActionsContext). */
+  leading?: ReactNode;
   buildChild: Build;
   children: ReactNode;
 }>;
 
-/** The one layout every container shares: title, description, the content, then the action buttons (or them beside the title). */
+/**
+ * The one layout every container shares: title, description, the content, then the action buttons on the right (or
+ * them beside the title).
+ */
 export function ContainerShell({
   title,
   description,
   actions,
   actionsPlacement = 'footer',
+  leading,
   buildChild,
   children,
 }: ContainerShellProps) {
-  const buttons = many(actions as Kid[] | undefined, buildChild);
-  const inHeader = actionsPlacement === 'header' && buttons.length > 0;
+  const own = many(actions as Kid[] | undefined, buildChild);
+  const hasButtons = own.length > 0 || leading != null;
+  const inHeader = actionsPlacement === 'header' && hasButtons;
+  const buttons = (
+    <>
+      {leading}
+      {own}
+    </>
+  );
   const heading =
     title == null && description == null ? null : (
       <Box flex="1" minW="0">
@@ -207,8 +220,8 @@ export function ContainerShell({
         heading
       )}
       {children}
-      {buttons.length && !inHeader ? (
-        <Flex gap="2" wrap="wrap">
+      {hasButtons && !inHeader ? (
+        <Flex gap="2" wrap="wrap" justify="flex-end">
           {buttons}
         </Flex>
       ) : null}

@@ -58,6 +58,23 @@ A [`Form`](../components/inputs.md#form) is a real `<form>`:
   from a multiline TextField, a Select, or a TagsInput, which takes Enter for a new tag.
 - The press is the Button's own: its action is sent through the app's action handler as usual, and its `@checks` still
   hold it back, as does a built-in error above.
+- Its actions sit in one row on the right, in the order given, as do the actions of a Card, Dialog or Drawer.
+
+### Adding the app's own buttons to a Form's row
+
+An app that shows a surface in a dialog of its own puts its buttons, such as Cancel, in the Form's action row through
+`FormExtraActionsContext`, rather than drawing a second footer:
+
+```tsx
+import {FormExtraActionsContext} from '@jwcarman/a2ui-chakra';
+
+<FormExtraActionsContext.Provider value={<Button variant="outline" onClick={close}>Cancel</Button>}>
+  <A2uiSurface surface={surface} />
+</FormExtraActionsContext.Provider>
+```
+
+They come before the Form's own actions. They are the app's own elements: pressing one sends nothing to the agent and
+does not submit the form.
 
 Submitting is the action handler's job, not the renderer's. Every `event` action reaches the `MessageProcessor`'s
 handler with its `surfaceId`, `sourceComponentId` and resolved context. On the submit's event the app checks the

@@ -13,6 +13,7 @@ export {paletteFor} from './tone';
 export {readList} from './lists';
 export {ContainerShell, InputShell, useDisabled, useInputValue} from './shells';
 export {useCloseOverlay} from './overlays';
+export {FormExtraActionsContext} from './inputs/actions';
 export {ValueCell} from './value';
 
 /** The React implementation of every component of each family; the component modules add to these lists. */

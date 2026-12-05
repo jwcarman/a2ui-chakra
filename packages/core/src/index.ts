@@ -16,6 +16,7 @@ export {createBasicCatalog, createChakraCatalog} from './create-catalog';
 export type {CollectionUi} from './create-catalog';
 export {
   ContainerShell,
+  FormExtraActionsContext,
   InputShell,
   ValueCell,
   paletteFor,

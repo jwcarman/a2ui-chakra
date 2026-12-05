@@ -40,6 +40,13 @@ export const ChakraFieldset = createComponentImplementation(FieldsetApi, ({props
   );
 });
 
+/**
+ * Buttons a host draws in a Form's action row, before the Form's own actions: a host that shows a surface in its own
+ * dialog passes its Cancel here, so the dialog has one footer. They are the host's own elements; a2ui sends nothing for
+ * them. Provide it around the surface.
+ */
+export const FormExtraActionsContext = createContext<ReactNode>(null);
+
 /** The component id of the Button that submits the Form a component is in; undefined outside a Form. */
 const FormSubmitContext = createContext<string | undefined>(undefined);
 
@@ -55,6 +62,7 @@ export const ChakraForm = createComponentImplementation(FormApi, ({props, buildC
   const node = useComponentNode();
   const submit = node ? (peekValue(node.props) as Record<string, unknown>).submit : undefined;
   const errors = useFormErrorsRegistry();
+  const extra = useContext(FormExtraActionsContext);
   return (
     <form noValidate onSubmit={e => e.preventDefault()}>
       <FormErrorsContext.Provider value={errors}>
@@ -63,6 +71,7 @@ export const ChakraForm = createComponentImplementation(FormApi, ({props, buildC
             title={props.title}
             description={props.description}
             actions={props.actions}
+            leading={extra}
             buildChild={buildChild}
           >
             {one(props.child as Kid, buildChild)}

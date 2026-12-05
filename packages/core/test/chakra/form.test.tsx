@@ -7,6 +7,7 @@ import type {A2uiComponent} from '../../src/catalog/index';
 import {createChakraCatalog} from '../../src/create-catalog';
 import './resize-observer';
 import {checkRules, renderMessages, surface} from '../../src/testing';
+import {FormExtraActionsContext} from '../../src/chakra/index';
 import {probeExtension, probeImplementations} from './probe-input';
 
 // Form is a real <form> whose named Button is its default: Enter in a single-line field presses that Button, as HTML's
@@ -408,5 +409,54 @@ describe('Form validation', () => {
 
   it('reports a submit that names something other than a Button', () => {
     expect(check(form({}, {submit: 'field'}))).toEqual([expect.stringContaining('not a Button')]);
+  });
+});
+
+// A dialog has one footer, on the right: the host's Cancel, then the Form's own actions. A host that shows a Form in its
+// own dialog passes its buttons in through FormExtraActionsContext instead of drawing a second footer.
+describe('Form actions row', () => {
+  /** The action row: the nearest wrapping flex line around Save. */
+  const row = (): HTMLElement => {
+    let el = screen.getByRole('button', {name: 'Save'}).parentElement;
+    while (el && getComputedStyle(el).flexWrap !== 'wrap') el = el.parentElement;
+    if (!el) throw new Error('no action row');
+    return el;
+  };
+  const names = (el: HTMLElement) => [...el.querySelectorAll('button')].map(b => b.textContent);
+
+  it('sits on the right, in the order given', () => {
+    mount(form());
+    expect(getComputedStyle(row()).justifyContent).toBe('flex-end');
+    expect(names(row())).toEqual(['Cancel', 'Save']);
+  });
+
+  it("draws the host's buttons first, in the same row", () => {
+    renderMessages(surface(form({}, {actions: ['save']}), {}, ID), {
+      catalog,
+      wrap: surfaces => (
+        <FormExtraActionsContext.Provider value={<button type="button">Close</button>}>
+          {surfaces}
+        </FormExtraActionsContext.Provider>
+      ),
+    });
+    expect(names(row())).toEqual(['Close', 'Save']);
+  });
+
+  it("does not submit when the host's button is pressed", async () => {
+    const {actions} = renderMessages(surface(form({}, {actions: ['save']}), {title: 'x'}, ID), {
+      catalog,
+      wrap: surfaces => (
+        <FormExtraActionsContext.Provider value={<button type="button">Close</button>}>
+          {surfaces}
+        </FormExtraActionsContext.Provider>
+      ),
+    });
+    await userEvent.click(screen.getByRole('button', {name: 'Close'}));
+    expect(actions).toEqual([]);
+  });
+
+  it('draws only its own actions outside any host', () => {
+    mount(form({}, {actions: ['save']}));
+    expect(names(row())).toEqual(['Save']);
   });
 });

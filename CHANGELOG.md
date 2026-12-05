@@ -23,6 +23,12 @@
 - **Value axes take round steps** (#6): ticks are 1, 2, 2.5 or 5 times a power of ten, about five of them, and whole
   numbers under the `integer` format, so labels no longer repeat or land on odd decimals.
 - **Chart legends follow the series order** (#7), not the alphabet.
+- **Inputs in a Row share the row** (#8). An input without a `weight` in a Row grows from the width of a Grid column
+  and wraps only when the row is narrower, instead of filling the line so that inputs stack. A `weight` keeps its
+  meaning, and buttons keep their own width.
+- **Action rows sit on the right** (#9). The actions of a Form, Card, Dialog and Drawer are right-aligned, in the order
+  given. The new `FormExtraActionsContext` lets an app put its own buttons, such as its dialog's Cancel, in a Form's
+  action row, before the Form's own.
 - **For extension authors:** `VALUE_FORMAT`, from `@jwcarman/a2ui-chakra/catalog`, now includes the new formats, and
   `ValueCell` takes `labels`, `tones` and `emptyText`. The `ValueFormat` type and `A2uiTheme['messages']` (now with
   `yes`, `no` and `noData`) are wider, so an exhaustive `switch` over `ValueFormat` in your code needs the new cases.

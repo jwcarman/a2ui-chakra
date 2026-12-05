@@ -43,7 +43,7 @@ function footerOf(actions: unknown, buildChild: Build, onPress: (() => void) | u
     if (button !== null && !button.disabled && e.currentTarget.contains(button)) onPress?.();
   };
   return buttons.length ? (
-    <Flex gap="2" wrap="wrap" onClick={onPress ? onClick : undefined}>
+    <Flex gap="2" wrap="wrap" justify="flex-end" onClick={onPress ? onClick : undefined}>
       {buttons}
     </Flex>
   ) : null;
@@ -126,7 +126,7 @@ export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => 
               <Dialog.Body pt={titleText === undefined && descriptionText === undefined ? '6' : undefined}>
                 {one(props.child as Kid, buildChild)}
               </Dialog.Body>
-              {footer === null ? null : <Dialog.Footer justifyContent="flex-start">{footer}</Dialog.Footer>}
+              {footer === null ? null : <Dialog.Footer>{footer}</Dialog.Footer>}
               <Dialog.CloseTrigger asChild>
                 <CloseButton />
               </Dialog.CloseTrigger>
@@ -177,7 +177,7 @@ export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, bu
                 </Drawer.Header>
               )}
               <Drawer.Body>{one(props.child as Kid, buildChild)}</Drawer.Body>
-              {footer === null ? null : <Drawer.Footer justifyContent="flex-start">{footer}</Drawer.Footer>}
+              {footer === null ? null : <Drawer.Footer>{footer}</Drawer.Footer>}
               <Drawer.CloseTrigger asChild>
                 <CloseButton />
               </Drawer.CloseTrigger>
