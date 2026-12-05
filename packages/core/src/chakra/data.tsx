@@ -5,6 +5,7 @@ import {LuArrowDown, LuArrowUp, LuMinus} from 'react-icons/lu';
 import {DataTableApi, StatApi} from '../catalog/chakra/data';
 import {useFormatter} from '../format';
 import {keyed, toText} from '../text';
+import {resolveChoice} from './conditional';
 import {toneFg} from './tone';
 import {ValueCell, asValueFormat, isAmountFormat} from './value';
 
@@ -57,7 +58,7 @@ export const ChakraStat = createComponentImplementation(StatApi, ({props}) => {
           </Stat.ValueText>
           {change ? (
             <Flex align="center" gap="1" fontSize="sm" fontWeight="medium" color={color ?? 'fg.muted'}>
-              {TREND_ICON.get(props.trend) ?? null}
+              {TREND_ICON.get(resolveChoice(props.trend)) ?? null}
               <Text as="span">{change}</Text>
             </Flex>
           ) : null}

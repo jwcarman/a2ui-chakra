@@ -67,6 +67,23 @@ Hiding is only presentation: a hidden input keeps its value in the data model, a
 apply. Chakra's own `hideFrom`/`hideBelow` hide by screen size, which is the app's choice, not the agent's, so they are
 not part of the catalog.
 
+## A tone that follows the data
+
+A component's `tone` is a word (`"error"`), or a list of `{"if", "then"}` rules. The first rule whose `if` is true gives
+the tone, and a last rule without `if` is the otherwise. `if` reads like `visible`: a path or a function such as `not`,
+and a path that holds nothing is false. A Stat's `trend` takes the same form.
+
+```json
+{"id": "overdue", "component": "Stat", "label": "Overdue", "value": {"@path": "/overdue/count"},
+ "tone": [{"if": {"@path": "/overdue/count"}, "then": "error"},
+          {"if": {"@path": "/dueSoon/count"}, "then": "warning"},
+          {"then": "success"}]}
+```
+
+The figure goes red while anything is overdue and turns green when the data changes. A rule is a plain true or false:
+A2UI's basic functions are `and`, `or` and `not`, with no comparisons, so the server supplies each condition as a
+boolean (or a number, where any value other than 0 counts as true). A word keeps working exactly as before.
+
 ## Give the agent the catalog
 
 The agent server imports only `./catalog` entry points, never React. `@a2ui/agent` is the A2UI agent SDK:

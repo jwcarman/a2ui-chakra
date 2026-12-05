@@ -1376,13 +1376,44 @@
         "description": "Field of each row that orders the points, e.g. \"month\"; shown in the table."
       },
       "tone": {
-        "type": "string",
-        "enum": [
-          "neutral",
-          "info",
-          "success",
-          "warning",
-          "error"
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "info",
+              "success",
+              "warning",
+              "error"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "if": {
+                  "$ref": "common_types.json#/$defs/DynamicBoolean",
+                  "description": "A boolean value that can be a literal, a path, or a function call returning a boolean or a validation result object (coerced to its 'valid' boolean)."
+                },
+                "then": {
+                  "type": "string",
+                  "enum": [
+                    "neutral",
+                    "info",
+                    "success",
+                    "warning",
+                    "error"
+                  ]
+                }
+              },
+              "required": [
+                "then"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
         ],
         "description": "Line color: \"success\" when the trend is favourable, \"error\" when not, \"warning\" for attention. Default \"neutral\"."
       },

@@ -33,7 +33,7 @@ A paragraph or line of text.
 | --- | --- | --- |
 | `text` (required) | string (bindable) | The text to show. Simple Markdown works: bold, italics, lists and inline code. |
 | `size` | "sm", "md", "lg" | "sm" for fine print, "md" (default) or "lg" for emphasis. |
-| `tone` | "neutral", "info", "success", "warning", "error" | Colours the text; default "neutral". |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | Colours the text; default "neutral". |
 
 [Live example](../../gallery/#/Text){ .md-button }
 
@@ -116,7 +116,7 @@ A small symbol.
 | --- | --- | --- |
 | `name` (required) | one of 59 names (bindable) | An icon name from the shared list, e.g. "star", or a binding to one. |
 | `size` | "sm", "md", "lg" | "sm", "md" (default) or "lg". |
-| `tone` | "neutral", "info", "success", "warning", "error" | Colours the icon; default "neutral". |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | Colours the icon; default "neutral". |
 
 [Live example](../../gallery/#/Icon){ .md-button }
 

@@ -23,8 +23,8 @@ One headline number with a label, for a row of key figures.
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount bound from the data model. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. A value its format cannot read is shown as it is. |
 | `description` | string (bindable) | Supporting line under the value, e.g. "Since Monday". |
 | `change` | string (bindable) | A short comparison with its own figure, shown with an arrow under the value: "vs 1,110 last year", "+12.4% vs 2024". Never a single word like "up", and do not repeat the value. Set trend with it. |
-| `trend` | "up", "down", "flat" | Arrow direction for change. Its colour follows tone: up with tone "success" is green, down with tone "error" is red. |
-| `tone` | "neutral", "info", "success", "warning", "error" | Colours the value and the change: "success" for an improving figure, "error" for a worsening one, "warning" for one needing attention. Default "neutral". |
+| `trend` | "up", "down", "flat" or object[] | Arrow direction for change: "up", "down" or "flat", or a list of {"if", "then"} rules. Its colour follows tone: up with tone "success" is green, down with tone "error" is red. |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | Colours the value and the change: "success" for an improving figure, "error" for a worsening one, "warning" for one needing attention. Default "neutral". |
 
 [Live example](../../gallery/#/Stat){ .md-button }
 

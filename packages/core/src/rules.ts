@@ -9,6 +9,7 @@ import {
   TONE,
   VALUE_FORMAT,
   isChildItems,
+  isConditionalOf,
   isInputApi,
   isListOf,
   isSharedEnum,
@@ -22,7 +23,6 @@ import type {ComponentApi} from './catalog/index';
 // The shared enums a prop of that name may be: a format prop is one of the format enums, each other prop its one enum.
 const FORMATS = [FORMAT, STAT_FORMAT, CHART_FORMAT, VALUE_FORMAT];
 const SHARED_ENUMS: Record<string, {name: string; enums: z.ZodTypeAny[]}> = {
-  tone: {name: 'tone', enums: [TONE]},
   size: {name: 'size', enums: [SIZE]},
   gap: {name: 'size', enums: [SIZE]},
   format: {name: 'format', enums: FORMATS},
@@ -132,6 +132,8 @@ function itemObject(schema: z.ZodTypeAny): z.ZodObject<z.ZodRawShape> | undefine
 function propProblems(name: string, prop: string, schema: z.ZodTypeAny): string[] {
   const problems: string[] = [];
   const shared = SHARED_ENUMS[prop];
+  if (prop === 'tone' && !isConditionalOf(schema, TONE))
+    problems.push(`${name}: "tone" is not the shared conditional tone`);
   if (shared && !shared.enums.some(e => isSharedEnum(schema, e)))
     problems.push(`${name}: "${prop}" is not the shared ${shared.name} enum`);
   if (BANNED.has(prop) || (prop === 'text' && !TEXT_COMPONENTS.has(name)))

@@ -19,7 +19,7 @@ A short state label shown inline with other content.
 | Property | Type | Description |
 | --- | --- | --- |
 | `text` (required) | string (bindable) | A short inline label, 20 characters max: a state such as "Shipped", "Overdue" or "Paid". Never a sentence. |
-| `tone` | "neutral", "info", "success", "warning", "error" | "success" for a done or healthy state, "warning" for one needing attention, "error" for a failed or late one, "info" for a notice. Default "neutral". |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | "success" for a done or healthy state, "warning" for one needing attention, "error" for a failed or late one, "info" for a notice. Default "neutral". |
 | `icon` | one of 59 names | An icon name from the shared list, shown before the text. |
 
 [Live example](../../gallery/#/Badge){ .md-button }
@@ -34,7 +34,7 @@ A message about the screen or the user's last action.
 | --- | --- | --- |
 | `title` (required) | string (bindable) | A message about this screen or something the user just did, one short sentence: "Your changes were saved.", "This cannot be undone." Not for the state of one item. |
 | `description` | string (bindable) | One or two supporting sentences: what happens next, or what to do about it. |
-| `tone` | "neutral", "info", "success", "warning", "error" | "success" when something succeeded, "warning" before a risky or irreversible step, "error" when something failed, else "info". Default "info". |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | "success" when something succeeded, "warning" before a risky or irreversible step, "error" when something failed, else "info". Default "info". |
 
 [Live example](../../gallery/#/Alert){ .md-button }
 
@@ -49,7 +49,7 @@ How far along one task is.
 | `label` | string (bindable) | What is progressing, e.g. "Uploading photos". |
 | `value` | number (bindable) | How far along it is, from 0 to max. Bind it to the data model, e.g. {"@path": "/done"}. Leave it out while the amount is unknown and it shows an indeterminate "working" state. |
 | `max` | number | The value that means done. Default 100. |
-| `tone` | "neutral", "info", "success", "warning", "error" | "success" when on track, "warning" when at risk, "error" when failing. Default "neutral". |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | "success" when on track, "warning" when at risk, "error" when failing. Default "neutral". |
 | `variant` | "bar", "circle" | "bar" (default) for a row of a form or list; "circle" for a compact dial. |
 | `showValue` | boolean | Show the percentage of max next to the bar, or inside the circle. Default false. |
 

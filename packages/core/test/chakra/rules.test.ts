@@ -14,6 +14,7 @@ import {
   TONE,
   VALUE_FORMAT,
   WEIGHT,
+  conditional,
   defineContainer,
   defineInput,
   listOf,
@@ -43,7 +44,7 @@ describe('checkRules', () => {
         {size: SIZE.optional().describe('Size.')},
         'A probe input.',
       ),
-      api('Text', {text, tone: TONE.optional().describe('Tone.')}),
+      api('Text', {text, tone: conditional(TONE).optional().describe('Tone.')}),
       api('Table', {
         title: text,
         data: listOf(z.object({a: z.string()})).describe('Rows.'),
@@ -78,7 +79,7 @@ describe('checkRules', () => {
       checkRules([
         api('Probe', {tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('T.')}),
       ]),
-    ).toEqual(['Probe: "tone" is not the shared tone enum']);
+    ).toEqual(['Probe: "tone" is not the shared conditional tone']);
     expect(checkRules([api('Probe', {legend: text})])).toEqual(['Probe: "legend" is a banned prop name']);
     expect(checkRules([api('Probe', {options: z.array(z.string()).describe('O.')})])).toEqual([
       'Probe: "options" must be built with listOf (or childItems, for items that name child components)',
@@ -194,7 +195,6 @@ describe('checkRules', () => {
   });
 
   describe.each([
-    ['tone', TONE],
     ['size', SIZE],
     ['gap', SIZE],
     ['format', FORMAT],
@@ -220,6 +220,18 @@ describe('checkRules', () => {
       expect(checkRules([api('Probe', {[prop]: shared.optional().describe('P.')})])).toEqual([]);
       expect(checkRules([api('Probe', {[prop]: shared.describe('P.').optional()})])).toEqual([]);
       expect(checkRules([api('Probe', {[prop]: shared.describe('P.')})])).toEqual([]);
+    });
+  });
+
+  describe('the shared conditional tone', () => {
+    it('is the only tone a component may take: a bare tone enum, or one with an item-level mark, is flagged', () => {
+      expect(checkRules([api('Probe', {tone: TONE.optional().describe('P.')})])).toEqual([
+        'Probe: "tone" is not the shared conditional tone',
+      ]);
+    });
+    it('accepts conditional(TONE) in either wrapper order', () => {
+      expect(checkRules([api('Probe', {tone: conditional(TONE).optional().describe('P.')})])).toEqual([]);
+      expect(checkRules([api('Probe', {tone: conditional(TONE).describe('P.').optional()})])).toEqual([]);
     });
   });
 

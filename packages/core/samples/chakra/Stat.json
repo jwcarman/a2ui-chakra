@@ -190,5 +190,62 @@
         }
       }
     ]
+  },
+  {
+    "title": "Tone and trend that follow the data",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stat",
+              "label": "On-time delivery",
+              "value": {
+                "@path": "/rate"
+              },
+              "format": "percent",
+              "change": "vs last month",
+              "trend": [
+                {
+                  "if": {
+                    "@path": "/improving"
+                  },
+                  "then": "up"
+                },
+                {
+                  "then": "down"
+                }
+              ],
+              "tone": [
+                {
+                  "if": {
+                    "@path": "/improving"
+                  },
+                  "then": "success"
+                },
+                {
+                  "then": "error"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "rate": 0.942,
+            "improving": true
+          }
+        }
+      }
+    ]
   }
 ]

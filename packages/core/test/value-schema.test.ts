@@ -82,6 +82,18 @@ describe('the value-schema annotations', () => {
     expect(unresolved).toEqual([]);
   });
 
+  it('type a path a tone rule reads as a boolean', () => {
+    const {populate} = surfaceSchema(doc, [
+      {
+        id: 'root',
+        component: 'Badge',
+        text: 'Overdue',
+        tone: [{if: {'@path': '/bad'}, then: 'error'}, {then: 'success'}],
+      },
+    ]);
+    expect(populate.properties).toEqual({bad: {type: 'boolean'}});
+  });
+
   it('type money as its object, and phone, email and url as strings', () => {
     expect(MONEY_SCHEMA).toEqual({
       type: 'object',

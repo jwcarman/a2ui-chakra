@@ -7,6 +7,7 @@ import {
   MONEY_SCHEMA,
   ORIENTATION,
   TONE,
+  conditional,
   listOf,
   valueSchema,
 } from '@jwcarman/a2ui-chakra/catalog';
@@ -222,9 +223,11 @@ export const SparklineApi = {
       title: TITLE,
       description: DESCRIPTION,
       x: z.string().optional().describe('Field of each row that orders the points, e.g. "month"; shown in the table.'),
-      tone: TONE.optional().describe(
-        'Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral".',
-      ),
+      tone: conditional(TONE)
+        .optional()
+        .describe(
+          'Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral".',
+        ),
       format: FORMAT_OF('values'),
       ...COMMON,
     })

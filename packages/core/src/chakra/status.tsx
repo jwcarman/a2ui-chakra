@@ -19,6 +19,7 @@ import {keyed, toText} from '../text';
 import {useA2uiTheme} from '../theme';
 import {useIcon} from './icon';
 import {objects, optionalText, toNumber} from './inputs/shared';
+import {resolveChoice} from './conditional';
 import {paletteFor} from './tone';
 
 // The status family. Bound lists and numbers come straight from the data model, so everything is read defensively:
@@ -42,9 +43,10 @@ const ALERT_STATUS = new Set(['neutral', 'info', 'success', 'warning', 'error'])
 
 /** A message about the screen or the user's last action, coloured by tone. Unknown or missing tones read as info. */
 export const ChakraAlert = createComponentImplementation(AlertApi, ({props}) => {
+  const chosen = resolveChoice(props.tone);
   const tone =
-    typeof props.tone === 'string' && ALERT_STATUS.has(props.tone)
-      ? (props.tone as 'neutral' | 'info' | 'success' | 'warning' | 'error')
+    typeof chosen === 'string' && ALERT_STATUS.has(chosen)
+      ? (chosen as 'neutral' | 'info' | 'success' | 'warning' | 'error')
       : 'info';
   const description = optionalText(props.description);
   return (

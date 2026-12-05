@@ -12,6 +12,7 @@ import type {IconComponent} from '../../icons';
 import {ContainerShell, FieldsetDisabledContext} from '../shells';
 import {useOverlayTrigger} from '../trigger';
 import {FormErrorsContext, useFormErrorsRegistry} from '../form-errors';
+import {resolveChoice} from '../conditional';
 import {paletteFor} from '../tone';
 import {isComponentNode, peekValue} from '@a2ui/web_core';
 import {useComponentNode} from '../node';
@@ -102,7 +103,8 @@ export function ButtonShell({
   children,
 }: ButtonShellProps) {
   const look = BUTTON_VARIANT[String(variant)] ?? 'outline';
-  const palette = typeof tone === 'string' ? tone : 'neutral';
+  const chosen = resolveChoice(tone);
+  const palette = typeof chosen === 'string' ? chosen : 'neutral';
   // An overlay's trigger: its props go on this button, and a press sends the button's own action, then opens the overlay.
   const {onClick: open, ...trigger} = useOverlayTrigger() ?? {};
   return (

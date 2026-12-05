@@ -332,7 +332,7 @@ A button that sends an action when pressed.
 | `action` | object | Sent when the button is pressed. Put the data it needs in its context. Leave it out unless something should be sent, as on the trigger of an overlay, which opens it by itself. |
 | `icon` | one of 59 names | An icon name from the shared list, shown before the label. |
 | `variant` | "solid", "outline", "ghost" | "solid" for the main action, "outline" (default) or "ghost" for a quiet one. |
-| `tone` | "neutral", "info", "success", "warning", "error" | Colours the button; "error" for an action that deletes or cancels something. Default "neutral". |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | Colours the button; "error" for an action that deletes or cancels something. Default "neutral". |
 | `size` | "sm", "md", "lg" | "sm", "md" (default) or "lg". |
 | `disabled` | boolean (bindable) | True to make the button unusable. |
 | `@checks` | object[] | Conditions that must hold before it can be pressed, e.g. a form's submit that waits for valid fields. While any fails the button is disabled and shows that check's message. |

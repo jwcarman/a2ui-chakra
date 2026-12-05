@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {ComponentApi} from '../define';
 import {iconNames} from './text';
-import {COMMON, TONE, listOf} from './rules';
+import {COMMON, TONE, conditional, listOf} from './rules';
 
 // The status family: where things stand. Only Zod schemas live here (no React).
 
@@ -13,9 +13,11 @@ export const BadgeApi = {
       text: C.DynamicString.describe(
         'A short inline label, 20 characters max: a state such as "Shipped", "Overdue" or "Paid". Never a sentence.',
       ),
-      tone: TONE.optional().describe(
-        '"success" for a done or healthy state, "warning" for one needing attention, "error" for a failed or late one, "info" for a notice. Default "neutral".',
-      ),
+      tone: conditional(TONE)
+        .optional()
+        .describe(
+          '"success" for a done or healthy state, "warning" for one needing attention, "error" for a failed or late one, "info" for a notice. Default "neutral".',
+        ),
       icon: iconNames.optional().describe('An icon name from the shared list, shown before the text.'),
       ...COMMON,
     })
@@ -33,9 +35,11 @@ export const AlertApi = {
       description: C.DynamicString.optional().describe(
         'One or two supporting sentences: what happens next, or what to do about it.',
       ),
-      tone: TONE.optional().describe(
-        '"success" when something succeeded, "warning" before a risky or irreversible step, "error" when something failed, else "info". Default "info".',
-      ),
+      tone: conditional(TONE)
+        .optional()
+        .describe(
+          '"success" when something succeeded, "warning" before a risky or irreversible step, "error" when something failed, else "info". Default "info".',
+        ),
       ...COMMON,
     })
     .strict()
@@ -51,9 +55,9 @@ export const ProgressApi = {
         'How far along it is, from 0 to max. Bind it to the data model, e.g. {"@path": "/done"}. Leave it out while the amount is unknown and it shows an indeterminate "working" state.',
       ),
       max: z.number().optional().describe('The value that means done. Default 100.'),
-      tone: TONE.optional().describe(
-        '"success" when on track, "warning" when at risk, "error" when failing. Default "neutral".',
-      ),
+      tone: conditional(TONE)
+        .optional()
+        .describe('"success" when on track, "warning" when at risk, "error" when failing. Default "neutral".'),
       variant: z
         .enum(['bar', 'circle'])
         .optional()

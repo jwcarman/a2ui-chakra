@@ -9,6 +9,7 @@ import {
   MONEY_SCHEMA,
   SIZE,
   TONE,
+  conditional,
   defineContainer,
   defineInput,
   listOf,
@@ -264,9 +265,9 @@ export const ButtonApi = {
         .enum(['solid', 'outline', 'ghost'])
         .optional()
         .describe('"solid" for the main action, "outline" (default) or "ghost" for a quiet one.'),
-      tone: TONE.optional().describe(
-        'Colours the button; "error" for an action that deletes or cancels something. Default "neutral".',
-      ),
+      tone: conditional(TONE)
+        .optional()
+        .describe('Colours the button; "error" for an action that deletes or cancels something. Default "neutral".'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       disabled: C.DynamicBoolean.optional().describe('True to make the button unusable.'),
       '@checks': z

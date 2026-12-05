@@ -170,7 +170,7 @@ A tiny trend line with no axes, for next to a headline number.
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
 | `x` | string | Field of each row that orders the points, e.g. "month"; shown in the table. |
-| `tone` | "neutral", "info", "success", "warning", "error" | Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral". |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral". |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
 
 [Live example](../../gallery/#/Sparkline){ .md-button }

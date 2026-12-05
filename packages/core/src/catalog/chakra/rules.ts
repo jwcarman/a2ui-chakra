@@ -39,6 +39,9 @@ function shared<T extends z.ZodTypeAny>(name: string, schema: T): T {
 export const TONE = shared('tone', z.enum(['neutral', 'info', 'success', 'warning', 'error']));
 export type Tone = z.infer<typeof TONE>;
 
+/** Which way a Stat's change points. */
+export const TREND = shared('trend', z.enum(['up', 'down', 'flat']));
+
 /** The one size scale; `gap` uses it too. */
 export const SIZE = shared('size', z.enum(['sm', 'md', 'lg']));
 export type Size = z.infer<typeof SIZE>;
@@ -195,12 +198,9 @@ export function conditional<T extends z.ZodTypeAny>(
 /** True when the schema was built with `conditional(shared)`, however it was wrapped with `.optional()` or `.describe()`. */
 export function isConditionalOf(schema: z.ZodTypeAny, shared: z.ZodTypeAny): boolean {
   const inner = unwrapSchema(schema);
-  const mark = (shared._def as Record<string, unknown>)[MARKER];
-  return (
-    isZod(inner, 'ZodUnion') &&
-    mark !== undefined &&
-    (inner._def as Record<string, unknown>)[MARKER] === `conditional:${String(mark)}`
-  );
+  const markOf = (s: z.ZodTypeAny): unknown => (s._def as Record<string, unknown>)[MARKER];
+  const mark = markOf(shared);
+  return isZod(inner, 'ZodUnion') && mark !== undefined && markOf(inner) === `conditional:${String(mark)}`;
 }
 
 /** True when the schema was built with `listOf`, however it was wrapped with `.optional()` or `.describe()`. */
@@ -308,7 +308,7 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
 
 /** The one conventions paragraph every Chakra catalog starts its instructions with. */
 export const CONVENTIONS =
-  'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). ' +
+  'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral), or a list of {"if", "then"} rules where the first rule whose if is true gives the tone and a last rule without if is the otherwise; Stat\'s trend takes the same form. ' +
   "size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact; currency is a plain number in the app's currency. " +
   'Where a format also offers money, money is an amount in its own currency, {"minorUnits", "currency"}: {"minorUnits": 15000, "currency": "USD"} is $150.00. Table columns and listed facts also offer phone, email and url, shown as links. ' +
   'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model, except items that name child components, which are always literal. ' +

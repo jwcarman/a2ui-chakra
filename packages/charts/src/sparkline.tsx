@@ -1,7 +1,7 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {Chart, useChart} from '@chakra-ui/charts';
 import {Area, AreaChart as RechartsAreaChart, YAxis} from 'recharts';
-import {paletteFor, useA2uiTheme} from '@jwcarman/a2ui-chakra';
+import {paletteFor, resolveChoice, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {SparklineApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
 import {Waiting, cap, colorAt, isPending, rowsOf, textOf, useChartValues} from './common';
@@ -10,7 +10,8 @@ import {Waiting, cap, colorAt, isPending, rowsOf, textOf, useChartValues} from '
 export const ChakraSparkline = createComponentImplementation(SparklineApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
   const {x, y} = props;
-  const color = props.tone && props.tone !== 'neutral' ? `${paletteFor(props.tone)}.fg` : colorAt(chartColors, 0);
+  const tone = resolveChoice(props.tone);
+  const color = tone && tone !== 'neutral' ? `${paletteFor(tone)}.fg` : colorAt(chartColors, 0);
   const all = rowsOf(props.data);
   const {plot, tip} = useChartValues(props.format, all, [y]);
   const rows = all.filter(r => plot(r[y]) !== undefined);

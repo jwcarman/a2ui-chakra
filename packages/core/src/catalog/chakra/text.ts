@@ -13,6 +13,7 @@ import {
   SIZE,
   TONE,
   VALUE_FORMAT,
+  conditional,
   isZod,
   listOf,
   valueSchema,
@@ -57,7 +58,7 @@ export const TextApi = {
     .object({
       text: C.DynamicString.describe('The text to show. Simple Markdown works: bold, italics, lists and inline code.'),
       size: SIZE.optional().describe('"sm" for fine print, "md" (default) or "lg" for emphasis.'),
-      tone: TONE.optional().describe('Colours the text; default "neutral".'),
+      tone: conditional(TONE).optional().describe('Colours the text; default "neutral".'),
       ...COMMON,
     })
     .strict()
@@ -149,7 +150,7 @@ export const IconApi = {
         .union([iconNames, C.DataBinding])
         .describe('An icon name from the shared list, e.g. "star", or a binding to one.'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
-      tone: TONE.optional().describe('Colours the icon; default "neutral".'),
+      tone: conditional(TONE).optional().describe('Colours the icon; default "neutral".'),
       ...COMMON,
     })
     .strict()

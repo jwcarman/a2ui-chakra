@@ -10,7 +10,9 @@ import {
   NUMBER_CASES,
   STAT_FORMAT,
   TONE,
+  TREND,
   VALUE_FORMAT,
+  conditional,
   listOf,
   valueSchema,
 } from './rules';
@@ -34,15 +36,16 @@ export const StatApi = {
       change: C.DynamicString.optional().describe(
         'A short comparison with its own figure, shown with an arrow under the value: "vs 1,110 last year", "+12.4% vs 2024". Never a single word like "up", and do not repeat the value. Set trend with it.',
       ),
-      trend: z
-        .enum(['up', 'down', 'flat'])
+      trend: conditional(TREND)
         .optional()
         .describe(
-          'Arrow direction for change. Its colour follows tone: up with tone "success" is green, down with tone "error" is red.',
+          'Arrow direction for change: "up", "down" or "flat", or a list of {"if", "then"} rules. Its colour follows tone: up with tone "success" is green, down with tone "error" is red.',
         ),
-      tone: TONE.optional().describe(
-        'Colours the value and the change: "success" for an improving figure, "error" for a worsening one, "warning" for one needing attention. Default "neutral".',
-      ),
+      tone: conditional(TONE)
+        .optional()
+        .describe(
+          'Colours the value and the change: "success" for an improving figure, "error" for a worsening one, "warning" for one needing attention. Default "neutral".',
+        ),
       ...COMMON,
     })
     .strict()
