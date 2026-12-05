@@ -12,7 +12,7 @@ const other = (createRequire(import.meta.url)('zod') as typeof import('zod')).z;
 
 describe('schemas from another copy of zod', () => {
   it('is a real second copy', () => {
-    expect(other.object({}) instanceof z.ZodObject).toBe(false);
+    expect(other.object({})).not.toBeInstanceOf(z.ZodObject);
   });
 
   it('reads the icon names from an Icon schema built with another copy', () => {

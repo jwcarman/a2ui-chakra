@@ -5,8 +5,8 @@ const DAY = 24 * 60 * MINUTE;
 
 /** A wall time with no zone: `YYYY-MM-DDTHH:MM`, optionally with seconds and a fraction. */
 const WALL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
-/** An ISO 8601 date and time with `Z` or a `±HH[:]MM` offset. */
-const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i;
+/** The zone of an ISO 8601 date and time: `Z`, or an offset `±HH`, `±HHMM` or `±HH:MM`. */
+const OFFSET = /(?:Z|([+-])(\d{2})(?::?(\d{2}))?)$/i;
 
 /** Throws a RangeError naming `timeZone` when Intl does not know it. */
 export function assertTimeZone(timeZone: string): void {
@@ -66,6 +66,20 @@ function naiveMs(wall: string): number | undefined {
 }
 
 /**
+ * The instant of an ISO 8601 date and time written with `Z` or an offset, read here rather than by `Date.parse`, which
+ * only promises the `±HH:MM` form. Undefined for anything else.
+ */
+function instantMs(value: string): number | undefined {
+  const offset = OFFSET.exec(value);
+  if (!offset) return undefined;
+  const naive = naiveMs(value.slice(0, offset.index));
+  const [, sign, hours = '0', minutes = '0'] = offset;
+  if (naive === undefined || Number(hours) > 23 || Number(minutes) > 59) return undefined;
+  const east = (Number(hours) * 60 + Number(minutes)) * MINUTE;
+  return sign === '-' ? naive + east : naive - east;
+}
+
+/**
  * The wall time `"YYYY-MM-DDTHH:MM"` in `timeZone` (the browser's when undefined) of an ISO 8601 instant written with
  * `Z` or an offset. A zone-less `"YYYY-MM-DDTHH:MM(:SS)"` already is a wall time and is returned to the minute.
  * Anything else is `''`.
@@ -73,10 +87,8 @@ function naiveMs(wall: string): number | undefined {
 export function wallTime(instant: string, timeZone?: string): string {
   const v = instant.trim();
   if (WALL.test(v)) return naiveMs(v) === undefined ? '' : v.slice(0, 16);
-  if (!INSTANT.test(v)) return '';
-  const ms = Date.parse(v);
-  if (Number.isNaN(ms)) return '';
-  return new Date(wallMs(ms, timeZone)).toISOString().slice(0, 16);
+  const ms = instantMs(v);
+  return ms === undefined ? '' : new Date(wallMs(ms, timeZone)).toISOString().slice(0, 16);
 }
 
 /**

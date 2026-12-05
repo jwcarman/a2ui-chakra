@@ -15,6 +15,8 @@ describe('wallTime', () => {
     expect(wallTime('2026-11-30T14:30:00.000Z', NY)).toBe('2026-11-30T09:30');
     expect(wallTime('2026-11-30T15:30:00+01:00', NY)).toBe('2026-11-30T09:30');
     expect(wallTime('2026-11-30T15:30+0100', NY)).toBe('2026-11-30T09:30');
+    expect(wallTime('2026-11-30T15:30+01', NY)).toBe('2026-11-30T09:30');
+    expect(wallTime('2026-11-30T09:00:59.999-05:30', NY)).toBe('2026-11-30T09:30');
   });
 
   it('keeps a zone-less value as the wall time it already is, to the minute', () => {
@@ -27,6 +29,8 @@ describe('wallTime', () => {
     expect(wallTime('2026-11-30', NY)).toBe('');
     expect(wallTime('', NY)).toBe('');
     expect(wallTime('2026-13-45T25:99:00Z', NY)).toBe('');
+    expect(wallTime('2026-11-30T15:30+1', NY)).toBe('');
+    expect(wallTime('2026-11-30T15:30+01:00:00', NY)).toBe('');
   });
 
   it('shows the later of two repeated wall times as the same wall time', () => {

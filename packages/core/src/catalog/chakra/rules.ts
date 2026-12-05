@@ -28,6 +28,12 @@ export function isZod<K extends keyof ZodKinds>(schema: unknown, kind: K): schem
 
 const MARKER = 'a2uiShared';
 
+/** The shared mark on a schema's definition, or undefined when it has none. */
+function markOf(schema: z.ZodTypeAny): string | undefined {
+  const mark = (schema._def as Record<string, unknown>)[MARKER];
+  return typeof mark === 'string' ? mark : undefined;
+}
+
 // Marks a shared enum on its own definition. zod's `.describe()` and `.optional()` clone the definition by spreading it, so
 // a wrapped copy keeps the mark, while `z.enum(TONE.options)` (which shares the values array) builds a fresh, unmarked one.
 function shared<T extends z.ZodTypeAny>(name: string, schema: T): T {
@@ -172,8 +178,7 @@ export function unwrapSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
  */
 export function isSharedEnum(schema: z.ZodTypeAny, shared: z.ZodTypeAny): boolean {
   const inner = unwrapSchema(schema);
-  const mark = (e: z.ZodTypeAny): unknown => (e._def as Record<string, unknown>)[MARKER];
-  return isZod(inner, 'ZodEnum') && mark(shared) !== undefined && mark(inner) === mark(shared);
+  return isZod(inner, 'ZodEnum') && markOf(shared) !== undefined && markOf(inner) === markOf(shared);
 }
 
 /**
@@ -189,18 +194,16 @@ export function conditional<T extends z.ZodTypeAny>(
     allowed === undefined ? 'invalid value' : `must be one of ${allowed}, or a list of {"if", "then"} rules`;
   const rule = z.object({if: C.DynamicBoolean.optional(), then: choice}).strict();
   const union = z.union([choice, z.array(rule).min(1)], {errorMap: () => ({message})});
-  const mark = (choice._def as Record<string, unknown>)[MARKER];
-  if (mark !== undefined)
-    Object.defineProperty(union._def, MARKER, {value: `conditional:${String(mark)}`, enumerable: true});
+  const mark = markOf(choice);
+  if (mark !== undefined) Object.defineProperty(union._def, MARKER, {value: `conditional:${mark}`, enumerable: true});
   return union;
 }
 
 /** True when the schema was built with `conditional(shared)`, however it was wrapped with `.optional()` or `.describe()`. */
 export function isConditionalOf(schema: z.ZodTypeAny, shared: z.ZodTypeAny): boolean {
   const inner = unwrapSchema(schema);
-  const markOf = (s: z.ZodTypeAny): unknown => (s._def as Record<string, unknown>)[MARKER];
   const mark = markOf(shared);
-  return isZod(inner, 'ZodUnion') && mark !== undefined && markOf(inner) === `conditional:${String(mark)}`;
+  return isZod(inner, 'ZodUnion') && mark !== undefined && markOf(inner) === `conditional:${mark}`;
 }
 
 /** True when the schema was built with `listOf`, however it was wrapped with `.optional()` or `.describe()`. */

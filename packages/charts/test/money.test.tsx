@@ -236,6 +236,6 @@ describe('BarSegment values', () => {
       fireEvent.mouseMove(segment!);
     });
     expect(leaves(container)).not.toContain('150.5');
-    expect(leaves(container).filter(t => t === '$150.50').length).toBe(before + 1);
+    expect(leaves(container).filter(t => t === '$150.50')).toHaveLength(before + 1);
   });
 });
