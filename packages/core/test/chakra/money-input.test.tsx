@@ -102,9 +102,11 @@ describe('MoneyInput', () => {
   it('shows the host\'s error ahead of the amount message', async () => {
     money(null, {wrap: hostIn(hosting({}, {'/v': 'Too dear.'}))});
     expect(screen.getByText('Too dear.')).toBeDefined();
-    field().focus();
+    // "abc" is not an amount, so it writes null over null: nothing is sent, and the host's error stays.
+    await userEvent.type(field(), 'abc');
     await leave();
     expect(screen.getByText('Too dear.')).toBeDefined();
+    expect(screen.queryByText('Must be an amount')).toBeNull();
   });
 
   it('shows the decimal places message, and the whole amount message for a currency without minor units', async () => {
