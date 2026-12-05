@@ -1,5 +1,6 @@
+import {useMemo} from 'react';
 import {Box, Heading, Skeleton} from '@chakra-ui/react';
-import {readList, toText} from '@jwcarman/a2ui-chakra';
+import {digitsOf, formatMoney, isMoney, readList, toText, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import type {NumberFormat} from '@jwcarman/a2ui-chakra';
 
 export type Row = Record<string, unknown>;
@@ -16,16 +17,88 @@ export const seriesOf = (v: unknown, max: number): SeriesDef[] =>
 
 export const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-/** A chart's rows for its category field and number fields: the category as text, a number that is not finite as a gap (null). */
-export const seriesData = (rows: Row[], x: string, series: SeriesDef[]): Record<string, unknown>[] =>
-  rows.map(r => ({[x]: toText(r[x]), ...Object.fromEntries(series.map(s => [s.key, finite(r[s.key]) ? r[s.key] : null]))}));
-
-/** {name, value} rows from a category field and a number field; rows without a finite number are skipped. */
-export const slices = (rows: Row[], x: string, y: string): {name: string; value: number}[] =>
-  rows.flatMap(r => (finite(r[y]) ? [{name: toText(r[x]), value: r[y]}] : []));
-
 /** The fields every chart's formats default to when `format` is omitted. */
 export const DEFAULT_FORMAT: NumberFormat = 'decimal';
+
+/** How a chart's values are shown: a number format, or `money`, which reads `{minorUnits, currency}` values. */
+export type ChartFormat = NumberFormat | 'money';
+
+/** Reads one row value as the number a chart draws, or undefined when it cannot be drawn. */
+export type Plot = (v: unknown) => number | undefined;
+
+/**
+ * The number a chart draws for `v`: under `money`, a money value in whole units of its currency (15050 cents is 150.5;
+ * the currency's digits, `digits` overriding Intl's); under any other format, a finite number. Anything else is undefined.
+ */
+export function plotValue(v: unknown, format: unknown, digits?: Record<string, number>): number | undefined {
+  if (format === 'money') return isMoney(v) ? v.minorUnits / 10 ** digitsOf(v.currency, digits) : undefined;
+  return finite(v) ? v : undefined;
+}
+
+/** A chart's currency: the currency of the first money value in `keys` of `rows`. */
+export const chartCurrency = (rows: Row[], keys: string[]): string | undefined => {
+  for (const r of rows) {
+    for (const k of keys) {
+      const v = r[k];
+      if (isMoney(v)) return v.currency;
+    }
+  }
+  return undefined;
+};
+
+/** Formats a value for an axis tick (`tick`) and for a tooltip, label or table cell (`tip`). */
+export type ValueFormat = {tick: (v: unknown) => string; tip: (v: unknown) => string};
+
+/**
+ * A chart's value formatters. Under `money` the drawn number is shown in `currency`: ticks with cents only when there are
+ * some, tooltips with the currency's fixed digits, and a money value itself exactly (formatMoney). Any other format is
+ * shown as the formatter shows it; `money` with no currency (no money values) as a decimal.
+ */
+export function useValueFormat(format: ChartFormat | undefined, currency: string | undefined): ValueFormat {
+  const {locale, currencyDigits} = useA2uiTheme();
+  const {format: show} = useFormatter();
+  return useMemo(() => {
+    const f = format ?? DEFAULT_FORMAT;
+    if (f !== 'money' || currency === undefined) {
+      const n = f === 'money' ? DEFAULT_FORMAT : f;
+      const plain = (v: unknown) => show(v, n);
+      return {tick: plain, tip: plain};
+    }
+    const digits = digitsOf(currency, currencyDigits);
+    const base = {style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits} as const;
+    const ticks = new Intl.NumberFormat(locale, {...base, trailingZeroDisplay: 'stripIfInteger'});
+    const tips = new Intl.NumberFormat(locale, base);
+    const of = (nf: Intl.NumberFormat) => (v: unknown) => (finite(v) ? nf.format(v) : toText(v));
+    return {tick: of(ticks), tip: (v: unknown) => (isMoney(v) ? formatMoney(v, {locale, digits: currencyDigits}) : of(tips)(v))};
+  }, [format, currency, locale, currencyDigits, show]);
+}
+
+/**
+ * How a chart reads and shows its values: the format (default `decimal`), the reader that turns a row value into the
+ * drawn number, and the formatters. Under `money` the chart shows the currency of its first money value in `keys`, and
+ * a value in any other currency is left out, as a non-number is.
+ */
+export function useChartValues(format: ChartFormat | undefined, rows: Row[], keys: string[]): ValueFormat & {plot: Plot} {
+  const {currencyDigits} = useA2uiTheme();
+  const currency = format === 'money' ? chartCurrency(rows, keys) : undefined;
+  const plot: Plot = v => (format === 'money' && isMoney(v) && v.currency !== currency ? undefined : plotValue(v, format, currencyDigits));
+  return {...useValueFormat(format, currency), plot};
+}
+
+/** A chart's rows for its category field and value fields: the category as text, each value as `plot` draws it, a value it cannot draw as a gap (null). */
+export const seriesData = (rows: Row[], x: string, series: SeriesDef[], plot: Plot): Record<string, unknown>[] =>
+  rows.map(r => ({[x]: toText(r[x]), ...Object.fromEntries(series.map(s => [s.key, plot(r[s.key]) ?? null]))}));
+
+/** The same rows for the chart's table: each value as the row holds it (so money stays exact), a value `plot` cannot draw as a gap. */
+export const seriesTable = (rows: Row[], x: string, series: SeriesDef[], plot: Plot): Record<string, unknown>[] =>
+  rows.map(r => ({[x]: toText(r[x]), ...Object.fromEntries(series.map(s => [s.key, plot(r[s.key]) === undefined ? null : r[s.key]]))}));
+
+/** {name, value, shown} rows from a category field and a value field: `value` as drawn, `shown` as the row holds it; rows `plot` cannot draw are skipped. */
+export const slices = (rows: Row[], x: string, y: string, plot: Plot): {name: string; value: number; shown: unknown}[] =>
+  rows.flatMap(r => {
+    const value = plot(r[y]);
+    return value === undefined ? [] : [{name: toText(r[x]), value, shown: r[y]}];
+  });
 
 /** A chart whose rows are not bound yet (A2UI sends components before their data) shows this, not empty axes. */
 export const isPending = (v: unknown) => v === undefined || v === null;

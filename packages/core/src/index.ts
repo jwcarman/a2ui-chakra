@@ -5,6 +5,8 @@ export {A2uiThemeContext, DEFAULT_THEME, createA2uiSystem, defaultSystem, useA2u
 export type {A2uiTheme} from './theme';
 export {axisLabel, createFormatter, useFormatter} from './format';
 export {keyed, toText} from './text';
+export {digitsOf, formatMoney, isMoney} from './money';
+export type {Money} from './money';
 export type {Formatter, NumberFormat} from './format';
 export {A2uiChakraProvider} from './provider';
 export type {A2uiChakraProviderProps} from './provider';

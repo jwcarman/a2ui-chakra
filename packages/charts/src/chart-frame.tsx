@@ -1,10 +1,10 @@
 import {useState} from 'react';
 import type {ReactNode} from 'react';
 import {Box, Flex, Heading, SegmentGroup, Table, Text} from '@chakra-ui/react';
-import {axisLabel, keyed, useFormatter} from '@jwcarman/a2ui-chakra';
-import type {NumberFormat} from '@jwcarman/a2ui-chakra';
+import {axisLabel, keyed} from '@jwcarman/a2ui-chakra';
 
-export type TableColumn = {key: string; label: string; format?: NumberFormat};
+/** A table column: a field of the rows, its heading, and for a value column how its cells are shown. */
+export type TableColumn = {key: string; label: string; format?: (v: unknown) => string};
 export type ChartTable = {columns: TableColumn[]; rows: Record<string, unknown>[]};
 
 const VIEWS = [
@@ -14,15 +14,14 @@ const VIEWS = [
 
 /**
  * What every chart sits in: its title and description, and the one Chart/Table toggle in the same place. The table shows
- * the chart's own fields: numbers with the column's format, other values as text (times as axis labels).
+ * the chart's own fields: values with the column's format, other fields as text (times as axis labels).
  */
 export function ChartFrame({title, description, table, children}: Readonly<{title?: string; description?: string; table: ChartTable; children: ReactNode}>) {
   const [view, setView] = useState('chart');
-  const {format} = useFormatter();
   const columns = keyed(table.columns);
-  const cell = (v: unknown, f?: NumberFormat): string => {
-    if (typeof v !== 'number') return axisLabel(v);
-    return Number.isFinite(v) ? format(v, f) : '';
+  const cell = (v: unknown, show?: (v: unknown) => string): string => {
+    if (v === null || v === undefined || !show) return axisLabel(v);
+    return typeof v === 'number' && !Number.isFinite(v) ? '' : show(v);
   };
   const numeric = (c: TableColumn) => c.format !== undefined;
   return (

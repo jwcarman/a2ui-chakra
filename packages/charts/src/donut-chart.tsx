@@ -3,19 +3,18 @@ import {Box, Flex, Text} from '@chakra-ui/react';
 import {Chart, useChart} from '@chakra-ui/charts';
 import {Pie, PieChart, Sector, Tooltip} from 'recharts';
 import type {PieSectorShapeProps} from 'recharts';
-import {keyed, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
+import {keyed, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {DonutChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {DEFAULT_FORMAT, Waiting, cap, colorAt, isPending, rowsOf, slices, textOf} from './common';
+import {Waiting, cap, colorAt, isPending, rowsOf, slices, textOf, useChartValues} from './common';
 
 /** A ring for the parts of a whole, one color per slice, with a legend of each value. */
 export const ChakraDonutChart = createComponentImplementation(DonutChartApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
-  const {format} = useFormatter();
   const rows = rowsOf(props.data);
   const {x, y} = props;
-  const f = props.format ?? DEFAULT_FORMAT;
-  const data = slices(rows, x, y)
+  const {plot, tip} = useChartValues(props.format, rows, [y]);
+  const data = slices(rows, x, y, plot)
     .filter(d => d.value >= 0)
     .map((d, i) => ({...d, color: colorAt(chartColors, i)}));
   const chart = useChart({data, series: [{name: 'value', color: colorAt(chartColors, 0)}]});
@@ -25,12 +24,12 @@ export const ChakraDonutChart = createComponentImplementation(DonutChartApi, ({p
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [{key: 'name', label: cap(x)}, {key: 'value', label: cap(y), format: f}], rows: data}}
+      table={{columns: [{key: 'name', label: cap(x)}, {key: 'shown', label: cap(y), format: tip}], rows: data}}
     >
       <Flex gap="6" align="center" wrap="wrap">
         <Chart.Root boxSize="48" chart={chart}>
           <PieChart responsive>
-            <Tooltip cursor={false} animationDuration={100} content={<Chart.Tooltip hideLabel formatter={(v: unknown) => format(v, f)} />} />
+            <Tooltip cursor={false} animationDuration={100} content={<Chart.Tooltip hideLabel formatter={tip} />} />
             <Pie
               data={chart.data}
               dataKey={chart.key('value')}
@@ -48,7 +47,7 @@ export const ChakraDonutChart = createComponentImplementation(DonutChartApi, ({p
               <Box boxSize="3" rounded="sm" bg={d.color} />
               <Text fontSize="sm">{d.name}</Text>
               <Text fontSize="sm" fontWeight="semibold">
-                {format(d.value, f)}
+                {tip(d.shown)}
               </Text>
             </Flex>
           ))}

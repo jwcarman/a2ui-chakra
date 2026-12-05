@@ -1,17 +1,17 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {BarSegment, useChart} from '@chakra-ui/charts';
-import {useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
+import {useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {BarSegmentApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {DEFAULT_FORMAT, Waiting, cap, colorAt, isPending, rowsOf, slices, textOf} from './common';
+import {Waiting, cap, colorAt, isPending, rowsOf, slices, textOf, useChartValues} from './common';
 
 /** One bar split into its parts, with a legend showing each value and share. */
 export const ChakraBarSegment = createComponentImplementation(BarSegmentApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
-  const {format} = useFormatter();
   const {x, y} = props;
-  const f = props.format ?? DEFAULT_FORMAT;
-  const data = slices(rowsOf(props.data), x, y)
+  const rows = rowsOf(props.data);
+  const {plot, tip} = useChartValues(props.format, rows, [y]);
+  const data = slices(rows, x, y, plot)
     .filter(d => d.value >= 0)
     .map((d, i) => ({...d, color: colorAt(chartColors, i)}));
   const chart = useChart<BarSegment.Data>({data});
@@ -21,7 +21,7 @@ export const ChakraBarSegment = createComponentImplementation(BarSegmentApi, ({p
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [{key: 'name', label: cap(x)}, {key: 'value', label: cap(y), format: f}], rows: data}}
+      table={{columns: [{key: 'name', label: cap(x)}, {key: 'shown', label: cap(y), format: tip}], rows: data}}
     >
       <BarSegment.Root chart={chart}>
         <BarSegment.Content>
@@ -29,7 +29,7 @@ export const ChakraBarSegment = createComponentImplementation(BarSegmentApi, ({p
           <BarSegment.Bar tooltip />
           <BarSegment.Label />
         </BarSegment.Content>
-        <BarSegment.Legend showValue showPercent valueFormatter={v => format(v, f)} />
+        <BarSegment.Legend showValue showPercent valueFormatter={tip} />
       </BarSegment.Root>
     </ChartFrame>
   );

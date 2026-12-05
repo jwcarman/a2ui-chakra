@@ -73,6 +73,34 @@ describe("the charts' value-schema annotations", () => {
     expect(unresolved).toEqual([]);
   });
 
+  // Under money, a chart's value fields hold money objects; ScatterChart's x does under xFormat money.
+  const MONEY = {
+    type: 'object',
+    properties: {minorUnits: {type: 'integer'}, currency: {type: 'string', pattern: '^[A-Z]{3}$'}},
+    required: ['minorUnits', 'currency'],
+    additionalProperties: false,
+  };
+  const MONEY_CASES = [
+    {component: 'BarChart', props: {x: 'region', series: SERIES, format: 'money'}, fields: {region: CATEGORY, sales: MONEY, cost: MONEY}},
+    {component: 'LineChart', props: {x: 'month', series: SERIES, format: 'money'}, fields: {month: CATEGORY, sales: MONEY, cost: MONEY}},
+    {component: 'AreaChart', props: {x: 'month', series: SERIES, format: 'money'}, fields: {month: CATEGORY, sales: MONEY, cost: MONEY}},
+    {component: 'RadarChart', props: {x: 'skill', series: SERIES, format: 'money'}, fields: {skill: CATEGORY, sales: MONEY, cost: MONEY}},
+    {component: 'DonutChart', props: {x: 'slice', y: 'size', format: 'money'}, fields: {slice: CATEGORY, size: MONEY}},
+    {component: 'BarList', props: {x: 'item', y: 'count', format: 'money'}, fields: {item: CATEGORY, count: MONEY}},
+    {component: 'BarSegment', props: {x: 'part', y: 'size', format: 'money'}, fields: {part: CATEGORY, size: MONEY}},
+    {component: 'ScatterChart', props: {x: 'spend', y: 'revenue', xFormat: 'money'}, fields: {spend: MONEY, revenue: NUMBER}},
+    {component: 'ScatterChart', props: {x: 'spend', y: 'revenue', format: 'money'}, fields: {spend: NUMBER, revenue: MONEY}},
+    {component: 'Sparkline', props: {y: 'value', format: 'money'}, fields: {value: MONEY}},
+    {component: 'BarChart', props: {x: 'region', series: SERIES, format: 'currency'}, fields: {region: CATEGORY, sales: NUMBER, cost: NUMBER}},
+  ];
+  it.each(MONEY_CASES)("types $component's rows by $props", ({component, props, fields}) => {
+    const {populate, unresolved} = surfaceSchema(doc, [{id: 'root', component, data: {'@path': '/rows'}, ...props}]);
+    expect(populate.properties).toEqual({
+      rows: {type: 'array', items: {type: 'object', properties: fields, required: Object.keys(fields)}},
+    });
+    expect(unresolved).toEqual([]);
+  });
+
   it('cover every chart in the table above', () => {
     expect([...new Set(CASES.map(c => c.component))].sort()).toEqual(charts.apis.map(api => api.name).sort());
   });

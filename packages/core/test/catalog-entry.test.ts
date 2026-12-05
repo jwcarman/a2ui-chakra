@@ -13,6 +13,7 @@ it('exports the extension-author API and no rule-checking internals', async () =
       'COMMON',
       'CONTACT_CASES',
       'CONVENTIONS',
+      'CURRENCY_OR_MONEY',
       'FAMILIES',
       'FORMAT',
       'MONEY_SCHEMA',

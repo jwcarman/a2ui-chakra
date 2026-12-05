@@ -129,6 +129,52 @@ describe('charts.validate', () => {
   });
 });
 
+describe('charts.validate under money', () => {
+  const usd = (minorUnits: number) => ({minorUnits, currency: 'USD'});
+  const eur = (minorUnits: number) => ({minorUnits, currency: 'EUR'});
+
+  it('passes money objects under money', () => {
+    expect(validate([c('BarChart', {x: 'm', series, format: 'money'})], {d: [{m: 'x', a: usd(150)}, {m: 'y', a: usd(-25)}]})).toEqual([]);
+    expect(validate([c('ScatterChart', {x: 'a', y: 'b', xFormat: 'money'})], {d: [{a: usd(150), b: 2}]})).toEqual([]);
+    expect(validate([c('Sparkline', {y: 'n', format: 'money'})], {d: [{n: usd(1)}]})).toEqual([]);
+  });
+
+  it('reports a plain number or a malformed object under money', () => {
+    const shape = 'BarChart "c" reads /d, but a is money, which reads {"minorUnits", "currency"}; for a plain number use currency';
+    expect(validate([c('BarChart', {x: 'm', series, format: 'money'})], {d: [{m: 'x', a: 150}]})).toEqual([shape]);
+    expect(validate([c('BarChart', {x: 'm', series, format: 'money'})], {d: [{m: 'x', a: usd(1)}, {m: 'y', a: {minorUnits: 1.5, currency: 'USD'}}]})).toEqual([shape]);
+    expect(validate([c('BarChart', {x: 'm', series, format: 'money'})], {d: [{m: 'x', a: {minorUnits: 1, currency: 'usd'}}]})).toEqual([shape]);
+  });
+
+  it("reports a scatter chart's x under xFormat money and its y under format money", () => {
+    expect(validate([c('ScatterChart', {x: 'a', y: 'b', xFormat: 'money'})], {d: [{a: 150, b: 2}]})).toEqual([
+      'ScatterChart "c" reads /d, but a is money, which reads {"minorUnits", "currency"}; for a plain number use currency',
+    ]);
+    expect(validate([c('ScatterChart', {x: 'a', y: 'b', format: 'money'})], {d: [{a: 150, b: usd(2)}]})).toEqual([]);
+  });
+
+  it('reports more than one currency in one chart', () => {
+    const two = [{key: 'a', label: 'A'}, {key: 'b', label: 'B'}];
+    expect(validate([c('BarChart', {x: 'm', series: two, format: 'money'})], {d: [{m: 'x', a: usd(1), b: eur(2)}, {m: 'y', a: usd(3), b: usd(4)}]})).toEqual([
+      'BarChart "c" reads /d, but it mixes currencies USD and EUR; one chart shows one currency',
+    ]);
+    expect(validate([c('ScatterChart', {x: 'a', y: 'b', xFormat: 'money', format: 'money'})], {d: [{a: usd(1), b: eur(2)}]})).toEqual([
+      expect.stringContaining('mixes currencies USD and EUR'),
+    ]);
+  });
+
+  it('keeps reporting a field no row has, and reports nothing for no rows', () => {
+    expect(validate([c('BarChart', {x: 'm', series, format: 'money'})], {d: [{m: 'x'}]})).toEqual([
+      'BarChart "c" reads /d, but its rows have fields [m] and no a (x, y and every series key must be fields)',
+    ]);
+    expect(validate([c('BarChart', {x: 'm', series, format: 'money'})], {d: []})).toEqual([]);
+  });
+
+  it('still reports money objects under a number format as not numbers', () => {
+    expect(validate([c('BarChart', {x: 'm', series, format: 'currency'})], {d: [{m: 'x', a: usd(1)}]})).toEqual([expect.stringContaining('a is not a number in every row')]);
+  });
+});
+
 describe('apis', () => {
   const src = readFileSync(join(import.meta.dirname, '../src/catalog/apis.ts'), 'utf8');
   it('pass the catalog rules, with every chart naming its fields', () => {
@@ -140,6 +186,24 @@ describe('apis', () => {
   it('use neutral examples, not analytics wording', () => {
     const index = readFileSync(join(import.meta.dirname, '../src/catalog/index.ts'), 'utf8');
     for (const text of [src, index, charts.instructions ?? '']) expect(text).not.toMatch(/ad spend|return rate|returns|spend|revenue/i);
+  });
+  // Every format that offers money says what currency reads, so an agent holding an amount with its own currency picks money.
+  it('send an agent from currency to money wherever money is offered', () => {
+    const formats = charts.apis.flatMap(api => {
+      const shape = (api.schema as unknown as {shape: Record<string, {description?: string}>}).shape;
+      return ['format', 'xFormat'].flatMap(k => (shape[k] ? [[`${api.name}.${k}`, shape[k].description] as const] : []));
+    });
+    expect(formats).toHaveLength(10);
+    for (const [at, text] of formats) {
+      expect(text, at).toContain("currency is a plain number in the app's currency; for an amount with its own currency, use money");
+      expect(text, at).toContain('{"minorUnits", "currency"}');
+    }
+  });
+  it('offer money in every format and xFormat', () => {
+    for (const api of charts.apis) {
+      const shape = (api.schema as unknown as {shape: Record<string, {safeParse: (v: unknown) => {success: boolean}} | undefined>}).shape;
+      for (const k of ['format', 'xFormat']) if (shape[k]) expect(shape[k].safeParse('money').success, `${api.name}.${k}`).toBe(true);
+    }
   });
   it('are named as the collection promises', () => {
     expect(charts.apis.map(a => a.name)).toEqual(['BarChart', 'DonutChart', 'LineChart', 'AreaChart', 'BarList', 'BarSegment', 'ScatterChart', 'RadarChart', 'Sparkline']);

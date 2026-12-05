@@ -5,7 +5,7 @@ import {CartesianGrid, Legend, Line, LineChart as RechartsLineChart, Tooltip, XA
 import {axisLabel, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {LineChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {DEFAULT_FORMAT, Waiting, cap, colorAt, finite, isPending, rowsOf, seriesData, seriesOf, textOf} from './common';
+import {Waiting, cap, colorAt, finite, isPending, rowsOf, seriesData, seriesOf, seriesTable, textOf, useChartValues} from './common';
 
 /** The value a normalized line is indexed from: its first finite, non-zero value; undefined when it has none. */
 export const indexBase = (rows: ReadonlyArray<Record<string, unknown>>, key: string): number | undefined =>
@@ -18,9 +18,9 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
   const rows = rowsOf(props.data);
   const series = seriesOf(props.series, 3);
   const {x} = props;
-  const f = props.format ?? DEFAULT_FORMAT;
+  const {plot, tick, tip} = useChartValues(props.format, rows, series.map(s => s.key));
   const norm = props.normalize === true;
-  const real = seriesData(rows, x, series);
+  const real = seriesData(rows, x, series, plot);
   // Indexing to 100 at the first non-zero value lets measures on different scales share one axis. A line with no such
   // value has nothing to index from, so it is not drawn.
   const bases = new Map(series.map(s => [s.key, indexBase(real, s.key)]));
@@ -32,13 +32,13 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
       }))}))
     : real;
   const chart = useChart({data, series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label}))});
-  const yfmt = (v: unknown) => format(v, norm ? 'integer' : f);
+  const yfmt = norm ? (v: unknown) => format(v, 'integer') : tick;
   // The tooltip shows the real value in the chart's format, like the table. A normalized line draws v / base * 100, so
   // the tooltip reverses that with the base of the series it names (by label, which is what the tooltip passes).
   const baseOf = new Map(series.map(s => [s.label, bases.get(s.key)]));
   const tipfmt = (v: unknown, name: unknown) => {
     const base = norm ? baseOf.get(String(name)) : undefined;
-    return format(base !== undefined && finite(v) ? (v / 100) * base : v, f);
+    return tip(base !== undefined && finite(v) ? (v / 100) * base : v);
   };
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} />;
@@ -46,7 +46,7 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: f}))], rows: real}}
+      table={{columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: tip}))], rows: seriesTable(rows, x, series, plot)}}
     >
       {norm ? (
         <Text fontSize="sm" color="fg.muted" mb="1">

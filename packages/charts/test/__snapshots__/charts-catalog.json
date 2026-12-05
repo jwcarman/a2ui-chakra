@@ -96,9 +96,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -146,7 +147,29 @@
                 },
                 {
                   "name": "/series/*/key",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 }
               ]
             }
@@ -221,9 +244,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -271,7 +295,29 @@
                 },
                 {
                   "name": "/y",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 }
               ]
             }
@@ -369,9 +415,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -419,7 +466,29 @@
                 },
                 {
                   "name": "/series/*/key",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 }
               ]
             }
@@ -517,9 +586,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -567,7 +637,29 @@
                 },
                 {
                   "name": "/series/*/key",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 }
               ]
             }
@@ -642,9 +734,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -692,7 +785,29 @@
                 },
                 {
                   "name": "/y",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 }
               ]
             }
@@ -767,9 +882,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -817,7 +933,29 @@
                 },
                 {
                   "name": "/y",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 }
               ]
             }
@@ -896,9 +1034,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How x values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How x values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "format": {
         "type": "string",
@@ -907,9 +1046,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How y values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How y values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -948,11 +1088,55 @@
               "fields": [
                 {
                   "name": "/x",
-                  "type": "number"
+                  "select": "/xFormat",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 },
                 {
                   "name": "/y",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 },
                 {
                   "name": "/pointLabel",
@@ -1050,9 +1234,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -1100,7 +1285,29 @@
                 },
                 {
                   "name": "/series/*/key",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 }
               ]
             }
@@ -1186,9 +1393,10 @@
           "decimal",
           "currency",
           "percent",
-          "compact"
+          "compact",
+          "money"
         ],
-        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+        "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
         "anyOf": [
@@ -1226,7 +1434,29 @@
               "fields": [
                 {
                   "name": "/y",
-                  "type": "number"
+                  "select": "/format",
+                  "cases": {
+                    "money": {
+                      "type": "object",
+                      "properties": {
+                        "minorUnits": {
+                          "type": "integer"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "minorUnits",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "default": {
+                    "type": "number"
+                  }
                 },
                 {
                   "name": "/x",

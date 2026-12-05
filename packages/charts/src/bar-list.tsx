@@ -1,9 +1,9 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {BarList, useChart} from '@chakra-ui/charts';
-import {useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
+import {useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {BarListApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {DEFAULT_FORMAT, Waiting, cap, colorAt, isPending, rowsOf, slices, textOf} from './common';
+import {Waiting, cap, colorAt, isPending, rowsOf, slices, textOf, useChartValues} from './common';
 
 /**
  * The bar sits behind its label, so it is a light tint of the chart color: the token at 25% opacity (Chakra's
@@ -14,10 +14,10 @@ export const barTint = (color: string): string => `${color}/25`;
 /** A ranking, largest first. */
 export const ChakraBarList = createComponentImplementation(BarListApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
-  const {format} = useFormatter();
   const {x, y} = props;
-  const f = props.format ?? DEFAULT_FORMAT;
-  const data = slices(rowsOf(props.data), x, y);
+  const rows = rowsOf(props.data);
+  const {plot, tip} = useChartValues(props.format, rows, [y]);
+  const data = slices(rows, x, y, plot);
   const chart = useChart<BarList.Data>({data, sort: {by: 'value', direction: 'desc'}, series: [{name: 'name', color: barTint(colorAt(chartColors, 0))}]});
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} h="160px" />;
@@ -25,12 +25,12 @@ export const ChakraBarList = createComponentImplementation(BarListApi, ({props})
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [{key: 'name', label: cap(x)}, {key: 'value', label: cap(y), format: f}], rows: [...data].sort((a, b) => b.value - a.value)}}
+      table={{columns: [{key: 'name', label: cap(x)}, {key: 'shown', label: cap(y), format: tip}], rows: [...data].sort((a, b) => b.value - a.value)}}
     >
       <BarList.Root chart={chart}>
         <BarList.Content>
           <BarList.Bar />
-          <BarList.Value valueFormatter={v => format(v, f)} />
+          <BarList.Value valueFormatter={tip} />
         </BarList.Content>
       </BarList.Root>
     </ChartFrame>

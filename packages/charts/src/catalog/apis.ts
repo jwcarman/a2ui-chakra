@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {COMMON, FORMAT, ORIENTATION, TONE, listOf, valueSchema} from '@jwcarman/a2ui-chakra/catalog';
+import {CHART_FORMAT, COMMON, CURRENCY_OR_MONEY, MONEY_SCHEMA, ORIENTATION, TONE, listOf, valueSchema} from '@jwcarman/a2ui-chakra/catalog';
 
 // What an agent may put on a screen. Only Zod schemas live here (no React), so an agent server can import this entry
 // point. The `.describe()` text is the model's documentation: it ends up in the prompt. Every chart names the fields of
@@ -11,14 +11,16 @@ const DESCRIPTION = C.DynamicString.optional().describe('Supporting text under t
 const DATA = (example: string) =>
   listOf(z.record(z.string(), z.unknown())).describe(`The rows, one per category or point: an array of objects, or a binding like {"@path": "${example}"} to such an array in the data model.`);
 // What each chart's rows hold (a2ui-surface-schema's com_jwcarman_valueSchema extension): the fields its props name, numbers where it draws
-// them. A category may be a name or a number (a year).
+// them, or money objects under a money format. A category may be a name or a number (a year).
 const CATEGORY = {type: ['string', 'number']};
-const ROWS = (fields: {name: string; type: unknown}[]) => valueSchema({data: {container: 'array', fields}});
+const ROWS = (fields: Record<string, unknown>[]) => valueSchema({data: {container: 'array', fields}});
 const X_CATEGORY = {name: '/x', type: CATEGORY};
-const Y_NUMBER = {name: '/y', type: 'number'};
-const SERIES_NUMBERS = {name: '/series/*/key', type: 'number'};
+const VALUE = (name: string, format: string) => ({name, select: format, cases: {money: MONEY_SCHEMA}, default: {type: 'number'}});
+const Y_NUMBER = VALUE('/y', '/format');
+const SERIES_NUMBERS = VALUE('/series/*/key', '/format');
 
-const FORMAT_OF = (what: string) => FORMAT.optional().describe(`How ${what} are shown. "percent" reads fractions: 0.25 is shown as 25%.`);
+const FORMAT_OF = (what: string) =>
+  CHART_FORMAT.optional().describe(`How ${what} are shown. "percent" reads fractions: 0.25 is shown as 25%. ${CURRENCY_OR_MONEY} Under money every value of the chart is money in one currency.`);
 const X = (what: string) => z.string().describe(what);
 const Y = (what: string) => z.string().describe(what);
 const SERIES = (max: number) =>
@@ -149,7 +151,7 @@ export const ScatterChartApi = {
     })
     .strict()
     .describe('Points on two number axes, to see whether two measures move together.'),
-  metadata: ROWS([{name: '/x', type: 'number'}, Y_NUMBER, {name: '/pointLabel', type: 'text'}]),
+  metadata: ROWS([VALUE('/x', '/xFormat'), Y_NUMBER, {name: '/pointLabel', type: 'text'}]),
 };
 
 export const RadarChartApi = {

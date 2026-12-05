@@ -4,15 +4,17 @@ import {Area, AreaChart as RechartsAreaChart, YAxis} from 'recharts';
 import {paletteFor, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {SparklineApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {DEFAULT_FORMAT, Waiting, cap, colorAt, finite, isPending, rowsOf, textOf} from './common';
+import {Waiting, cap, colorAt, isPending, rowsOf, textOf, useChartValues} from './common';
 
 /** A tiny trend line with no axes; its tone colors the line. */
 export const ChakraSparkline = createComponentImplementation(SparklineApi, ({props}) => {
   const {chartColors} = useA2uiTheme();
   const {x, y} = props;
   const color = props.tone && props.tone !== 'neutral' ? `${paletteFor(props.tone)}.fg` : colorAt(chartColors, 0);
-  const rows = rowsOf(props.data).filter(r => finite(r[y]));
-  const data = rows.map((r, i) => ({i, value: Number(r[y])}));
+  const all = rowsOf(props.data);
+  const {plot, tip} = useChartValues(props.format, all, [y]);
+  const rows = all.filter(r => plot(r[y]) !== undefined);
+  const data = rows.map((r, i) => ({i, value: plot(r[y])}));
   const chart = useChart({data, series: [{name: 'value', color}]});
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} h="40px" />;
@@ -20,7 +22,7 @@ export const ChakraSparkline = createComponentImplementation(SparklineApi, ({pro
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [...(x ? [{key: x, label: cap(x)}] : []), {key: y, label: cap(y), format: props.format ?? DEFAULT_FORMAT}], rows}}
+      table={{columns: [...(x ? [{key: x, label: cap(x)}] : []), {key: y, label: cap(y), format: tip}], rows}}
     >
       <Chart.Root chart={chart} h="10" maxW="48">
         <RechartsAreaChart responsive data={chart.data} margin={{top: 2, bottom: 2, left: 0, right: 0}}>

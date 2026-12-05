@@ -12,7 +12,7 @@ describe('gallery samples', () => {
     expect(names('Layout')).toEqual(['Accordion', 'Card', 'Column', 'Divider', 'Grid', 'Row', 'Tabs']);
     expect(names('Text')).toEqual(['Audio', 'Avatar', 'Blockquote', 'CodeBlock', 'DataList', 'Heading', 'Icon', 'Image', 'Link', 'QrCode', 'Text', 'Video']);
     expect(names('Inputs')).toEqual([
-      'Button', 'Checkbox', 'CheckboxGroup', 'DateTimeInput', 'Fieldset', 'Form', 'Menu', 'NumberInput', 'PinInput', 'RadioGroup', 'Rating', 'SegmentedControl', 'Select', 'Slider', 'Switch', 'TagsInput', 'TextField',
+      'Button', 'Checkbox', 'CheckboxGroup', 'DateTimeInput', 'Fieldset', 'Form', 'Menu', 'MoneyInput', 'NumberInput', 'PinInput', 'RadioGroup', 'Rating', 'SegmentedControl', 'Select', 'Slider', 'Switch', 'TagsInput', 'TextField',
     ]);
     expect(names('Overlays')).toEqual(['Dialog', 'Drawer']);
     expect(names('Navigation')).toEqual(['Breadcrumb', 'Pagination']);
