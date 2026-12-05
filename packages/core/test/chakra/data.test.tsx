@@ -272,3 +272,69 @@ describe('data validation', () => {
     expect(def.validate(table({'@path': '/rows'}), {rows: [{name: 'Ada'}]})[0]).toContain('no total');
   });
 });
+
+describe('money validation', () => {
+  const money = {minorUnits: 15050, currency: 'USD'};
+  const stat = (format: string, value: unknown = {'@path': '/price'}): A2uiComponent[] => [{id: 's', component: 'Stat', label: 'Price', value, format} as A2uiComponent];
+  const table = (format: string, data: unknown = {'@path': '/rows'}): A2uiComponent[] => [
+    {id: 't', component: 'DataTable', data, columns: [{key: 'name', label: 'Customer'}, {key: 'total', label: 'Total', format}]} as A2uiComponent,
+  ];
+  const validateStat = FAMILIES.data.validators?.Stat;
+  const validateTable = FAMILIES.data.validators?.DataTable;
+
+  it('reports a money Stat bound to a plain number', () => {
+    expect(validateStat?.(stat('money'), {price: 150.5})).toEqual(['Stat "s" reads /price, but money reads {"minorUnits", "currency"}; for a plain number use currency']);
+  });
+
+  it('reports a currency Stat bound to a money object', () => {
+    expect(validateStat?.(stat('currency'), {price: money})).toEqual(['Stat "s" reads /price, but currency reads a plain number; for {"minorUnits", "currency"} use money']);
+  });
+
+  it('accepts a Stat whose value has the shape its format reads', () => {
+    expect(validateStat?.(stat('money'), {price: money})).toEqual([]);
+    expect(validateStat?.(stat('currency'), {price: 150.5})).toEqual([]);
+  });
+
+  it('says nothing for a Stat with an absent path, a literal value or another format', () => {
+    expect(validateStat?.(stat('money'), {})).toEqual([]);
+    expect(validateStat?.(stat('money', 150.5), {})).toEqual([]);
+    expect(validateStat?.(stat('percent'), {price: money})).toEqual([]);
+  });
+
+  it('reports a money column whose rows hold plain numbers, naming the table and column', () => {
+    expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total: 150.5}]})).toEqual([
+      'DataTable "t" reads /rows, but its total column is money, which reads {"minorUnits", "currency"}; for a plain number use currency',
+    ]);
+  });
+
+  it('reports a currency column whose rows hold money objects', () => {
+    expect(validateTable?.(table('currency'), {rows: [{name: 'Ada', total: money}]})).toEqual([
+      'DataTable "t" reads /rows, but its total column is currency, which reads a plain number; for {"minorUnits", "currency"} use money',
+    ]);
+  });
+
+  it('accepts columns whose rows have the shape their format reads, and empty cells', () => {
+    expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total: money}, {name: 'Grace', total: null}]})).toEqual([]);
+    expect(validateTable?.(table('currency'), {rows: [{name: 'Ada', total: 3}]})).toEqual([]);
+  });
+
+  it('says nothing for absent paths, empty lists, rows without the field or literal data', () => {
+    expect(validateTable?.(table('money'), {})).toHaveLength(1); // validateData's own report, not money's
+    expect(validateTable?.(table('money'), {rows: []})).toEqual([]);
+    expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total: money}, {name: 'Grace'}]})).toEqual([]);
+    expect(validateTable?.(table('money', [{name: 'a', total: 1.5}]), {})).toEqual([]);
+  });
+
+  it('reads rows only until the first offending row', () => {
+    const untouchable = new Proxy({}, {has: () => { throw new Error('read'); }, get: () => { throw new Error('read'); }, ownKeys: () => { throw new Error('read'); }});
+    expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total: 1.5}, untouchable]})).toHaveLength(1);
+  });
+
+  it('reports a table column once however many rows are wrong', () => {
+    expect(validateTable?.(table('money'), {rows: [{name: 'a', total: 1}, {name: 'b', total: 2}]})).toHaveLength(1);
+  });
+
+  it('reaches the combined catalog validator', () => {
+    expect(def.validate(stat('money'), {price: 1})[0]).toContain('for a plain number use currency');
+  });
+});

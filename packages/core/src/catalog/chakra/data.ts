@@ -97,3 +97,50 @@ export const validateData: Validator = (components: A2uiComponent[], dataModel: 
   }
   return out;
 };
+
+/** What a money or currency format reads, as the message words it. */
+const READS = {
+  money: 'reads {"minorUnits", "currency"}; for a plain number use currency',
+  currency: 'reads a plain number; for {"minorUnits", "currency"} use money',
+} as const;
+
+/** A money object by its shape alone: the catalog layer imports nothing from outside src/catalog, so it does not use isMoney. A currency column holding one is the mistake to report. */
+const looksLikeMoney = (v: unknown): boolean => isObject(v) && 'minorUnits' in v && 'currency' in v;
+
+/** Whether a value is the wrong shape for its format: a plain number where money is read, or money where a number is. Anything else is shown as it is. */
+const wrongShape = (format: unknown, value: unknown): format is keyof typeof READS =>
+  (format === 'money' && typeof value === 'number') || (format === 'currency' && looksLikeMoney(value));
+
+const pathOf = (v: unknown): string => {
+  const ref = isObject(v) ? v['@path'] : undefined;
+  return typeof ref === 'string' ? ref : '';
+};
+
+/** Reports a Stat whose bound value is a plain number under money, or money under currency. */
+export const validateStatMoney: Validator = (components: A2uiComponent[], dataModel: unknown) => {
+  const out: string[] = [];
+  for (const c of components) {
+    if (c.component !== 'Stat') continue;
+    const ref = pathOf(c.value);
+    if (ref && wrongShape(c.format, rowsAt(dataModel, ref))) out.push(`Stat "${c.id}" reads ${ref}, but ${c.format} ${READS[c.format as keyof typeof READS]}`);
+  }
+  return out;
+};
+
+/** Reports a DataTable column that is money over plain numbers, or currency over money. Each column is read only until its first wrong cell. */
+export const validateTableMoney: Validator = (components: A2uiComponent[], dataModel: unknown) => {
+  const out: string[] = [];
+  for (const c of components) {
+    if (c.component !== 'DataTable') continue;
+    const ref = pathOf(c.data);
+    const rows = ref ? rowsAt(dataModel, ref) : undefined;
+    if (!Array.isArray(rows)) continue; // validateData reports a path with no rows
+    for (const col of Array.isArray(c.columns) ? (c.columns as unknown[]) : []) {
+      if (!isObject(col) || typeof col.key !== 'string') continue;
+      const key = col.key;
+      if (col.format !== 'money' && col.format !== 'currency') continue;
+      if (rows.some(r => isObject(r) && wrongShape(col.format, r[key]))) out.push(`DataTable "${c.id}" reads ${ref}, but its ${key} column is ${col.format}, which ${READS[col.format]}`);
+    }
+  }
+  return out;
+};

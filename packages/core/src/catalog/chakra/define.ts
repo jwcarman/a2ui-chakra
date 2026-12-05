@@ -1,7 +1,7 @@
 import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
-import {DATA_APIS, DATA_GUIDANCE, DATA_INTRO, validateData} from './data';
+import {DATA_APIS, DATA_GUIDANCE, DATA_INTRO, validateData, validateStatMoney, validateTableMoney} from './data';
 import {INPUTS_APIS, INPUTS_GUIDANCE, INPUTS_INTRO, validateInputs} from './inputs';
 import {LAYOUT_APIS, LAYOUT_GUIDANCE, LAYOUT_INTRO} from './layout';
 import {NAVIGATION_APIS, NAVIGATION_GUIDANCE, NAVIGATION_INTRO} from './navigation';
@@ -56,7 +56,7 @@ export const FAMILIES: Record<Family, FamilyDef> = {
   overlays: family('overlays', OVERLAYS_APIS, OVERLAYS_INTRO, OVERLAYS_GUIDANCE),
   navigation: family('navigation', NAVIGATION_APIS, NAVIGATION_INTRO, NAVIGATION_GUIDANCE),
   status: family('status', STATUS_APIS, STATUS_INTRO, STATUS_GUIDANCE),
-  data: family('data', DATA_APIS, DATA_INTRO, DATA_GUIDANCE, {DataTable: validateData}),
+  data: family('data', DATA_APIS, DATA_INTRO, DATA_GUIDANCE, {Stat: validateStatMoney, DataTable: (components, dataModel) => [...validateData(components, dataModel), ...validateTableMoney(components, dataModel)]}),
 };
 
 /** A family as a collection, without the components in `dropped`: their guidance lines and checks go with them. */
