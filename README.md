@@ -59,7 +59,7 @@ import {catalogDef} from './catalog';
 const onAction = (action: unknown) => { /* send the user's action back to the agent */ };
 const processor = new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(catalogDef)], onAction);
 
-<A2uiChakraProvider accent="teal">
+<A2uiChakraProvider>
   {Array.from(processor.model.surfacesMap.values()).map(surface => (
     <A2uiSurface key={surface.id} surface={surface} />
   ))}

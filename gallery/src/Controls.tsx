@@ -3,11 +3,11 @@ import {Box, HStack, IconButton, NativeSelect, Stack, Text} from '@chakra-ui/rea
 import {LuMoon, LuSun} from 'react-icons/lu';
 import {useColorMode} from './color-mode';
 
-export type Settings = {accent: string; locale: string; currency: string};
+export type Settings = {palette: string; locale: string; currency: string};
 
-export const DEFAULT_SETTINGS: Settings = {accent: 'blue', locale: '', currency: 'USD'};
+export const DEFAULT_SETTINGS: Settings = {palette: 'blue', locale: '', currency: 'USD'};
 
-const ACCENTS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'cyan', 'purple', 'pink'];
+const PALETTES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'cyan', 'purple', 'pink'];
 const LOCALES = ['en-US', 'en-GB', 'de-DE', 'fr-FR', 'ja-JP'];
 const CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY'];
 
@@ -22,29 +22,29 @@ function Labeled({label, children}: Readonly<{label: string; children: ReactNode
   );
 }
 
-/** Accent palette, light/dark, locale and currency: everything the provider takes that changes how samples look. */
+/** Colour palette, light/dark, locale and currency: everything the provider takes that changes how samples look. */
 export function Controls({settings, onChange}: Readonly<{settings: Settings; onChange: (s: Settings) => void}>) {
   const {colorMode, toggleColorMode} = useColorMode();
   return (
     <HStack gap="5" wrap="wrap" align="end">
-      <Labeled label="Accent">
-        <HStack gap="1" h="8" role="radiogroup" aria-label="Accent">
-          {ACCENTS.map(c => (
+      <Labeled label="Palette">
+        <HStack gap="1" h="8" role="radiogroup" aria-label="Palette">
+          {PALETTES.map(c => (
             <Box
               key={c}
               as="button"
               role="radio"
-              aria-checked={settings.accent === c}
+              aria-checked={settings.palette === c}
               aria-label={c}
               title={c}
-              onClick={() => onChange({...settings, accent: c})}
+              onClick={() => onChange({...settings, palette: c})}
               boxSize="5"
               rounded="full"
               bg={`${c}.solid`}
               cursor="pointer"
               outline="2px solid"
               outlineOffset="2px"
-              outlineColor={settings.accent === c ? 'fg' : 'transparent'}
+              outlineColor={settings.palette === c ? 'fg' : 'transparent'}
             />
           ))}
         </HStack>

@@ -5,10 +5,22 @@
 Mount `A2uiChakraProvider` once, above every surface. It mounts its own `ChakraProvider`, so an app that already has a
 Chakra setup should pass its own system with `system={theirSystem}`.
 
+Components take their palette (primary buttons, selected tabs, focus rings, the first chart series) from the app's own
+`colorPalette`, as any Chakra component does. Set it on `html`, so dialogs, drawers and menus, which render at the end
+of the page, follow it too:
+
+```tsx
+const TEAL = createA2uiSystem({globalCss: {html: {colorPalette: 'teal'}}}); // a module constant, made once
+
+<A2uiChakraProvider system={TEAL}>
+```
+
+With none set, Chakra's default (gray) applies.
+
 ```tsx
 const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter, sans-serif'}}}}});
 
-<A2uiChakraProvider accent="teal" system={mySystem} locale="en-GB" currency="GBP" chartColors={CHART_COLORS} icons={ICONS}
+<A2uiChakraProvider system={mySystem} locale="en-GB" currency="GBP" chartColors={CHART_COLORS} icons={ICONS}
                     phone={PHONE} messages={MESSAGES}>
   ...
 </A2uiChakraProvider>
@@ -16,7 +28,6 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 
 | Prop | What it sets |
 | --- | --- |
-| `accent` | The Chakra palette behind primary buttons, selected tabs and focus rings. |
 | `system` | Your own Chakra system. `createA2uiSystem(overrides)` is Chakra's `defaultConfig` plus your overrides. |
 | `locale` | The locale numbers are formatted in, through `Intl.NumberFormat`. Default: the browser's. See [Formats](formats.md). |
 | `timeZone` | The IANA time zone, such as `"America/New_York"`, whose wall clock shows and takes datetime instants (a catalog defined with `dateTime: "instant"`). Default: the browser's. A name `Intl` does not know throws a `RangeError`. See [Dates and times](formats.md#dates-and-times). |
@@ -24,7 +35,7 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 | `currencyDigits` | Minor-unit digits by currency code, overriding Intl's, for example `{HUF: 2}`. See [Money](formats.md#money). |
 | `phone` | Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. |
 | `messages` | Replacement texts for the built-in `email`, `url` and `amount` messages, and the words the `boolean` format shows: `yes` and `no` (default "Yes" and "No"), and `noData`, what a chart with no rows says (default "No data yet"). |
-| `chartColors` | Series colors for the [charts](../components/charts.md), as Chakra color tokens. |
+| `chartColors` | Series colors for the [charts](../components/charts.md), as Chakra color tokens. Default: the app's palette (`colorPalette.solid`), then orange, green, red, cyan, pink, purple and blue. |
 | `icons` | Your own drawings for the agent's icon names; see [Icons](#icons). |
 
 !!! warning "Keep object props stable"

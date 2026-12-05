@@ -1,8 +1,8 @@
-import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {Box, Code, Container, Flex, Heading, HStack, Stack, Text} from '@chakra-ui/react';
 import {MarkdownContext} from '@a2ui/react';
 import {renderMarkdown} from '@a2ui/markdown-it';
-import {A2uiChakraProvider} from '@jwcarman/a2ui-chakra';
+import {A2uiChakraProvider, createA2uiSystem} from '@jwcarman/a2ui-chakra';
 import {ComponentPage} from './ComponentPage';
 import {Controls, DEFAULT_SETTINGS, type Settings} from './Controls';
 import {PastePanel} from './PastePanel';
@@ -63,6 +63,11 @@ export function App() {
     window.scrollTo?.({top: 0});
   }, [route]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  // The palette is set the Chakra way, on html, so overlays (which render outside the page's tree) follow it too.
+  const system = useMemo(
+    () => createA2uiSystem({globalCss: {html: {colorPalette: settings.palette}}}),
+    [settings.palette],
+  );
   const [lastAction, setLastAction] = useState<unknown>(undefined);
   const [paste, setPaste] = useState({text: '', version: 0});
   const onAction = useCallback((action: unknown) => setLastAction(action), []);
@@ -90,7 +95,7 @@ export function App() {
   }
 
   return (
-    <A2uiChakraProvider accent={settings.accent} locale={settings.locale || undefined} currency={settings.currency}>
+    <A2uiChakraProvider system={system} locale={settings.locale || undefined} currency={settings.currency}>
       <MarkdownContext.Provider value={renderMarkdown}>
         <Box minH="100vh" bg="bg" color="fg">
           <Box

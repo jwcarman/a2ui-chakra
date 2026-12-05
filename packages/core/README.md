@@ -22,7 +22,7 @@ import {A2uiChakraProvider, createBasicCatalog, createChakraCatalog} from '@jwca
 const catalogDef = defineChakraCatalog({id: 'https://myapp.example/catalog/v1'}); // shared with the agent server
 const processor = new MessageProcessor([createChakraCatalog(catalogDef), createBasicCatalog()], onAction);
 
-<A2uiChakraProvider accent="teal"><A2uiSurface surface={surface} /></A2uiChakraProvider>
+<A2uiChakraProvider><A2uiSurface surface={surface} /></A2uiChakraProvider>
 ```
 
 Entry points:

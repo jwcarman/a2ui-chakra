@@ -1,7 +1,8 @@
 import {render, screen} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
+import {Box} from '@chakra-ui/react';
 import {IconApi} from '@a2ui/web_core/catalogs/basic/v1';
-import {A2uiChakraProvider, DEFAULT_THEME, LUCIDE_ICONS, useA2uiTheme, useFormatter} from '../src/index';
+import {A2uiChakraProvider, LUCIDE_ICONS, useA2uiTheme, useFormatter} from '../src/index';
 import type {IconComponent} from '../src/index';
 
 const Custom: IconComponent = () => null;
@@ -39,21 +40,22 @@ describe('A2uiChakraProvider', () => {
     expect(screen.getByTestId('out').textContent).toBe('£1,234');
   });
 
-  it('exposes the accent, with a default', () => {
-    const Probe = () => <span data-testid="accent">{useA2uiTheme().accent}</span>;
-    const {unmount} = render(
-      <A2uiChakraProvider accent="teal">
-        <Probe />
-      </A2uiChakraProvider>,
-    );
-    expect(screen.getByTestId('accent').textContent).toBe('teal');
-    unmount();
+  // The app chooses its palette the Chakra way, with colorPalette on html or any parent; the provider adds none of its own.
+  it("leaves the app's own colorPalette in force", () => {
+    const palette = (el: Element) => getComputedStyle(el).getPropertyValue('--chakra-colors-color-palette-solid');
     render(
       <A2uiChakraProvider>
-        <Probe />
+        <Box colorPalette="teal">
+          <span data-testid="outer" />
+          <A2uiChakraProvider>
+            <span data-testid="inner" />
+          </A2uiChakraProvider>
+        </Box>
       </A2uiChakraProvider>,
     );
-    expect(screen.getByTestId('accent').textContent).toBe(DEFAULT_THEME.accent);
+    const teal = palette(screen.getByTestId('outer'));
+    expect(teal).not.toBe('');
+    expect(palette(screen.getByTestId('inner'))).toBe(teal);
   });
 
   it('exposes currencyDigits, phone and messages from its props', () => {

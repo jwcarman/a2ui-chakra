@@ -1,14 +1,15 @@
-// Look and feel. Components use only Chakra's semantic tokens (fg, bg, border, ...), the accent palette
-// (inherited from a `colorPalette` on a wrapper) and the theme context, so an app restyles every screen
-// by changing what it passes to <A2uiChakraProvider>, or by building its own Chakra system with createA2uiSystem().
+// Look and feel. Components use only Chakra's semantic tokens (fg, bg, border, ...), the app's palette (inherited
+// from its own `colorPalette` on `html` or a parent) and the theme context, so an app restyles every screen by changing
+// its palette, what it passes to <A2uiChakraProvider>, or by building its own Chakra system with createA2uiSystem().
 import {createContext, useContext} from 'react';
 import {createSystem, defaultConfig, defineConfig} from '@chakra-ui/react';
 import {LUCIDE_ICONS, type IconSet} from './icons';
 
 export type A2uiTheme = {
-  /** Chakra palette behind primary buttons, selected tabs, focus rings, ...: blue, teal, purple, orange, ... */
-  accent: string;
-  /** Chart series colors, in order. Chakra color tokens, so they follow the theme. */
+  /**
+   * Chart series colors, in order. Chakra color tokens, so they follow the theme. The default leads with the app's own
+   * palette (`colorPalette.solid`).
+   */
   chartColors: string[];
   /** BCP 47 locale for numbers; undefined uses the browser's. */
   locale?: string;
@@ -33,16 +34,16 @@ export type A2uiTheme = {
 };
 
 export const DEFAULT_THEME: A2uiTheme = {
-  accent: 'blue',
   chartColors: [
-    'blue.solid',
+    'colorPalette.solid',
+    // The palettes apps choose most (blue, purple) come last, so they repeat the lead colour only on a crowded chart.
     'orange.solid',
     'green.solid',
     'red.solid',
-    'purple.solid',
     'cyan.solid',
     'pink.solid',
-    'teal.solid',
+    'purple.solid',
+    'blue.solid',
   ],
   locale: undefined,
   currency: 'USD',

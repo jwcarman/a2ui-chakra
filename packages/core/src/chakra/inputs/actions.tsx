@@ -193,7 +193,7 @@ export const ChakraButton = createComponentImplementation(
 
 type Entry = {label: string; icon?: string; action?: unknown; error: boolean};
 
-/** Error items use the red palette; the rest inherit the accent. */
+/** Error items use the red palette; the rest inherit the app's palette. */
 const errorStyle = {colorPalette: 'red', color: 'colorPalette.fg', _highlighted: {bg: 'colorPalette.subtle'}} as const;
 
 /** Several actions behind one button. Choosing an item sends its action. Items without a label are skipped. */

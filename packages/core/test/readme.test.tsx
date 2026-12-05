@@ -14,7 +14,7 @@ import {surface} from '../src/testing';
 // being assignable to the processor's catalog list or to what A2uiSurface needs.
 const mount = (processor: MessageProcessor<ReactCatalogComponent>, locale?: string) =>
   render(
-    <A2uiChakraProvider accent="teal" locale={locale}>
+    <A2uiChakraProvider locale={locale}>
       {Array.from(processor.model.surfacesMap.values()).map(s => (
         <A2uiSurface key={s.id} surface={s} />
       ))}

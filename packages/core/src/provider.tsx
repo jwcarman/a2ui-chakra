@@ -1,5 +1,5 @@
 import {useMemo, type ReactNode} from 'react';
-import {Box, ChakraProvider, type SystemContext} from '@chakra-ui/react';
+import {ChakraProvider, type SystemContext} from '@chakra-ui/react';
 import {FormatterContext, useCreateFormatter} from './format';
 import {LUCIDE_ICONS, type IconComponent, type IconSet} from './icons';
 import {assertTimeZone} from './zone';
@@ -20,13 +20,13 @@ function withIcons(overrides?: Partial<IconSet>): IconSet {
 }
 
 /**
- * Mount once, above every <A2uiSurface>. Supplies Chakra, and the accent, chart colors, locale, time zone, currency and
- * icons the components use. Throws a RangeError when `timeZone` is not a time zone Intl knows.
+ * Mount once, above every <A2uiSurface>. Supplies Chakra, and the chart colors, locale, time zone, currency and icons the
+ * components use. Components take their palette from the app's own `colorPalette` (on `html` or any parent), as any
+ * Chakra component does. Throws a RangeError when `timeZone` is not a time zone Intl knows.
  */
 export function A2uiChakraProvider({
   children,
   system = defaultSystem,
-  accent = DEFAULT_THEME.accent,
   chartColors = DEFAULT_THEME.chartColors,
   locale,
   timeZone,
@@ -39,18 +39,13 @@ export function A2uiChakraProvider({
   if (timeZone !== undefined) assertTimeZone(timeZone);
   const formatter = useCreateFormatter(locale, currency, currencyDigits);
   const theme = useMemo<A2uiTheme>(
-    () => ({accent, chartColors, locale, timeZone, currency, currencyDigits, phone, messages, icons: withIcons(icons)}),
-    [accent, chartColors, locale, timeZone, currency, currencyDigits, phone, messages, icons],
+    () => ({chartColors, locale, timeZone, currency, currencyDigits, phone, messages, icons: withIcons(icons)}),
+    [chartColors, locale, timeZone, currency, currencyDigits, phone, messages, icons],
   );
   return (
     <ChakraProvider value={system}>
       <A2uiThemeContext.Provider value={theme}>
-        <FormatterContext.Provider value={formatter}>
-          {/* colorPalette is inherited, so every component picks up the accent without being told */}
-          <Box colorPalette={accent} display="contents">
-            {children}
-          </Box>
-        </FormatterContext.Provider>
+        <FormatterContext.Provider value={formatter}>{children}</FormatterContext.Provider>
       </A2uiThemeContext.Provider>
     </ChakraProvider>
   );
