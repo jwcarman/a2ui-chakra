@@ -13,7 +13,7 @@ describe('the value-schema annotations', () => {
   const annotated = Object.entries(doc.components).filter(([, schema]) => schema.metadata?.extensions?.com_jwcarman_valueSchema);
 
   it('are on these components, and valid', () => {
-    expect(annotated.map(([name]) => name)).toEqual(['DateTimeInput', 'Pagination', 'Stat', 'DataTable']);
+    expect(annotated.map(([name]) => name)).toEqual(['TextField', 'DateTimeInput', 'Pagination', 'Stat', 'DataTable']);
     const ajv = new Ajv2020({strict: false});
     ajv.addSchema(extension);
     const check = ajv.compile({$ref: `${extension.$id}#/$defs/ComponentExtension`});
@@ -105,5 +105,15 @@ describe('the value-schema annotations', () => {
       surfaceSchema(doc, [{id: 'when', component: 'DateTimeInput', label: 'When', value: {'@path': '/when'}, ...(type ? {type} : {})}]).submit.properties;
     expect(typed()).toEqual({when: {type: 'string', format: 'date'}});
     expect(typed('time')).toEqual({when: {type: 'string', pattern: String.raw`^\d{2}:\d{2}(:\d{2})?$`}});
+  });
+
+  it('give a text field\'s value by its type: a phone, an email or a web address', () => {
+    const typed = (type?: string) =>
+      surfaceSchema(doc, [{id: 'contact', component: 'TextField', label: 'Contact', value: {'@path': '/contact'}, ...(type ? {type} : {})}]).submit.properties;
+    expect(typed('tel')).toEqual({contact: CONTACT_CASES.phone});
+    expect(typed('email')).toEqual({contact: CONTACT_CASES.email});
+    expect(typed('url')).toEqual({contact: CONTACT_CASES.url});
+    expect(typed()).toEqual({contact: {type: 'string'}});
+    expect(typed('password')).toEqual({contact: {type: 'string'}});
   });
 });

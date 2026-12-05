@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {A2uiComponent, ComponentApi, Validator} from '../define';
 import {iconNames} from './text';
-import {COMMON, FORMAT, SIZE, TONE, defineContainer, defineInput, listOf, valueSchema} from './rules';
+import {COMMON, CONTACT_CASES, FORMAT, SIZE, TONE, defineContainer, defineInput, listOf, valueSchema} from './rules';
 
 // The inputs family: everything the user types into, picks from or presses. Only Zod schemas live here (no React).
 
@@ -23,9 +23,13 @@ export const TextFieldApi = defineInput(
   C.DynamicString.describe(`${BOUND}the text typed is written there.`),
   {
     placeholder: C.DynamicString.optional().describe('Shown in the empty field, e.g. "you@example.com".'),
-    type: z.enum(['text', 'email', 'password', 'multiline']).optional().describe('"text" (default), "email", "password" (hides what is typed) or "multiline" (a taller box for longer text).'),
+    type: z
+      .enum(['text', 'email', 'password', 'multiline', 'tel', 'url'])
+      .optional()
+      .describe('"text" (default), "email", "password" (hides what is typed), "multiline" (a taller box for longer text), "tel" (a phone number, written as E.164 such as "+16145550142") or "url" (a web address starting with http:// or https://). A tel, email or url field checks what is typed and shows a message when it is not one; a form is not sent while it does.'),
   },
   'A box the user types text into.',
+  valueSchema({value: {mode: 'readWrite', select: '/type', cases: {tel: CONTACT_CASES.phone, email: CONTACT_CASES.email, url: CONTACT_CASES.url}, default: {type: 'string'}}}),
 );
 
 export const NumberInputApi = defineInput(

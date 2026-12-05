@@ -40,6 +40,7 @@ function valuesWhenSent(processor: Processor, path: string): unknown[] {
 }
 
 const required = (path: string, message: string) => [{condition: {'@call': 'required', args: {value: {'@path': path}}}, message}];
+const PHONE = 'Must have its area code, or + and its country code';
 const changed = {event: {name: 'changed', context: {v: {'@path': '/v'}}}};
 const OPTIONS = [
   {label: 'Small', value: 'sm'},
@@ -244,6 +245,143 @@ describe('TextField', () => {
     mount([{id: 'root', component: 'TextField', label: 'Name', value: '', '@accessibility': {label: 'Full name', description: 'As on your passport'}}]);
     const input = await screen.findByRole('textbox', {name: 'Full name'});
     expect(input.getAttribute('aria-description')).toContain('As on your passport');
+  });
+});
+
+describe('TextField tel, email and url', () => {
+  const contact = (type: string, model: unknown = '', theme: Record<string, unknown> = {}) =>
+    renderMessages(surface([{id: 'root', component: 'TextField', label: 'Contact', type, value: {'@path': '/v'}}], {v: model}, ID), {catalog, theme});
+  const field = () => screen.getByLabelText('Contact') as HTMLInputElement;
+  const leave = async () => {
+    await userEvent.tab();
+  };
+
+  it('uses the native tel, email and url input types', () => {
+    for (const type of ['tel', 'email', 'url']) {
+      contact(type);
+      expect(field().getAttribute('type')).toBe(type);
+      cleanup();
+    }
+  });
+
+  it('tel writes E.164 once the number is valid while showing what was typed, and its display form after blur', async () => {
+    const {processor} = contact('tel');
+    await userEvent.type(field(), '614-555-014');
+    expect(modelValue(processor, '/v')).toBe('614-555-014');
+    await userEvent.type(field(), '2');
+    expect(modelValue(processor, '/v')).toBe('+16145550142');
+    expect(field().value).toBe('614-555-0142');
+    await leave();
+    expect(field().value).toBe('(614) 555-0142');
+    expect(modelValue(processor, '/v')).toBe('+16145550142');
+    expect(screen.queryByText(PHONE)).toBeNull();
+  });
+
+  it('tel writes text that is not a number as typed, and shows the phone message once left', async () => {
+    const {processor} = contact('tel');
+    await userEvent.type(field(), 'call me');
+    expect(modelValue(processor, '/v')).toBe('call me');
+    expect(screen.queryByText(PHONE)).toBeNull();
+    await leave();
+    expect(screen.getByText(PHONE)).toBeDefined();
+    expect(field().value).toBe('call me');
+  });
+
+  it('tel follows the provider: northAmerican false wants a country code, and its message replaces the phone message', async () => {
+    contact('tel', '', {phone: {northAmerican: false, message: 'Include the country code'}});
+    await userEvent.type(field(), '6145550142');
+    await leave();
+    expect(screen.getByText('Include the country code')).toBeDefined();
+    expect(screen.queryByText(PHONE)).toBeNull();
+  });
+
+  it('shows a bound value as it is and leaves the model alone until the user types', async () => {
+    const {processor} = contact('tel', '614-555-0142');
+    expect(field().value).toBe('614-555-0142');
+    expect(modelValue(processor, '/v')).toBe('614-555-0142');
+    await userEvent.type(field(), ' ');
+    expect(modelValue(processor, '/v')).toBe('+16145550142');
+  });
+
+  it('takes a new value from the data model', async () => {
+    const {processor} = contact('tel');
+    await userEvent.type(field(), '614');
+    act(() => {
+      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value: '+442071234567'}}]);
+    });
+    await waitFor(() => expect(field().value).toBe('+442071234567'));
+  });
+
+  it('email writes the trimmed address once valid, and shows the email message for an address that is not', async () => {
+    const {processor} = contact('email');
+    await userEvent.type(field(), ' ann@example.com ');
+    expect(modelValue(processor, '/v')).toBe('ann@example.com');
+    await userEvent.clear(field());
+    await userEvent.type(field(), 'ann@');
+    expect(modelValue(processor, '/v')).toBe('ann@');
+    await leave();
+    expect(screen.getByText('Must be a valid email address')).toBeDefined();
+  });
+
+  it('email takes the provider\'s message', async () => {
+    contact('email', '', {messages: {email: 'Check the address'}});
+    await userEvent.type(field(), 'ann@');
+    await leave();
+    expect(screen.getByText('Check the address')).toBeDefined();
+  });
+
+  it('url refuses an address without http or https, and takes the provider\'s message', async () => {
+    const {processor} = contact('url');
+    await userEvent.type(field(), 'example.com');
+    await leave();
+    expect(screen.getByText('Must be a web address starting with https://')).toBeDefined();
+    await userEvent.clear(field());
+    await userEvent.type(field(), 'https://example.com ');
+    expect(modelValue(processor, '/v')).toBe('https://example.com');
+    expect(screen.queryByText('Must be a web address starting with https://')).toBeNull();
+    cleanup();
+    contact('url', '', {messages: {url: 'Start it with https://'}});
+    await userEvent.type(field(), 'example.com');
+    await leave();
+    expect(screen.getByText('Start it with https://')).toBeDefined();
+  });
+
+  it('shows no built-in message for an empty field', async () => {
+    for (const type of ['tel', 'email', 'url']) {
+      contact(type);
+      await userEvent.type(field(), 'x');
+      await userEvent.clear(field());
+      await leave();
+      expect(screen.queryByText(/Must /)).toBeNull();
+      cleanup();
+    }
+  });
+
+  describe('in a Form', () => {
+    const inForm = (model: string) =>
+      mount(
+        [
+          {id: 'root', component: 'Form', submit: 'save', child: 'phone', actions: ['save']},
+          {id: 'phone', component: 'TextField', label: 'Contact', type: 'tel', value: {'@path': '/v'}},
+          {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save', context: {v: {'@path': '/v'}}}}},
+        ],
+        {v: model},
+      );
+
+    it('sends nothing on Enter while the number is not valid', async () => {
+      const {actions} = inForm('');
+      await userEvent.type(field(), 'call me{Enter}');
+      await act(async () => {});
+      expect(actions).toHaveLength(0);
+      expect(screen.getByText(PHONE)).toBeDefined();
+    });
+
+    it('sends the E.164 number on Enter', async () => {
+      const {actions} = inForm('');
+      await userEvent.type(field(), '(614) 555-0142{Enter}');
+      await waitFor(() => expect(actions).toHaveLength(1));
+      expect(actions[0]).toMatchObject({name: 'save', context: {v: '+16145550142'}});
+    });
   });
 });
 

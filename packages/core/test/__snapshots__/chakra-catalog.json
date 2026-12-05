@@ -1580,9 +1580,11 @@
             "text",
             "email",
             "password",
-            "multiline"
+            "multiline",
+            "tel",
+            "url"
           ],
-          "description": "\"text\" (default), \"email\", \"password\" (hides what is typed) or \"multiline\" (a taller box for longer text)."
+          "description": "\"text\" (default), \"email\", \"password\" (hides what is typed), \"multiline\" (a taller box for longer text), \"tel\" (a phone number, written as E.164 such as \"+16145550142\") or \"url\" (a web address starting with http:// or https://). A tel, email or url field checks what is typed and shows a message when it is not one; a form is not sent while it does."
         },
         "visible": {
           "anyOf": [
@@ -1610,7 +1612,36 @@
         "component",
         "label",
         "value"
-      ]
+      ],
+      "metadata": {
+        "extensions": {
+          "com_jwcarman_valueSchema": {
+            "binds": {
+              "value": {
+                "mode": "readWrite",
+                "select": "/type",
+                "cases": {
+                  "tel": {
+                    "type": "string",
+                    "pattern": "^\\+[1-9]\\d{7,14}$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "default": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "NumberInput": {
       "type": "object",

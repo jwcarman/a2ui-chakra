@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Field, Input, NumberInput, PinInput, RatingGroup, Slider, TagsInput, Textarea} from '@chakra-ui/react';
 import {DateTimeInputApi, NumberInputApi, PinInputApi, RatingApi, SliderApi, TagsInputApi, TextFieldApi} from '../../catalog/chakra/inputs';
+import {EMAIL_MESSAGE, PHONE_MESSAGE, URL_MESSAGE, isEmail, isWebUrl, phoneDisplay, toE164} from '../../contact';
 import {useFormatter} from '../../format';
 import {useA2uiTheme} from '../../theme';
 import {toText} from '../../text';
@@ -12,20 +13,80 @@ import {clampInt, optionalText, refAs, toNumber, toStringList} from './shared';
 
 // The inputs that take typed or dragged values. Each one renders through InputShell and writes through useInputValue.
 
+type Contact = {northAmerican?: boolean; phoneMessage?: string; emailMessage?: string; urlMessage?: string};
+
+/** What a field of `type` writes for `text`: the canonical form while the text is valid (E.164, trimmed), else the text as typed. */
+function canonical(type: unknown, text: string, contact: Contact): string {
+  switch (type) {
+    case 'tel':
+      return toE164(text, {northAmerican: contact.northAmerican}) ?? text;
+    case 'email':
+      return isEmail(text.trim()) ? text.trim() : text;
+    case 'url':
+      return isWebUrl(text.trim()) ? text.trim() : text;
+    default:
+      return text;
+  }
+}
+
+/** The built-in rule's message for `text` in a field of `type`, or undefined when it passes, is empty, or the type has no rule. */
+function contactError(type: unknown, text: string, contact: Contact): string | undefined {
+  const trimmed = text.trim();
+  if (trimmed === '') return undefined;
+  switch (type) {
+    case 'tel':
+      return toE164(text, {northAmerican: contact.northAmerican}) === undefined ? (contact.phoneMessage ?? PHONE_MESSAGE) : undefined;
+    case 'email':
+      return isEmail(trimmed) ? undefined : (contact.emailMessage ?? EMAIL_MESSAGE);
+    case 'url':
+      return isWebUrl(trimmed) ? undefined : (contact.urlMessage ?? URL_MESSAGE);
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * A box the user types into. A tel, email or url field writes the canonical form of what is typed while it is valid
+ * (E.164, or the trimmed address) and the text as typed while it is not, and reports its built-in rule's message.
+ */
 export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof TextFieldApi>) => {
   const off = useDisabled(props.disabled);
+  const {phone, messages} = useA2uiTheme();
+  const contact: Contact = {northAmerican: phone?.northAmerican, phoneMessage: phone?.message, emailMessage: messages?.email, urlMessage: messages?.url};
   const {value, write} = useInputValue(props);
   const {rules} = useHostedField();
+  const current = toText(value);
+  // The field keeps what the user typed ("614-555-0142") while it writes the canonical form ("+16145550142"); a new
+  // value from the data model replaces it. `written` is the text the field last wrote itself, so that echo is not
+  // mistaken for a new value.
+  const [text, setText] = useState(current);
+  const [seen, setSeen] = useState(current);
+  const [written, setWritten] = useState<string | undefined>(undefined);
+  if (seen !== current) {
+    setSeen(current);
+    if (written !== current) setText(current);
+  }
   const common = {
-    value: toText(value),
+    value: text,
     maxLength: rules?.maxLength,
     placeholder: optionalText(props.placeholder),
     disabled: off,
-    onChange: (e: {target: {value: string}}) => write(e.target.value),
+    onChange: (e: {target: {value: string}}) => {
+      const next = canonical(props.type, e.target.value, contact);
+      setText(e.target.value);
+      setWritten(next);
+      write(next);
+    },
+  };
+  // On leaving, a valid phone number shows in its display form; the model already holds its E.164 form.
+  const onBlur = () => {
+    if (props.type !== 'tel') return;
+    const e164 = toE164(text, {northAmerican: contact.northAmerican});
+    if (e164 !== undefined) setText(phoneDisplay(e164));
   };
   return (
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
-      {ref => (props.type === 'multiline' ? <Textarea ref={refAs(ref)} {...common} /> : <Input ref={refAs(ref)} {...common} type={props.type ?? 'text'} />)}
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} builtInError={contactError(props.type, text, contact)}>
+      {ref => (props.type === 'multiline' ? <Textarea ref={refAs(ref)} {...common} /> : <Input ref={refAs(ref)} {...common} onBlur={onBlur} type={props.type ?? 'text'} />)}
     </InputShell>
   );
 };
