@@ -10,4 +10,4 @@ export {A2uiChakraProvider} from './provider';
 export type {A2uiChakraProviderProps} from './provider';
 export {createBasicCatalog, createChakraCatalog} from './create-catalog';
 export type {CollectionUi} from './create-catalog';
-export {ContainerShell, FAMILY_UI, InputShell, paletteFor, readList, useInputValue} from './chakra/index';
+export {ContainerShell, FAMILY_UI, InputShell, paletteFor, readList, useCloseOverlay, useDisabled, useInputValue} from './chakra/index';

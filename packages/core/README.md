@@ -27,7 +27,7 @@ const processor = new MessageProcessor([createChakraCatalog(catalogDef), createB
 
 Entry points:
 
-- `@jwcarman/a2ui-chakra`: `A2uiChakraProvider`, `createA2uiSystem`, `createChakraCatalog`, `createBasicCatalog`, `useA2uiTheme`, `useFormatter`, `LUCIDE_ICONS`, and the shells extensions build on (`InputShell`, `ContainerShell`, `useInputValue`, `readList`, `paletteFor`).
+- `@jwcarman/a2ui-chakra`: `A2uiChakraProvider`, `createA2uiSystem`, `createChakraCatalog`, `createBasicCatalog`, `useA2uiTheme`, `useFormatter`, `LUCIDE_ICONS`, and the building blocks extensions use (`InputShell`, `useInputValue`, `useDisabled`, `ContainerShell`, `useCloseOverlay`, `readList`, `paletteFor`).
 - `@jwcarman/a2ui-chakra/catalog` (React-free, for agent servers): `defineChakraCatalog`, `FAMILIES`, `ALL_FAMILIES`, `CONVENTIONS`, `BASIC_CATALOG_ID`, `rowsAt`, the `Collection` types, and the extension-author API below.
 - `@jwcarman/a2ui-chakra/testing`: render helpers and `checkRules` for tests (needs `@testing-library/react` and `@a2ui/markdown-it`, both optional peers).
 

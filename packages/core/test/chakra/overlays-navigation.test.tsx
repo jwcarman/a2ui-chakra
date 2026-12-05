@@ -10,6 +10,10 @@ import {createChakraCatalog} from '../../src/create-catalog';
 import {FAMILY_UI} from '../../src/chakra/index';
 import './resize-observer';
 import {checkRules, renderMessages, surface} from '../../src/testing';
+import {z} from 'zod';
+import {createComponentImplementation} from '@a2ui/react';
+import {COMMON} from '../../src/catalog/index';
+import {useCloseOverlay} from '../../src/index';
 
 afterEach(cleanup);
 
@@ -158,6 +162,54 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
     await userEvent.click(screen.getByRole('button', {name: 'Open'}));
     const dialog = await screen.findByRole('dialog');
     expect(dialog.textContent).toContain('Body only');
+  });
+});
+
+describe('useCloseOverlay', () => {
+  // An app's own component, e.g. a form that closes its Dialog once its command succeeds.
+  const CloserApi = {name: 'Closer', schema: z.object({...COMMON}).strict().describe('Closes the overlay it is in.')};
+  const Closer = createComponentImplementation(CloserApi, () => {
+    const close = useCloseOverlay();
+    return close ? <button type="button" onClick={close}>Done</button> : <span>No overlay</span>;
+  });
+  const EXT_ID = 'https://example.test/chakra/closer/v1';
+  const extDef = defineChakraCatalog({id: EXT_ID, extensions: [{name: 'closer', apis: [CloserApi], instructions: ''}]});
+  const extCatalog = createChakraCatalog(extDef, [{name: 'closer', implementations: [Closer]}]);
+  const mountExt = (components: A2uiComponent[]) => renderMessages(surface(components, {}, EXT_ID), {catalog: extCatalog});
+
+  it.each(['Dialog', 'Drawer'])('lets content inside a %s close it, and sends nothing', async component => {
+    const {actions} = mountExt([
+      {id: 'root', component, trigger: 'open', title: 'Edit order', child: 'closer'},
+      {id: 'open', component: 'Button', label: 'Edit'},
+      {id: 'closer', component: 'Closer'},
+    ]);
+    await userEvent.click(screen.getByRole('button', {name: 'Edit'}));
+    const overlay = await screen.findByRole('dialog');
+    await userEvent.click(screen.getByRole('button', {name: 'Done'}));
+    await waitFor(() => expect(overlay.getAttribute('data-state')).toBe('closed'));
+    expect(actions).toEqual([]);
+  });
+
+  it('gives nothing to content outside an overlay', () => {
+    mountExt([{id: 'root', component: 'Closer'}]);
+    expect(screen.getByText('No overlay')).toBeTruthy();
+  });
+
+  it('closes the innermost overlay when one opens another', async () => {
+    mountExt([
+      {id: 'root', component: 'Dialog', trigger: 'open', title: 'Outer', child: 'inner'},
+      {id: 'open', component: 'Button', label: 'Open outer'},
+      {id: 'inner', component: 'Drawer', trigger: 'openInner', title: 'Inner', child: 'closer'},
+      {id: 'openInner', component: 'Button', label: 'Open inner'},
+      {id: 'closer', component: 'Closer'},
+    ]);
+    await userEvent.click(screen.getByRole('button', {name: 'Open outer'}));
+    const outer = await screen.findByRole('dialog', {name: 'Outer'});
+    await userEvent.click(screen.getByRole('button', {name: 'Open inner'}));
+    const inner = await screen.findByRole('dialog', {name: 'Inner'});
+    await userEvent.click(screen.getByRole('button', {name: 'Done'}));
+    await waitFor(() => expect(inner.getAttribute('data-state')).toBe('closed'));
+    expect(outer.getAttribute('data-state')).toBe('open');
   });
 });
 

@@ -10,7 +10,8 @@ import {TEXT_UI} from './text';
 
 export {paletteFor} from './tone';
 export {readList} from './lists';
-export {ContainerShell, InputShell, useInputValue} from './shells';
+export {ContainerShell, InputShell, useDisabled, useInputValue} from './shells';
+export {useCloseOverlay} from './overlays';
 
 /** The React implementation of every component of each family; the component modules add to these lists. */
 export const FAMILY_UI: Record<Family, ReactComponentImplementation[]> = {

@@ -160,6 +160,19 @@ with model-facing `.describe()` text) passed to `defineChakraCatalog({extensions
 `@jwcarman/a2ui-chakra/testing` checks an extension's APIs against the catalog's rules; the charts package is the
 worked example.
 
+An extension input looks and behaves like the catalog's own when it is built from the same parts:
+
+- `defineInput(name, value, extra, describe)` from `@jwcarman/a2ui-chakra/catalog` gives it the shared input props.
+- `InputShell` lays it out (label, control, description) and shows the first failing `@checks` message in place of the
+  description. Put a Chakra control (`Input`, `NumberInput.Root`, ...) inside it: the control reads the field
+  `InputShell` sets up, which is how the label, the invalid state and the disabled state reach it. Pass the shell's
+  `accessibilityRef` to the control.
+- `useInputValue(props)` returns the bound `value` and a `write(next)` that sets it, then sends the input's `action`.
+- `useDisabled(props.disabled)` is true when the input is disabled or sits in a disabled `Fieldset`.
+
+`useCloseOverlay()` closes the Dialog or Drawer a component is inside (undefined outside one), for a component such as
+a form that closes its Dialog once its command succeeds. It sends nothing to the agent.
+
 ## Development
 
 ```sh
