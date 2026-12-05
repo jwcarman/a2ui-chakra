@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "protocolVersion": "1.0",
   "catalogId": "https://example.test/chakra/v1",
-  "instructions": "Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact. Every items, options or data prop is either a literal array or {\"@path\": \"/...\"} read from the data model, except items that name child components, which are always literal. Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a \"click\" event that nothing needs. Every component takes visible: false leaves it, and everything inside it, off the screen; bind it to a path or a function such as not to show it only while the data says so. A hidden input keeps its value, and checks that read that value still apply.\nUse catalog \"https://example.test/chakra/v1\" for every surface.\nLayout: arrange content with these, and show short content directly rather than tucking it away.\n- Row: lines up a few items side by side; it can also repeat one child per item of a data list.\n- Column: stacks items top to bottom; it can also repeat one child per item of a data list.\n- Grid: many like items (tiles, cards) in even columns.\n- Card: groups related content under a title, with its buttons in actions as its footer.\n- Tabs: sections of which exactly one shows at a time.\n- Accordion: secondary detail the user opens on demand.\n- Divider: separates groups.\nContent and media: put content in these rather than describing it.\n- Heading: titles a section.\n- Text: prose; Markdown works.\n- Link: only for an external page; to move around inside the app, send an action from a button instead.\n- Blockquote: words someone else said.\n- CodeBlock: code or commands kept exactly as written.\n- Image: a picture that is content.\n- Avatar: a person or organisation.\n- Icon: a small symbol from the shared icon list.\n- QrCode: something a phone should scan.\n- Video: a video to play.\n- Audio: a sound recording to play.\n- DataList: the labelled facts of one thing (status, date, total); many records belong in a table.\nInputs: every input binds its value to the data model and writes it on each change, so leave an input's action out and send the form with a button whose action context reads the bound paths. Give an input an action only when each change should reach you at once; it is sent right after the write. Choose an input by the answer it takes.\n- TextField: for text, on one line or several.\n- NumberInput: for an exact number.\n- Slider: for a rough amount on a scale.\n- DateTimeInput: for a date, a time, or both.\n- Checkbox: for agreeing to one thing.\n- Switch: for turning a setting on or off.\n- PinInput: for a short code.\n- Rating: for stars.\n- TagsInput: for free-form entries.\n- RadioGroup: for one of a few choices, all shown.\n- Select: for one of many choices.\n- SegmentedControl: for a view or mode.\n- CheckboxGroup: for several of a few choices.\n- Fieldset: groups related inputs under a title.\n- Form: holds the fields of something the user submits, with its buttons in actions and the main one named as submit, so Enter in a field submits it.\n- Button: sends its action; use one or two for separate actions on a thing.\n- Menu: several actions on one thing, behind one button.\nOverlays: each stays closed until its trigger (the id of a button) is pressed; leave the trigger button's action out, since pressing it opens the overlay by itself, and a placeholder action would also send an event. Give each a title, which is required; put the main content in child and its buttons in actions; pressing one of those sends its action and then closes the overlay. To open or close one yourself, bind its open to a path and write true or false there; while open is bound, its actions no longer close it, so write false once the work is done.\n- Dialog: a centred window, for a short task or a confirmation.\n- Drawer: a panel from an edge, for longer secondary detail.\nNavigation: show where the user is and move through long content.\n- Breadcrumb: where this screen sits, with the last item as the current page.\n- Pagination: pages through a long list served one page at a time: bind its value to a page number, give total as the count of items, and refill the list when its action arrives.\nStatus: say where things stand with these instead of writing it as prose.\n- Badge: a short state (\"Shipped\", \"Overdue\") inline with other content.\n- Alert: a message about the screen or the user's last action (saved, failed, cannot be undone), one per message, placed above the content it is about.\n- Progress: how far along one task is: one per task, with value left out while the amount is unknown.\n- Steps: where the user is in a multi-step process.\n- Timeline: what happened, in order.\n- EmptyState: replaces an empty list or table, saying why nothing is shown, with buttons in actions for what to do next.\nData: show numbers and records from the data model.\n- Stat: one headline figure with a label, for a row of key numbers; give it a number value and a format rather than pre-formatted text, and use change with trend for a comparison.\n- DataTable: rows of records: put the rows in the data model and bind data to them with {\"@path\": \"/...\"}, then list columns as {key, label, align?, format?} where every key is a field of the rows; format numeric columns with format and right-align them.",
+  "instructions": "Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact; currency is a plain number in the app's currency. Where a format also offers money, money is an amount in its own currency, {\"minorUnits\", \"currency\"}: {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Table columns and listed facts also offer phone, email and url, shown as links. Every items, options or data prop is either a literal array or {\"@path\": \"/...\"} read from the data model, except items that name child components, which are always literal. Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a \"click\" event that nothing needs. Every component takes visible: false leaves it, and everything inside it, off the screen; bind it to a path or a function such as not to show it only while the data says so. A hidden input keeps its value, and checks that read that value still apply.\nUse catalog \"https://example.test/chakra/v1\" for every surface.\nLayout: arrange content with these, and show short content directly rather than tucking it away.\n- Row: lines up a few items side by side; it can also repeat one child per item of a data list.\n- Column: stacks items top to bottom; it can also repeat one child per item of a data list.\n- Grid: many like items (tiles, cards) in even columns.\n- Card: groups related content under a title, with its buttons in actions as its footer.\n- Tabs: sections of which exactly one shows at a time.\n- Accordion: secondary detail the user opens on demand.\n- Divider: separates groups.\nContent and media: put content in these rather than describing it.\n- Heading: titles a section.\n- Text: prose; Markdown works.\n- Link: only for an external page; to move around inside the app, send an action from a button instead.\n- Blockquote: words someone else said.\n- CodeBlock: code or commands kept exactly as written.\n- Image: a picture that is content.\n- Avatar: a person or organisation.\n- Icon: a small symbol from the shared icon list.\n- QrCode: something a phone should scan.\n- Video: a video to play.\n- Audio: a sound recording to play.\n- DataList: the labelled facts of one thing (status, date, total); many records belong in a table.\nInputs: every input binds its value to the data model and writes it on each change, so leave an input's action out and send the form with a button whose action context reads the bound paths. Give an input an action only when each change should reach you at once; it is sent right after the write. Choose an input by the answer it takes.\n- TextField: for text, on one line or several.\n- NumberInput: for an exact number.\n- Slider: for a rough amount on a scale.\n- DateTimeInput: for a date, a time, or both.\n- Checkbox: for agreeing to one thing.\n- Switch: for turning a setting on or off.\n- PinInput: for a short code.\n- Rating: for stars.\n- TagsInput: for free-form entries.\n- RadioGroup: for one of a few choices, all shown.\n- Select: for one of many choices.\n- SegmentedControl: for a view or mode.\n- CheckboxGroup: for several of a few choices.\n- Fieldset: groups related inputs under a title.\n- Form: holds the fields of something the user submits, with its buttons in actions and the main one named as submit, so Enter in a field submits it.\n- Button: sends its action; use one or two for separate actions on a thing.\n- Menu: several actions on one thing, behind one button.\nOverlays: each stays closed until its trigger (the id of a button) is pressed; leave the trigger button's action out, since pressing it opens the overlay by itself, and a placeholder action would also send an event. Give each a title, which is required; put the main content in child and its buttons in actions; pressing one of those sends its action and then closes the overlay. To open or close one yourself, bind its open to a path and write true or false there; while open is bound, its actions no longer close it, so write false once the work is done.\n- Dialog: a centred window, for a short task or a confirmation.\n- Drawer: a panel from an edge, for longer secondary detail.\nNavigation: show where the user is and move through long content.\n- Breadcrumb: where this screen sits, with the last item as the current page.\n- Pagination: pages through a long list served one page at a time: bind its value to a page number, give total as the count of items, and refill the list when its action arrives.\nStatus: say where things stand with these instead of writing it as prose.\n- Badge: a short state (\"Shipped\", \"Overdue\") inline with other content.\n- Alert: a message about the screen or the user's last action (saved, failed, cannot be undone), one per message, placed above the content it is about.\n- Progress: how far along one task is: one per task, with value left out while the amount is unknown.\n- Steps: where the user is in a multi-step process.\n- Timeline: what happened, in order.\n- EmptyState: replaces an empty list or table, saying why nothing is shown, with buttons in actions for what to do next.\nData: show numbers and records from the data model.\n- Stat: one headline figure with a label, for a row of key numbers; give it a number value and a format rather than pre-formatted text, and use change with trend for a comparison.\n- DataTable: rows of records: put the rows in the data model and bind data to them with {\"@path\": \"/...\"}, then list columns as {key, label, align?, format?} where every key is a field of the rows; format numeric columns with format and right-align them.",
   "components": {
     "Row": {
       "type": "object",
@@ -1346,12 +1346,36 @@
                     "description": "What the fact is, e.g. \"Status\"."
                   },
                   "value": {
-                    "type": [
-                      "string",
-                      "number",
-                      "boolean"
+                    "anyOf": [
+                      {
+                        "$ref": "common_types.json#/$defs/DynamicString",
+                        "description": "Represents a string"
+                      },
+                      {
+                        "$ref": "common_types.json#/$defs/DynamicNumber",
+                        "description": "Represents a value that can be either a literal number, a path to a number in the data model, or a function call returning a number."
+                      },
+                      {
+                        "$ref": "common_types.json#/$defs/DynamicBoolean",
+                        "description": "A boolean value that can be a literal, a path, or a function call returning a boolean or a validation result object (coerced to its 'valid' boolean)."
+                      }
                     ],
-                    "description": "The fact, e.g. \"Shipped\". Shown as text."
+                    "description": "The fact, e.g. \"Shipped\", or a binding like {\"@path\": \"/order/total\"} to it in the data model. Shown as text unless format says otherwise."
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "integer",
+                      "decimal",
+                      "currency",
+                      "percent",
+                      "compact",
+                      "money",
+                      "phone",
+                      "email",
+                      "url"
+                    ],
+                    "description": "How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount; phone (an E.164 number such as \"+16145550142\"), email and url (http or https) read text and show links. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Leave it out to show the value as text."
                   }
                 },
                 "required": [
@@ -5613,9 +5637,10 @@
             "decimal",
             "currency",
             "percent",
-            "compact"
+            "compact",
+            "money"
           ],
-          "description": "How to show a number value. A value that is not a number is shown as it is."
+          "description": "How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount bound from the data model. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. A value its format cannot read is shown as it is."
         },
         "description": {
           "anyOf": [
@@ -5705,7 +5730,24 @@
                   "decimal": "number",
                   "currency": "number",
                   "percent": "number",
-                  "compact": "number"
+                  "compact": "number",
+                  "money": {
+                    "type": "object",
+                    "properties": {
+                      "minorUnits": {
+                        "type": "integer"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    },
+                    "required": [
+                      "minorUnits",
+                      "currency"
+                    ],
+                    "additionalProperties": false
+                  }
                 },
                 "default": {
                   "type": [
@@ -5759,7 +5801,7 @@
                   "left",
                   "right"
                 ],
-                "description": "Use \"right\" for numbers. Default left, or right when format is set."
+                "description": "Use \"right\" for numbers. Default right for a number format or money, left otherwise."
               },
               "format": {
                 "type": "string",
@@ -5768,9 +5810,13 @@
                   "decimal",
                   "currency",
                   "percent",
-                  "compact"
+                  "compact",
+                  "money",
+                  "phone",
+                  "email",
+                  "url"
                 ],
-                "description": "How to show numeric cells in this column. Other cells are shown as they are."
+                "description": "How to show the cells: integer, decimal, currency, percent or compact read numbers; money reads amounts; phone (an E.164 number such as \"+16145550142\"), email and url (http or https) read text and show links. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. A cell its format cannot read is shown as it is."
               }
             },
             "required": [
@@ -5842,7 +5888,36 @@
                       "decimal": "number",
                       "currency": "number",
                       "percent": "number",
-                      "compact": "number"
+                      "compact": "number",
+                      "money": {
+                        "type": "object",
+                        "properties": {
+                          "minorUnits": {
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                          }
+                        },
+                        "required": [
+                          "minorUnits",
+                          "currency"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "phone": {
+                        "type": "string",
+                        "pattern": "^\\+[1-9]\\d{7,14}$"
+                      },
+                      "email": {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      }
                     },
                     "default": {
                       "type": [

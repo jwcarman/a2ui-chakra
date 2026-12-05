@@ -7,6 +7,7 @@ import {keyed, toText} from '../text';
 import {Markdown} from './markdown';
 import {readList} from './lists';
 import {toneFg} from './tone';
+import {ValueCell, asValueFormat} from './value';
 import {CodeCopyButton} from './copy-button';
 import type {ViewProps} from './view';
 
@@ -181,22 +182,24 @@ export const AudioView = ({props}: ViewProps<typeof AudioApi>) => (
 
 export const ChakraAudio = createComponentImplementation(AudioApi, AudioView);
 
-type Fact = {label: string; value: unknown};
+type Fact = {label: string; value: unknown; format?: unknown};
 const isFact = (v: unknown): v is Fact => {
   if (v == null || typeof v !== 'object' || Array.isArray(v)) return false;
   const {label, value} = v as Record<string, unknown>;
   return typeof label === 'string' && label !== '' && value != null;
 };
 
-/** Labelled facts about one thing. Malformed entries are skipped; values are shown as text. */
+/** Labelled facts about one thing. Malformed entries are skipped; a value is shown with its format, or as text without one. */
 export const ChakraDataList = createComponentImplementation(DataListApi, ({props}) => {
-  const facts = readList(props.items, isFact).map(f => ({label: f.label, value: toText(f.value)}));
+  const facts = readList(props.items, isFact);
   return (
     <DataList.Root orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'}>
       {keyed(facts).map(({key, item}) => (
         <DataList.Item key={key}>
           <DataList.ItemLabel>{item.label}</DataList.ItemLabel>
-          <DataList.ItemValue>{item.value}</DataList.ItemValue>
+          <DataList.ItemValue>
+            <ValueCell value={item.value} format={asValueFormat(item.format)} />
+          </DataList.ItemValue>
         </DataList.Item>
       ))}
     </DataList.Root>

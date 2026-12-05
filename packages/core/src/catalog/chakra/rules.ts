@@ -25,6 +25,19 @@ export type Size = z.infer<typeof SIZE>;
 export const FORMAT = shared('format', z.enum(['integer', 'decimal', 'currency', 'percent', 'compact']));
 export type Format = z.infer<typeof FORMAT>;
 
+/** How a Stat's value is shown: the number formats, and `money`, an amount in its own currency. */
+export const STAT_FORMAT = shared('statFormat', z.enum([...FORMAT.options, 'money']));
+
+/** How a chart's values are shown: the number formats, and `money`. */
+export const CHART_FORMAT = shared('chartFormat', z.enum([...FORMAT.options, 'money']));
+
+/** How a value in a table column or a list of facts is shown: the number formats, `money`, and `phone`, `email` and `url` (links). */
+export const VALUE_FORMAT = shared('valueFormat', z.enum([...FORMAT.options, 'money', 'phone', 'email', 'url']));
+
+/** What `currency` reads and what `money` reads, for the describe text of every format prop that offers money. */
+export const CURRENCY_OR_MONEY =
+  'currency is a plain number in the app\'s currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00.';
+
 /**
  * A component's `com_jwcarman_valueSchema` metadata: what the paths its props bind hold, as JSON Schema, for tools that derive a
  * surface's data-model schema (https://jwcarman.github.io/a2ui-surface-schema/). Inference covers most props; these
@@ -36,6 +49,21 @@ export function valueSchema(binds: Record<string, unknown>): {extensions: {com_j
 
 /** What each number format shows: the value type a field of that format holds. */
 export const NUMBER_CASES = {integer: 'integer', decimal: 'number', currency: 'number', percent: 'number', compact: 'number'};
+
+/** What a `money` field holds: an amount in minor units (cents) and its ISO 4217 currency code. */
+export const MONEY_SCHEMA = {
+  type: 'object',
+  properties: {minorUnits: {type: 'integer'}, currency: {type: 'string', pattern: '^[A-Z]{3}$'}},
+  required: ['minorUnits', 'currency'],
+  additionalProperties: false,
+};
+
+/** What a `phone`, `email` or `url` field holds: an E.164 number, an email address, a web address. */
+export const CONTACT_CASES = {
+  phone: {type: 'string', pattern: '^\\+[1-9]\\d{7,14}$'},
+  email: {type: 'string', format: 'email'},
+  url: {type: 'string', format: 'uri'},
+};
 
 /** Direction, wherever direction is chosen. */
 export const ORIENTATION = shared('orientation', z.enum(['horizontal', 'vertical']));
@@ -199,7 +227,8 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
 /** The one conventions paragraph every Chakra catalog starts its instructions with. */
 export const CONVENTIONS =
   'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). ' +
-  'size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact. ' +
+  'size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact; currency is a plain number in the app\'s currency. ' +
+  'Where a format also offers money, money is an amount in its own currency, {"minorUnits", "currency"}: {"minorUnits": 15000, "currency": "USD"} is $150.00. Table columns and listed facts also offer phone, email and url, shown as links. ' +
   'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model, except items that name child components, which are always literal. ' +
     'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. ' +
   'action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a "click" event that nothing needs. ' +

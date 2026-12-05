@@ -12,6 +12,7 @@ export {paletteFor} from './tone';
 export {readList} from './lists';
 export {ContainerShell, InputShell, useDisabled, useInputValue} from './shells';
 export {useCloseOverlay} from './overlays';
+export {ValueCell} from './value';
 
 /** The React implementation of every component of each family; the component modules add to these lists. */
 export const FAMILY_UI: Record<Family, ReactComponentImplementation[]> = {

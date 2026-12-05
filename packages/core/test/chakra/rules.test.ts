@@ -2,7 +2,7 @@
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {COMMON, FORMAT, ORIENTATION, SIZE, TONE, WEIGHT, defineContainer, defineInput, listOf} from '../../src/catalog/index';
+import {CHART_FORMAT, COMMON, CONVENTIONS, FAMILIES, FORMAT, ORIENTATION, SIZE, STAT_FORMAT, TONE, VALUE_FORMAT, WEIGHT, defineContainer, defineInput, listOf} from '../../src/catalog/index';
 import {checkRules} from '../../src/rules';
 import {childItems, isContainerApi, isInputApi, isListOf, isSharedEnum, unwrapSchema} from '../../src/catalog/chakra/rules';
 
@@ -124,6 +124,11 @@ describe('checkRules', () => {
     ['size', SIZE],
     ['gap', SIZE],
     ['format', FORMAT],
+    ['format', STAT_FORMAT],
+    ['format', CHART_FORMAT],
+    ['format', VALUE_FORMAT],
+    ['xFormat', FORMAT],
+    ['xFormat', CHART_FORMAT],
     ['orientation', ORIENTATION],
   ])('the shared %s enum', (prop, shared) => {
     const values = [...shared.options] as [string, ...string[]];
@@ -137,6 +142,46 @@ describe('checkRules', () => {
       expect(checkRules([api('Probe', {[prop]: shared.optional().describe('P.')})])).toEqual([]);
       expect(checkRules([api('Probe', {[prop]: shared.describe('P.').optional()})])).toEqual([]);
       expect(checkRules([api('Probe', {[prop]: shared.describe('P.')})])).toEqual([]);
+    });
+  });
+
+  describe('the format enums', () => {
+    it('add money, and phone, email and url, to the number formats', () => {
+      const numbers = ['integer', 'decimal', 'currency', 'percent', 'compact'];
+      expect(FORMAT.options).toEqual(numbers);
+      expect(STAT_FORMAT.options).toEqual([...numbers, 'money']);
+      expect(CHART_FORMAT.options).toEqual([...numbers, 'money']);
+      expect(VALUE_FORMAT.options).toEqual([...numbers, 'money', 'phone', 'email', 'url']);
+    });
+
+    it('are each their own shared enum', () => {
+      expect(isSharedEnum(STAT_FORMAT, FORMAT)).toBe(false);
+      expect(isSharedEnum(CHART_FORMAT, STAT_FORMAT)).toBe(false);
+      expect(isSharedEnum(VALUE_FORMAT.optional(), VALUE_FORMAT)).toBe(true);
+    });
+
+    it('are named in the conventions: currency is a plain number, money its own shape', () => {
+      for (const word of ['money', 'phone', 'email', 'url']) expect(CONVENTIONS).toContain(word);
+      expect(CONVENTIONS).toContain("currency is a plain number in the app's currency");
+      expect(CONVENTIONS).toContain('{"minorUnits", "currency"}');
+    });
+
+    // Every prop that offers money says what currency reads, so an agent holding an amount with its own currency picks money.
+    it('send an agent from currency to money wherever money is offered', () => {
+      const withMoney = (s: z.ZodTypeAny, at: string): [string, string | undefined][] => {
+        if ([STAT_FORMAT, CHART_FORMAT, VALUE_FORMAT].some(e => isSharedEnum(s, e))) return [[at, s.description]];
+        const inner = unwrapSchema(s);
+        if (inner instanceof z.ZodObject) return Object.entries(inner.shape as z.ZodRawShape).flatMap(([k, v]) => withMoney(v, `${at}.${k}`));
+        if (inner instanceof z.ZodArray) return withMoney(inner.element as z.ZodTypeAny, `${at}[]`);
+        if (inner instanceof z.ZodUnion) return (inner.options as z.ZodTypeAny[]).flatMap(o => withMoney(o, at));
+        return [];
+      };
+      const props = Object.values(FAMILIES).flatMap(f => f.apis.flatMap(a => withMoney(a.schema, a.name)));
+      expect(props.map(([at]) => at)).toEqual(['DataList.items[].format', 'Stat.format', 'DataTable.columns[].format']);
+      for (const [at, text] of props) {
+        expect(text, at).toContain("currency is a plain number in the app's currency; for an amount with its own currency, use money");
+        expect(text, at).toContain('{"minorUnits", "currency"}');
+      }
     });
   });
 

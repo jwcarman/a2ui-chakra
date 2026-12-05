@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import {rowsAt} from '../define';
 import type {A2uiComponent, ComponentApi, Validator} from '../define';
-import {COMMON, FORMAT, NUMBER_CASES, TONE, listOf, valueSchema} from './rules';
+import {COMMON, CONTACT_CASES, CURRENCY_OR_MONEY, MONEY_SCHEMA, NUMBER_CASES, STAT_FORMAT, TONE, VALUE_FORMAT, listOf, valueSchema} from './rules';
 
 // The data family: headline numbers and tables of records. Only Zod schemas live here (no React).
 
@@ -14,7 +14,7 @@ export const StatApi = {
       value: z
         .union([C.DynamicString, C.DynamicNumber])
         .describe('The headline: a number, shown with format, or short text of 16 characters max such as "6.1 days". Never a sentence. May be bound with {"@path": "/some/path"} to a number or string in the data model.'),
-      format: FORMAT.optional().describe('How to show a number value. A value that is not a number is shown as it is.'),
+      format: STAT_FORMAT.optional().describe(`How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount bound from the data model. ${CURRENCY_OR_MONEY} A value its format cannot read is shown as it is.`),
       description: C.DynamicString.optional().describe('Supporting line under the value, e.g. "Since Monday".'),
       change: C.DynamicString.optional().describe('A short comparison with its own figure, shown with an arrow under the value: "vs 1,110 last year", "+12.4% vs 2024". Never a single word like "up", and do not repeat the value. Set trend with it.'),
       trend: z.enum(['up', 'down', 'flat']).optional().describe('Arrow direction for change. Its colour follows tone: up with tone "success" is green, down with tone "error" is red.'),
@@ -23,16 +23,16 @@ export const StatApi = {
     })
     .strict()
     .describe('One headline number with a label, for a row of key figures.'),
-  // A formatted value is a number; without a format it may be a number or a short text.
-  metadata: valueSchema({value: {select: '/format', cases: NUMBER_CASES, default: {type: ['string', 'number']}}}),
+  // A number-formatted value is a number and a money one the money object; without a format it may be a number or a short text.
+  metadata: valueSchema({value: {select: '/format', cases: {...NUMBER_CASES, money: MONEY_SCHEMA}, default: {type: ['string', 'number']}}}),
 };
 
 const COLUMN = z
   .object({
     key: z.string().describe('The field of each row to show in this column.'),
     label: z.string().describe('The heading shown above the column.'),
-    align: z.enum(['left', 'right']).optional().describe('Use "right" for numbers. Default left, or right when format is set.'),
-    format: FORMAT.optional().describe('How to show numeric cells in this column. Other cells are shown as they are.'),
+    align: z.enum(['left', 'right']).optional().describe('Use "right" for numbers. Default right for a number format or money, left otherwise.'),
+    format: VALUE_FORMAT.optional().describe(`How to show the cells: integer, decimal, currency, percent or compact read numbers; money reads amounts; phone (an E.164 number such as "+16145550142"), email and url (http or https) read text and show links. ${CURRENCY_OR_MONEY} A cell its format cannot read is shown as it is.`),
   })
   .strict();
 
@@ -48,12 +48,12 @@ export const DataTableApi = {
     })
     .strict()
     .describe('Rows of records shown as a table, with formatted columns.'),
-  // Each column names a field of every row; a formatted column holds numbers, any other is shown as it is. An empty
-  // cell is null.
+  // Each column names a field of every row; a number-formatted column holds numbers, a money one money objects, a phone,
+  // email or url one strings, and any other is shown as it is. An empty cell is null.
   metadata: valueSchema({
     data: {
       container: 'array',
-      fields: [{name: '/columns/*/key', select: '/columns/*/format', cases: NUMBER_CASES, default: {type: ['string', 'number', 'boolean']}, nullable: true}],
+      fields: [{name: '/columns/*/key', select: '/columns/*/format', cases: {...NUMBER_CASES, money: MONEY_SCHEMA, ...CONTACT_CASES}, default: {type: ['string', 'number', 'boolean']}, nullable: true}],
     },
   }),
 };

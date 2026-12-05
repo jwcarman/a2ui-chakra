@@ -4,15 +4,12 @@ import {Box, Card, Flex, Heading, Skeleton, Stat, Table, Text} from '@chakra-ui/
 import {LuArrowDown, LuArrowUp, LuMinus} from 'react-icons/lu';
 import {DataTableApi, StatApi} from '../catalog/chakra/data';
 import {useFormatter} from '../format';
-import type {NumberFormat} from '../format';
 import {keyed, toText} from '../text';
 import {toneFg} from './tone';
+import {ValueCell, asValueFormat, isAmountFormat} from './value';
 
 // The data family. Bound values come straight from the data model, so everything is read defensively: malformed rows and
 // columns are skipped, never thrown on.
-
-const FORMATS = new Set(['integer', 'decimal', 'currency', 'percent', 'compact']);
-const asFormat = (v: unknown): NumberFormat | undefined => (typeof v === 'string' && FORMATS.has(v) ? (v as NumberFormat) : undefined);
 
 // Size the type by length and never wrap the value, so a row of tiles stays even when the agent gets wordy.
 function valueSize(v: string): string {
@@ -45,7 +42,7 @@ export const ChakraStat = createComponentImplementation(StatApi, ({props}) => {
       </Card.Root>
     );
   }
-  const value = typeof props.value === 'number' && !Number.isFinite(props.value) ? '' : format(props.value, asFormat(props.format));
+  const value = typeof props.value === 'number' && !Number.isFinite(props.value) ? '' : format(props.value, asValueFormat(props.format));
   const change = toText(props.change);
   const description = toText(props.description);
   return (
@@ -69,20 +66,19 @@ export const ChakraStat = createComponentImplementation(StatApi, ({props}) => {
   );
 });
 
-type Column = {key: string; label: string; align?: 'left' | 'right'; format?: NumberFormat};
+type Column = {key: string; label: string; align?: 'left' | 'right'; format?: unknown};
 
 const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object' && !Array.isArray(v);
 const isColumn = (c: unknown): c is Column => isObject(c) && typeof c.key === 'string' && typeof c.label === 'string';
 
-/** Where a column's cells sit: right-aligned when it says so, or when it has a format and says nothing. */
+/** Where a column's cells sit: as it says, else right for amounts (a number format or money) and left for the rest. */
 function align(c: Column): 'start' | 'end' {
-  const side = c.align ?? (asFormat(c.format) ? 'right' : 'left');
+  const side = c.align ?? (isAmountFormat(asValueFormat(c.format)) ? 'right' : 'left');
   return side === 'right' ? 'end' : 'start';
 }
 
-/** Rows of records, formatted per column. A column is right-aligned when it says so or has a format. */
+/** Rows of records, formatted per column; phone, email and url cells are links. Amount columns are right-aligned. */
 export const ChakraDataTable = createComponentImplementation(DataTableApi, ({props}) => {
-  const {format} = useFormatter();
   const columns = (Array.isArray(props.columns) ? (props.columns as unknown[]) : []).filter(isColumn);
   // Not yet bound: A2UI sends components before their data.
   if (props.data === undefined || props.data === null) {
@@ -95,7 +91,6 @@ export const ChakraDataTable = createComponentImplementation(DataTableApi, ({pro
     );
   }
   const rows = (Array.isArray(props.data) ? (props.data as unknown[]) : []).filter(isObject);
-  const cell = (v: unknown, f?: unknown) => (typeof v === 'number' && !Number.isFinite(v) ? '' : format(v, asFormat(f)));
   const title = toText(props.title);
   return (
     <Box>
@@ -120,7 +115,7 @@ export const ChakraDataTable = createComponentImplementation(DataTableApi, ({pro
               <Table.Row key={key} bg={i === props.highlightRow ? 'bg.muted' : undefined} fontWeight={i === props.highlightRow ? 'semibold' : undefined}>
                 {columns.map(c => (
                   <Table.Cell key={c.key} textAlign={align(c)} css={{fontVariantNumeric: 'tabular-nums'}}>
-                    {cell(r[c.key], c.format)}
+                    <ValueCell value={r[c.key]} format={asValueFormat(c.format)} />
                   </Table.Cell>
                 ))}
               </Table.Row>

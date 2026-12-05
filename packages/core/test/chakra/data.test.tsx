@@ -5,6 +5,9 @@ import type {A2uiComponent} from '../../src/catalog/index';
 import {createChakraCatalog} from '../../src/create-catalog';
 import {FAMILY_UI} from '../../src/chakra/index';
 import {checkRules, renderMessages, surface} from '../../src/testing';
+import {DataTableApi, StatApi} from '../../src/catalog/chakra/data';
+import {NumberInputApi} from '../../src/catalog/chakra/inputs';
+import {FORMAT, STAT_FORMAT, VALUE_FORMAT, isSharedEnum} from '../../src/catalog/chakra/rules';
 
 afterEach(cleanup);
 
@@ -23,6 +26,12 @@ describe('data family', () => {
 
   it('passes the rules check', () => {
     expect(checkRules(FAMILIES.data.apis)).toEqual([]);
+  });
+
+  it('offers money on Stat and money, phone, email and url on table columns; number inputs keep the number formats', () => {
+    expect(isSharedEnum(StatApi.schema.shape.format, STAT_FORMAT)).toBe(true);
+    expect(isSharedEnum(DataTableApi.schema.shape.columns.element.shape.format, VALUE_FORMAT)).toBe(true);
+    expect(isSharedEnum(NumberInputApi.schema.shape.format, FORMAT)).toBe(true);
   });
 
   it('keeps model-facing text free of analytics terms', () => {
@@ -69,6 +78,16 @@ describe('Stat', () => {
     mount([{id: 'root', component: 'Stat', label: 'Ratio', value: {'@path': '/r'}}], {r: Infinity});
     expect(screen.getByText('Ratio')).toBeTruthy();
     expect(screen.queryByText('∞')).toBeNull();
+  });
+
+  it('shows a bound money value in its own currency', () => {
+    mount([{id: 'root', component: 'Stat', label: 'Owed', value: {'@path': '/owed'}, format: 'money'}], {owed: {minorUnits: 15000, currency: 'USD'}});
+    expect(screen.getByText('$150.00')).toBeTruthy();
+  });
+
+  it('shows a malformed money value as raw text, without throwing', () => {
+    mount([{id: 'root', component: 'Stat', label: 'Owed', value: {'@path': '/owed'}, format: 'money'}], {owed: {minorUnits: 1, currency: 'ZZ'}});
+    expect(screen.getByText('{"minorUnits":1,"currency":"ZZ"}')).toBeTruthy();
   });
 
   it('shrinks a long value so a row of tiles stays even', () => {
@@ -135,6 +154,66 @@ describe('DataTable', () => {
     mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: [{key: 'name', label: 'Customer'}, {key: 'total', label: 'Total', format: 'integer'}]}], {rows: [{name: 'Ada', total: Number.NaN}]});
     const cells = [...(screen.getByText('Ada').closest('tr') as HTMLElement).querySelectorAll('td')].map(td => td.textContent);
     expect(cells).toEqual(['Ada', '']);
+  });
+
+  describe('money, phone, email and url columns', () => {
+    const contacts = [
+      {key: 'name', label: 'Customer'},
+      {key: 'owed', label: 'Owed', format: 'money'},
+      {key: 'phone', label: 'Phone', format: 'phone'},
+      {key: 'email', label: 'Email', format: 'email'},
+      {key: 'site', label: 'Site', format: 'url'},
+    ];
+    const row = {name: 'Ada', owed: {minorUnits: 123450, currency: 'EUR'}, phone: '+16145550142', email: 'ada@example.com', site: 'https://example.com/ada'};
+    const show = (r: Record<string, unknown>) => mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: contacts}], {rows: [r]});
+
+    it('shows money in its own currency, right-aligned', () => {
+      show(row);
+      const cell = screen.getByText('€1,234.50');
+      expect(cell.tagName).toBe('TD');
+      expect(getComputedStyle(cell).textAlign).toBe('end');
+      expect(getComputedStyle(screen.getByText('Owed')).textAlign).toBe('end');
+    });
+
+    it('links a phone number to tel:, shown in the national format', () => {
+      show(row);
+      const link = screen.getByText('(614) 555-0142');
+      expect(link.tagName).toBe('A');
+      expect(link.getAttribute('href')).toBe('tel:+16145550142');
+    });
+
+    it('links an email address to mailto:', () => {
+      show(row);
+      expect(screen.getByText('ada@example.com').getAttribute('href')).toBe('mailto:ada@example.com');
+    });
+
+    it('links a web address in a new tab', () => {
+      show(row);
+      const link = screen.getByText('https://example.com/ada');
+      expect(link.getAttribute('href')).toBe('https://example.com/ada');
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    });
+
+    it('shows an address that is not http or https as plain text', () => {
+      show({...row, site: 'javascript:alert(1)'});
+      const cell = screen.getByText('javascript:alert(1)');
+      expect(cell.tagName).toBe('TD');
+      expect(cell.querySelector('a')).toBeNull();
+    });
+
+    it('left-aligns phone, email and url columns', () => {
+      show(row);
+      for (const label of ['Phone', 'Email', 'Site']) expect(getComputedStyle(screen.getByText(label)).textAlign, label).toBe('start');
+      expect(getComputedStyle(screen.getByText('(614) 555-0142').closest('td') as HTMLElement).textAlign).toBe('start');
+    });
+
+    it('shows a value that is not a string as text, with no link', () => {
+      show({...row, phone: 6145550142});
+      const cell = screen.getByText('6145550142');
+      expect(cell.tagName).toBe('TD');
+      expect(cell.querySelector('a')).toBeNull();
+    });
   });
 
   it('skips malformed rows and columns', () => {

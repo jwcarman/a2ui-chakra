@@ -4,7 +4,8 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, screen} from '@testing-library/react';
 import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {FAMILIES, defineChakraCatalog} from '../../src/catalog/index';
-import {iconNamesFrom} from '../../src/catalog/chakra/text';
+import {DataListApi, iconNamesFrom} from '../../src/catalog/chakra/text';
+import {unwrapSchema} from '../../src/catalog/chakra/rules';
 import {z} from 'zod';
 import type {A2uiComponent} from '../../src/catalog/index';
 import {createChakraCatalog} from '../../src/create-catalog';
@@ -219,6 +220,27 @@ describe('DataList', () => {
     expect(screen.getByText('Status')).toBeTruthy();
     expect(screen.queryByText('No value')).toBeNull();
     expect(screen.queryByText('No label')).toBeNull();
+  });
+
+  it('shows a fact with a format: an amount bound from the data model, and a phone as a tel: link', () => {
+    mount(
+      [{id: 'root', component: 'DataList', items: [{label: 'Total', value: {'@path': '/order/total'}, format: 'money'}, {label: 'Phone', value: '+16145550142', format: 'phone'}]}],
+      {order: {total: {minorUnits: 15000, currency: 'USD'}}},
+    );
+    expect(screen.getByText('$150.00')).toBeTruthy();
+    expect(screen.getByText('(614) 555-0142').closest('a')?.getAttribute('href')).toBe('tel:+16145550142');
+  });
+
+  it('shows a fact without a format as text, as it always has', () => {
+    mount([{id: 'root', component: 'DataList', items: [{label: 'Phone', value: '+16145550142'}]}]);
+    expect(screen.getByText('+16145550142').closest('a')).toBeNull();
+  });
+
+  it('lists each fact as label, value, then the optional format', () => {
+    const list = unwrapSchema(DataListApi.schema.shape.items) as unknown as {options: [{element: z.ZodObject<z.ZodRawShape>}]};
+    const fact = list.options[0].element;
+    expect(Object.keys(fact.shape)).toEqual(['label', 'value', 'format']);
+    expect(fact.shape.format!.isOptional()).toBe(true);
   });
 
   it('renders nothing, without throwing, when a bound path is not an array', () => {

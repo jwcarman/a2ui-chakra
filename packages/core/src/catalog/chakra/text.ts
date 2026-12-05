@@ -3,7 +3,7 @@ import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import {IconApi as BasicIconApi} from '@a2ui/web_core/catalogs/basic/v1';
 import {rowsAt} from '../define';
 import type {A2uiComponent, ComponentApi, Validator} from '../define';
-import {COMMON, ORIENTATION, SIZE, TONE, listOf} from './rules';
+import {COMMON, CURRENCY_OR_MONEY, ORIENTATION, SIZE, TONE, VALUE_FORMAT, listOf} from './rules';
 
 // The text and media family: words, pictures and facts. Only Zod schemas live here (no React).
 
@@ -163,7 +163,10 @@ export const AudioApi = {
 const FACT = z
   .object({
     label: z.string().describe('What the fact is, e.g. "Status".'),
-    value: z.union([z.string(), z.number(), z.boolean()]).describe('The fact, e.g. "Shipped". Shown as text.'),
+    value: z
+      .union([C.DynamicString, C.DynamicNumber, C.DynamicBoolean])
+      .describe('The fact, e.g. "Shipped", or a binding like {"@path": "/order/total"} to it in the data model. Shown as text unless format says otherwise.'),
+    format: VALUE_FORMAT.optional().describe(`How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount; phone (an E.164 number such as "+16145550142"), email and url (http or https) read text and show links. ${CURRENCY_OR_MONEY} Leave it out to show the value as text.`),
   })
   .strict();
 

@@ -3,7 +3,7 @@ import Ajv2020 from 'ajv/dist/2020';
 import {describe, expect, it} from 'vitest';
 import {surfaceSchema, type CatalogDocument} from '@jwcarman/a2ui-surface-schema';
 import extension from '@jwcarman/a2ui-surface-schema/schema/value-schema.schema.json';
-import {defineChakraCatalog} from '../src/catalog/index';
+import {CONTACT_CASES, MONEY_SCHEMA, defineChakraCatalog} from '../src/catalog/index';
 
 // A few components say what their bound paths hold (metadata.extensions.com_jwcarman_valueSchema) where inference from their props
 // can't: a table's rows, a date's format, a page number the user changes. The annotations must be valid, and a server
@@ -61,6 +61,43 @@ describe('the value-schema annotations', () => {
       page: {type: 'integer', minimum: 1},
     });
     expect(unresolved).toEqual([]);
+  });
+
+  it('type money as its object, and phone, email and url as strings', () => {
+    expect(MONEY_SCHEMA).toEqual({
+      type: 'object',
+      properties: {minorUnits: {type: 'integer'}, currency: {type: 'string', pattern: '^[A-Z]{3}$'}},
+      required: ['minorUnits', 'currency'],
+      additionalProperties: false,
+    });
+    const {populate} = surfaceSchema(doc, [
+      {id: 'root', component: 'Column', children: ['owed', 'customers']},
+      {id: 'owed', component: 'Stat', label: 'Owed', value: {'@path': '/owed'}, format: 'money'},
+      {
+        id: 'customers',
+        component: 'DataTable',
+        data: {'@path': '/customers'},
+        columns: [
+          {key: 'balance', label: 'Balance', format: 'money'},
+          {key: 'phone', label: 'Phone', format: 'phone'},
+          {key: 'email', label: 'Email', format: 'email'},
+          {key: 'site', label: 'Site', format: 'url'},
+        ],
+      },
+    ]);
+    // An empty cell is null, as in every column.
+    const orNull = (schema: {type: string}) => ({...schema, type: [schema.type, 'null']});
+    expect(populate.properties).toEqual({
+      owed: MONEY_SCHEMA,
+      customers: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {balance: orNull(MONEY_SCHEMA), phone: orNull(CONTACT_CASES.phone), email: orNull(CONTACT_CASES.email), site: orNull(CONTACT_CASES.url)},
+          required: ['balance', 'phone', 'email', 'site'],
+        },
+      },
+    });
   });
 
   it('give a date or a time by the picker type', () => {

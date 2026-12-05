@@ -1,9 +1,18 @@
 import {z} from 'zod';
 // The rule-checking helpers are internal: they come from the rules module, not the public `./catalog` entry.
-import {FORMAT, ORIENTATION, SIZE, TONE, isChildItems, isInputApi, isListOf, isSharedEnum, isSharedVisible, isSharedWeight, unwrapSchema} from './catalog/chakra/rules';
+import {CHART_FORMAT, FORMAT, ORIENTATION, SIZE, STAT_FORMAT, TONE, VALUE_FORMAT, isChildItems, isInputApi, isListOf, isSharedEnum, isSharedVisible, isSharedWeight, unwrapSchema} from './catalog/chakra/rules';
 import type {ComponentApi} from './catalog/index';
 
-const SHARED_ENUMS: Record<string, z.ZodTypeAny> = {tone: TONE, size: SIZE, gap: SIZE, format: FORMAT, orientation: ORIENTATION};
+// The shared enums a prop of that name may be: a format prop is one of the format enums, each other prop its one enum.
+const FORMATS = [FORMAT, STAT_FORMAT, CHART_FORMAT, VALUE_FORMAT];
+const SHARED_ENUMS: Record<string, {name: string; enums: z.ZodTypeAny[]}> = {
+  tone: {name: 'tone', enums: [TONE]},
+  size: {name: 'size', enums: [SIZE]},
+  gap: {name: 'size', enums: [SIZE]},
+  format: {name: 'format', enums: FORMATS},
+  xFormat: {name: 'format', enums: FORMATS},
+  orientation: {name: 'orientation', enums: [ORIENTATION]},
+};
 const LIST_PROPS = new Set(['items', 'options', 'data']);
 const BANNED = new Set(['detail', 'helperText', 'legend', 'caption', 'cite', 'src', 'rows', 'steps', 'tabs', 'content', 'unit', 'suffix', 'checks', 'accessibility']);
 const TEXT_COMPONENTS = new Set(['Text', 'Heading', 'Badge', 'Link', 'Blockquote']);
@@ -90,7 +99,7 @@ function itemObject(schema: z.ZodTypeAny): z.ZodObject<z.ZodRawShape> | undefine
 function propProblems(name: string, prop: string, schema: z.ZodTypeAny): string[] {
   const problems: string[] = [];
   const shared = SHARED_ENUMS[prop];
-  if (shared && !isSharedEnum(schema, shared)) problems.push(`${name}: "${prop}" is not the shared ${prop === 'gap' ? 'size' : prop} enum`);
+  if (shared && !shared.enums.some(e => isSharedEnum(schema, e))) problems.push(`${name}: "${prop}" is not the shared ${shared.name} enum`);
   if (BANNED.has(prop) || (prop === 'text' && !TEXT_COMPONENTS.has(name))) problems.push(`${name}: "${prop}" is a banned prop name`);
   const item = itemObject(schema);
   if (item) problems.push(...orderProblems(`${name} ${prop}`, item.shape, Object.keys(item.shape)));
