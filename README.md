@@ -87,6 +87,15 @@ new A2uiGenerator([new CatalogConfig(catalogDef.catalog)]);
 catalogDef.validate(components, dataModel);   // the field checks of tables and charts, a Form's submit id; returns problem strings
 ```
 
+### Showing a component only when the data says so
+
+Every component takes `visible`. `false` leaves it, and everything inside it, off the screen; a weighted Row or Column
+child leaves no space behind. Bind it to a path (`{"@path": "/order/canCancel"}`) or a function such as `not` and it
+follows the data; a bound path that holds nothing hides it, so a button never flashes up before its data arrives.
+Hiding is only presentation: a hidden input keeps its value in the data model, and checks that read that value still
+apply. Chakra's own `hideFrom`/`hideBelow` hide by screen size, which is the app's choice, not the agent's, so they are
+not part of the catalog.
+
 ### Charts
 
 ```ts
@@ -160,7 +169,8 @@ An app adds its own components as an extension: a `Collection` (`{name, apis, in
 with model-facing `.describe()` text) passed to `defineChakraCatalog({extensions})`, and a `CollectionUi`
 (`{name, implementations}`, matched by name) passed to `createChakraCatalog`. `checkRules` from
 `@jwcarman/a2ui-chakra/testing` checks an extension's APIs against the catalog's rules; the charts package is the
-worked example.
+worked example. Spread `COMMON` at the end of each schema for the shared `visible` and `weight`; `createChakraCatalog`
+applies `visible` around every implementation, so a component's own view never reads it.
 
 An extension input looks and behaves like the catalog's own when it is built from the same parts:
 

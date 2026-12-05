@@ -48,8 +48,21 @@ const WEIGHT_NUMBER = shared(
 /** The optional `weight` every component accepts. */
 export const WEIGHT = WEIGHT_NUMBER.optional();
 
-/** The props every component schema carries; spread it into each schema's shape. */
-export const COMMON = {weight: WEIGHT};
+const VISIBLE_BOOLEAN = shared(
+  'visible',
+  C.DynamicBoolean.describe('false leaves the component out of the screen, with everything inside it; bind it, e.g. {"@path": "/order/canCancel"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out.'),
+);
+
+/** The optional `visible` every component accepts: false leaves it out of the screen. */
+export const VISIBLE = VISIBLE_BOOLEAN.optional();
+
+/** The props every component schema carries, `visible` then `weight`, last; spread it at the end of each schema's shape. */
+export const COMMON = {visible: VISIBLE, weight: WEIGHT};
+
+/** True when the schema is the shared `visible`, however it was wrapped with `.optional()` or `.describe()`. */
+export function isSharedVisible(schema: z.ZodTypeAny): boolean {
+  return (unwrapSchema(schema)._def as Record<string, unknown>)[MARKER] === 'visible';
+}
 
 /** True when the schema is the shared `weight`, however it was wrapped with `.optional()` or `.describe()`. */
 export function isSharedWeight(schema: z.ZodTypeAny): boolean {
@@ -112,7 +125,7 @@ export const isContainerApi = (api: ComponentApi): boolean => containers.has(api
 /**
  * An input: `label` (required), a bound `value`, `description`, `disabled`, `@checks`, `@accessibility` and `action`, plus
  * `extra`. Required props come first: `label`, `value`, then `extra`'s required props; the optional ones follow, then
- * `extra`'s optional props, and `weight` last.
+ * `extra`'s optional props, then `visible` and `weight` last.
  */
 export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(
   name: string,
@@ -146,7 +159,7 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(
 /**
  * A container: `title`, `description`, one `child`, and `actions` (ids of Buttons), plus `extra`, which may also
  * redefine a shared prop (Dialog and Drawer make `title` required). Required props come first: `extra`'s required
- * props, then `child`; then the optional `title`, `description`, `actions`, `extra`'s optional props, and `weight` last.
+ * props, then `child`; then the optional `title`, `description`, `actions`, `extra`'s optional props, then `visible` and `weight` last.
  */
 export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E, describe: string) {
   // extra's required props lead (Dialog: trigger, title), ahead of child; a later spread keeps a key's first position.
@@ -177,4 +190,5 @@ export const CONVENTIONS =
   'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model. ' +
   'Charts and tables name the fields they read: x for categories, y for one number field, series for several, columns for table columns. ' +
   'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. ' +
-  'action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a "click" event that nothing needs.';
+  'action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a "click" event that nothing needs. ' +
+  'Every component takes visible: false leaves it, and everything inside it, off the screen; bind it to a path or a function such as not to show it only while the data says so. A hidden input keeps its value, and checks that read that value still apply.';

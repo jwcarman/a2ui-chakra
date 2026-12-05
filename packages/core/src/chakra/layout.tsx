@@ -9,6 +9,7 @@ import {many, one} from './children';
 import type {Kid} from './children';
 import {readList} from './lists';
 import {ContainerShell} from './shells';
+import {useHidden} from './visible';
 import type {ViewProps} from './view';
 
 // Layout components of the Chakra catalog.
@@ -27,6 +28,9 @@ const ALIGN: Record<string, string> = {start: 'flex-start', center: 'center', en
 // child as a live node, and wrap a weighted child in a flex item that grows by that factor.
 function WeightedChild({node, axis, children}: Readonly<{node: ComponentNode; axis: 'row' | 'column'; children: ReactNode}>) {
   const resolved = useSignalValue(node.props) as Record<string, unknown> | undefined;
+  // A hidden child renders nothing; its flex item must go too, or it would still take its share of the row.
+  const hidden = useHidden(node);
+  if (hidden) return null;
   const raw = resolved?.weight;
   const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
   if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) return <>{children}</>;

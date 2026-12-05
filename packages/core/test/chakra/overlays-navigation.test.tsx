@@ -70,8 +70,8 @@ describe('overlay title', () => {
       expect(api.schema.safeParse({trigger: 'open', child: 'body'}).success, api.name).toBe(false);
       expect(api.schema.safeParse({trigger: 'open', title: 'Order 1042', child: 'body'}).success, api.name).toBe(true);
     }
-    expect(Object.keys(shape(dialog!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'open', 'weight']);
-    expect(Object.keys(shape(drawer!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'placement', 'open', 'weight']);
+    expect(Object.keys(shape(dialog!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'open', 'visible', 'weight']);
+    expect(Object.keys(shape(drawer!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'placement', 'open', 'visible', 'weight']);
   });
   it('stays optional on Card', () => {
     const card = FAMILIES.layout.apis.find(a => a.name === 'Card')!;

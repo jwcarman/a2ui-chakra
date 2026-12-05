@@ -17,6 +17,7 @@ it('exports the extension-author API and no rule-checking internals', async () =
       'ORIENTATION',
       'SIZE',
       'TONE',
+      'VISIBLE',
       'WEIGHT',
       'defineChakraCatalog',
       'defineContainer',

@@ -100,6 +100,21 @@
         ],
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
       },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+      },
       "weight": {
         "type": "number",
         "exclusiveMinimum": true,
@@ -209,6 +224,21 @@
           "compact"
         ],
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
       },
       "weight": {
         "type": "number",
@@ -343,6 +373,21 @@
         ],
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
       },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+      },
       "weight": {
         "type": "number",
         "exclusiveMinimum": true,
@@ -476,6 +521,21 @@
         ],
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
       },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+      },
       "weight": {
         "type": "number",
         "exclusiveMinimum": true,
@@ -586,6 +646,21 @@
         ],
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
       },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+      },
       "weight": {
         "type": "number",
         "exclusiveMinimum": true,
@@ -695,6 +770,21 @@
           "compact"
         ],
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
       },
       "weight": {
         "type": "number",
@@ -820,6 +910,21 @@
           "compact"
         ],
         "description": "How y values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
       },
       "weight": {
         "type": "number",
@@ -949,6 +1054,21 @@
         ],
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
       },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+      },
       "weight": {
         "type": "number",
         "exclusiveMinimum": true,
@@ -1069,6 +1189,21 @@
           "compact"
         ],
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%."
+      },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "common_types.json#/$defs/DataBinding"
+          },
+          {
+            "$ref": "common_types.json#/$defs/FunctionCall",
+            "description": "Invokes a named function, combining common function properties with the catalog function definition."
+          }
+        ],
+        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
       },
       "weight": {
         "type": "number",

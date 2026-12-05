@@ -153,12 +153,12 @@ describe('checkRules', () => {
     });
     it('defineInput puts a required extra right after value, and optional extras after action', () => {
       const probe = defineInput('Probe', text, {min: z.number().optional().describe('Min.'), max: z.number().describe('Max.')}, 'A probe input.');
-      expect(Object.keys(probe.schema.shape)).toEqual(['label', 'value', 'max', 'description', 'disabled', '@checks', '@accessibility', 'action', 'min', 'weight']);
+      expect(Object.keys(probe.schema.shape)).toEqual(['label', 'value', 'max', 'description', 'disabled', '@checks', '@accessibility', 'action', 'min', 'visible', 'weight']);
       expect(checkRules([probe])).toEqual([]);
     });
     it('defineContainer puts required extras, then child, before its optional props', () => {
       const probe = defineContainer('Probe', {trigger: C.ComponentId.describe('Trigger.'), placement: text.optional()}, 'A probe container.');
-      expect(Object.keys(probe.schema.shape)).toEqual(['trigger', 'child', 'title', 'description', 'actions', 'placement', 'weight']);
+      expect(Object.keys(probe.schema.shape)).toEqual(['trigger', 'child', 'title', 'description', 'actions', 'placement', 'visible', 'weight']);
       expect(checkRules([probe])).toEqual([]);
     });
   });
@@ -198,18 +198,20 @@ describe('checkRules', () => {
 
   describe('the shared weight', () => {
     const bare = (shape: z.ZodRawShape) => ({name: 'Probe', schema: z.object(shape).strict().describe('A probe component.')});
+    // The probes leave visible out, so only weight's problems are read here; visible.test.tsx covers visible's.
+    const weightProblems = (probe: ReturnType<typeof bare>) => checkRules([probe]).filter(p => p.includes('"weight"'));
     it('flags a component without weight', () => {
-      expect(checkRules([bare({title: text})])).toEqual(['Probe: the component needs the shared "weight"']);
+      expect(weightProblems(bare({title: text}))).toEqual(['Probe: the component needs the shared "weight"']);
     });
     it('flags a fresh z.number() weight', () => {
-      expect(checkRules([bare({weight: z.number().positive().optional().describe('W.')})])).toEqual(['Probe: "weight" is not the shared weight']);
+      expect(weightProblems(bare({weight: z.number().positive().optional().describe('W.')}))).toEqual(['Probe: "weight" is not the shared weight']);
     });
     it('flags a weight that is not the last prop, since positional calls would fill it first', () => {
-      expect(checkRules([bare({weight: WEIGHT, title: text})])).toEqual([expect.stringContaining('"weight" must be the last prop')]);
+      expect(weightProblems(bare({weight: WEIGHT, title: text}))).toEqual([expect.stringContaining('"weight" must be the last prop')]);
     });
     it('accepts the shared weight in either wrapper order', () => {
-      expect(checkRules([bare({weight: WEIGHT})])).toEqual([]);
-      expect(checkRules([bare({weight: WEIGHT.describe('W.')})])).toEqual([]);
+      expect(weightProblems(bare({weight: WEIGHT}))).toEqual([]);
+      expect(weightProblems(bare({weight: WEIGHT.describe('W.')}))).toEqual([]);
     });
     it('accepts only positive numbers', () => {
       expect(WEIGHT.safeParse(2).success).toBe(true);

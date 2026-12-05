@@ -5,6 +5,7 @@ import {BASIC_ADAPTERS} from './basic-adapter/index';
 import {BASIC_CATALOG_ID} from './catalog/define';
 import type {ChakraCatalogDefinition, Family} from './catalog/index';
 import {FAMILY_UI} from './chakra/index';
+import {withVisible} from './chakra/visible';
 
 /** The React implementations of one extension's components, matched to the extension by name. */
 export type CollectionUi = {name: string; implementations: ReactComponentImplementation[]};
@@ -22,7 +23,7 @@ export function createChakraCatalog(def: ChakraCatalogDefinition, uis: Collectio
     for (const api of collection.apis) {
       const impl = pool?.find(i => i.name === api.name);
       if (!impl) throw new Error(`No implementation for "${api.name}" (collection "${collection.name}")`);
-      implementations.push(impl);
+      implementations.push(withVisible(impl));
     }
   }
   return derive(def.id, implementations, def.instructions);

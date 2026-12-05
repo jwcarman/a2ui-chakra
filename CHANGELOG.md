@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **`visible` on every component.** `false` leaves a component, and everything inside it, off the screen, and a
+  weighted Row or Column child leaves no space. Bound to a path or a function such as `not`, it follows the data; a
+  bound path that holds nothing hides it. A hidden input keeps its value, and checks that read it still apply. It is
+  part of `COMMON` (exported as `VISIBLE`, just before `weight`), the conventions paragraph explains it once, and
+  `checkRules` reports a component without the shared `visible` or with it out of place. `createChakraCatalog` applies
+  it around every implementation, extensions included, so no view reads it.
+
 - **`excludeComponents` on `defineChakraCatalog`** leaves single components out by name, apart from `exclude`'s
   families. An excluded component takes its guidance line and its surface checks with it, so an extension can supply
   its own component of that name (an app's own `DataTable`, say); a name defined twice otherwise still throws, and

@@ -1,6 +1,6 @@
 import {z} from 'zod';
 // The rule-checking helpers are internal: they come from the rules module, not the public `./catalog` entry.
-import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, isSharedWeight, unwrapSchema} from './catalog/chakra/rules';
+import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, isSharedVisible, isSharedWeight, unwrapSchema} from './catalog/chakra/rules';
 import type {ComponentApi} from './catalog/index';
 
 const SHARED_ENUMS: Record<string, z.ZodTypeAny> = {tone: TONE, size: SIZE, gap: SIZE, format: FORMAT, orientation: ORIENTATION};
@@ -28,6 +28,7 @@ function checkApi(api: ComponentApi, charts: boolean): string[] {
   return [
     ...inputProblems(api, shape, props),
     ...weightProblems(name, shape, props),
+    ...visibleProblems(name, shape, props),
     ...orderProblems(name, shape, props),
     ...Object.entries(shape).flatMap(([prop, schema]) => propProblems(name, prop, schema)),
     ...(charts ? chartProblems(name, props) : []),
@@ -55,12 +56,20 @@ function weightProblems(name: string, shape: Record<string, z.ZodTypeAny>, props
   return [];
 }
 
+/** Every component can be hidden through the shared `visible`, which sits just before `weight` (COMMON spreads both). */
+function visibleProblems(name: string, shape: Record<string, z.ZodTypeAny>, props: string[]): string[] {
+  if (!shape.visible) return [`${name}: the component needs the shared "visible"`];
+  if (!isSharedVisible(shape.visible)) return [`${name}: "visible" is not the shared visible`];
+  if (props.at(-2) !== 'visible') return [`${name}: "visible" must come just before "weight"`];
+  return [];
+}
+
 /**
  * Agents may call a component positionally, in prop order: a required prop after an optional one gets the wrong argument.
- * `weight` has its own rule (last), so it is left out here.
+ * `visible` and `weight` have their own rule (last two), so they are left out here.
  */
 function orderProblems(name: string, shape: Record<string, z.ZodTypeAny>, props: string[]): string[] {
-  const ordered = props.filter(p => p !== 'weight');
+  const ordered = props.filter(p => p !== 'weight' && p !== 'visible');
   const first = ordered.findIndex(p => shape[p]!.isOptional());
   if (first < 0) return [];
   return ordered

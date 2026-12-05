@@ -9,6 +9,7 @@ export {
   ORIENTATION,
   SIZE,
   TONE,
+  VISIBLE,
   WEIGHT,
   defineChakraCatalog,
   defineContainer,
