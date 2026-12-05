@@ -1,0 +1,130 @@
+site_name: a2ui-chakra
+site_description: React and Chakra UI components for A2UI surfaces, with a catalog an agent can build from.
+site_url: https://jwcarman.github.io/a2ui-chakra/
+repo_url: https://github.com/jwcarman/a2ui-chakra
+repo_name: jwcarman/a2ui-chakra
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+
+validation:
+  anchors: warn
+  links:
+    absolute_links: warn
+    # The gallery is copied into site/gallery/ after the MkDocs build, so MkDocs can't see it.
+    unrecognized_links: info
+
+# The internal design notes and plans stay in docs/ but are not part of the site.
+exclude_docs: |
+  /requirements.*
+  /design.md
+  /plan.md
+  /collections-design.md
+  /notes-a2ui-0.17.md
+  /LAUNCH-CHECKLIST.md
+  /superpowers/
+
+theme:
+  name: material
+  logo: assets/favicon.svg
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  font:
+    text: Source Sans 3
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  # The changelog page includes CHANGELOG.md from the repository root rather than a copy of it.
+  - pymdownx.snippets:
+      base_path: ['.']
+      check_paths: true
+
+# Declaring plugins replaces MkDocs' default list, so search is named here too.
+plugins:
+  - search
+  # https://llmstxt.org: an index of the docs for coding agents at /llms.txt, every page in
+  # one file at /llms-full.txt, and a Markdown copy of each page beside its HTML.
+  - llmstxt:
+      full_output: llms-full.txt
+      markdown_description: |
+        a2ui-chakra is a TypeScript library (npm @jwcarman/a2ui-chakra, plus @jwcarman/a2ui-chakra-charts)
+        that renders A2UI v1.0 surfaces with React and Chakra UI v3. Its Chakra catalog groups components
+        into families (layout, text, inputs, overlays, navigation, status, data), each with the guidance
+        an agent reads and the checks a surface must pass; the charts package adds chart components.
+        Hosts wrap surfaces in a provider, choose families, and may extend the catalog with their own components.
+      sections:
+        Start here:
+          - index.md: what the library is, its two packages, the live gallery
+          - guides/getting-started.md: install, wrap the app, render a surface
+          - guides/providers.md: the providers, catalog settings, theming and icons
+        Components:
+          - components/layout.md: Row, Column, Grid, Card, Tabs, Accordion, Divider
+          - components/text.md: text, media and icons
+          - components/inputs.md: fields, Form, Button and Menu
+          - components/overlays.md: Dialog, Drawer and friends
+          - components/navigation.md: Breadcrumb and Pagination
+          - components/status.md: Badge, Alert, Progress, Steps, Timeline, EmptyState
+          - components/data.md: Stat and DataTable
+          - components/charts.md: the charts package
+        Guides:
+          - guides/formats.md: how numbers and dates are formatted
+          - guides/forms.md: field rules, errors from the app, submitting
+          - guides/extending.md: adding components, the basic catalog, leaving components out
+        Reference:
+          - changelog.md: every release
+
+extra_css:
+  - stylesheets/jwcarman.css
+  - stylesheets/a2ui-chakra.css
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Getting Started: guides/getting-started.md
+      - Providers & Settings: guides/providers.md
+  - Components:
+      - Layout: components/layout.md
+      - Text: components/text.md
+      - Inputs: components/inputs.md
+      - Overlays: components/overlays.md
+      - Navigation: components/navigation.md
+      - Status: components/status.md
+      - Data: components/data.md
+      - Charts: components/charts.md
+  - Guides:
+      - Formats: guides/formats.md
+      - Forms & Validation: guides/forms.md
+      - Extending the Catalog: guides/extending.md
+  - Changelog: changelog.md
+  - Gallery: https://jwcarman.github.io/a2ui-chakra/gallery/
