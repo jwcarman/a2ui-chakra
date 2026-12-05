@@ -21,13 +21,14 @@ const mount = (processor: MessageProcessor<ReactCatalogComponent>, locale?: stri
     </A2uiChakraProvider>,
   );
 
-const readme = readFileSync(join(import.meta.dirname, '../../../README.md'), 'utf8');
+// The money guide on the docs site holds the MoneyInput example.
+const formatsGuide = readFileSync(join(import.meta.dirname, '../../../docs/guides/formats.md'), 'utf8');
 
-/** The README's ```json example for `component`, parsed, so a test of it cannot drift from the docs. */
+/** The formats guide's ```json example for `component`, parsed, so a test of it cannot drift from the docs. */
 function jsonExample(component: string): Record<string, unknown> {
-  const blocks = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map(m => m[1] ?? '');
+  const blocks = [...formatsGuide.matchAll(/```json\n([\s\S]*?)```/g)].map(m => m[1] ?? '');
   const block = blocks.find(b => b.includes(`"component": "${component}"`));
-  if (block === undefined) throw new Error(`The README has no JSON example of a ${component}.`);
+  if (block === undefined) throw new Error(`docs/guides/formats.md has no JSON example of a ${component}.`);
   return JSON.parse(block) as Record<string, unknown>;
 }
 
@@ -47,7 +48,7 @@ describe('README', () => {
     expect(mount(processor).container.textContent).toContain('Hello');
   });
 
-  it('money: the MoneyInput example renders', () => {
+  it('money: the formats guide\'s MoneyInput example renders', () => {
     const catalogDef = defineChakraCatalog({id: 'https://myapp.example/catalog/v1'});
     const processor = new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(catalogDef)], () => undefined);
     const example = {...jsonExample('MoneyInput'), id: 'root'};

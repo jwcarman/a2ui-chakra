@@ -56,6 +56,16 @@ catalog](extending.md#the-basic-catalog)):
 new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(catalogDef), createBasicCatalog()], onAction);
 ```
 
+## Showing a component only when the data says so
+
+Every component takes `visible`. `false` leaves it, and everything inside it, off the screen; a weighted Row or Column
+child leaves no space behind. Bind it to a path (`{"@path": "/order/canCancel"}`) or a function such as `not` and it
+follows the data. A bound path that holds nothing hides it, so a button never flashes up before its data arrives.
+
+Hiding is only presentation: a hidden input keeps its value in the data model, and checks that read that value still
+apply. Chakra's own `hideFrom`/`hideBelow` hide by screen size, which is the app's choice, not the agent's, so they are
+not part of the catalog.
+
 ## Give the agent the catalog
 
 The agent server imports only `./catalog` entry points, never React. `@a2ui/agent` is the A2UI agent SDK:

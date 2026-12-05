@@ -8,7 +8,8 @@ Chakra setup should pass its own system with `system={theirSystem}`.
 ```tsx
 const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter, sans-serif'}}}}});
 
-<A2uiChakraProvider accent="teal" system={mySystem} locale="en-GB" currency="GBP" chartColors={CHART_COLORS} icons={ICONS}>
+<A2uiChakraProvider accent="teal" system={mySystem} locale="en-GB" currency="GBP" chartColors={CHART_COLORS} icons={ICONS}
+                    phone={PHONE} messages={MESSAGES}>
   ...
 </A2uiChakraProvider>
 ```
@@ -19,11 +20,14 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 | `system` | Your own Chakra system. `createA2uiSystem(overrides)` is Chakra's `defaultConfig` plus your overrides. |
 | `locale` | The locale numbers are formatted in, through `Intl.NumberFormat`. Default: the browser's. See [Formats](formats.md). |
 | `currency` | The currency of every `currency` format. Default: `USD`. |
+| `currencyDigits` | Minor-unit digits by currency code, overriding Intl's, for example `{HUF: 2}`. See [Money](formats.md#money). |
+| `phone` | Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. |
+| `messages` | Replacement texts for the built-in `email`, `url` and `amount` messages. |
 | `chartColors` | Series colors for the [charts](../components/charts.md), as Chakra color tokens. |
 | `icons` | Your own drawings for the agent's icon names; see [Icons](#icons). |
 
-!!! warning "Keep `icons` and `chartColors` stable"
-    Pass module constants, or values from `useMemo`. Inline literals are new objects on every render and re-create the
+!!! warning "Keep object props stable"
+    Pass `icons`, `chartColors`, `currencyDigits`, `phone` and `messages` as module constants, or values from `useMemo`. Inline literals are new objects on every render and re-create the
     theme each time.
 
 Light and dark mode are the app's concern: use Chakra's color mode, for example through next-themes, as the gallery

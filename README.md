@@ -91,7 +91,7 @@ python3 -m venv .venv-docs && .venv-docs/bin/pip install --require-hashes -r doc
 ```
 
 The component pages in `docs/components/` are generated from the catalog; after changing a component, rewrite them with
-`npx vitest run -u scripts/docs-pages.test.ts`.
+`npx vitest run scripts/docs-pages.test.ts -u`.
 
 See the [changelog](CHANGELOG.md) for what changed in each release.
 

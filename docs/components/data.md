@@ -7,7 +7,7 @@ Components that show figures and records: headline numbers, and rows of records 
 !!! note "On every component"
     Every component also takes `visible` and `weight`:
 
-    - `visible` (boolean or binding): false leaves the component off the screen, with everything inside it. Bind it to show the component only while the data says so.
+    - `visible` (boolean or binding): false leaves the component off the screen, with everything inside it. Bind it to show the component only while the data says so; see [Getting Started](../guides/getting-started.md#showing-a-component-only-when-the-data-says-so).
     - `weight` (number): inside a Row or Column, a child with a weight grows by that factor.
 
 ## Stat
@@ -20,7 +20,7 @@ One headline number with a label, for a row of key figures.
 | --- | --- | --- |
 | `label` (required) | string (bindable) | Short caption above the value, e.g. "Open orders". |
 | `value` (required) | string (bindable) or number (bindable) | The headline: a number, shown with format, or short text of 16 characters max such as "6.1 days". Never a sentence. May be bound with {"@path": "/some/path"} to a number or string in the data model. |
-| `format` | "integer", "decimal", "currency", "percent", "compact" | How to show a number value. A value that is not a number is shown as it is. |
+| `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount bound from the data model. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. A value its format cannot read is shown as it is. |
 | `description` | string (bindable) | Supporting line under the value, e.g. "Since Monday". |
 | `change` | string (bindable) | A short comparison with its own figure, shown with an arrow under the value: "vs 1,110 last year", "+12.4% vs 2024". Never a single word like "up", and do not repeat the value. Set trend with it. |
 | `trend` | "up", "down", "flat" | Arrow direction for change. Its colour follows tone: up with tone "success" is green, down with tone "error" is red. |

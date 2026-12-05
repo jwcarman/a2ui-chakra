@@ -7,7 +7,7 @@ Components the user fills in or presses. Every input writes its value to the dat
 !!! note "On every component"
     Every component also takes `visible` and `weight`:
 
-    - `visible` (boolean or binding): false leaves the component off the screen, with everything inside it. Bind it to show the component only while the data says so.
+    - `visible` (boolean or binding): false leaves the component off the screen, with everything inside it. Bind it to show the component only while the data says so; see [Getting Started](../guides/getting-started.md#showing-a-component-only-when-the-data-says-so).
     - `weight` (number): inside a Row or Column, a child with a weight grows by that factor.
 
 ## TextField
@@ -26,7 +26,7 @@ A box the user types text into.
 | `@accessibility` | object | Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding. |
 | `action` | object | Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form. |
 | `placeholder` | string (bindable) | Shown in the empty field, e.g. "you@example.com". |
-| `type` | "text", "email", "password", "multiline" | "text" (default), "email", "password" (hides what is typed) or "multiline" (a taller box for longer text). |
+| `type` | "text", "email", "password", "multiline", "tel", "url" | "text" (default), "email", "password" (hides what is typed), "multiline" (a taller box for longer text), "tel" (a phone number, written as E.164 such as "+16145550142") or "url" (a web address starting with https://, or http://). A tel, email or url field checks what is typed and shows a message when it is not one; a form is not sent while it does. |
 
 [Live example](../../gallery/#/TextField){ .md-button }
 
@@ -51,6 +51,27 @@ An exact number with plus and minus steppers.
 | `format` | "integer", "decimal", "currency", "percent", "compact" | How the number is shown, as everywhere: "integer", "decimal", "currency", "percent" (a fraction: 0.25 is 25%) or "compact" (edited in full, since "1.2K" cannot be typed back). |
 
 [Live example](../../gallery/#/NumberInput){ .md-button }
+
+## MoneyInput
+
+An amount of money typed in its currency.
+
+**When to use it:** for an amount of money.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `label` (required) | string (bindable) | What the input is for, shown above it, e.g. "Email". |
+| `value` (required) | string or number or boolean or any[] or object (bindable) | Bind it to the data model, e.g. {"@path": "/price"}; the amount typed is written there as {"minorUnits", "currency"} in whole minor units ({"minorUnits": 15050, "currency": "USD"} is $150.50), and null while the box is empty or holds no amount. A check on the number binds to its minorUnits, e.g. {"@path": "/price/minorUnits"}. |
+| `description` | string (bindable) | Helper text shown below the input; the first check error replaces it while the input is invalid. |
+| `disabled` | boolean (bindable) | True to disable the input: it cannot be changed or focused. |
+| `@checks` | object[] | Validation checks. Put the error message in each check. |
+| `@accessibility` | object | Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding. |
+| `action` | object | Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form. |
+| `currency` | string | The ISO 4217 code of the amount typed, e.g. "EUR", used while the bound value has none of its own; default the app's currency. |
+| `min` | number | The smallest allowed amount, in minor units: 0 refuses a negative amount, 1000 is $10.00. Leave it out where the app has its own rules for the field. |
+| `max` | number | The largest allowed amount, in minor units. |
+
+[Live example](../../gallery/#/MoneyInput){ .md-button }
 
 ## Slider
 

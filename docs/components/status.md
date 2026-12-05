@@ -7,7 +7,7 @@ Components that say where things stand: a state label, a message, progress, the 
 !!! note "On every component"
     Every component also takes `visible` and `weight`:
 
-    - `visible` (boolean or binding): false leaves the component off the screen, with everything inside it. Bind it to show the component only while the data says so.
+    - `visible` (boolean or binding): false leaves the component off the screen, with everything inside it. Bind it to show the component only while the data says so; see [Getting Started](../guides/getting-started.md#showing-a-component-only-when-the-data-says-so).
     - `weight` (number): inside a Row or Column, a child with a weight grows by that factor.
 
 ## Badge

@@ -4,8 +4,10 @@ Every input writes its value to the data model at the path its `value` binds. A 
 this order:
 
 1. the error your app gives it through `errors`;
-2. the message from its rule's `validate`;
-3. its first failing `@checks`, the checks the agent wrote into the surface.
+2. a parse error (a MoneyInput's text that is not an amount);
+3. the message from its rule's `validate`;
+4. a built-in message (a TextField of type `tel`, `email` or `url`, or a MoneyInput's amount);
+5. its first failing `@checks`, the checks the agent wrote into the surface.
 
 ## Checks the agent writes
 
@@ -35,6 +37,13 @@ row, so a `qty` field in the fourth item is `/items/3/qty`; a literal value is n
 Without an `A2uiFormProvider` nothing changes. Every input in the catalog takes part, and so does an extension input
 built from the catalog's parts (see [Extending the Catalog](extending.md#inputs-that-behave-like-the-catalogs)).
 
+## Built-in messages and Forms
+
+A built-in message shows once the field has been left once. Inside a Form, submit and Enter are held while any enabled
+input shows a built-in or parse error. Focus moves to the first one, first selecting the Tab it is on and opening the
+Accordion section it is in (and each panel around it). A held submit also starts the app's own `validate` on that
+field. [Formats](formats.md#phone-email-and-url) covers what each built-in check accepts.
+
 ## Submitting
 
 A [`Form`](../components/inputs.md#form) is a real `<form>`:
@@ -48,7 +57,7 @@ A [`Form`](../components/inputs.md#form) is a real `<form>`:
 - It is the form's only submit button, so Enter in a one-line field presses it, as in any HTML form. Enter never submits
   from a multiline TextField, a Select, or a TagsInput, which takes Enter for a new tag.
 - The press is the Button's own: its action is sent through the app's action handler as usual, and its `@checks` still
-  hold it back.
+  hold it back, as does a built-in error above.
 
 Submitting is the action handler's job, not the renderer's. Every `event` action reaches the `MessageProcessor`'s
 handler with its `surfaceId`, `sourceComponentId` and resolved context. On the submit's event the app checks the

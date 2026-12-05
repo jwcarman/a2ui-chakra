@@ -1,12 +1,12 @@
 import {z} from 'zod';
 import {ALL_FAMILIES, FAMILIES, isSharedVisible, isSharedWeight, unwrapSchema} from '../packages/core/src/catalog/chakra';
 import type {Family} from '../packages/core/src/catalog/chakra';
-import {AreaChartApi, BarChartApi, BarListApi, BarSegmentApi, DonutChartApi, LineChartApi, RadarChartApi, ScatterChartApi, SparklineApi} from '../packages/charts/src/catalog';
+import {charts} from '../packages/charts/src/catalog';
 
 // Renders docs/components/<family>.md from the catalog itself: each component's description, the line an agent reads
 // about when to use it, and a row per property from its Zod `.describe()` text. docs-pages.test.ts compares the
-// committed pages with this output, so a catalog change that isn't in the docs fails the tests; `npx vitest run -u
-// scripts/docs-pages.test.ts` rewrites the pages.
+// committed pages with this output, so a catalog change that isn't in the docs fails the tests; `npx vitest run
+// scripts/docs-pages.test.ts -u` rewrites the pages.
 
 type Api = {name: string; schema: z.ZodTypeAny};
 
@@ -37,8 +37,6 @@ const CHARTS_SETUP = [
   'Every chart has the same Chart/Table toggle; the table uses the chart\'s own fields and `format`. Series colors come from the provider\'s `chartColors` (see [Providers & Settings](../guides/providers.md)); keep that a stable reference.',
 ].join('\n');
 
-const CHART_APIS: Api[] = [AreaChartApi, BarChartApi, BarListApi, BarSegmentApi, DonutChartApi, LineChartApi, RadarChartApi, ScatterChartApi, SparklineApi];
-
 /** What each family page says before its components: written for people, where FAMILIES[f].intro is written for an agent. */
 const INTROS: Record<Family | 'charts', {title: string; intro: string}> = {
   layout: {title: 'Layout', intro: 'Components that arrange other components: rows, columns, grids, cards, and sections the user switches between or expands.'},
@@ -54,7 +52,7 @@ const INTROS: Record<Family | 'charts', {title: string; intro: string}> = {
 /** Every component page, in the order the site's navigation lists them. */
 export const COMPONENT_PAGES: ComponentPage[] = [
   ...ALL_FAMILIES.map(f => ({file: f, ...INTROS[f], apis: FAMILIES[f].apis as Api[], guidance: FAMILIES[f].guidance})),
-  {file: 'charts', ...INTROS.charts, apis: CHART_APIS, guidance: {}, preface: CHARTS_SETUP},
+  {file: 'charts', ...INTROS.charts, apis: charts.apis as Api[], guidance: {}, preface: CHARTS_SETUP},
 ];
 
 /** Enums longer than this are summarised ("one of 40 values") rather than listed. */
@@ -118,7 +116,7 @@ const SHARED = [
   '!!! note "On every component"',
   '    Every component also takes `visible` and `weight`:',
   '',
-  '    - `visible` (boolean or binding): false leaves the component off the screen, with everything inside it. Bind it to show the component only while the data says so.',
+  '    - `visible` (boolean or binding): false leaves the component off the screen, with everything inside it. Bind it to show the component only while the data says so; see [Getting Started](../guides/getting-started.md#showing-a-component-only-when-the-data-says-so).',
   '    - `weight` (number): inside a Row or Column, a child with a weight grows by that factor.',
 ].join('\n');
 

@@ -34,12 +34,13 @@ Chakra components, so an agent that speaks the basic catalog works unchanged.
 | [`@jwcarman/a2ui-chakra`](https://www.npmjs.com/package/@jwcarman/a2ui-chakra) | The Chakra catalog (layout, text, inputs, overlays, navigation, status and data families), `A2uiChakraProvider`, `A2uiFormProvider`, `createA2uiSystem`, `defineChakraCatalog`, `createChakraCatalog`, `createBasicCatalog` |
 | [`@jwcarman/a2ui-chakra-charts`](https://www.npmjs.com/package/@jwcarman/a2ui-chakra-charts) | The [charts](components/charts.md) extension: BarChart, DonutChart, LineChart, AreaChart, BarList, BarSegment, ScatterChart, RadarChart, Sparkline (the only part that needs Recharts) |
 
-Each package has three kinds of entry point:
+Entry points:
 
-- `@jwcarman/a2ui-chakra` (and `-charts`): the React side, for the browser.
-- `@jwcarman/a2ui-chakra/catalog` (and `-charts/catalog`): React-free, for agent servers. The Zod component APIs, the
-  agent instructions and the surface checks.
-- `@jwcarman/a2ui-chakra/testing`: render helpers and `checkRules` for tests.
+- `@jwcarman/a2ui-chakra` and `@jwcarman/a2ui-chakra-charts`: the React side, for the browser.
+- `@jwcarman/a2ui-chakra/catalog` and `@jwcarman/a2ui-chakra-charts/catalog`: React-free, for agent servers. The Zod
+  component APIs, the agent instructions and the surface checks.
+- `@jwcarman/a2ui-chakra/testing`: render helpers and `checkRules` for tests. It needs the optional peers
+  `@testing-library/react` and `@a2ui/markdown-it`.
 
 The collection packages `@jwcarman/a2ui-chakra-data`, `-status`, `-content`, `-forms` and `-navigation` are retired:
 their components are in the Chakra catalog.

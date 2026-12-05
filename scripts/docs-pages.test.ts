@@ -1,10 +1,10 @@
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {COMPONENT_PAGES, renderComponentPage} from './docs-components';
 
 // The docs site's component pages (docs/components/<family>.md) are generated from the catalog. These tests fail
-// when a page no longer matches the catalog; `npx vitest run -u scripts/docs-pages.test.ts` rewrites them.
+// when a page no longer matches the catalog; `npx vitest run scripts/docs-pages.test.ts -u` rewrites them.
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -19,7 +19,8 @@ describe.each(COMPONENT_PAGES.map(p => [p.file, p] as const))('docs/components/%
   });
 
   it.each(page.apis.map(a => a.name))('has a section for %s', name => {
-    expect(rendered.split('\n')).toContain(`## ${name}`);
+    const committed = readFileSync(resolve(root, 'docs/components', `${file}.md`), 'utf8');
+    expect(committed.split('\n')).toContain(`## ${name}`);
   });
 
   it('links only to gallery samples that exist', () => {
