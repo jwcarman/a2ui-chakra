@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://jwcarman.github.io/a2ui-chakra/">
+    <img src="https://jwcarman.github.io/a2ui-chakra/assets/favicon.svg" alt="a2ui-chakra logo" width="160">
+  </a>
+</p>
+
 # a2ui-chakra
 
 [![CI](https://github.com/jwcarman/a2ui-chakra/actions/workflows/ci.yml/badge.svg)](https://github.com/jwcarman/a2ui-chakra/actions/workflows/ci.yml)
