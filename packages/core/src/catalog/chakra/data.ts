@@ -104,25 +104,29 @@ const READS = {
   currency: 'reads a plain number; for {"minorUnits", "currency"} use money',
 } as const;
 
-/** A money object by its shape alone: the catalog layer imports nothing from outside src/catalog, so it does not use isMoney. A currency column holding one is the mistake to report. */
-const looksLikeMoney = (v: unknown): boolean => isObject(v) && 'minorUnits' in v && 'currency' in v;
+/** A money object by its shape alone: the catalog layer imports nothing from outside src/catalog, so it does not use isMoney. */
+const looksLikeMoney = (v: unknown): boolean =>
+  isObject(v) && Number.isSafeInteger(v.minorUnits) && typeof v.currency === 'string' && /^[A-Z]{3}$/.test(v.currency);
 
-/** Whether a value is the wrong shape for its format: a plain number where money is read, or money where a number is. Anything else is shown as it is. */
-const wrongShape = (format: unknown, value: unknown): format is keyof typeof READS =>
-  (format === 'money' && typeof value === 'number') || (format === 'currency' && looksLikeMoney(value));
+/** Whether a value is the wrong shape for its format. Money reads only a money object, so anything else but an empty cell is wrong; currency reads a plain number, so any object is wrong. Other values are shown as they are. */
+const wrongShape = (format: unknown, value: unknown): format is keyof typeof READS => {
+  if (format === 'money') return value !== null && value !== undefined && value !== '' && !looksLikeMoney(value);
+  return format === 'currency' && value !== null && typeof value === 'object';
+};
 
 const pathOf = (v: unknown): string => {
   const ref = isObject(v) ? v['@path'] : undefined;
   return typeof ref === 'string' ? ref : '';
 };
 
-/** Reports a Stat whose bound value is a plain number under money, or money under currency. */
+/** Reports a Stat whose bound value is anything but money under money, or an object under currency. */
 export const validateStatMoney: Validator = (components: A2uiComponent[], dataModel: unknown) => {
   const out: string[] = [];
   for (const c of components) {
     if (c.component !== 'Stat') continue;
     const ref = pathOf(c.value);
-    if (ref && wrongShape(c.format, rowsAt(dataModel, ref))) out.push(`Stat "${c.id}" reads ${ref}, but ${c.format} ${READS[c.format as keyof typeof READS]}`);
+    const format = c.format;
+    if (ref && wrongShape(format, rowsAt(dataModel, ref))) out.push(`Stat "${c.id}" reads ${ref}, but ${format} ${READS[format]}`);
   }
   return out;
 };

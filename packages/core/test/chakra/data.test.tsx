@@ -295,6 +295,14 @@ describe('money validation', () => {
     expect(validateStat?.(stat('currency'), {price: 150.5})).toEqual([]);
   });
 
+  it.each([['a string', '150.50'], ['a lowercase currency code', {minorUnits: 100, currency: 'usd'}], ['fractional minorUnits', {minorUnits: 1.5, currency: 'USD'}], ['no currency', {minorUnits: 100}]])('reports a money Stat holding %s', (_, value) => {
+    expect(validateStat?.(stat('money'), {price: value})).toHaveLength(1);
+  });
+
+  it.each([['an object without money keys', {amount: 5}], ['an array', [5]]])('reports a currency Stat holding %s', (_, value) => {
+    expect(validateStat?.(stat('currency'), {price: value})).toHaveLength(1);
+  });
+
   it('says nothing for a Stat with an absent path, a literal value or another format', () => {
     expect(validateStat?.(stat('money'), {})).toEqual([]);
     expect(validateStat?.(stat('money', 150.5), {})).toEqual([]);
@@ -318,8 +326,20 @@ describe('money validation', () => {
     expect(validateTable?.(table('currency'), {rows: [{name: 'Ada', total: 3}]})).toEqual([]);
   });
 
+  it.each([['a string', '150.50'], ['a lowercase currency code', {minorUnits: 100, currency: 'usd'}], ['fractional minorUnits', {minorUnits: 1.5, currency: 'USD'}], ['no currency', {minorUnits: 100}]])('reports a money column whose cell is %s', (_, total) => {
+    expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total}]})).toHaveLength(1);
+  });
+
+  it.each([['an object without money keys', {amount: 5}], ['an array', [5]]])('reports a currency column whose cell is %s', (_, total) => {
+    expect(validateTable?.(table('currency'), {rows: [{name: 'Ada', total}]})).toHaveLength(1);
+  });
+
+  it('treats an empty string cell as empty under money', () => {
+    expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total: ''}]})).toEqual([]);
+  });
+
   it('says nothing for absent paths, empty lists, rows without the field or literal data', () => {
-    expect(validateTable?.(table('money'), {})).toHaveLength(1); // validateData's own report, not money's
+    expect(validateTable?.(table('money'), {})[0]).toContain('nothing was ever put there'); // validateData's own report, not money's
     expect(validateTable?.(table('money'), {rows: []})).toEqual([]);
     expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total: money}, {name: 'Grace'}]})).toEqual([]);
     expect(validateTable?.(table('money', [{name: 'a', total: 1.5}]), {})).toEqual([]);
