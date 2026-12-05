@@ -58,8 +58,10 @@ describe('dependency boundaries', () => {
     expect(declared).not.toContain('@chakra-ui/charts');
   });
 
+  // The core it was built against: ^MAJOR.MINOR.0 of this release, as release.yml also checks.
   it('charts peer-depends on the core', () => {
-    expect(manifest('charts').peerDependencies['@jwcarman/a2ui-chakra']).toBe('^0.2.0');
+    const [major, minor] = VERSION.split('.');
+    expect(manifest('charts').peerDependencies['@jwcarman/a2ui-chakra']).toBe(`^${major}.${minor}.0`);
   });
 
   it('ships only the core and charts: the retired collection packages are gone', () => {

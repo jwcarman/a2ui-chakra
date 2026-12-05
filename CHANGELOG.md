@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - **Money.** The format follows the stored shape: a plain number is `currency`, `{minorUnits, currency}` is `money`.
   `currency` now shows cents only when there are some ($1,235, $1,234.50). `format: "money"` works on Stat, DataTable

@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 # A release is a published GitHub Release whose tag is the version with a v: v0.3.0 (v0.3.0-rc.1 for a
-# pre-release). The version is committed, not taken from the tag: the tag must match the root, core and charts
+# pre-release). The version is committed, not taken from the tag: the tag must match the root, core, charts and gallery
 # package.json files and VERSION in packages/core/src/index.ts. Nothing publishes unless verify passes.
 jobs:
   verify:
@@ -34,7 +34,7 @@ jobs:
         run: |
           version="${RELEASE_TAG#v}"
           failed=0
-          for file in package.json packages/core/package.json packages/charts/package.json; do
+          for file in package.json packages/core/package.json packages/charts/package.json gallery/package.json; do
             found="$(node -p "require('./$file').version")"
             if [[ "$found" != "$version" ]]; then
               echo "::error file=$file::version is $found, but the release is $version"
