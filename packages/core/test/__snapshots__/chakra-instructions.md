@@ -24,6 +24,7 @@ Content and media: put content in these rather than describing it.
 Inputs: every input binds its value to the data model and writes it on each change, so leave an input's action out and send the form with a button whose action context reads the bound paths. Give an input an action only when each change should reach you at once; it is sent right after the write. Choose an input by the answer it takes.
 - TextField: for text, on one line or several.
 - NumberInput: for an exact number.
+- MoneyInput: for an amount of money.
 - Slider: for a rough amount on a scale.
 - DateTimeInput: for a date, a time, or both.
 - Checkbox: for agreeing to one thing.

@@ -1,0 +1,94 @@
+[
+  {
+    "title": "Price in dollars",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "MoneyInput",
+              "label": "Price",
+              "min": 0,
+              "description": "Before tax.",
+              "value": {
+                "@path": "/price"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "price": {
+              "minorUnits": 15000,
+              "currency": "USD"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Amounts in their own currencies",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "deposit",
+                "fee"
+              ]
+            },
+            {
+              "id": "deposit",
+              "component": "MoneyInput",
+              "label": "Deposit",
+              "currency": "EUR",
+              "min": 1000,
+              "max": 500000,
+              "value": {
+                "@path": "/deposit"
+              }
+            },
+            {
+              "id": "fee",
+              "component": "MoneyInput",
+              "label": "Booking fee",
+              "value": {
+                "@path": "/fee"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "deposit": null,
+            "fee": {
+              "minorUnits": 1500,
+              "currency": "JPY"
+            }
+          }
+        }
+      }
+    ]
+  }
+]

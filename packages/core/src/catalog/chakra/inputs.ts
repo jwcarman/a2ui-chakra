@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {A2uiComponent, ComponentApi, Validator} from '../define';
 import {iconNames} from './text';
-import {COMMON, CONTACT_CASES, FORMAT, SIZE, TONE, defineContainer, defineInput, listOf, valueSchema} from './rules';
+import {COMMON, CONTACT_CASES, FORMAT, MONEY_SCHEMA, SIZE, TONE, defineContainer, defineInput, listOf, valueSchema} from './rules';
 
 // The inputs family: everything the user types into, picks from or presses. Only Zod schemas live here (no React).
 
@@ -42,6 +42,18 @@ export const NumberInputApi = defineInput(
     format: FORMAT.optional().describe('How the number is shown, as everywhere: "integer", "decimal", "currency", "percent" (a fraction: 0.25 is 25%) or "compact" (edited in full, since "1.2K" cannot be typed back).'),
   },
   'An exact number with plus and minus steppers.',
+);
+
+export const MoneyInputApi = defineInput(
+  'MoneyInput',
+  C.DynamicValue.describe('Bind it to the data model, e.g. {"@path": "/price"}; the amount typed is written there as {"minorUnits", "currency"} in whole minor units ({"minorUnits": 15050, "currency": "USD"} is $150.50), and null while the box is empty or holds no amount. A check on the number binds to its minorUnits, e.g. {"@path": "/price/minorUnits"}.'),
+  {
+    currency: z.string().regex(/^[A-Z]{3}$/).optional().describe('The ISO 4217 code of the amount typed, e.g. "EUR", used while the bound value has none of its own; default the app\'s currency.'),
+    min: z.number().int().optional().describe('The smallest allowed amount, in minor units: 0 refuses a negative amount, 1000 is $10.00. Leave it out where the app has its own rules for the field.'),
+    max: z.number().int().optional().describe('The largest allowed amount, in minor units.'),
+  },
+  'An amount of money typed in its currency.',
+  valueSchema({value: {mode: 'readWrite', type: {anyOf: [MONEY_SCHEMA, {type: 'null'}]}}}),
 );
 
 export const SliderApi = defineInput(
@@ -215,6 +227,7 @@ export const MenuApi = {
 export const INPUTS_APIS: ComponentApi[] = [
   TextFieldApi,
   NumberInputApi,
+  MoneyInputApi,
   SliderApi,
   DateTimeInputApi,
   CheckboxApi,
@@ -240,6 +253,7 @@ export const INPUTS_INTRO =
 export const INPUTS_GUIDANCE: Record<string, string> = {
   TextField: 'for text, on one line or several.',
   NumberInput: 'for an exact number.',
+  MoneyInput: 'for an amount of money.',
   Slider: 'for a rough amount on a scale.',
   DateTimeInput: 'for a date, a time, or both.',
   Checkbox: 'for agreeing to one thing.',

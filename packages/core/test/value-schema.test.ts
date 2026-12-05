@@ -13,7 +13,7 @@ describe('the value-schema annotations', () => {
   const annotated = Object.entries(doc.components).filter(([, schema]) => schema.metadata?.extensions?.com_jwcarman_valueSchema);
 
   it('are on these components, and valid', () => {
-    expect(annotated.map(([name]) => name)).toEqual(['TextField', 'DateTimeInput', 'Pagination', 'Stat', 'DataTable']);
+    expect(annotated.map(([name]) => name)).toEqual(['TextField', 'MoneyInput', 'DateTimeInput', 'Pagination', 'Stat', 'DataTable']);
     const ajv = new Ajv2020({strict: false});
     ajv.addSchema(extension);
     const check = ajv.compile({$ref: `${extension.$id}#/$defs/ComponentExtension`});
@@ -98,6 +98,12 @@ describe('the value-schema annotations', () => {
         },
       },
     });
+  });
+
+  it('type a money input\'s value as money or null, which it writes when emptied', () => {
+    const {populate, submit} = surfaceSchema(doc, [{id: 'price', component: 'MoneyInput', label: 'Price', value: {'@path': '/price'}}]);
+    expect(submit.properties).toEqual({price: {anyOf: [MONEY_SCHEMA, {type: 'null'}]}});
+    expect(populate.required ?? []).not.toContain('price');
   });
 
   it('give a date or a time by the picker type', () => {

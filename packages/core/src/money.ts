@@ -94,7 +94,8 @@ function currencyMarks(currency: string, locale?: string): string[] {
   return [...marks].sort((a, b) => b.length - a.length);
 }
 
-const AMOUNT = 'Must be an amount';
+/** The message for text that is not an amount; a provider's `messages.amount` replaces it. */
+export const AMOUNT_MESSAGE = 'Must be an amount';
 
 /** Reads typed `text` as an amount of `currency` with `digits` minor-unit digits, in `locale`'s marks. Never throws. */
 export function parseAmount(text: string, opts: {currency: string; digits: number; locale?: string}): Parsed {
@@ -105,13 +106,13 @@ export function parseAmount(text: string, opts: {currency: string; digits: numbe
   const {decimal, group} = numberMarks(locale);
   s = s.trim().replaceAll(group, '');
   if (decimal !== '.') s = s.replaceAll(decimal, '.');
-  if (!/^-?\d*(\.\d*)?$/.test(s) || !/\d/.test(s)) return {message: AMOUNT};
+  if (!/^-?\d*(\.\d*)?$/.test(s) || !/\d/.test(s)) return {message: AMOUNT_MESSAGE};
   const negative = s.startsWith('-');
   const [whole, fraction = ''] = (negative ? s.slice(1) : s).split('.');
   if (fraction.length > digits) {
     return {message: digits === 0 ? 'Must be a whole amount' : `Must have at most ${digits} decimal places`};
   }
   const minor = Number(whole + fraction.padEnd(digits, '0'));
-  if (!Number.isSafeInteger(minor)) return {message: AMOUNT};
+  if (!Number.isSafeInteger(minor)) return {message: AMOUNT_MESSAGE};
   return {minorUnits: negative && minor !== 0 ? -minor : minor};
 }

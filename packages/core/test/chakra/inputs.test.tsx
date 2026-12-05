@@ -49,7 +49,7 @@ const OPTIONS = [
 
 describe('inputs family', () => {
   it('registers every input component with an implementation', () => {
-    const names = ['TextField', 'NumberInput', 'Slider', 'DateTimeInput', 'Checkbox', 'Switch', 'PinInput', 'Rating', 'TagsInput', 'RadioGroup', 'Select', 'SegmentedControl', 'CheckboxGroup', 'Fieldset', 'Form', 'Button', 'Menu'];
+    const names = ['TextField', 'NumberInput', 'MoneyInput', 'Slider', 'DateTimeInput', 'Checkbox', 'Switch', 'PinInput', 'Rating', 'TagsInput', 'RadioGroup', 'Select', 'SegmentedControl', 'CheckboxGroup', 'Fieldset', 'Form', 'Button', 'Menu'];
     expect(FAMILIES.inputs.apis.map(a => a.name)).toEqual(names);
     expect(FAMILY_UI.inputs.map(i => i.name)).toEqual(names);
     expect(FAMILIES.inputs.instructions).not.toBe('');
@@ -78,6 +78,13 @@ const driven: {name: string; props: Record<string, unknown>; model: unknown; dri
       await userEvent.type(screen.getByLabelText('L'), '7');
     },
     expected: 7,
+  },
+  {
+    name: 'MoneyInput', props: {}, model: null,
+    drive: async () => {
+      await userEvent.type(screen.getByLabelText('L'), '7');
+    },
+    expected: {minorUnits: 700, currency: 'USD'},
   },
   {
     name: 'Slider', props: {min: 0, max: 100}, model: 0,
