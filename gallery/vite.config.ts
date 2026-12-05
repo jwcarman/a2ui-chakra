@@ -2,7 +2,7 @@ import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  base: '/a2ui-chakra/',
+  base: '/a2ui-chakra/gallery/',
   plugins: [react()],
   build: {
     rolldownOptions: {
