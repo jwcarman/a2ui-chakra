@@ -3,7 +3,19 @@ import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import {IconApi as BasicIconApi} from '@a2ui/web_core/catalogs/basic/v1';
 import {rowsAt} from '../define';
 import type {A2uiComponent, ComponentApi, Validator} from '../define';
-import {COMMON, CURRENCY_OR_MONEY, ORIENTATION, SIZE, TONE, VALUE_FORMAT, listOf} from './rules';
+import {
+  COMMON,
+  CONTACT_CASES,
+  CURRENCY_OR_MONEY,
+  MONEY_SCHEMA,
+  NUMBER_CASES,
+  ORIENTATION,
+  SIZE,
+  TONE,
+  VALUE_FORMAT,
+  listOf,
+  valueSchema,
+} from './rules';
 
 // The text and media family: words, pictures and facts. Only Zod schemas live here (no React).
 
@@ -209,6 +221,14 @@ export const DataListApi = {
     })
     .strict()
     .describe('Labelled facts about one thing, each a label and its value.'),
+  // Each item's bound value holds what that item's own format reads: a number, money, or a phone, email or url string.
+  metadata: valueSchema({
+    '/items/*/value': {
+      select: '/items/*/format',
+      cases: {...NUMBER_CASES, money: MONEY_SCHEMA, ...CONTACT_CASES},
+      default: {type: ['string', 'number', 'boolean']},
+    },
+  }),
 };
 
 export const TEXT_APIS: ComponentApi[] = [

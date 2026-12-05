@@ -87,10 +87,9 @@ Mar 7. Anything else is shown as it is.
 - From `@jwcarman/a2ui-chakra/catalog` (React-free): the format enums `FORMAT`, `STAT_FORMAT`, `CHART_FORMAT` and
   `VALUE_FORMAT`, and `MONEY_SCHEMA`. Use them as they are, so an agent learns each once.
 
-!!! note "DataList values in a derived data-model schema"
-    Stat, DataTable columns, the charts' rows, TextField and MoneyInput say what their bound paths hold
+!!! note "Formats in a derived data-model schema"
+    Stat, DataTable columns, DataList items, the charts' rows, TextField and MoneyInput say what their bound paths hold
     (`com_jwcarman_valueSchema`). A server deriving a surface's data-model schema with
-    [`@jwcarman/a2ui-surface-schema`](https://jwcarman.github.io/a2ui-surface-schema/) therefore gets money as
-    `MONEY_SCHEMA`, and phone, email and URL as strings. A binding inside a DataList item is not covered: the extension
-    cannot annotate a binding inside a literal array item, and leaves the path out of the derived schema. Until it can,
-    type those paths on the server.
+    [`@jwcarman/a2ui-surface-schema`](https://jwcarman.github.io/a2ui-surface-schema/) 0.4.0 or later therefore gets
+    money as `MONEY_SCHEMA`, and phone, email and URL as strings. Each DataList item's bound value is typed by that
+    item's own `format`.

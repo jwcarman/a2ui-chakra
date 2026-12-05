@@ -1424,7 +1424,61 @@
       "required": [
         "component",
         "items"
-      ]
+      ],
+      "metadata": {
+        "extensions": {
+          "com_jwcarman_valueSchema": {
+            "binds": {
+              "/items/*/value": {
+                "select": "/items/*/format",
+                "cases": {
+                  "integer": "integer",
+                  "decimal": "number",
+                  "currency": "number",
+                  "percent": "number",
+                  "compact": "number",
+                  "money": {
+                    "type": "object",
+                    "properties": {
+                      "minorUnits": {
+                        "type": "integer"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    },
+                    "required": [
+                      "minorUnits",
+                      "currency"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "phone": {
+                    "type": "string",
+                    "pattern": "^\\+[1-9]\\d{7,14}$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "default": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "TextField": {
       "type": "object",

@@ -18,6 +18,7 @@ describe('the value-schema annotations', () => {
 
   it('are on these components, and valid', () => {
     expect(annotated.map(([name]) => name)).toEqual([
+      'DataList',
       'TextField',
       'MoneyInput',
       'DateTimeInput',
@@ -131,20 +132,28 @@ describe('the value-schema annotations', () => {
     expect(populate.required ?? []).not.toContain('price');
   });
 
-  // Known gap: the extension (0.3.0) keys `binds` by top-level prop name and does not walk a literal array's items, so a
-  // binding in a DataList item (`/items/*/value`, typed by `/items/*/format`) cannot be annotated, and the path is left
-  // out of the derived schema. When the extension learns this, annotate DataListApi and this test will say so.
-  it("leave a DataList item's bound value out: the extension cannot express a binding inside a literal item", () => {
+  it("type each DataList item's bound value by that item's own format", () => {
     const {populate, unresolved} = surfaceSchema(doc, [
       {
         id: 'facts',
         component: 'DataList',
-        items: [{label: 'Total', value: {'@path': '/order/total'}, format: 'money'}],
+        items: [
+          {label: 'Total', value: {'@path': '/order/total'}, format: 'money'},
+          {label: 'Phone', value: {'@path': '/order/phone'}, format: 'phone'},
+          {label: 'Items', value: {'@path': '/order/count'}, format: 'integer'},
+          {label: 'Note', value: {'@path': '/order/note'}},
+          {label: 'Status', value: 'Shipped'},
+        ],
       },
     ]);
-    expect(populate.properties).toEqual({});
     expect(unresolved).toEqual([]);
-    expect(doc.components.DataList?.metadata?.extensions?.com_jwcarman_valueSchema).toBeUndefined();
+    const order = (populate.properties as Record<string, {properties: Record<string, unknown>} | undefined>).order;
+    expect(order?.properties).toEqual({
+      total: MONEY_SCHEMA,
+      phone: CONTACT_CASES.phone,
+      count: {type: 'integer'},
+      note: {type: ['string', 'number', 'boolean']},
+    });
   });
 
   it('give a date or a time by the picker type', () => {
