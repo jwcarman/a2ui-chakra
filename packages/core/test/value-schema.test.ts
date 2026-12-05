@@ -94,6 +94,24 @@ describe('the value-schema annotations', () => {
     expect(populate.properties).toEqual({bad: {type: 'boolean'}});
   });
 
+  it('derive a contract from the getting-started tone example without conflicting types', () => {
+    expect(() =>
+      surfaceSchema(doc, [
+        {
+          id: 'root',
+          component: 'Stat',
+          label: 'Overdue',
+          value: {'@path': '/overdue/count'},
+          tone: [
+            {if: {'@path': '/overdue/any'}, then: 'error'},
+            {if: {'@path': '/dueSoon/any'}, then: 'warning'},
+            {then: 'success'},
+          ],
+        },
+      ]),
+    ).not.toThrow();
+  });
+
   it('type money as its object, and phone, email and url as strings', () => {
     expect(MONEY_SCHEMA).toEqual({
       type: 'object',

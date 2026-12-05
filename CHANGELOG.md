@@ -5,7 +5,7 @@
 - **Conditional choices.** Every component-level `tone` and Stat's `trend` take a literal (as before) or a list of
   `{"if", "then"}` rules, read in order: the first rule whose `if` is true (a rule with no `if` always matches) gives the
   value, and none matching leaves the prop as if it were left out. `if` is a data-bound boolean, read as `visible` and
-  `disabled` are. An agent can now colour a Stat or a Callout by the data. Asked for by roux.
+  `disabled` are. An agent can now colour a Stat or an Alert by the data. Asked for by roux.
 - **Card takes a `tone`** (a coloured border, a literal or rules) and **`actionsPlacement: "header"`**, which puts the
   Card's actions in its header beside the title. Asked for by roux.
 - **Instant datetimes.** `defineChakraCatalog({dateTime: "instant"})` makes DateTimeInput's date and time a UTC instant,
@@ -17,7 +17,9 @@
   see the formats guide. Asked for by roux.
 - **For extension authors:** `conditional(choice)` builds a prop that takes a value or if/then rules, and `resolveChoice`
   reads one. `checkRules` now requires `conditional(TONE)` for an extension's component-level `tone`; a plain `TONE`
-  there is reported.
+  there is reported. `ContainerShell` takes `actionsPlacement`; `paletteFor` and `toneFg` accept a conditional; new
+  exports `isConditionalOf`, `DateTimeMode`, `resolveChoice` and `conditional`; `ChakraCatalogDefinition.dateTime` is
+  optional (absent means local).
 - **Installs beside zod 4.** zod 3 is now a dependency of both packages rather than a peer, as it is of
   `@a2ui/web_core`, so an app on zod 4 installs them without `--legacy-peer-deps`. npm then gives each package its own
   zod 3, so the catalog no longer uses `instanceof` to look inside a schema: it reads the schema's type name, which every
@@ -25,7 +27,7 @@
 - **BarSegment shows its values in the chart's format.** The values over the bar and the hover tooltip showed the drawn
   number (`150.5` for 15050 cents, `0.25` for 25%); they now show `$150.50` and `25%`, as the legend and table do.
 - The line, area and bar charts share their series setup, and BarList, BarSegment and DonutChart their slice setup
-  (`useSeriesChart`, `useSliceChart` in the charts package). No change in what they draw.
+  No change in what they draw.
 
 ## 0.3.0
 

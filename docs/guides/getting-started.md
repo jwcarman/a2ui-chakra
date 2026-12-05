@@ -75,14 +75,15 @@ and a path that holds nothing is false. A Stat's `trend` takes the same form.
 
 ```json
 {"id": "overdue", "component": "Stat", "label": "Overdue", "value": {"@path": "/overdue/count"},
- "tone": [{"if": {"@path": "/overdue/count"}, "then": "error"},
-          {"if": {"@path": "/dueSoon/count"}, "then": "warning"},
+ "tone": [{"if": {"@path": "/overdue/any"}, "then": "error"},
+          {"if": {"@path": "/dueSoon/any"}, "then": "warning"},
           {"then": "success"}]}
 ```
 
 The figure goes red while anything is overdue and turns green when the data changes. A rule is a plain true or false:
 A2UI's basic functions are `and`, `or` and `not`, with no comparisons, so the server supplies each condition as a
-boolean (or a number, where any value other than 0 counts as true). A word keeps working exactly as before.
+boolean. On screen a number also works, but the data-model schema types every `if` path as a boolean, so supply a
+boolean. A word keeps working exactly as before.
 
 ## Give the agent the catalog
 

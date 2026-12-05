@@ -310,7 +310,7 @@ const MENU_ITEM = z
     label: z.string().describe('What the item does, e.g. "Duplicate order".'),
     action: C.Action.describe('Sent when the user chooses this item.'),
     icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
-    tone: TONE.optional().describe('"error" colours an item that deletes or cancels something.'),
+    tone: TONE.optional().describe('"error" colours an item that deletes or cancels something. A single tone word.'),
   })
   .strict();
 

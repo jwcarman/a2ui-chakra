@@ -308,7 +308,7 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
 
 /** The one conventions paragraph every Chakra catalog starts its instructions with. */
 export const CONVENTIONS =
-  'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral), or a list of {"if", "then"} rules where the first rule whose if is true gives the tone and a last rule without if is the otherwise; Stat\'s trend takes the same form. ' +
+  'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). A component\'s own tone, and Stat\'s trend, may instead be a list of {"if", "then"} rules where the first rule whose if is true gives the value and a last rule without if is the otherwise; the tone of an item in a list (a menu item, a timeline event) stays one word. ' +
   "size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact; currency is a plain number in the app's currency. " +
   'Where a format also offers money, money is an amount in its own currency, {"minorUnits", "currency"}: {"minorUnits": 15000, "currency": "USD"} is $150.00. Table columns and listed facts also offer phone, email and url, shown as links. ' +
   'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model, except items that name child components, which are always literal. ' +

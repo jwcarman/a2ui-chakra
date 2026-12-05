@@ -101,7 +101,7 @@ const EVENT = z
     description: z.string().optional().describe('One short supporting sentence.'),
     time: z.string().optional().describe('When, already formatted, e.g. "Mar 7, 9:30 AM".'),
     tone: TONE.optional().describe(
-      'Colours the marker: "success" for a success, "error" for a failure. Default "neutral".',
+      'Colours the marker: "success" for a success, "error" for a failure. Default "neutral". A single tone word.',
     ),
   })
   .strict();

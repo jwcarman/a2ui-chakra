@@ -11,8 +11,10 @@ const unwrap = (raw: unknown): unknown => (raw instanceof ResolvedBinding ? (raw
  */
 export function resolveChoice(value: unknown): unknown {
   if (!Array.isArray(value)) return value;
-  for (const rule of value as Array<{if?: unknown; then?: unknown}>) {
-    if (!('if' in rule) || rule.if === undefined || unwrap(rule.if) === true) return rule.then;
+  for (const rule of value as unknown[]) {
+    if (typeof rule !== 'object' || rule === null) continue;
+    const {if: condition, then} = rule as {if?: unknown; then?: unknown};
+    if (condition === undefined || unwrap(condition) === true) return then;
   }
   return undefined;
 }

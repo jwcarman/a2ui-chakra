@@ -73,7 +73,7 @@ export const CardApi = defineContainer(
     tone: conditional(TONE)
       .optional()
       .describe(
-        'Colors the card border: "success", "warning", "error" or "info". Default "neutral", the plain border. Can follow the data with if/then rules.',
+        'Colours the card border: "success", "warning", "error" or "info". Default "neutral", the plain border. Can follow the data with if/then rules.',
       ),
     actionsPlacement: z
       .enum(['footer', 'header'])

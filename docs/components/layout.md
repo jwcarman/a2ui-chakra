@@ -66,7 +66,7 @@ A bordered panel that groups related content under an optional title, with optio
 | `title` | string (bindable) | The container's heading. |
 | `description` | string (bindable) | Supporting text under the title. |
 | `actions` | string[] (bindable) | Ids of Buttons shown as the container's actions. |
-| `tone` | "neutral", "info", "success", "warning", "error" or object[] | Colors the card border: "success", "warning", "error" or "info". Default "neutral", the plain border. Can follow the data with if/then rules. |
+| `tone` | "neutral", "info", "success", "warning", "error" or object[] | Colours the card border: "success", "warning", "error" or "info". Default "neutral", the plain border. Can follow the data with if/then rules. |
 | `actionsPlacement` | "footer", "header" | Where the action buttons go: "footer" (default) after the content, or "header" in the title row, for a card whose actions are always in reach. |
 
 [Live example](../../gallery/#/Card){ .md-button }

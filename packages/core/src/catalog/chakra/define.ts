@@ -38,7 +38,7 @@ export type FamilyDef = {
 /** What a DateTimeInput's date and time is: a zone-less wall time (`"local"`) or a UTC instant (`"instant"`). */
 export type DateTimeMode = 'local' | 'instant';
 
-export type ChakraCatalogDefinition = CatalogDefinition & {families: Family[]; dateTime: DateTimeMode};
+export type ChakraCatalogDefinition = CatalogDefinition & {families: Family[]; dateTime?: DateTimeMode};
 
 export const ALL_FAMILIES: Family[] = ['layout', 'text', 'inputs', 'overlays', 'navigation', 'status', 'data'];
 

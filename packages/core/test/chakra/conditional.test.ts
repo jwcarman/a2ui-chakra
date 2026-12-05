@@ -45,6 +45,12 @@ describe('conditional(TONE)', () => {
 });
 
 describe('resolveChoice', () => {
+  it('skips a rule that is not an object', () => {
+    expect(resolveChoice(['error'])).toBeUndefined();
+    expect(resolveChoice([null])).toBeUndefined();
+    expect(resolveChoice([null, {then: 'success'}])).toBe('success');
+  });
+
   it('returns a value that is not a list as it is', () => {
     expect(resolveChoice('error')).toBe('error');
     expect(resolveChoice(undefined)).toBeUndefined();
