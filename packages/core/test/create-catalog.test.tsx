@@ -52,6 +52,15 @@ describe('createChakraCatalog', () => {
   });
 });
 
+describe('createChakraCatalog with an implementation that has no node view', () => {
+  it('throws naming it, since its node and visible could not be applied', () => {
+    const NoteApi = {name: 'Note', schema: z.object({text: z.string().describe('The note.')}).strict().describe('A note.')};
+    const Note = {...createComponentImplementation(NoteApi, () => null), view: undefined};
+    const def = defineChakraCatalog({id: 'x', extensions: [{name: 'notes', apis: [NoteApi]}]});
+    expect(() => createChakraCatalog(def, [{name: 'notes', implementations: [Note]}])).toThrow(/Note has no node view/);
+  });
+});
+
 describe('createChakraCatalog with a component excluded', () => {
   it('renders an extension\'s own component in place of the excluded one', () => {
     const MyTableApi = {name: 'DataTable', schema: z.object({caption: z.string()}).strict().describe('My own table.')};

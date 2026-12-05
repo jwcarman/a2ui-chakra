@@ -3,11 +3,10 @@ import type {ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Box, Button, Dialog, Drawer, Flex, Portal} from '@chakra-ui/react';
 import type {ButtonProps} from '@chakra-ui/react';
-import type {ComponentContext} from '@a2ui/web_core/v1_0';
 import {LuX} from 'react-icons/lu';
 import {DialogApi, DrawerApi} from '../catalog/chakra/overlays';
 import {many, one} from './children';
-import {boundPath} from './form';
+import {useBoundPath} from './node';
 import type {Build, Kid} from './children';
 import {optionalText} from './inputs/shared';
 import type {ViewProps} from './view';
@@ -52,28 +51,29 @@ type OpenProps = {open?: unknown; setOpen?: (open: boolean) => void};
  * bound path opens and closes the overlay; every change the user makes is written back through `setOpen`. `bound` is
  * true when `open` is bound to a path: then the path's owner decides when the overlay closes.
  */
-function useOpen(props: OpenProps, context: ComponentContext | undefined): {open: boolean; setOpen: (open: boolean) => void; bound: boolean} {
+function useOpen(props: OpenProps): {open: boolean; setOpen: (open: boolean) => void; bound: boolean} {
   const given = props.open === true;
-  const [open, setLocal] = useState(given);
+  const [localOpen, setLocalOpen] = useState(given);
   const [seen, setSeen] = useState(given);
   if (seen !== given) {
     setSeen(given);
-    setLocal(given);
+    setLocalOpen(given);
   }
   const write = props.setOpen;
   const setOpen = useCallback(
     (next: boolean) => {
-      setLocal(next);
+      setLocalOpen(next);
       write?.(next);
     },
     [write],
   );
-  return {open, setOpen, bound: boundPath(context, 'open') !== undefined};
+  const bound = useBoundPath('open') !== undefined;
+  return {open: localOpen, setOpen, bound};
 }
 
 /** A centred window over the page. */
-export const DialogView = ({props, buildChild, context}: ViewProps<typeof DialogApi>) => {
-  const {open, setOpen, bound} = useOpen(props, context);
+export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => {
+  const {open, setOpen, bound} = useOpen(props);
   const close = useCallback(() => setOpen(false), [setOpen]);
   const wrapper = useRef<HTMLDivElement>(null);
   const titleText = textOrNothing(props.title);
@@ -118,8 +118,8 @@ const PLACEMENTS = new Set(['start', 'end', 'bottom']);
 const placementOf = (v: unknown): 'start' | 'end' | 'bottom' => (typeof v === 'string' && PLACEMENTS.has(v) ? (v as 'start' | 'end' | 'bottom') : 'end');
 
 /** A panel that slides in from an edge. */
-export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, buildChild, context}) => {
-  const {open, setOpen, bound} = useOpen(props, context);
+export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, buildChild}) => {
+  const {open, setOpen, bound} = useOpen(props);
   const close = useCallback(() => setOpen(false), [setOpen]);
   const wrapper = useRef<HTMLDivElement>(null);
   const titleText = textOrNothing(props.title);

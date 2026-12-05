@@ -1,5 +1,7 @@
 import type {Ref} from 'react';
-import type {ComponentContext} from '@a2ui/web_core/v1_0';
+import {useA2uiSurface} from '@a2ui/react';
+import type {DataContext} from '@a2ui/web_core';
+import {useComponentNode, useNodeDataContext} from '../node';
 import {toText} from '../../text';
 
 // Literal props are checked against the schemas before they get here, but a bound value comes straight from the data
@@ -56,8 +58,8 @@ export const actionOf = (v: unknown): (() => void) | undefined => (typeof v === 
 /** The shell hands every control the one `accessibilityRef`; this types it for the element the control renders. */
 export const refAs = <T extends HTMLElement>(ref: Ref<HTMLElement> | undefined): Ref<T> | undefined => ref as Ref<T> | undefined;
 
-/** What `sendItemAction` needs from a component's context: its data context and its dispatch. */
-type ItemActionContext = Pick<ComponentContext, 'dataContext' | 'dispatchAction'>;
+/** Where `sendItemAction` resolves an action, and how it sends one: the component's data context and dispatch. */
+export type ItemActionTarget = {dataContext: Pick<DataContext, 'resolveAction'>; dispatch: (action: Record<string, unknown>) => Promise<void>};
 
 const isThenable = (v: unknown): v is PromiseLike<unknown> => v != null && typeof (v as {then?: unknown}).then === 'function';
 
@@ -69,13 +71,8 @@ const isThenable = (v: unknown): v is PromiseLike<unknown> => v != null && typeo
  * user activation: a function call (such as openUrl) runs there and sends nothing; an event is resolved (its context
  * read from the data model, relative to the component's row) and then sent to the agent.
  *
- * Known debt: this reads `context.dataContext` and `context.dispatchAction`, and @a2ui/react 0.16 deprecated the
- * `context` prop. @a2ui/react 0.17 still provides it, and our `^0.17.0` range keeps it. When we move to a release that
- * removes it (or adds a supported way to resolve an action from data), rebuild this on a node's `dataPath` and `id`
- * (from a `view` wrapper), `useA2uiSurface()` and `new DataContext(surface, dataPath)`; test/chakra/item-actions.test.tsx
- * checks that relative paths and the row index still point at the right row.
  */
-export async function sendItemAction(context: ItemActionContext, action: unknown): Promise<void> {
+export async function sendItemAction(target: ItemActionTarget, action: unknown): Promise<void> {
   if (typeof action === 'function') {
     await (action as () => unknown)();
     return;
@@ -83,8 +80,22 @@ export async function sendItemAction(context: ItemActionContext, action: unknown
   if (action == null || typeof action !== 'object' || Array.isArray(action)) return;
   const raw = action as Record<string, unknown>;
   const isFunctionCall = (raw.functionCall != null && typeof raw.functionCall === 'object') || 'call' in raw || '@call' in raw;
-  let resolved: unknown = context.dataContext.resolveAction(raw, {userActivation: true});
+  let resolved: unknown = target.dataContext.resolveAction(raw, {userActivation: true});
   if (isThenable(resolved)) resolved = await resolved;
   if (isFunctionCall || resolved == null || typeof resolved !== 'object') return;
-  await context.dispatchAction(resolved as Record<string, unknown>);
+  await target.dispatch(resolved as Record<string, unknown>);
+}
+
+/**
+ * Sends an item's action from the component being rendered: resolved at its row (relative paths and the row index point
+ * at that row) and sent with its component id, as the binder sends a Button's. Does nothing outside a surface.
+ */
+export function useSendItemAction(): (action: unknown) => void {
+  const node = useComponentNode();
+  const surface = useA2uiSurface();
+  const dataContext = useNodeDataContext();
+  return action => {
+    if (!node || !surface || !dataContext) return;
+    void sendItemAction({dataContext, dispatch: resolved => surface.dispatchAction(resolved, node.componentId)}, action);
+  };
 }

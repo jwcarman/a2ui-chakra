@@ -47,7 +47,7 @@ describe('sendItemAction', () => {
   const contextFor = (resolved: unknown) => {
     const resolveAction = vi.fn(() => resolved);
     const dispatchAction = vi.fn(async () => {});
-    return {context: {dataContext: {resolveAction}, dispatchAction} as unknown as Parameters<typeof sendItemAction>[0], resolveAction, dispatchAction};
+    return {context: {dataContext: {resolveAction}, dispatch: dispatchAction} as unknown as Parameters<typeof sendItemAction>[0], resolveAction, dispatchAction};
   };
 
   it('runs an action the binder already made into a function', async () => {

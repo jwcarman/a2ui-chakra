@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Off the deprecated `context` prop.** @a2ui/react 0.17 deprecates a view's `context` and will remove it. Every
+  catalog implementation, the basic catalog's included, is now wrapped once to hand its node to the hooks its view
+  calls, and nothing reads `context`: a Form's submit Button is matched by component id, bound paths come from the
+  binding and the node's data scope, and Menu and Breadcrumb items resolve their actions at the node's row and send
+  them through the surface. `ViewProps` no longer carries `context`, and `passOn` no longer passes it.
+
 - **`visible` on every component.** `false` leaves a component, and everything inside it, off the screen, and a
   weighted Row or Column child leaves no space. Bound to a path or a function such as `not`, it follows the data; a
   bound path that holds nothing hides it. A hidden input keeps its value, and checks that read it still apply. It is
@@ -33,8 +39,8 @@
   `required` shows Chakra's indicator and sets `aria-required`, `maxLength` caps a TextField, and `validate` runs once
   the field has been left once. `errors` holds current errors by path, each shown until its field is edited, which
   calls `clearError(path)`. One message at a time: the outside error, then `validate`, then `@checks`. Without a
-  provider nothing changes. Extension inputs take part by passing their `context` to `InputShell` and
-  `useInputValue(props, context)`. Asked for by roux.
+  provider nothing changes. Extension inputs built with `InputShell` and `useInputValue(props)` take part with
+  nothing passed on. Asked for by roux.
 - **`useCloseOverlay()`** closes the Dialog or Drawer a component is inside without sending an action; undefined
   outside one. Asked for by roux.
 - **`useDisabled` is exported** beside `InputShell`, `useInputValue` and `ContainerShell`, so an app's own input

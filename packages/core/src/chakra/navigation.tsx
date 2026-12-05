@@ -5,7 +5,7 @@ import {LuChevronLeft, LuChevronRight} from 'react-icons/lu';
 import {BreadcrumbApi, PaginationApi} from '../catalog/chakra/navigation';
 import {keyed, toText} from '../text';
 import {useInputValue} from './shells';
-import {clampInt, objects, sendItemAction, toNumber} from './inputs/shared';
+import {clampInt, objects, toNumber, useSendItemAction} from './inputs/shared';
 
 type Crumb = {label: string; action?: unknown};
 
@@ -24,12 +24,12 @@ function Earlier({crumb, send}: Readonly<{crumb: Crumb; send: (action: unknown) 
 }
 
 /** Where this screen sits. The last item is the current page and never pressable. Items without a label are skipped. */
-export const ChakraBreadcrumb = createComponentImplementation(BreadcrumbApi, ({props, context}) => {
+export const ChakraBreadcrumb = createComponentImplementation(BreadcrumbApi, ({props}) => {
   const crumbs = objects(props.items).flatMap((i): Crumb[] => {
     const label = toText(i.label).trim();
     return label ? [{label, action: i.action}] : [];
   });
-  const send = (action: unknown) => void sendItemAction(context, action);
+  const send = useSendItemAction();
   const last = crumbs.length - 1;
   return (
     <Breadcrumb.Root>

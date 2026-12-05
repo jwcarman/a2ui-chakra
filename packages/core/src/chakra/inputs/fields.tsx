@@ -12,10 +12,10 @@ import {clampInt, optionalText, refAs, toNumber, toStringList} from './shared';
 
 // The inputs that take typed or dragged values. Each one renders through InputShell and writes through useInputValue.
 
-export const TextFieldView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof TextFieldApi>) => {
+export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof TextFieldApi>) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
-  const {rules} = useHostedField(context);
+  const {value, write} = useInputValue(props);
+  const {rules} = useHostedField();
   const common = {
     value: toText(value),
     maxLength: rules?.maxLength,
@@ -24,7 +24,7 @@ export const TextFieldView = ({props, context, accessibilityRef, validationError
     onChange: (e: {target: {value: string}}) => write(e.target.value),
   };
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (props.type === 'multiline' ? <Textarea ref={refAs(ref)} {...common} /> : <Input ref={refAs(ref)} {...common} type={props.type ?? 'text'} />)}
     </InputShell>
   );
@@ -51,10 +51,10 @@ const formatOptions = (format: unknown, currency: string): Intl.NumberFormatOpti
 };
 
 /** An exact number with steppers. Writes a number, never text; an emptied field writes null, a partial entry ("-", "1.") nothing. */
-export const NumberInputView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof NumberInputApi>) => {
+export const NumberInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof NumberInputApi>) => {
   const off = useDisabled(props.disabled);
   const {locale, currency} = useA2uiTheme();
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   const current = toNumber(value);
   const options = formatOptions(props.format, currency);
   // What the field shows for a number: in its format (0.25 as "25%"), so Chakra, which reads the text in that format, agrees.
@@ -75,7 +75,7 @@ export const NumberInputView = ({props, context, accessibilityRef, validationErr
     }
   }
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <NumberInput.Root
           value={text}
@@ -107,15 +107,15 @@ export const NumberInputView = ({props, context, accessibilityRef, validationErr
 
 export const ChakraNumberInput = createComponentImplementation(NumberInputApi, NumberInputView);
 
-export const SliderView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof SliderApi>) => {
+export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof SliderApi>) => {
   const off = useDisabled(props.disabled);
   const formatter = useFormatter();
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   const min = props.min ?? 0;
   const current = toNumber(value) ?? min;
   const label = toText(props.label);
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={props.showValue === true ? undefined : props.label}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={props.showValue === true ? undefined : props.label}>
       {() => (
         <Slider.Root
           min={min}
@@ -175,12 +175,12 @@ function displayValue(type: InputKind, value: unknown): string {
 
 const KIND: Record<string, InputKind> = {date: 'date', time: 'time', datetime: 'datetime-local'};
 
-export const DateTimeInputView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof DateTimeInputApi>) => {
+export const DateTimeInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof DateTimeInputApi>) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   const type = KIND[String(props.type)] ?? 'date';
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <Input
           ref={refAs(ref)}
@@ -211,10 +211,10 @@ const boxesOf = (code: string): string[] => [...code];
  * cannot show, and rebuilding from it would shift the later characters left. A value from the data model replaces the
  * boxes only when it is not the string this component wrote itself (the agent, or another input, changed it).
  */
-export const PinInputView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof PinInputApi>) => {
+export const PinInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof PinInputApi>) => {
   const off = useDisabled(props.disabled);
   const length = clampInt(props.length, 4, 8, 6);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   const code = toText(value);
   const [boxes, setBoxes] = useState(() => boxesOf(code));
   const [seen, setSeen] = useState(code);
@@ -225,7 +225,7 @@ export const PinInputView = ({props, context, accessibilityRef, validationErrors
   }
   const shown = slotsOf(length).map(slot => boxes[slot] ?? '');
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <PinInput.Root
           count={length}
@@ -257,12 +257,12 @@ export const PinInputView = ({props, context, accessibilityRef, validationErrors
 export const ChakraPinInput = createComponentImplementation(PinInputApi, PinInputView);
 
 /** A star rating. Writes the number of stars chosen. */
-export const RatingView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof RatingApi>) => {
+export const RatingView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof RatingApi>) => {
   const off = useDisabled(props.disabled);
   const count = clampInt(props.count, 1, 10, 5);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <RatingGroup.Root count={count} value={toNumber(value) ?? 0} disabled={off} aria-label={toText(props.label)} onValueChange={e => write(e.value)}>
           <RatingGroup.HiddenInput />
@@ -278,12 +278,12 @@ export const RatingView = ({props, context, accessibilityRef, validationErrorsRe
 export const ChakraRating = createComponentImplementation(RatingApi, RatingView);
 
 /** A free-form list of short entries. Writes the list of strings; an entry left in the input is added when it loses focus. */
-export const TagsInputView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof TagsInputApi>) => {
+export const TagsInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof TagsInputApi>) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   return (
     // Chakra points the field's label at the hidden input, so the label sits inside the TagsInput, where it names the typing box.
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
       {ref => (
         <TagsInput.Root value={toStringList(value)} max={toNumber(props.max)} blurBehavior="add" addOnPaste disabled={off} onValueChange={e => write(e.value)}>
           <TagsInput.Label>{props.label}</TagsInput.Label>

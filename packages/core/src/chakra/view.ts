@@ -11,7 +11,7 @@ export type ViewPropsOf<Api extends ComponentApi> = Omit<ResolveA2uiProps<Shape<
 
 /**
  * What the view of a Chakra catalog component with API `Api` receives: its resolved props, `buildChild` and the
- * accessibility refs. The views are exported so the basic adapter can render the same components from the basic
+ * accessibility refs. Not the deprecated `context`: a view reads its node through `useComponentNode` and the hooks built on it. The views are exported so the basic adapter can render the same components from the basic
  * catalog's props; typing them by their API makes an adapter's prop mapping a compile-time check.
  */
-export type ViewProps<Api extends ComponentApi> = Omit<ReactA2uiComponentProps<ViewPropsOf<Api>>, 'props'> & {props: ViewPropsOf<Api>};
+export type ViewProps<Api extends ComponentApi> = Omit<ReactA2uiComponentProps<ViewPropsOf<Api>>, 'props' | 'context'> & {props: ViewPropsOf<Api>};

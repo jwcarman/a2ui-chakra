@@ -112,7 +112,7 @@ describe('visible', () => {
     ]);
     const row = (await screen.findByText('B')).closest('[class*="chakra-stack"], div')!.parentElement!;
     expect(screen.queryByText('A')).toBeNull();
-    expect(row.querySelectorAll(':scope > *').length).toBe(1);
+    expect(row.querySelectorAll(':scope > *')).toHaveLength(1);
     expect(container.textContent?.trim()).toBe('B');
   });
 

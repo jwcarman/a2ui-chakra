@@ -19,12 +19,12 @@ afterEach(cleanup);
 
 const CentsApi = defineInput('Cents', C.DynamicNumber.describe('The amount in cents. Bind it, e.g. {"@path": "/order/total"}.'), {}, 'An amount of money, typed in dollars and stored in cents.');
 
-const Cents = createComponentImplementation(CentsApi, ({props, context, accessibilityRef, validationErrorsRef}) => {
+const Cents = createComponentImplementation(CentsApi, ({props, accessibilityRef, validationErrorsRef}) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   const cents = typeof value === 'number' ? value : undefined;
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <Input
           ref={ref as Ref<HTMLInputElement>}
@@ -89,7 +89,7 @@ describe('an extension input built from the exported building blocks', () => {
     expect((screen.getByLabelText('Total') as HTMLInputElement).disabled).toBe(true);
   });
 
-  it('takes rules and errors from a FormProvider when it passes its context on', async () => {
+  it('takes rules and errors from a FormProvider with nothing passed on', async () => {
     const h = hosting({'/total': {required: true}}, {'/total': 'Over the limit.'});
     mount([{id: 'root', component: 'Cents', label: 'Total', value: {'@path': '/total'}}], {total: 1250}, hostIn(h));
     const field = screen.getByLabelText(/Total/);

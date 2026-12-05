@@ -177,9 +177,10 @@ An extension input looks and behaves like the catalog's own when it is built fro
 - `defineInput(name, value, extra, describe)` from `@jwcarman/a2ui-chakra/catalog` gives it the shared input props.
 - `InputShell` lays it out (label, control, description) and shows the first failing `@checks` message in place of the
   description. Put a Chakra control (`Input`, `NumberInput.Root`, ...) inside it: the control reads the field
-  `InputShell` sets up, which is how the label, the invalid state and the disabled state reach it. Pass it the
-  component's `context`, and pass the ref it hands its children (the `accessibilityRef`) to the control.
-- `useInputValue(props, context)` returns the bound `value` and a `write(next)` that sets it, then sends the input's
+  `InputShell` sets up, which is how the label, the invalid state and the disabled state reach it. Pass the ref it
+  hands its children (the `accessibilityRef`) to the control. A `FormProvider`'s rules and errors reach it without
+  anything passed on: `createChakraCatalog` gives every implementation its node, and the shell finds the field by it.
+- `useInputValue(props)` returns the bound `value` and a `write(next)` that sets it, then sends the input's
   `action`.
 - `useDisabled(props.disabled)` is true when the input is disabled or sits in a disabled `Fieldset`.
 

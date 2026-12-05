@@ -13,11 +13,11 @@ import {optionalText, optionsFrom, refAs, toStringList} from './shared';
 // A tick box or a switch carries its own label beside the control, so the shell's label above it is left out.
 
 /** A yes or no answer. Writes a boolean. */
-export const CheckboxView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof CheckboxApi>) => {
+export const CheckboxView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof CheckboxApi>) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
       {ref => (
         <Checkbox.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked === true)}>
           <Checkbox.HiddenInput ref={refAs(ref)} />
@@ -32,11 +32,11 @@ export const CheckboxView = ({props, context, accessibilityRef, validationErrors
 export const ChakraCheckbox = createComponentImplementation(CheckboxApi, CheckboxView);
 
 /** An on/off setting. Writes a boolean. */
-export const SwitchView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof SwitchApi>) => {
+export const SwitchView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof SwitchApi>) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
       {ref => (
         <Switch.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked)}>
           <Switch.HiddenInput ref={refAs(ref)} />
@@ -53,14 +53,14 @@ export const SwitchView = ({props, context, accessibilityRef, validationErrorsRe
 export const ChakraSwitch = createComponentImplementation(SwitchApi, SwitchView);
 
 /** One choice from a few, all visible. Writes the chosen option's value. */
-export const RadioGroupView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof RadioGroupApi>) => {
+export const RadioGroupView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof RadioGroupApi>) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
-  const {rules} = useHostedField(context);
+  const {value, write} = useInputValue(props);
+  const {rules} = useHostedField();
   const options = optionsFrom(props.options);
   const current = toText(value);
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {() => (
         <RadioGroup.Root
           value={options.some(o => o.value === current) ? current : null}
@@ -94,16 +94,16 @@ export const RadioGroupView = ({props, context, accessibilityRef, validationErro
 export const ChakraRadioGroup = createComponentImplementation(RadioGroupApi, RadioGroupView);
 
 /** One choice from a long list, as a native dropdown. Writes the chosen option's value. */
-export const SelectView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof SelectApi>) => {
+export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof SelectApi>) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const current = toText(value);
   const placeholder = optionalText(props.placeholder);
   // Without a matching option the browser would show the first one as chosen while nothing is in the data model.
   const blank = placeholder !== undefined || !options.some(o => o.value === current);
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <NativeSelect.Root disabled={off}>
           <NativeSelect.Field ref={refAs(ref)} value={current} onChange={e => write(e.currentTarget.value)}>
@@ -124,13 +124,13 @@ export const SelectView = ({props, context, accessibilityRef, validationErrorsRe
 export const ChakraSelect = createComponentImplementation(SelectApi, SelectView);
 
 /** A few views or modes side by side. Writes the chosen option's value. */
-export const SegmentedControlView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof SegmentedControlApi>) => {
+export const SegmentedControlView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof SegmentedControlApi>) => {
   const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const current = toText(value);
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
         <SegmentGroup.Root
           ref={refAs(ref)}
@@ -157,16 +157,16 @@ export const SegmentedControlView = ({props, context, accessibilityRef, validati
 export const ChakraSegmentedControl = createComponentImplementation(SegmentedControlApi, SegmentedControlView);
 
 /** Any number of choices from a list: ticked boxes, or toggle chips. Writes the array of chosen values. */
-export const CheckboxGroupView = ({props, context, accessibilityRef, validationErrorsRef}: ViewProps<typeof CheckboxGroupApi>) => {
+export const CheckboxGroupView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof CheckboxGroupApi>) => {
   const off = useDisabled(props.disabled);
   const uid = useId();
-  const {value, write} = useInputValue(props, context);
+  const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
   const known = new Set(options.map(o => o.value));
   const selected = toStringList(value).filter(v => known.has(v));
   const toggle = (v: string) => write(selected.includes(v) ? selected.filter(s => s !== v) : [...selected, v]);
   return (
-    <InputShell {...props} context={context} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {() =>
         props.variant === 'chips' ? (
           <Wrap role="group" aria-label={toText(props.label)}>

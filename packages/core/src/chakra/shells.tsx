@@ -1,7 +1,6 @@
 import {createContext, useCallback, useContext, useState} from 'react';
 import type {ReactNode, Ref} from 'react';
 import {Box, Field, Flex, Heading, Text} from '@chakra-ui/react';
-import type {ComponentContext} from '@a2ui/web_core/v1_0';
 import {many} from './children';
 import type {Build, Kid} from './children';
 import {useHostedField} from './form';
@@ -16,8 +15,6 @@ export function useDisabled(disabled: unknown): true | undefined {
 }
 
 type InputShellProps = Readonly<{
-  /** The component's context; with it, a FormProvider above the surface can give the field rules and errors. */
-  context?: ComponentContext;
   /** The bound value, which a FormProvider's `validate` checks. */
   value?: unknown;
   label?: ReactNode;
@@ -46,8 +43,8 @@ const helperOf = (description: ReactNode): ReactNode => (description == null ? n
  * at a time replaces the description and marks the control invalid: the FormProvider's error for the field, then its
  * `validate` (once the field has been left once), then the first failing `@checks`.
  */
-export function InputShell({context, value, label, description, isValid, disabled, validationErrors, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
-  const hosted = useHostedField(context);
+export function InputShell({value, label, description, isValid, disabled, validationErrors, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
+  const hosted = useHostedField();
   const [touched, setTouched] = useState(false);
   const ruleError = touched ? hosted.rules?.validate?.(value) : undefined;
   const checkError = isValid === false ? validationErrors?.[0] : undefined;
@@ -65,6 +62,7 @@ export function InputShell({context, value, label, description, isValid, disable
     },
     [accessibilityRef, required],
   );
+  const ref = required ? controlRef : accessibilityRef;
   return (
     <Field.Root
       invalid={invalid}
@@ -78,7 +76,7 @@ export function InputShell({context, value, label, description, isValid, disable
           <Field.RequiredIndicator />
         </Field.Label>
       )}
-      {typeof children === 'function' ? children(required ? controlRef : accessibilityRef) : children}
+      {typeof children === 'function' ? children(ref) : children}
       <div ref={validationErrorsRef}>
         {invalid && message ? <Field.ErrorText>{message}</Field.ErrorText> : helperOf(description)}
       </div>
@@ -90,10 +88,10 @@ type InputProps = {value?: unknown; setValue?: (value: unknown) => void; action?
 
 /**
  * The bound value and a `write` that sets it first, then sends the action, so the action's context carries the new value.
- * Given the component's context, a write also clears the FormProvider's error for the field: the user has edited it.
+ * A write also clears the FormProvider's error for the field: the user has edited it.
  */
-export function useInputValue(props: InputProps, context?: ComponentContext): {value: unknown; write: (next: unknown) => void} {
-  const hosted = useHostedField(context);
+export function useInputValue(props: InputProps): {value: unknown; write: (next: unknown) => void} {
+  const hosted = useHostedField();
   return {
     value: props.value,
     write: next => {

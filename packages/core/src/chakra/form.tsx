@@ -1,6 +1,6 @@
 import {createContext, useContext, useMemo} from 'react';
 import type {ReactNode} from 'react';
-import type {ComponentContext} from '@a2ui/web_core/v1_0';
+import {useBoundPath} from './node';
 
 /** What a form host knows about one field, from its contract. Fixed for the life of the form. */
 export type FieldRules = {
@@ -35,21 +35,14 @@ export function FormProvider({rulesFor, errors, clearError, children}: FormProvi
   return <FormHostContext.Provider value={host}>{children}</FormHostContext.Provider>;
 }
 
-/** The absolute data-model path a component's `prop` (`value` by default) is bound to; undefined for a literal value or no context. */
-export function boundPath(context: ComponentContext | undefined, prop = 'value'): string | undefined {
-  const raw: unknown = context?.componentModel.properties[prop];
-  if (raw == null || typeof raw !== 'object') return undefined;
-  const path = (raw as Record<string, unknown>)['@path'] ?? (raw as Record<string, unknown>).path;
-  return typeof path === 'string' ? context?.dataContext.resolvePath(path) : undefined;
-}
-
-/** What the form host says about the field of `context`: its path, rules, current error and how to clear that error. */
+/** What the form host says about one field: its path, rules, current error and how to clear that error. */
 export type HostedField = {path?: string; rules?: FieldRules; error?: string; clear: () => void};
 
-/** The form host's view of one input, from the input's component context. Asks nothing when there is no host or path. */
-export function useHostedField(context: ComponentContext | undefined): HostedField {
+/** The form host's view of the input being rendered, found by its bound `value`. Asks nothing when there is no host or path. */
+export function useHostedField(): HostedField {
   const host = useContext(FormHostContext);
-  const path = host ? boundPath(context) : undefined;
+  const bound = useBoundPath();
+  const path = host ? bound : undefined;
   const rules = useMemo(() => (path === undefined ? undefined : host?.rulesFor?.(path)), [host, path]);
   const error = path === undefined ? undefined : host?.errors?.[path];
   return {

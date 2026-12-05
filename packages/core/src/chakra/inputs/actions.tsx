@@ -10,7 +10,9 @@ import {useA2uiTheme} from '../../theme';
 import type {IconComponent} from '../../icons';
 import {ContainerShell, FieldsetDisabledContext} from '../shells';
 import {paletteFor} from '../tone';
-import {actionOf, objects, optionalText, sendItemAction} from './shared';
+import {isComponentNode, peekValue} from '@a2ui/web_core';
+import {useComponentNode} from '../node';
+import {actionOf, objects, optionalText, useSendItemAction} from './shared';
 
 // Fieldset groups inputs; Button and Menu send actions. They belong to the inputs family, but have no value to write.
 
@@ -40,9 +42,7 @@ export const ChakraFieldset = createComponentImplementation(FieldsetApi, ({props
   );
 });
 
-const stringOr = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
-
-/** The id of the Button that submits the Form a component is in; undefined outside a Form. */
+/** The component id of the Button that submits the Form a component is in; undefined outside a Form. */
 const FormSubmitContext = createContext<string | undefined>(undefined);
 
 /**
@@ -51,16 +51,20 @@ const FormSubmitContext = createContext<string | undefined>(undefined);
  * multiline field, a Select or a control that handles Enter itself (TagsInput) does not submit, as in any HTML form.
  * The form never submits itself: the Button's action is what is sent.
  */
-export const ChakraForm = createComponentImplementation(FormApi, ({props, buildChild, context}) => (
-  <form noValidate onSubmit={e => e.preventDefault()}>
-    {/* The binder hands a component-id prop over as its own node id, so the Button's id is read as the agent wrote it. */}
-    <FormSubmitContext.Provider value={stringOr(context.componentModel.properties.submit)}>
-      <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
-        {one(props.child as Kid, buildChild)}
-      </ContainerShell>
-    </FormSubmitContext.Provider>
-  </form>
-));
+export const ChakraForm = createComponentImplementation(FormApi, ({props, buildChild}) => {
+  // `submit` resolves to a node of its own, not the one the Button renders as, so the two are matched by component id.
+  const node = useComponentNode();
+  const submit = node ? (peekValue(node.props) as Record<string, unknown>).submit : undefined;
+  return (
+    <form noValidate onSubmit={e => e.preventDefault()}>
+      <FormSubmitContext.Provider value={isComponentNode(submit) ? submit.componentId : undefined}>
+        <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
+          {one(props.child as Kid, buildChild)}
+        </ContainerShell>
+      </FormSubmitContext.Provider>
+    </form>
+  );
+});
 
 type ButtonShellProps = Readonly<{
   /** "submit" for the Button that submits its Form; every other Button is a plain button. */
@@ -103,9 +107,11 @@ export function ButtonShell({type = 'button', variant, tone, size, disabled, onC
  * A button that sends its action. `disabled` blocks it, and so does a failing `@checks` rule, whose message shows
  * under the button (a form's submit that waits for valid fields). The tone picks the colour palette.
  */
-export const ChakraButton = createComponentImplementation(ButtonApi, ({props, context, accessibilityRef, validationErrorsRef}) => {
+export const ChakraButton = createComponentImplementation(ButtonApi, ({props, accessibilityRef, validationErrorsRef}) => {
   const Glyph = useIcon(props.icon);
-  const submits = useContext(FormSubmitContext) === context.componentModel.id;
+  const submitId = useContext(FormSubmitContext);
+  const ownId = useComponentNode()?.componentId;
+  const submits = submitId !== undefined && submitId === ownId;
   const failing = props.isValid === false;
   const message = failing ? props.validationErrors?.[0] : undefined;
   return (
@@ -125,7 +131,7 @@ type Entry = {label: string; icon?: string; action?: unknown; error: boolean};
 const errorStyle = {colorPalette: 'red', color: 'colorPalette.fg', _highlighted: {bg: 'colorPalette.subtle'}} as const;
 
 /** Several actions behind one button. Choosing an item sends its action. Items without a label are skipped. */
-export const ChakraMenu = createComponentImplementation(MenuApi, ({props, context}) => {
+export const ChakraMenu = createComponentImplementation(MenuApi, ({props}) => {
   const icons = useA2uiTheme().icons as Partial<Record<string, IconComponent>>;
   const entries = keyed(
     objects(props.items).flatMap((i): Entry[] => {
@@ -134,7 +140,7 @@ export const ChakraMenu = createComponentImplementation(MenuApi, ({props, contex
     }),
   );
   const byValue = new Map(entries.map(({key, item}) => [key, item]));
-  const send = (action: unknown) => void sendItemAction(context, action);
+  const send = useSendItemAction();
   return (
     <Menu.Root onSelect={d => send(byValue.get(d.value)?.action)}>
       <Menu.Trigger asChild>
