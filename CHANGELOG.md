@@ -7,7 +7,8 @@
   `colorPalette`, as any Chakra component does, so an app that sets one on `html` gets it everywhere, dialogs, drawers
   and menus included. To upgrade, replace `accent="teal"` with a system that sets it:
   `createA2uiSystem({globalCss: {html: {colorPalette: 'teal'}}})`. An app that sets no palette now gets Chakra's
-  default, gray, where it had blue. The default `chartColors` lead with the app's palette (`colorPalette.solid`).
+  default, gray, where it had blue. The default `chartColors` stay a fixed list starting with blue, so a gray app's
+  charts are not black; to lead with the app's palette, pass `chartColors` starting with `colorPalette.solid`.
 - **Value formats for tables and fact lists.** DataTable columns and DataList items take `date`, `dateTime`, `time`,
   `badge`, `list` and `boolean` as a `format`. Dates and times follow the provider's `locale` and `timeZone` (an instant
   shows in the provider's zone, which also answers the `formatDate` mismatch noted for 0.4.0); a value a format cannot

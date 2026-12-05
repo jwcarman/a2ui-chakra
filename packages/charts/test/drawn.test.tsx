@@ -358,14 +358,16 @@ describe('drawn charts', () => {
     expect(html).toContain('var(--chakra-colors-red-solid)');
   });
 
-  // The first series takes the app's own palette, as its buttons do; the rest follow the fixed chart colours.
-  it('draws the first series in the app palette', async () => {
+  // The default colours are a fixed list, the same in every app: a palette's own solid can be near-black (gray), so it
+  // never leads. Tones carry meaning; an app that wants its palette first passes chartColors.
+  it('draws the first untoned series in blue, whatever the palette', async () => {
     const {container} = mount(
       {component: 'BarChart', x: 'month', data: {'@path': '/d'}, series: [{key: 'won', label: 'Won'}]},
       {d: [{month: 'Jan', won: 3}]},
     );
     await settle();
-    expect(container.innerHTML).toContain('var(--chakra-colors-color-palette-solid)');
+    expect(container.innerHTML).toContain('var(--chakra-colors-blue-solid)');
+    expect(container.innerHTML).not.toContain('color-palette');
   });
 
   // Recharts draws a rounded corner as an arc ("A") in the bar's path.

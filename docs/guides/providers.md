@@ -5,7 +5,7 @@
 Mount `A2uiChakraProvider` once, above every surface. It mounts its own `ChakraProvider`, so an app that already has a
 Chakra setup should pass its own system with `system={theirSystem}`.
 
-Components take their palette (primary buttons, selected tabs, focus rings, the first chart series) from the app's own
+Components take their palette (primary buttons, selected tabs, focus rings) from the app's own
 `colorPalette`, as any Chakra component does. Set it on `html`, so dialogs, drawers and menus, which render at the end
 of the page, follow it too:
 
@@ -35,7 +35,7 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 | `currencyDigits` | Minor-unit digits by currency code, overriding Intl's, for example `{HUF: 2}`. See [Money](formats.md#money). |
 | `phone` | Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. |
 | `messages` | Replacement texts for the built-in `email`, `url` and `amount` messages, and the words the `boolean` format shows: `yes` and `no` (default "Yes" and "No"), and `noData`, what a chart with no rows says (default "No data yet"). |
-| `chartColors` | Series colors for the [charts](../components/charts.md), as Chakra color tokens. Default: the app's palette (`colorPalette.solid`), then orange, green, red, cyan, pink, purple and blue. |
+| `chartColors` | Series colors for the [charts](../components/charts.md), as Chakra color tokens. Default: blue, orange, green, red, purple, cyan, pink and teal, the same in every app. To lead with the app's own palette, put `colorPalette.solid` first, unless the palette is gray, whose solid is near-black. |
 | `icons` | Your own drawings for the agent's icon names; see [Icons](#icons). |
 
 !!! warning "Keep object props stable"
