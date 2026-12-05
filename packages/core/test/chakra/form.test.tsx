@@ -228,6 +228,27 @@ describe('Form with an input in a built-in error', () => {
   });
 });
 
+describe('Form with a disabled input in error', () => {
+  const telForm = (): A2uiComponent[] => [
+    {id: 'root', component: 'Form', submit: 'save', child: 'phone', actions: ['save']},
+    {id: 'phone', component: 'TextField', type: 'tel', label: 'Phone', value: {'@path': '/phone'}, disabled: {'@path': '/off'}},
+    {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save'}}},
+  ];
+
+  it('is not held by a disabled input, and is held again once it is enabled', async () => {
+    const {actions, processor} = mount(telForm(), {phone: 'call me', off: true});
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await waitFor(() => expect(actions).toHaveLength(1));
+    await act(async () => {
+      processor.model.surfacesMap.get('s1')!.dataModel.set('/off', false);
+    });
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(actions).toHaveLength(1);
+    expect(document.activeElement).toBe(screen.getByRole('textbox', {name: 'Phone'}));
+  });
+});
+
 describe('Form validation', () => {
   const check = (components: A2uiComponent[]) => def.validate(components, {});
 

@@ -55,7 +55,7 @@ const helperOf = (description: ReactNode): ReactNode => (description == null ? n
  * at a time replaces the description and marks the control invalid: the A2uiFormProvider's error for the field, then the
  * input's parse error, then the provider's `validate`, then the input's built-in error (those three once the field has
  * been left once, or once a held submit reveals them), then the first failing `@checks`. A parse or built-in error is
- * reported to the Form the input is in, which sends nothing while any input has one.
+ * reported to the Form the input is in, which sends nothing while any enabled input has one.
  */
 export function InputShell({value, label, description, isValid, disabled, validationErrors, builtInError, parseError, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
   const hosted = useHostedField();
@@ -82,7 +82,8 @@ export function InputShell({value, label, description, isValid, disabled, valida
   );
   const formErrors = useContext(FormErrorsContext);
   const id = useId();
-  const held = parseError ?? builtInError;
+  // A disabled input cannot be fixed or focused, so it holds nothing.
+  const held = off ? undefined : (parseError ?? builtInError);
   useEffect(() => {
     if (formErrors === undefined || held === undefined) return undefined;
     formErrors.report(id, {message: held, focus: () => control.current?.focus(), reveal: () => setTouched(true), element: () => control.current});
