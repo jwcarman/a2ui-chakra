@@ -34,6 +34,26 @@ function lookup<T>(map: unknown, key: string | undefined): T | undefined {
   return (map as Record<string, T>)[key];
 }
 
+type Context = {locale: string | undefined; timeZone: string | undefined; words: {yes: string; no: string}};
+
+/** The text a date, dateTime, time, list or boolean format shows for a value; undefined for any other format or an unreadable value. */
+function showByFormat(value: unknown, format: ValueFormat | undefined, ctx: Context): string | undefined {
+  switch (format) {
+    case 'date':
+      return showDate(value, ctx.locale, ctx.timeZone);
+    case 'dateTime':
+      return showDateTime(value, ctx.locale, ctx.timeZone);
+    case 'time':
+      return showTime(value, ctx.locale);
+    case 'list':
+      return showList(value);
+    case 'boolean':
+      return showBoolean(value, ctx.words);
+    default:
+      return undefined;
+  }
+}
+
 /**
  * One value shown with its format: a number or money as formatted text, a date, time or list as text, a boolean as
  * Yes or No, a phone as a tel: link, an email as a mailto: link and a web address as a link that opens in a new tab.
@@ -56,12 +76,16 @@ export function ValueCell({
   const {format: show} = useFormatter();
   const {locale, timeZone, messages} = useA2uiTheme();
   if (isEmptyValue(value)) {
-    return typeof emptyText === 'string' && emptyText !== '' ? <Text color="fg.muted">{emptyText}</Text> : null;
+    return typeof emptyText === 'string' && emptyText !== '' ? (
+      <Text as="span" color="fg.muted">
+        {emptyText}
+      </Text>
+    ) : null;
   }
   const key = lookupKey(value);
   const label = lookup<unknown>(labels, key);
   const labelText = typeof label === 'string' ? label : undefined;
-  if (format === 'badge') {
+  if (format === 'badge' && key !== undefined) {
     return (
       <Badge colorPalette={paletteFor(lookup(tones, key))} variant="subtle">
         {labelText ?? toText(value)}
@@ -69,19 +93,11 @@ export function ValueCell({
     );
   }
   if (labelText !== undefined && format === undefined) return <>{labelText}</>;
-  const words = {yes: messages?.yes ?? 'Yes', no: messages?.no ?? 'No'};
-  const shown =
-    format === 'date'
-      ? showDate(value, locale, timeZone)
-      : format === 'dateTime'
-        ? showDateTime(value, locale, timeZone)
-        : format === 'time'
-          ? showTime(value, locale)
-          : format === 'list'
-            ? showList(value)
-            : format === 'boolean'
-              ? showBoolean(value, words)
-              : undefined;
+  const shown = showByFormat(value, format, {
+    locale,
+    timeZone,
+    words: {yes: messages?.yes ?? 'Yes', no: messages?.no ?? 'No'},
+  });
   const text = shown ?? show(value, format);
   const href = hrefOf(value, format);
   if (!href) return <>{text}</>;

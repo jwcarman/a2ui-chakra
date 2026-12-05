@@ -70,7 +70,7 @@ writes:
   ten-digit reading off.
 - An email or URL is written trimmed. An email must look like an address; a URL must be http or https.
 
-The provider's `phone.message` and `messages` (`{email?, url?, amount?}`) replace the built-in texts. How these messages
+The provider's `phone.message` and `messages` (`{email?, url?, amount?, yes?, no?}`) replace the built-in texts. How these messages
 behave inside a Form is on [Forms & Validation](forms.md#built-in-messages-and-forms).
 
 ## Dates and times
@@ -108,8 +108,8 @@ With `"instant"`:
     written with: `"2026-11-30T14:30:00.000Z"` formatted `HH:mm` is `14:30` (UTC), even where the provider's `timeZone`
     shows it in a DateTimeInput as 09:30, so the two can disagree on one screen. For a table or a fact list, use
     [`format: "dateTime"`](#dates-times-badges-lists-and-booleans), which does show an instant in the provider's zone.
-    Otherwise, to keep them in step, have your server
-    write the times a Text formats with the zone's offset: `"2026-11-30T09:30:00-05:00"` formats as `09:30`.
+    Otherwise, to keep them in step, have your server write the times a Text formats with the zone's offset:
+    `"2026-11-30T09:30:00-05:00"` formats as `09:30`.
 
 ## Dates, times, badges, lists and booleans
 
@@ -133,7 +133,9 @@ array. `boolean` reads only `true` and `false`; any other value is shown as it i
 The words come from the provider's `messages`, which default to "Yes" and "No":
 
 ```tsx
-<A2uiChakraProvider messages={{yes: 'Oui', no: 'Non'}}>...</A2uiChakraProvider>
+const messages = {yes: 'Oui', no: 'Non'};
+
+<A2uiChakraProvider messages={messages}>...</A2uiChakraProvider>;
 ```
 
 ```json

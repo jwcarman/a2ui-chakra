@@ -102,6 +102,39 @@ describe('DataTable value formats', () => {
     mount(table([cell('m', 'money')], {m: null}));
     expect(screen.getByRole('cell').textContent).toBe('');
   });
+
+  it('ignores labels with a non-badge format', () => {
+    mount(
+      table([cell('l', 'list', {labels: {a: 'Alpha'}}), cell('m', 'money', {labels: {'5': 'Five'}})], {
+        l: ['a', 'b'],
+        m: 5,
+      }),
+    );
+    expect(screen.getByText('a, b')).toBeTruthy();
+    expect(screen.queryByText('Alpha')).toBeNull();
+    expect(screen.queryByText('Five')).toBeNull();
+  });
+
+  it("finds a label by a numeric value's key", () => {
+    mount(table([{key: 'n', label: 'n', labels: {'3': 'Three'}}], {n: 3}));
+    expect(screen.getByText('Three')).toBeTruthy();
+  });
+
+  it('does not match inherited keys in labels or tones', () => {
+    mount(table([cell('s', 'badge', {labels: {}, tones: {}})], {s: 'constructor'}));
+    const el = screen.getByText('constructor');
+    expect(cssOf(el)).toMatch(/gray/);
+  });
+
+  it('shows an object or array under a badge format as plain text, not a badge', () => {
+    mount(table([cell('o', 'badge')], {o: {a: 1}}));
+    const td = screen.getByRole('cell');
+    expect(td.textContent).toBe('{"a":1}');
+    expect(td.firstElementChild).toBeNull();
+    cleanup();
+    mount(table([cell('o', 'badge')], {o: [1, 2]}));
+    expect(screen.getByRole('cell').firstElementChild).toBeNull();
+  });
 });
 
 describe('DataList value formats', () => {
@@ -149,5 +182,10 @@ describe('DataList value formats', () => {
     });
     expect(screen.getByText('y')).toBeTruthy();
     expect(document.querySelector('dl')).toBe(root);
+  });
+
+  it('shows emptyText for a bound item whose value is null', () => {
+    mount(list([{label: 'Note', value: {'@path': '/note'}, emptyText: 'None'}]), {note: null});
+    expect(screen.getByText('None')).toBeTruthy();
   });
 });

@@ -9,19 +9,19 @@ const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const WALL_FIELDS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/;
 
+const STYLE_OPTIONS: Record<Style, Intl.DateTimeFormatOptions> = {
+  date: {dateStyle: 'medium'},
+  dateTime: {dateStyle: 'medium', timeStyle: 'short'},
+  time: {timeStyle: 'short'},
+};
+
 const formats = new Map<string, Intl.DateTimeFormat>();
 
 function formatter(locale: string | undefined, timeZone: string | undefined, style: Style): Intl.DateTimeFormat {
   const key = `${locale ?? ''}|${timeZone ?? ''}|${style}`;
   let format = formats.get(key);
   if (!format) {
-    const options: Intl.DateTimeFormatOptions =
-      style === 'date'
-        ? {dateStyle: 'medium'}
-        : style === 'dateTime'
-          ? {dateStyle: 'medium', timeStyle: 'short'}
-          : {timeStyle: 'short'};
-    format = new Intl.DateTimeFormat(locale, {...options, timeZone});
+    format = new Intl.DateTimeFormat(locale, {...STYLE_OPTIONS[style], timeZone});
     formats.set(key, format);
   }
   return format;
@@ -92,7 +92,8 @@ export function showList(v: unknown): string | undefined {
 
 /** `true` or `false` as the given words; undefined for anything else. */
 export function showBoolean(v: unknown, words: {yes: string; no: string}): string | undefined {
-  return typeof v === 'boolean' ? (v ? words.yes : words.no) : undefined;
+  if (typeof v !== 'boolean') return undefined;
+  return v ? words.yes : words.no;
 }
 
 /** The key a string, number or boolean looks up in `labels` or `tones`; undefined for anything else. */

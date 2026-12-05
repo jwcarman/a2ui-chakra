@@ -12,9 +12,11 @@
   to.
 - **`emptyText`.** A column or fact shows it, muted, for an empty value (null, `""`, an empty list, a number that is
   not finite). A DataList item with an empty value, including `""`, is now left out unless it has `emptyText`, and
-  `validateText` no longer reports items with empty values. The DataList `/items/*/value` annotation is now nullable.
+  `catalogDef.validate` no longer reports items with empty values. The DataList `/items/*/value` annotation is now nullable.
 - **For extension authors:** `VALUE_FORMAT`, from `@jwcarman/a2ui-chakra/catalog`, now includes the new formats, and
-  `ValueCell` takes `labels`, `tones` and `emptyText`.
+  `ValueCell` takes `labels`, `tones` and `emptyText`. The `ValueFormat` type and `A2uiTheme['messages']` (now with
+  `yes` and `no`) are wider, so an exhaustive `switch` over `ValueFormat` in your code needs the new cases.
+
 ## 0.4.0
 
 - **Conditional choices.** Every component-level `tone` and Stat's `trend` take a literal (as before) or a list of
