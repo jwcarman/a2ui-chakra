@@ -19,6 +19,8 @@ export {
   defineInput,
   NUMBER_CASES,
   valueSchema,
+  conditional,
+  isConditionalOf,
   isContainerApi,
   isInputApi,
   isListOf,

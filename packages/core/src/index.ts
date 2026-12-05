@@ -4,6 +4,7 @@ export type {IconComponent, IconName, IconSet} from './icons';
 export {A2uiThemeContext, DEFAULT_THEME, createA2uiSystem, defaultSystem, useA2uiTheme} from './theme';
 export type {A2uiTheme} from './theme';
 export {axisLabel, createFormatter, useFormatter} from './format';
+export {resolveChoice} from './chakra/conditional';
 export {keyed, toText} from './text';
 export {digitsOf, formatMoney, isMoney, parseAmount} from './money';
 export {isEmail, isWebUrl, phoneDisplay, toE164} from './contact';

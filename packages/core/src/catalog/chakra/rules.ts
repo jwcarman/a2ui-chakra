@@ -173,6 +173,36 @@ export function isSharedEnum(schema: z.ZodTypeAny, shared: z.ZodTypeAny): boolea
   return isZod(inner, 'ZodEnum') && mark(shared) !== undefined && mark(inner) === mark(shared);
 }
 
+/**
+ * A choice that may depend on the data: the value itself, or a list of rules, `[{"if": <DynamicBoolean>, "then": <value>},
+ * ..., {"then": <value>}]`. The first rule whose `if` is true (or absent) gives the value; none matching leaves the prop
+ * as if left out. The union keeps the choice's shared mark, so `isConditionalOf` still recognises it.
+ */
+export function conditional<T extends z.ZodTypeAny>(
+  choice: T,
+): z.ZodUnion<[T, z.ZodArray<z.ZodObject<{if: z.ZodOptional<typeof C.DynamicBoolean>; then: T}, 'strict'>>]> {
+  const allowed = isZod(choice, 'ZodEnum') ? choice.options.join(', ') : undefined;
+  const message =
+    allowed === undefined ? 'invalid value' : `must be one of ${allowed}, or a list of {"if", "then"} rules`;
+  const rule = z.object({if: C.DynamicBoolean.optional(), then: choice}).strict();
+  const union = z.union([choice, z.array(rule).min(1)], {errorMap: () => ({message})});
+  const mark = (choice._def as Record<string, unknown>)[MARKER];
+  if (mark !== undefined)
+    Object.defineProperty(union._def, MARKER, {value: `conditional:${String(mark)}`, enumerable: true});
+  return union;
+}
+
+/** True when the schema was built with `conditional(shared)`, however it was wrapped with `.optional()` or `.describe()`. */
+export function isConditionalOf(schema: z.ZodTypeAny, shared: z.ZodTypeAny): boolean {
+  const inner = unwrapSchema(schema);
+  const mark = (shared._def as Record<string, unknown>)[MARKER];
+  return (
+    isZod(inner, 'ZodUnion') &&
+    mark !== undefined &&
+    (inner._def as Record<string, unknown>)[MARKER] === `conditional:${String(mark)}`
+  );
+}
+
 /** True when the schema was built with `listOf`, however it was wrapped with `.optional()` or `.describe()`. */
 export function isListOf(schema: z.ZodTypeAny): boolean {
   const inner = unwrapSchema(schema);
