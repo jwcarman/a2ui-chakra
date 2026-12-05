@@ -69,7 +69,7 @@ function naiveMs(wall: string): number | undefined {
  * The instant of an ISO 8601 date and time written with `Z` or an offset, read here rather than by `Date.parse`, which
  * only promises the `±HH:MM` form. Undefined for anything else.
  */
-function instantMs(value: string): number | undefined {
+export function instantMs(value: string): number | undefined {
   const offset = OFFSET.exec(value);
   if (!offset) return undefined;
   const naive = naiveMs(value.slice(0, offset.index));
