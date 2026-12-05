@@ -1,0 +1,145 @@
+import {useState, type KeyboardEvent, type ReactNode} from 'react';
+import {createComponentImplementation} from '@a2ui/react';
+import {Combobox, Flex, Portal, Text, createListCollection} from '@chakra-ui/react';
+import {SelectApi} from '../../catalog/chakra/inputs';
+import {toText} from '../../text';
+import {useA2uiTheme} from '../../theme';
+import {InputShell, useDisabled, useInputValue} from '../shells';
+import type {ViewProps} from '../view';
+import {optionalText, optionsFrom, refAs, type Option} from './shared';
+
+// The searchable choosers: Select (one choice) and MultiSelect (several), both a Chakra Combobox. The box's text is
+// held here rather than by the Combobox, so text typed and not picked is dropped when the list closes, and the box
+// shows the label of a chosen option even when that option is inactive or not among the options at all.
+
+/**
+ * Enter picks the highlighted option; with none, the browser would take it as submitting the Form the box is in. A
+ * chooser never submits, as a native select never did. It is caught on the root, as the key bubbles up from the input,
+ * so the Combobox has already handled it.
+ */
+export const keepEnter = (e: KeyboardEvent<HTMLElement>) => {
+  if (e.key === 'Enter') e.preventDefault();
+};
+
+/** The options a search offers: those not inactive whose label contains the text, ignoring case. */
+export const matching = (options: Option[], text: string): Option[] => {
+  const wanted = text.trim().toLowerCase();
+  return options.filter(o => !o.inactive && o.label.toLowerCase().includes(wanted));
+};
+
+/** What a chosen value shows: its option's label, marked when inactive, or the value itself without an option. */
+export const shownLabel = (options: Option[], value: string, inactiveMark: string): string => {
+  const option = options.find(o => o.value === value);
+  if (!option) return value;
+  return option.inactive ? `${option.label} ${inactiveMark}` : option.label;
+};
+
+/** The list's rows: a message when nothing matches, then each option with its description under it and a tick. */
+export function OptionItems({items, noMatches}: Readonly<{items: Option[]; noMatches: string}>) {
+  return (
+    <>
+      <Combobox.Empty>{noMatches}</Combobox.Empty>
+      {items.map(o => (
+        <Combobox.Item key={o.value} item={o}>
+          <Flex direction="column">
+            <Combobox.ItemText>{o.label}</Combobox.ItemText>
+            {o.description === undefined ? null : (
+              <Text textStyle="sm" color="fg.muted">
+                {o.description}
+              </Text>
+            )}
+          </Flex>
+          <Combobox.ItemIndicator />
+        </Combobox.Item>
+      ))}
+    </>
+  );
+}
+
+/** The searchable choosers' texts, with the provider's replacements. */
+export function useChooserTexts() {
+  const {messages} = useA2uiTheme();
+  return {
+    noMatches: messages?.noMatches ?? 'No matches',
+    inactive: messages?.inactive ?? '(inactive)',
+    remove: messages?.remove ?? 'Remove',
+    maxChoices: messages?.maxChoices ?? 'Up to {max}',
+  };
+}
+
+/**
+ * The text being typed, or null when the box is idle; `bind` wires it to a Combobox. Every change that is not typing
+ * (a pick, the clear button, leaving the box) and every close of the list ends the typing.
+ */
+export function useTyping() {
+  const [typing, setTyping] = useState<string | null>(null);
+  return {
+    typing,
+    bind: (idle: string) => ({
+      inputValue: typing ?? idle,
+      onInputValueChange: (e: {inputValue: string; reason?: string}) =>
+        setTyping(e.reason === 'input-change' ? e.inputValue : null),
+      onOpenChange: (e: {open: boolean}) => {
+        if (!e.open) setTyping(null);
+      },
+    }),
+  };
+}
+
+const itemToString = (o: Option) => o.label;
+const itemToValue = (o: Option) => o.value;
+
+type ListProps = Readonly<{items: Option[]; noMatches: string; children?: ReactNode}>;
+
+/** The open list, in a portal so a dialog or a scrolling parent does not clip it. */
+export function ChooserList({items, noMatches, children}: ListProps) {
+  return (
+    <Portal>
+      <Combobox.Positioner>
+        <Combobox.Content>
+          {children}
+          <OptionItems items={items} noMatches={noMatches} />
+        </Combobox.Content>
+      </Combobox.Positioner>
+    </Portal>
+  );
+}
+
+/** One choice from a long list, searchable. Writes the chosen option's value, or "" when cleared. */
+export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof SelectApi>) => {
+  const off = useDisabled(props.disabled);
+  const {value, write} = useInputValue(props);
+  const texts = useChooserTexts();
+  const options = optionsFrom(props.options);
+  const current = toText(value);
+  const {typing, bind} = useTyping();
+  const items = matching(options, typing ?? '');
+  const collection = createListCollection({items, itemToString, itemToValue});
+  return (
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+      {ref => (
+        <Combobox.Root
+          collection={collection}
+          value={current === '' ? [] : [current]}
+          onValueChange={e => write(e.value[0] ?? '')}
+          {...bind(current === '' ? '' : shownLabel(options, current, texts.inactive))}
+          openOnClick
+          disabled={off}
+          width="full"
+          onKeyDown={keepEnter}
+        >
+          <Combobox.Control>
+            <Combobox.Input ref={refAs(ref)} placeholder={optionalText(props.placeholder)} />
+            <Combobox.IndicatorGroup>
+              <Combobox.ClearTrigger />
+              <Combobox.Trigger />
+            </Combobox.IndicatorGroup>
+          </Combobox.Control>
+          <ChooserList items={items} noMatches={texts.noMatches} />
+        </Combobox.Root>
+      )}
+    </InputShell>
+  );
+};
+
+export const ChakraSelect = createComponentImplementation(SelectApi, SelectView);

@@ -3769,7 +3769,7 @@
               "description": "Invokes a named function, combining common function properties with the catalog function definition."
             }
           ],
-          "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the chosen option's value is written there. Use it for a long list of choices (more than 6)."
+          "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the chosen option's value is written there. Use it for one choice from a long list (more than 6); the user can search it by typing."
         },
         "options": {
           "anyOf": [
@@ -3789,6 +3789,10 @@
                   "description": {
                     "type": "string",
                     "description": "A short line under the label that explains the choice."
+                  },
+                  "inactive": {
+                    "type": "boolean",
+                    "description": "true for a choice that can no longer be picked, e.g. a deactivated person; it still shows where it is already chosen."
                   }
                 },
                 "required": [
@@ -3802,7 +3806,7 @@
               "$ref": "common_types.json#/$defs/DataBinding"
             }
           ],
-          "description": "The choices, in order. Each is {\"label\", \"value\", \"description\"?}, or a binding like {\"@path\": \"/sizes\"} to such an array."
+          "description": "The choices, in order. Each is {\"label\", \"value\", \"description\"?, \"inactive\"?}, or a binding like {\"@path\": \"/people\"} to such an array. An inactive option is not offered, but still shows when it is already chosen."
         },
         "description": {
           "anyOf": [

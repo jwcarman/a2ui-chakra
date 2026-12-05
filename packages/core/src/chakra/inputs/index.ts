@@ -1,11 +1,5 @@
-import {
-  ChakraCheckbox,
-  ChakraCheckboxGroup,
-  ChakraRadioGroup,
-  ChakraSegmentedControl,
-  ChakraSelect,
-  ChakraSwitch,
-} from './choices';
+import {ChakraCheckbox, ChakraCheckboxGroup, ChakraRadioGroup, ChakraSegmentedControl, ChakraSwitch} from './choices';
+import {ChakraSelect} from './combobox';
 import {ChakraButton, ChakraFieldset, ChakraForm, ChakraMenu} from './actions';
 import {
   ChakraDateTimeInput,

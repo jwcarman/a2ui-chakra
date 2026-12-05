@@ -232,15 +232,15 @@ One choice from a few, all visible.
 
 ## Select
 
-One choice from a long list, as a dropdown.
+One choice from a long list, in a box the user can search.
 
 **When to use it:** for one of many choices.
 
 | Property | Type | Description |
 | --- | --- | --- |
 | `label` (required) | string (bindable) | What the input is for, shown above it, e.g. "Email". |
-| `value` (required) | string (bindable) | Bind it to the data model, e.g. {"@path": "/form/name"}; the chosen option's value is written there. Use it for a long list of choices (more than 6). |
-| `options` (required) | object[] (bindable) | The choices, in order. Each is {"label", "value", "description"?}, or a binding like {"@path": "/sizes"} to such an array. |
+| `value` (required) | string (bindable) | Bind it to the data model, e.g. {"@path": "/form/name"}; the chosen option's value is written there. Use it for one choice from a long list (more than 6); the user can search it by typing. |
+| `options` (required) | object[] (bindable) | The choices, in order. Each is {"label", "value", "description"?, "inactive"?}, or a binding like {"@path": "/people"} to such an array. An inactive option is not offered, but still shows when it is already chosen. |
 | `description` | string (bindable) | Helper text shown below the input; the first check error replaces it while the input is invalid. |
 | `disabled` | boolean (bindable) | True to disable the input: it cannot be changed or focused. |
 | `@checks` | object[] | Validation checks. Put the error message in each check. |

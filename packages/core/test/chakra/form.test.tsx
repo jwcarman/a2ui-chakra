@@ -119,6 +119,27 @@ describe('Form', () => {
     expect(actions).toEqual([]);
   });
 
+  it('does not submit on Enter in an open Select', async () => {
+    const {actions, processor} = mount(
+      [
+        {id: 'root', component: 'Form', submit: 'save', child: 'size', actions: ['save']},
+        {
+          id: 'size',
+          component: 'Select',
+          label: 'Size',
+          value: {'@path': '/size'},
+          options: [{label: 'Small', value: 'sm'}],
+        },
+        {id: 'save', component: 'Button', label: 'Save', action: save},
+      ],
+      {size: ''},
+    );
+    await userEvent.click(screen.getByRole('combobox', {name: 'Size'}));
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await waitFor(() => expect(processor.model.surfacesMap.get('s1')!.dataModel.get('/size')).toBe('sm'));
+    expect(actions).toEqual([]);
+  });
+
   it('adds a tag on Enter in a TagsInput without submitting', async () => {
     const {actions, processor} = mount(
       [

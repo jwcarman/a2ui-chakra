@@ -32,8 +32,11 @@ export const optionalText = (v: unknown): string | undefined => {
 export const toStringList = (v: unknown): string[] =>
   Array.isArray(v) ? v.flatMap((x: unknown) => (x == null || typeof x === 'object' ? [] : [toText(x)])) : [];
 
-/** A choice in a RadioGroup, Select, SegmentedControl or CheckboxGroup. */
-export type Option = {label: string; value: string; description?: string};
+/**
+ * A choice in a RadioGroup, Select, SegmentedControl, CheckboxGroup or MultiSelect. An inactive one (Select and
+ * MultiSelect only) is not offered, but still shows where it is already chosen.
+ */
+export type Option = {label: string; value: string; description?: string; inactive?: boolean};
 
 /** The well-formed options, each value once (the first wins); an option without a label shows its value. */
 export const optionsFrom = (v: unknown): Option[] => {
@@ -41,10 +44,17 @@ export const optionsFrom = (v: unknown): Option[] => {
   const seen = new Set<string>();
   return v.flatMap((x: unknown) => {
     if (x == null || typeof x !== 'object' || Array.isArray(x)) return [];
-    const {label, value, description} = x as Record<string, unknown>;
+    const {label, value, description, inactive} = x as Record<string, unknown>;
     if (typeof value !== 'string' || seen.has(value)) return [];
     seen.add(value);
-    return [{label: optionalText(label) ?? value, value, description: optionalText(description)}];
+    return [
+      {
+        label: optionalText(label) ?? value,
+        value,
+        description: optionalText(description),
+        inactive: inactive === true ? true : undefined,
+      },
+    ];
   });
 };
 

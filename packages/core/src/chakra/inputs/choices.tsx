@@ -6,7 +6,6 @@ import {
   CheckboxGroup,
   Field,
   Flex,
-  NativeSelect,
   RadioGroup,
   SegmentGroup,
   Switch,
@@ -18,13 +17,12 @@ import {
   CheckboxGroupApi,
   RadioGroupApi,
   SegmentedControlApi,
-  SelectApi,
   SwitchApi,
 } from '../../catalog/chakra/inputs';
 import {toText} from '../../text';
 import {InputShell, useDisabled, useInputValue} from '../shells';
 import type {ViewProps} from '../view';
-import {optionalText, optionsFrom, refAs, toStringList} from './shared';
+import {optionsFrom, refAs, toStringList} from './shared';
 
 // The inputs that pick from a few fixed answers. Each one renders through InputShell and writes through useInputValue.
 
@@ -127,36 +125,6 @@ export const RadioGroupView = ({props, accessibilityRef, validationErrorsRef}: V
 };
 
 export const ChakraRadioGroup = createComponentImplementation(RadioGroupApi, RadioGroupView);
-
-/** One choice from a long list, as a native dropdown. Writes the chosen option's value. */
-export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof SelectApi>) => {
-  const off = useDisabled(props.disabled);
-  const {value, write} = useInputValue(props);
-  const options = optionsFrom(props.options);
-  const current = toText(value);
-  const placeholder = optionalText(props.placeholder);
-  // Without a matching option the browser would show the first one as chosen while nothing is in the data model.
-  const blank = placeholder !== undefined || !options.some(o => o.value === current);
-  return (
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
-      {ref => (
-        <NativeSelect.Root disabled={off}>
-          <NativeSelect.Field ref={refAs(ref)} value={current} onChange={e => write(e.currentTarget.value)}>
-            {blank ? <option value="">{placeholder ?? ''}</option> : null}
-            {options.map(o => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
-      )}
-    </InputShell>
-  );
-};
-
-export const ChakraSelect = createComponentImplementation(SelectApi, SelectView);
 
 /** A few views or modes side by side. Writes the chosen option's value. */
 export const SegmentedControlView = ({

@@ -26,10 +26,23 @@ export type A2uiTheme = {
   /** Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. */
   phone?: {northAmerican?: boolean; message?: string};
   /**
-   * Replacement texts: the email, url and amount validation messages, the words `boolean` shows ("Yes", "No"), and what
-   * a chart with no rows says ("No data yet").
+   * Replacement texts: the email, url and amount validation messages, the words `boolean` shows ("Yes", "No"), what a
+   * chart with no rows says ("No data yet"), and the searchable choosers' texts: a search with no results ("No
+   * matches"), the start of a chip's remove button's name ("Remove"), the mark after a chosen inactive option
+   * ("(inactive)") and what a MultiSelect at its `max` says ("Up to {max}", with `{max}` replaced by the number).
    */
-  messages?: {email?: string; url?: string; amount?: string; yes?: string; no?: string; noData?: string};
+  messages?: {
+    email?: string;
+    url?: string;
+    amount?: string;
+    yes?: string;
+    no?: string;
+    noData?: string;
+    noMatches?: string;
+    remove?: string;
+    inactive?: string;
+    maxChoices?: string;
+  };
   /** Icon components by catalog name. */
   icons: IconSet;
 };

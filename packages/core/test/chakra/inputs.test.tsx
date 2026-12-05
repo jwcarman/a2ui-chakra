@@ -201,7 +201,7 @@ const driven: {
     props: {options: OPTIONS},
     model: '',
     drive: async () => {
-      await userEvent.selectOptions(screen.getByLabelText('L'), 'Large');
+      await userEvent.type(screen.getByRole('combobox', {name: 'L'}), 'Lar{ArrowDown}{Enter}');
     },
     expected: 'lg',
   },
@@ -860,23 +860,6 @@ describe('choices', () => {
     expect((screen.getByRole('radio', {name: 'Large'}) as HTMLInputElement).checked).toBe(true);
   });
 
-  it('Select shows a placeholder while nothing is chosen', () => {
-    mount(
-      [
-        {
-          id: 'root',
-          component: 'Select',
-          label: 'Size',
-          placeholder: 'Pick one',
-          options: OPTIONS,
-          value: {'@path': '/v'},
-        },
-      ],
-      {v: ''},
-    );
-    expect(screen.getByRole('option', {name: 'Pick one'})).toBeTruthy();
-  });
-
   it('CheckboxGroup writes a string array and removes a cleared choice', async () => {
     const {processor} = mount(
       [{id: 'root', component: 'CheckboxGroup', label: 'Sizes', options: OPTIONS, value: {'@path': '/v'}}],
@@ -1132,4 +1115,117 @@ describe('samples', () => {
       expect(errorSpy.mock.calls).toEqual([]);
     },
   );
+});
+
+describe('Select', () => {
+  const select = (model: Record<string, unknown>, extra: Record<string, unknown> = {}, messages = {}) =>
+    renderMessages(
+      surface(
+        [{id: 'root', component: 'Select', label: 'Size', options: OPTIONS, value: {'@path': '/v'}, ...extra}],
+        model,
+        ID,
+      ),
+      {catalog, theme: {messages}},
+    );
+  const box = () => screen.getByRole<HTMLInputElement>('combobox', {name: 'Size'});
+  const write = (processor: Processor, path: string, value: unknown) =>
+    act(() => {
+      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path, value}}]);
+    });
+
+  it('shows its placeholder in the empty box', () => {
+    select({v: ''}, {placeholder: 'Pick one'});
+    expect(box().getAttribute('placeholder')).toBe('Pick one');
+  });
+
+  it("shows the chosen option's label", () => {
+    select({v: 'lg'});
+    expect(box().value).toBe('Large');
+  });
+
+  it('follows a value written from outside', async () => {
+    const {processor} = select({v: 'sm'});
+    write(processor, '/v', 'lg');
+    await waitFor(() => expect(box().value).toBe('Large'));
+  });
+
+  it('shows the label once bound options arrive', async () => {
+    const {processor} = select({v: 'lg', sizes: []}, {options: {'@path': '/sizes'}});
+    write(processor, '/sizes', OPTIONS);
+    await waitFor(() => expect(box().value).toBe('Large'));
+  });
+
+  it('filters by label as the user types', async () => {
+    select({v: ''});
+    await userEvent.type(box(), 'LAR');
+    const options = await screen.findAllByRole('option');
+    expect(options.map(o => o.textContent)).toEqual(['Large']);
+  });
+
+  it('says No matches, or the provider text', async () => {
+    select({v: ''});
+    await userEvent.type(box(), 'zzz');
+    expect(await screen.findByText('No matches')).toBeTruthy();
+    cleanup();
+    select({v: ''}, {}, {noMatches: 'Nothing'});
+    await userEvent.type(box(), 'zzz');
+    expect(await screen.findByText('Nothing')).toBeTruthy();
+  });
+
+  it('drops typed text that is not picked', async () => {
+    const {processor} = select({v: 'lg'});
+    await userEvent.clear(box());
+    await userEvent.type(box(), 'xy');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(box().value).toBe('Large'));
+    expect(modelValue(processor, '/v')).toBe('lg');
+  });
+
+  it('drops typed text when nothing is chosen', async () => {
+    const {processor} = select({v: ''});
+    await userEvent.type(box(), 'xy');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(box().value).toBe(''));
+    expect(modelValue(processor, '/v')).toBe('');
+  });
+
+  it('clears to an empty string', async () => {
+    const {processor} = select({v: 'lg'});
+    const clear = document.querySelector<HTMLElement>('[data-scope="combobox"][data-part="clear-trigger"]');
+    expect(clear).not.toBeNull();
+    await userEvent.click(clear!);
+    await waitFor(() => expect(modelValue(processor, '/v')).toBe(''));
+  });
+
+  it('hides an inactive option but shows it when chosen', async () => {
+    select(
+      {v: 'ann'},
+      {
+        options: [
+          {label: 'Ann', value: 'ann', inactive: true},
+          {label: 'Ben', value: 'ben'},
+        ],
+      },
+    );
+    expect(box().value).toBe('Ann (inactive)');
+    await userEvent.click(box());
+    const options = await screen.findAllByRole('option');
+    expect(options.map(o => o.textContent)).toEqual(['Ben']);
+  });
+
+  it('marks an inactive choice with the provider text', () => {
+    select({v: 'ann'}, {options: [{label: 'Ann', value: 'ann', inactive: true}]}, {inactive: '(deactivated)'});
+    expect(box().value).toBe('Ann (deactivated)');
+  });
+
+  it('shows an unknown value as itself', () => {
+    select({v: 'zz'});
+    expect(box().value).toBe('zz');
+  });
+
+  it('shows option descriptions under their labels', async () => {
+    select({v: ''}, {options: [{label: 'Pro', value: 'pro', description: 'Billed yearly'}]});
+    await userEvent.click(box());
+    expect(await screen.findByText('Billed yearly')).toBeTruthy();
+  });
 });

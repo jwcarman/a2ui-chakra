@@ -26,6 +26,18 @@ describe('reading bound values', () => {
     expect(toStringList('a,b')).toEqual([]);
   });
 
+  it('optionsFrom keeps inactive only when it is true', () => {
+    expect(
+      optionsFrom([
+        {label: 'A', value: 'a', inactive: true},
+        {label: 'B', value: 'b', inactive: 'yes'},
+      ]),
+    ).toStrictEqual([
+      {label: 'A', value: 'a', description: undefined, inactive: true},
+      {label: 'B', value: 'b', description: undefined, inactive: undefined},
+    ]);
+  });
+
   it('optionsFrom keeps well-formed options, each value once, and labels an option by its value when it has no label', () => {
     expect(optionsFrom('nope')).toEqual([]);
     expect(

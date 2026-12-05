@@ -33,6 +33,21 @@ const options = (what: string) =>
     `${what} Each is {"label", "value", "description"?}, or a binding like {"@path": "/sizes"} to such an array.`,
   );
 
+/** An option of the searchable choosers, which can also be inactive. */
+const CHOICE_OPTION = OPTION.extend({
+  inactive: z
+    .boolean()
+    .optional()
+    .describe(
+      'true for a choice that can no longer be picked, e.g. a deactivated person; it still shows where it is already chosen.',
+    ),
+}).strict();
+
+const choiceOptions = (what: string) =>
+  listOf(CHOICE_OPTION).describe(
+    `${what} Each is {"label", "value", "description"?, "inactive"?}, or a binding like {"@path": "/people"} to such an array. An inactive option is not offered, but still shows when it is already chosen.`,
+  );
+
 export const TextFieldApi = defineInput(
   'TextField',
   C.DynamicString.describe(`${BOUND}the text typed is written there.`),
@@ -219,13 +234,13 @@ export const RadioGroupApi = defineInput(
 export const SelectApi = defineInput(
   'Select',
   C.DynamicString.describe(
-    `${BOUND}the chosen option's value is written there. Use it for a long list of choices (more than 6).`,
+    `${BOUND}the chosen option's value is written there. Use it for one choice from a long list (more than 6); the user can search it by typing.`,
   ),
   {
-    options: options('The choices, in order.'),
+    options: choiceOptions('The choices, in order.'),
     placeholder: C.DynamicString.optional().describe('Shown while nothing is chosen, e.g. "Choose a country".'),
   },
-  'One choice from a long list, as a dropdown.',
+  'One choice from a long list, in a box the user can search.',
 );
 
 export const SegmentedControlApi = defineInput(

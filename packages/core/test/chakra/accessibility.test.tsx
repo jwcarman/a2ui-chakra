@@ -30,6 +30,7 @@ describe('@accessibility on a composite control', () => {
     ['RadioGroup', {options}, 'radiogroup'],
     ['CheckboxGroup', {options}, 'group'],
     ['CheckboxGroup', {options, variant: 'chips'}, 'group'],
+    ['Select', {options}, 'combobox'],
   ])('%s names the control the user reaches', (component, extra, role) => {
     mount({id: 'root', component, ...extra, '@accessibility': {label: 'Favourite colour'}} as A2uiComponent);
     // Without a ref to attach to, the label falls back to the a2ui host element, which is not the control. jsdom keeps a
