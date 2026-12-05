@@ -22,6 +22,9 @@ updates:
       # @a2ui/web_core's catalog API is built on zod 3; zod 4 breaks it. Lift this when A2UI moves to zod 4.
       - dependency-name: 'zod'
         update-types: ['version-update:semver-major']
+      # typescript-eslint supports TypeScript only below 6.1 (its peer range). Lift this when it supports what's next.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     groups:
       # The renderer stack moves together and breaks in the same place: the peer dependencies we render with.
       a2ui:
