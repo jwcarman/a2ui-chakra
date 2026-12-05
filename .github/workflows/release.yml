@@ -110,8 +110,8 @@ jobs:
         id: pack
         run: |
           mkdir dist-release
-          echo "core=dist-release/$(npm pack -w packages/core --pack-destination dist-release --silent)" >> "$GITHUB_OUTPUT"
-          echo "charts=dist-release/$(npm pack -w packages/charts --pack-destination dist-release --silent)" >> "$GITHUB_OUTPUT"
+          echo "core=./dist-release/$(npm pack -w packages/core --pack-destination dist-release --silent)" >> "$GITHUB_OUTPUT"
+          echo "charts=./dist-release/$(npm pack -w packages/charts --pack-destination dist-release --silent)" >> "$GITHUB_OUTPUT"
       # Order matters: charts peer-depends on the core.
       - name: Publish
         env:
