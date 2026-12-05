@@ -45,4 +45,9 @@ Prop order is API, because an agent may call a component positionally: required 
 `weight` last. Run `checkRules(apis)` from `./testing` (`checkRules(apis, {charts: true})` for charts) in a test; it
 returns one message per broken rule.
 
+Money, phone, email and URL: the format follows the stored shape (a plain number is `currency`, `{minorUnits, currency}`
+is `money`); `MoneyInput` edits `{minorUnits, currency}`; TextField takes `type: "tel" | "email" | "url"` with built-in
+checks; the provider takes `currencyDigits`, `phone` and `messages`. The helpers `formatMoney`, `parseAmount`, `isMoney`,
+`digitsOf`, `toE164`, `phoneDisplay`, `isEmail`, `isWebUrl` and `ValueCell` are exported from `@jwcarman/a2ui-chakra`.
+
 Theming, icons, charts and the full guide: <https://github.com/jwcarman/a2ui-chakra#readme>

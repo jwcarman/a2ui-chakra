@@ -5,14 +5,15 @@ export {A2uiThemeContext, DEFAULT_THEME, createA2uiSystem, defaultSystem, useA2u
 export type {A2uiTheme} from './theme';
 export {axisLabel, createFormatter, useFormatter} from './format';
 export {keyed, toText} from './text';
-export {digitsOf, formatMoney, isMoney} from './money';
+export {digitsOf, formatMoney, isMoney, parseAmount} from './money';
+export {isEmail, isWebUrl, phoneDisplay, toE164} from './contact';
 export type {Money} from './money';
-export type {Formatter, NumberFormat} from './format';
+export type {Formatter, NumberFormat, ValueFormat} from './format';
 export {A2uiChakraProvider} from './provider';
 export type {A2uiChakraProviderProps} from './provider';
 export {createBasicCatalog, createChakraCatalog} from './create-catalog';
 export type {CollectionUi} from './create-catalog';
-export {ContainerShell, InputShell, paletteFor, readList, useCloseOverlay, useDisabled, useInputValue} from './chakra/index';
+export {ContainerShell, InputShell, ValueCell, paletteFor, readList, useCloseOverlay, useDisabled, useInputValue} from './chakra/index';
 export {useBoundPath, useComponentNode} from './chakra/node';
 export {useSendItemAction} from './chakra/inputs/shared';
 export {A2uiFormProvider, useHostedField} from './chakra/form';

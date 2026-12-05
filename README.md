@@ -141,6 +141,12 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 - `system`: your own Chakra system. `createA2uiSystem(overrides)` is Chakra's `defaultConfig` plus your overrides.
 - `locale` / `currency`: number formatting goes through `Intl.NumberFormat` (default: the browser locale, `USD`).
   Every `format` prop is `integer`, `decimal`, `currency`, `percent` (a fraction: 0.25 is 25%) or `compact`.
+  Stat, DataTable columns, DataList items and every chart also take `money` (see below).
+- `currencyDigits`: decimal places by currency code (`{HUF: 2, JPY: 0}`). It is used before `Intl`, which disagrees with
+  ISO 4217 for HUF, COP, IDR and some others.
+- `phone`: `{northAmerican?, message?}`. A ten-digit number is read as North American (+1) unless `northAmerican` is
+  false; `message` replaces the built-in phone message.
+- `messages`: `{email?, url?, amount?}` replace the built-in messages of the email, url and money checks.
 - `chartColors`: series colors, as Chakra color tokens.
 - Keep `icons` and `chartColors` stable references (module constants or `useMemo`). Inline literals are new objects on
   every render and re-create the theme each time.
@@ -218,7 +224,7 @@ the absolute data-model path each input's `value` is bound to (a field in a temp
 - `errors` holds the current errors by path: the server's, or the app's own check at submit. Each shows until the user
   edits its field, which calls `clearError(path)`.
 
-A field shows one message at a time: the error from `errors`, then `validate`'s, then its first failing `@checks`.
+A field shows one message at a time: the error from `errors`, then `validate`'s, then its built-in message, then its first failing `@checks`.
 Without an `A2uiFormProvider` nothing changes. Every input in the catalog, and an extension input built as above, takes part.
 
 ### Submitting, and closing a Dialog when it worked
@@ -238,6 +244,55 @@ A Dialog or Drawer whose `open` is bound to a path (`"open": {"@path": "/ui/invi
 changes, and writes the path when the user opens or closes it. While bound, pressing one of its actions does not close
 it: the app writes `false` once the command succeeded, and leaves it open, with the field errors showing, when it
 failed. Unbound, an overlay opens from its trigger and closes after an action, as before.
+
+## Money, phone, email and URL
+
+### Money
+
+Money is stored as `{"minorUnits": 123450, "currency": "USD"}`, an integer count of the smallest unit, so no rounding
+ever happens in the data model. The format follows the stored shape: a plain number is `currency` (it takes the
+provider's currency), and a `{minorUnits, currency}` value is `money` (it uses its own currency). `currency` shows cents
+only when there are some (`$1,235`, `$1,234.50`); `money` always shows the currency's own digits.
+
+- `format: "money"` is accepted by Stat, by DataTable columns, by DataList items and by every chart (the `CHART_FORMAT`
+  enum). A chart plots money in major units and labels it with its currency; mixing currencies in one chart is reported.
+- Validators (`catalogDef.validate`) report a money or currency value in the wrong shape in a Stat, a DataTable or a
+  chart, and a chart that mixes currencies.
+- `MoneyInput` edits one money value. Its `value` is bound to `{minorUnits, currency}` or null. The currency is the
+  value's own, else the `currency` prop, else the provider's. `min` and `max` are in minor units; an app's own rules
+  replace `min`. Typing is read with the locale's separators; an empty field and text that is not a number both write
+  null (an unparseable one also shows an error). Numeric `@checks` bind to the minor units:
+  `{"@path": "/price/minorUnits"}`.
+
+```json
+{"component": "MoneyInput", "id": "price", "label": "Price", "value": {"@path": "/price"}, "currency": "USD", "min": 0}
+```
+
+### Phone, email and URL
+
+DataTable columns and DataList items take `phone`, `email` and `url` as a `format`: a phone shows as a `tel:` link, an
+email as `mailto:`, and a URL as a link that opens in a new tab (only `http` and `https` are linked; anything else is
+text). DataList items take `format`, and their `value` can now be bound.
+
+TextField takes `type: "tel" | "email" | "url"` with built-in checks and canonical writes: a phone is written as E.164
+(`+16145550142`) and shown as `(614) 555-0142` after blur, an email or URL is written trimmed. The rules are
+roux's: ten digits are North American, any other number needs `+` and a country code; an email must match roux's
+pattern; a URL must be http or https.
+
+### Built-in messages and Forms
+
+A built-in message shows once the field has been left once. Inside a Form, submit and Enter are held while any input
+shows a built-in or parse error, and focus moves to the first one; a held submit also starts the app's own `validate` on
+that field. A field shows one message at a time, in this order: the host's error, a parse error (MoneyInput), the host's
+`validate`, the built-in message, then `@checks`.
+
+### For extension authors
+
+`InputShell` takes `builtInError` and `parseError`, the two messages above, so an extension input takes part in the same
+order and in the Form's hold. `ValueCell` renders a value in any `format`. The helpers are exported from
+`@jwcarman/a2ui-chakra`: `formatMoney`, `parseAmount`, `isMoney`, `digitsOf`, `toE164`, `phoneDisplay`, `isEmail`,
+`isWebUrl`, and the types `Money` and `ValueFormat`. The format enums `STAT_FORMAT`, `CHART_FORMAT`, `VALUE_FORMAT` and
+`MONEY_SCHEMA` are React-free and live in `@jwcarman/a2ui-chakra/catalog`.
 
 ## Development
 

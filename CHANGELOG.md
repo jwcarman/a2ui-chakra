@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- **Money.** The format follows the stored shape: a plain number is `currency`, `{minorUnits, currency}` is `money`.
+  `currency` now shows cents only when there are some ($1,235, $1,234.50). `format: "money"` works on Stat, DataTable
+  columns, DataList items and every chart (`CHART_FORMAT`); validators report money or currency values in the wrong shape
+  and mixed currencies in one chart. New `MoneyInput` edits a bound `{minorUnits, currency}` (or null), with `min`/`max`
+  in minor units, locale separators, and numeric `@checks` bound to `/price/minorUnits`. Asked for by roux.
+- **Phone, email and URL.** DataTable columns and DataList items take `phone`, `email` and `url` (`tel:`, `mailto:`, and
+  http/https links in a new tab); DataList items take `format` and a bindable `value`. TextField takes `type: "tel" | "url"`
+  beside email, with built-in checks (roux's rules and messages), canonical writes (E.164, trimmed) and a (614) 555-0142
+  display after blur. Asked for by roux.
+- **Built-in messages and Forms.** A built-in message shows once the field has been left once. Inside a Form, submit and
+  Enter are held while an input shows a built-in or parse error and focus moves to the first; a held submit also starts the
+  app's own `validate` on it. Order: host error, parse error, host `validate`, built-in, `@checks`. Asked for by roux.
+- **Provider settings:** `currencyDigits` (used before `Intl`, which disagrees with ISO 4217 for HUF, COP, IDR and
+  others), `phone: {northAmerican, message}` and `messages: {email, url, amount}`.
+- **For extension authors, exported:** `InputShell`'s `builtInError` and `parseError` props, `ValueCell`, `formatMoney`,
+  `parseAmount`, `isMoney`, `digitsOf`, `toE164`, `phoneDisplay`, `isEmail`, `isWebUrl` and the types `Money` and
+  `ValueFormat`.
 - **Breaking renames before 0.3.0.** `FormProvider` is now `A2uiFormProvider` (and `FormProviderProps`
   `A2uiFormProviderProps`); `defineChakraCatalog`'s `exclude` is now `excludeFamilies`; `FAMILY_UI` is no longer
   exported; `useHostedField()` takes no argument (it reads the bound path itself).
