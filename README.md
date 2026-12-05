@@ -224,7 +224,8 @@ the absolute data-model path each input's `value` is bound to (a field in a temp
 - `errors` holds the current errors by path: the server's, or the app's own check at submit. Each shows until the user
   edits its field, which calls `clearError(path)`.
 
-A field shows one message at a time: the error from `errors`, then `validate`'s, then its built-in message, then its first failing `@checks`.
+A field shows one message at a time: the error from `errors`, then a parse error (MoneyInput), then `validate`'s, then
+its built-in message (those three once the field has been left once), then its first failing `@checks`.
 Without an `A2uiFormProvider` nothing changes. Every input in the catalog, and an extension input built as above, takes part.
 
 ### Submitting, and closing a Dialog when it worked
@@ -259,10 +260,12 @@ only when there are some (`$1,235`, `$1,234.50`); `money` always shows the curre
 - Validators (`catalogDef.validate`) report a money or currency value in the wrong shape in a Stat, a DataTable or a
   chart, and a chart that mixes currencies.
 - `MoneyInput` edits one money value. Its `value` is bound to `{minorUnits, currency}` or null. The currency is the
-  value's own, else the `currency` prop, else the provider's. `min` and `max` are in minor units; an app's own rules
-  replace `min`. Typing is read with the locale's separators; an empty field and text that is not a number both write
-  null (an unparseable one also shows an error). Numeric `@checks` bind to the minor units:
-  `{"@path": "/price/minorUnits"}`.
+  value's own, else the last one the field held, else the `currency` prop, else the provider's. `min` and `max` are in
+  minor units; leave `min` out where the app's own rules (through `A2uiFormProvider`) already check the amount.
+  Typing is read with the locale's marks: a thousands separator only between groups of digits, a currency symbol only
+  at the start or end. An empty field and text that is not an amount both write null (the latter also shows an error).
+  A bound value that is not money (a lowercase currency, a bare number) is never read as an amount: the field shows the
+  amount message until one is typed. Numeric `@checks` bind to the minor units: `{"@path": "/price/minorUnits"}`.
 
 ```json
 {"component": "MoneyInput", "id": "price", "label": "Price", "value": {"@path": "/price"}, "currency": "USD", "min": 0}
@@ -281,9 +284,10 @@ pattern; a URL must be http or https.
 
 ### Built-in messages and Forms
 
-A built-in message shows once the field has been left once. Inside a Form, submit and Enter are held while any enabled input
-shows a built-in or parse error, and focus moves to the first one, selecting the Tab it is on and opening the Accordion
-section it is in first (each panel around it too); a held submit also starts the app's own `validate` on that field. A field shows one message at a time, in this order: the host's error, a parse error (MoneyInput), the host's
+A built-in message shows once the field has been left once. Inside a Form, submit and Enter are held while any enabled
+input shows a built-in or parse error, and focus moves to the first one, selecting the Tab it is on and opening the
+Accordion section it is in first (each panel around it too); a held submit also starts the app's own `validate` on that
+field. A field shows one message at a time, in this order: the host's error, a parse error (MoneyInput), the host's
 `validate`, the built-in message, then `@checks`.
 
 ### For extension authors
