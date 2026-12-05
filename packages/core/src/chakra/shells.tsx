@@ -1,10 +1,11 @@
 import {createContext, useCallback, useContext, useEffect, useId, useRef, useState} from 'react';
 import type {ReactNode, Ref} from 'react';
+import {flushSync} from 'react-dom';
 import {Box, Field, Flex, Heading, Text} from '@chakra-ui/react';
 import {many} from './children';
 import type {Build, Kid} from './children';
 import {useHostedField} from './form';
-import {FormErrorsContext} from './form-errors';
+import {FormErrorsContext, RevealPanelContext} from './form-errors';
 
 /** True inside a disabled Fieldset: Chakra's own controls (a slider's thumb, say) are not native form controls, so the native `<fieldset disabled>` does not reach them. */
 export const FieldsetDisabledContext = createContext(false);
@@ -37,6 +38,17 @@ type InputShellProps = Readonly<{
   /** The control, or a function that receives `accessibilityRef` to attach it to the control. */
   children: ReactNode | ((accessibilityRef: Ref<HTMLElement> | undefined) => ReactNode);
 }>;
+
+/**
+ * Focuses `element`, trying again on the next frames while it does not take focus: a panel just opened by a reveal may
+ * still be hidden for a frame or two while it animates in.
+ */
+function focusWhenShown(element: HTMLElement | null, tries = 10): void {
+  if (element === null) return;
+  element.focus();
+  if (document.activeElement === element || tries === 0) return;
+  requestAnimationFrame(() => focusWhenShown(element, tries - 1));
+}
 
 /** Points `ref` at `element`, whichever kind of ref it is. */
 function assignRef<T>(ref: Ref<T> | undefined, element: T | null): void {
@@ -81,14 +93,21 @@ export function InputShell({value, label, description, isValid, disabled, valida
     [accessibilityRef, required],
   );
   const formErrors = useContext(FormErrorsContext);
+  const revealPanel = useContext(RevealPanelContext);
   const id = useId();
   // A disabled input cannot be fixed or focused, so it holds nothing.
   const held = off ? undefined : (parseError ?? builtInError);
   useEffect(() => {
     if (formErrors === undefined || held === undefined) return undefined;
-    formErrors.report(id, {message: held, focus: () => control.current?.focus(), reveal: () => setTouched(true), element: () => control.current});
+    // The panels open, and the message shows, before the press goes on to focus the control.
+    const reveal = () =>
+      flushSync(() => {
+        revealPanel?.();
+        setTouched(true);
+      });
+    formErrors.report(id, {message: held, focus: () => focusWhenShown(control.current), reveal, element: () => control.current});
     return () => formErrors.report(id, undefined);
-  }, [formErrors, id, held]);
+  }, [formErrors, revealPanel, id, held]);
   return (
     <Field.Root
       invalid={invalid}

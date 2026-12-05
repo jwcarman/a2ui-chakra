@@ -1,4 +1,4 @@
-import {useCallback, type ReactNode} from 'react';
+import {useCallback, useContext, useState, type ReactNode} from 'react';
 import {createComponentImplementation, useSignalValue} from '@a2ui/react';
 import type {NodeBuildChild, NodeViewProps, ReactComponentImplementation} from '@a2ui/react';
 import {ResolvedBinding} from '@a2ui/web_core';
@@ -6,6 +6,7 @@ import type {ComponentNode} from '@a2ui/web_core';
 import {Accordion, Box, Card, Flex, Grid, Separator, Span, Tabs} from '@chakra-ui/react';
 import {AccordionApi, CardApi, ColumnApi, DividerApi, GridApi, RowApi, TabsApi} from '../catalog/chakra/layout';
 import {many, one} from './children';
+import {RevealPanelContext} from './form-errors';
 import type {Kid} from './children';
 import {readList} from './lists';
 import {ContainerShell} from './shells';
@@ -169,10 +170,23 @@ function sectionsOf(items: unknown): Section[] {
   });
 }
 
+/** Gives what is inside one panel (a Tab, an Accordion section) a way to bring that panel, and those around it, into view. */
+function RevealPanel({section, show, children}: Readonly<{section: string; show: (section: string) => void; children: ReactNode}>) {
+  const around = useContext(RevealPanelContext);
+  const reveal = useCallback(() => {
+    around?.();
+    show(section);
+  }, [around, show, section]);
+  return <RevealPanelContext.Provider value={reveal}>{children}</RevealPanelContext.Provider>;
+}
+
 export const TabsView = ({props, buildChild}: ViewProps<typeof TabsApi>) => {
   const sections = sectionsOf(props.items);
+  const [chosen, setChosen] = useState<string | undefined>(undefined);
+  // The tab the user (or a held submit) chose, while it is still there; else the first.
+  const value = sections.some(s => childKey(s) === chosen) ? chosen : sections[0] && childKey(sections[0]);
   return (
-    <Tabs.Root defaultValue={sections[0] ? childKey(sections[0]) : undefined}>
+    <Tabs.Root value={value ?? null} onValueChange={details => setChosen(details.value)}>
       <Tabs.List>
         {sections.map(s => (
           <Tabs.Trigger key={childKey(s)} value={childKey(s)}>
@@ -182,7 +196,9 @@ export const TabsView = ({props, buildChild}: ViewProps<typeof TabsApi>) => {
       </Tabs.List>
       {sections.map(s => (
         <Tabs.Content key={childKey(s)} value={childKey(s)}>
-          {one(s.child, buildChild)}
+          <RevealPanel section={childKey(s)} show={setChosen}>
+            {one(s.child, buildChild)}
+          </RevealPanel>
         </Tabs.Content>
       ))}
     </Tabs.Root>
@@ -192,20 +208,32 @@ export const TabsView = ({props, buildChild}: ViewProps<typeof TabsApi>) => {
 export const ChakraTabs = createComponentImplementation(TabsApi, TabsView);
 
 /** Sections the user expands. One open at a time unless `multiple`; an open section can be closed again. */
-export const ChakraAccordion = createComponentImplementation(AccordionApi, ({props, buildChild}) => (
-  <Accordion.Root multiple={props.multiple === true} collapsible>
-    {sectionsOf(props.items).map(s => (
-      <Accordion.Item key={childKey(s)} value={childKey(s)}>
-        <Accordion.ItemTrigger>
-          <Span flex="1">{s.title}</Span>
-          <Accordion.ItemIndicator />
-        </Accordion.ItemTrigger>
-        <Accordion.ItemContent>
-          <Accordion.ItemBody>{one(s.child, buildChild)}</Accordion.ItemBody>
-        </Accordion.ItemContent>
-      </Accordion.Item>
-    ))}
-  </Accordion.Root>
-));
+export const ChakraAccordion = createComponentImplementation(AccordionApi, ({props, buildChild}) => {
+  const multiple = props.multiple === true;
+  const [open, setOpen] = useState<string[]>([]);
+  const show = useCallback(
+    (section: string) => setOpen(current => (current.includes(section) ? current : multiple ? [...current, section] : [section])),
+    [multiple],
+  );
+  return (
+    <Accordion.Root multiple={multiple} collapsible value={open} onValueChange={details => setOpen(details.value)}>
+      {sectionsOf(props.items).map(s => (
+        <Accordion.Item key={childKey(s)} value={childKey(s)}>
+          <Accordion.ItemTrigger>
+            <Span flex="1">{s.title}</Span>
+            <Accordion.ItemIndicator />
+          </Accordion.ItemTrigger>
+          <Accordion.ItemContent>
+            <Accordion.ItemBody>
+              <RevealPanel section={childKey(s)} show={show}>
+                {one(s.child, buildChild)}
+              </RevealPanel>
+            </Accordion.ItemBody>
+          </Accordion.ItemContent>
+        </Accordion.Item>
+      ))}
+    </Accordion.Root>
+  );
+});
 
 export const LAYOUT_UI = [ChakraRow, ChakraColumn, ChakraGrid, ChakraCard, ChakraTabs, ChakraAccordion, ChakraDivider];

@@ -5,7 +5,7 @@ export type FormErrorEntry = {
   message: string;
   /** Moves focus to the input's control. */
   focus: () => void;
-  /** Shows the message even though the input was never left. */
+  /** Brings the input into view (its Tab selected, its Accordion section open) and shows its message, though it was never left. */
   reveal: () => void;
   /** The element `focus` moves to, which places the input in document order; null before it mounts. */
   element: () => Element | null;
@@ -18,6 +18,12 @@ export type FormErrors = {
   /** The input in error that comes first in the document, or undefined when none is. */
   first(): Pick<FormErrorEntry, 'focus' | 'reveal'> | undefined;
 };
+
+/**
+ * Brings the panel an input sits in into view: selects its Tab, or opens its Accordion section, after bringing the panels
+ * around that one into view. Undefined outside any such panel. A held submit calls it before focusing the input.
+ */
+export const RevealPanelContext = createContext<(() => void) | undefined>(undefined);
 
 /** The Form an input is in; undefined outside a Form, where nothing is held. */
 export const FormErrorsContext = createContext<FormErrors | undefined>(undefined);

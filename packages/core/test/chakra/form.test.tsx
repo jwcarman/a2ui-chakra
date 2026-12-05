@@ -249,6 +249,62 @@ describe('Form with a disabled input in error', () => {
   });
 });
 
+describe('Form with an input in error in a hidden panel', () => {
+  const phone = {id: 'phone', component: 'TextField', type: 'tel', label: 'Phone', value: {'@path': '/phone'}};
+  const name = {id: 'name', component: 'TextField', label: 'Name', value: {'@path': '/name'}};
+  const save = {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save'}}};
+  const formOf = (child: string, ...rest: Record<string, unknown>[]): A2uiComponent[] => [
+    {id: 'root', component: 'Form', submit: 'save', child, actions: ['save']},
+    ...(rest as A2uiComponent[]),
+    save,
+  ];
+  const tabs = {id: 'tabs', component: 'Tabs', items: [{title: 'Billing', child: 'name'}, {title: 'Contact', child: 'phone'}]};
+  const press = async () => {
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await new Promise(resolve => setTimeout(resolve, 20));
+  };
+
+  it('selects the tab the input is on, then shows its message and focuses it', async () => {
+    const {actions} = mount(formOf('tabs', tabs, name, phone), {phone: 'call me', name: 'Ada'});
+    expect(screen.getByRole('tab', {name: 'Billing'}).getAttribute('aria-selected')).toBe('true');
+    await press();
+    expect(actions).toEqual([]);
+    expect(screen.getByRole('tab', {name: 'Contact'}).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel', {name: 'Contact'}).hidden).toBe(false);
+    expect(screen.getByText('Must have its area code, or + and its country code')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('textbox', {name: 'Phone'}));
+  });
+
+  it('still lets the user choose tabs after a reveal', async () => {
+    mount(formOf('tabs', tabs, name, phone), {phone: 'call me', name: 'Ada'});
+    await press();
+    await userEvent.click(screen.getByRole('tab', {name: 'Billing'}));
+    expect(screen.getByRole('tab', {name: 'Billing'}).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('opens the collapsed Accordion section the input is in, then focuses it', async () => {
+    const accordion = {id: 'sections', component: 'Accordion', items: [{title: 'Billing', child: 'name'}, {title: 'Contact', child: 'phone'}]};
+    const {actions} = mount(formOf('sections', accordion, name, phone), {phone: 'call me', name: 'Ada'});
+    const contact = screen.getByRole('button', {name: 'Contact'});
+    expect(contact.getAttribute('aria-expanded')).toBe('false');
+    await press();
+    expect(actions).toEqual([]);
+    expect(contact.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Must have its area code, or + and its country code')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('textbox', {name: 'Phone'}));
+  });
+
+  it('opens every panel around the input: a tab inside an Accordion section', async () => {
+    const accordion = {id: 'sections', component: 'Accordion', items: [{title: 'Details', child: 'tabs'}]};
+    const {actions} = mount(formOf('sections', accordion, tabs, name, phone), {phone: 'call me', name: 'Ada'});
+    await press();
+    expect(actions).toEqual([]);
+    expect(screen.getByRole('button', {name: 'Details'}).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('tab', {name: 'Contact'}).getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(screen.getByRole('textbox', {name: 'Phone'}));
+  });
+});
+
 describe('Form validation', () => {
   const check = (components: A2uiComponent[]) => def.validate(components, {});
 

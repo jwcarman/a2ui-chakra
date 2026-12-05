@@ -282,8 +282,8 @@ pattern; a URL must be http or https.
 ### Built-in messages and Forms
 
 A built-in message shows once the field has been left once. Inside a Form, submit and Enter are held while any enabled input
-shows a built-in or parse error, and focus moves to the first one; a held submit also starts the app's own `validate` on
-that field. A field shows one message at a time, in this order: the host's error, a parse error (MoneyInput), the host's
+shows a built-in or parse error, and focus moves to the first one, selecting the Tab it is on and opening the Accordion
+section it is in first (each panel around it too); a held submit also starts the app's own `validate` on that field. A field shows one message at a time, in this order: the host's error, a parse error (MoneyInput), the host's
 `validate`, the built-in message, then `@checks`.
 
 ### For extension authors
