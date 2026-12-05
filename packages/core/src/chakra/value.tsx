@@ -1,8 +1,12 @@
-import {Link} from '@chakra-ui/react';
+import {Badge, Link, Text} from '@chakra-ui/react';
 import {FORMAT, VALUE_FORMAT} from '../catalog/chakra/rules';
 import {isEmail, isWebUrl} from '../contact';
+import {isEmptyValue, lookupKey, showBoolean, showDate, showDateTime, showList, showTime} from '../display';
 import {useFormatter} from '../format';
 import type {ValueFormat} from '../format';
+import {toText} from '../text';
+import {useA2uiTheme} from '../theme';
+import {paletteFor} from './tone';
 
 const VALUE_FORMATS = new Set<string>(VALUE_FORMAT.options);
 const NUMBER_FORMATS = new Set<string>(FORMAT.options);
@@ -24,15 +28,61 @@ function hrefOf(value: unknown, format: ValueFormat | undefined): string | undef
   return undefined;
 }
 
+/** The entry a map holds for a value's key, when the map is an object and has that key of its own. */
+function lookup<T>(map: unknown, key: string | undefined): T | undefined {
+  if (key === undefined || map == null || typeof map !== 'object' || !Object.hasOwn(map, key)) return undefined;
+  return (map as Record<string, T>)[key];
+}
+
 /**
- * One value shown with its format: a number or money as formatted text, a phone as a tel: link, an email as a mailto:
- * link and a web address as a link that opens in a new tab. A value its format cannot read is shown as text, and a
- * number that is not finite as nothing.
+ * One value shown with its format: a number or money as formatted text, a date, time or list as text, a boolean as
+ * Yes or No, a phone as a tel: link, an email as a mailto: link and a web address as a link that opens in a new tab.
+ * A badge format shows the value as a coloured label, `labels` swaps a value for its label and `tones` colours a
+ * badge. An empty value shows `emptyText` (muted) or nothing. A value its format cannot read is shown as text.
  */
-export function ValueCell({value, format}: Readonly<{value: unknown; format?: ValueFormat}>) {
+export function ValueCell({
+  value,
+  format,
+  labels,
+  tones,
+  emptyText,
+}: Readonly<{
+  value: unknown;
+  format?: ValueFormat;
+  labels?: Record<string, string>;
+  tones?: Record<string, string>;
+  emptyText?: string;
+}>) {
   const {format: show} = useFormatter();
-  if (typeof value === 'number' && !Number.isFinite(value)) return null;
-  const text = show(value, format);
+  const {locale, timeZone, messages} = useA2uiTheme();
+  if (isEmptyValue(value)) {
+    return typeof emptyText === 'string' && emptyText !== '' ? <Text color="fg.muted">{emptyText}</Text> : null;
+  }
+  const key = lookupKey(value);
+  const label = lookup<unknown>(labels, key);
+  const labelText = typeof label === 'string' ? label : undefined;
+  if (format === 'badge') {
+    return (
+      <Badge colorPalette={paletteFor(lookup(tones, key))} variant="subtle">
+        {labelText ?? toText(value)}
+      </Badge>
+    );
+  }
+  if (labelText !== undefined && format === undefined) return <>{labelText}</>;
+  const words = {yes: messages?.yes ?? 'Yes', no: messages?.no ?? 'No'};
+  const shown =
+    format === 'date'
+      ? showDate(value, locale, timeZone)
+      : format === 'dateTime'
+        ? showDateTime(value, locale, timeZone)
+        : format === 'time'
+          ? showTime(value, locale)
+          : format === 'list'
+            ? showList(value)
+            : format === 'boolean'
+              ? showBoolean(value, words)
+              : undefined;
+  const text = shown ?? show(value, format);
   const href = hrefOf(value, format);
   if (!href) return <>{text}</>;
   const web = format === 'url';

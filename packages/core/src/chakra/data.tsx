@@ -69,7 +69,15 @@ export const ChakraStat = createComponentImplementation(StatApi, ({props}) => {
   );
 });
 
-type Column = {key: string; label: string; align?: 'left' | 'right'; format?: unknown};
+type Column = {
+  key: string;
+  label: string;
+  align?: 'left' | 'right';
+  format?: unknown;
+  labels?: Record<string, string>;
+  tones?: Record<string, string>;
+  emptyText?: string;
+};
 
 const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object' && !Array.isArray(v);
 const isColumn = (c: unknown): c is Column => isObject(c) && typeof c.key === 'string' && typeof c.label === 'string';
@@ -122,7 +130,13 @@ export const ChakraDataTable = createComponentImplementation(DataTableApi, ({pro
               >
                 {columns.map(c => (
                   <Table.Cell key={c.key} textAlign={align(c)} css={{fontVariantNumeric: 'tabular-nums'}}>
-                    <ValueCell value={r[c.key]} format={asValueFormat(c.format)} />
+                    <ValueCell
+                      value={r[c.key]}
+                      format={asValueFormat(c.format)}
+                      labels={c.labels}
+                      tones={c.tones}
+                      emptyText={c.emptyText}
+                    />
                   </Table.Cell>
                 ))}
               </Table.Row>

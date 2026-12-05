@@ -228,12 +228,13 @@ export const DataListApi = {
     })
     .strict()
     .describe('Labelled facts about one thing, each a label and its value.'),
-  // Each item's bound value holds what that item's own format reads: a number, money, or a phone, email or url string.
+  // Each item's bound value holds what that item's own format reads, or null when it has none.
   metadata: valueSchema({
     '/items/*/value': {
       select: '/items/*/format',
       cases: {...NUMBER_CASES, money: MONEY_SCHEMA, ...CONTACT_CASES, ...TEMPORAL_CASES, ...SHAPE_CASES},
       default: {type: ['string', 'number', 'boolean']},
+      nullable: true,
     },
   }),
 };

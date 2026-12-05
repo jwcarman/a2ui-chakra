@@ -20,6 +20,7 @@ import {keyed, toText} from '../text';
 import {Markdown} from './markdown';
 import {readList} from './lists';
 import {toneFg} from './tone';
+import {isEmptyValue} from '../display';
 import {ValueCell, asValueFormat} from './value';
 import {CodeCopyButton} from './copy-button';
 import type {ViewProps} from './view';
@@ -226,11 +227,23 @@ export const AudioView = ({props}: ViewProps<typeof AudioApi>) => (
 
 export const ChakraAudio = createComponentImplementation(AudioApi, AudioView);
 
-type Fact = {label: string; value: unknown; format?: unknown};
+type Fact = {
+  label: string;
+  value: unknown;
+  format?: unknown;
+  labels?: Record<string, string>;
+  tones?: Record<string, string>;
+  emptyText?: string;
+};
+// A fact with an empty value is kept only when it has emptyText to show in its place.
 const isFact = (v: unknown): v is Fact => {
   if (v == null || typeof v !== 'object' || Array.isArray(v)) return false;
-  const {label, value} = v as Record<string, unknown>;
-  return typeof label === 'string' && label !== '' && value != null;
+  const {label, value, emptyText} = v as Record<string, unknown>;
+  return (
+    typeof label === 'string' &&
+    label !== '' &&
+    (!isEmptyValue(value) || (typeof emptyText === 'string' && emptyText !== ''))
+  );
 };
 
 /** Labelled facts about one thing. Malformed entries are skipped; a value is shown with its format, or as text without one. */
@@ -242,7 +255,13 @@ export const ChakraDataList = createComponentImplementation(DataListApi, ({props
         <DataList.Item key={key}>
           <DataList.ItemLabel>{item.label}</DataList.ItemLabel>
           <DataList.ItemValue>
-            <ValueCell value={item.value} format={asValueFormat(item.format)} />
+            <ValueCell
+              value={item.value}
+              format={asValueFormat(item.format)}
+              labels={item.labels}
+              tones={item.tones}
+              emptyText={item.emptyText}
+            />
           </DataList.ItemValue>
         </DataList.Item>
       ))}

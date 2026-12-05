@@ -163,6 +163,7 @@ describe('the value-schema annotations', () => {
   });
 
   it("type each DataList item's bound value by that item's own format", () => {
+    const orNull = (schema: {type: string}) => ({...schema, type: [schema.type, 'null']});
     const {populate, unresolved} = surfaceSchema(doc, [
       {
         id: 'facts',
@@ -179,14 +180,14 @@ describe('the value-schema annotations', () => {
     expect(unresolved).toEqual([]);
     const order = (populate.properties as Record<string, {properties: Record<string, unknown>} | undefined>).order;
     expect(order?.properties).toEqual({
-      total: MONEY_SCHEMA,
-      phone: CONTACT_CASES.phone,
-      count: {type: 'integer'},
-      note: {type: ['string', 'number', 'boolean']},
+      total: orNull(MONEY_SCHEMA),
+      phone: orNull(CONTACT_CASES.phone),
+      count: orNull({type: 'integer'}),
+      note: {type: ['string', 'number', 'boolean', 'null']},
     });
   });
 
-  it('type a column or fact by the new format words, a table cell staying nullable', () => {
+  it('type a column or fact by the new format words, both nullable', () => {
     const {populate, unresolved} = surfaceSchema(doc, [
       {id: 'root', component: 'Column', children: ['orders', 'facts']},
       {
@@ -221,23 +222,17 @@ describe('the value-schema annotations', () => {
     const day = {type: 'string', format: 'date'};
     const time = {type: 'string', pattern: String.raw`^\d{2}:\d{2}(:\d{2})?$`};
     const order = (populate.properties as Record<string, {properties: Record<string, unknown>}>).order;
-    expect(order?.properties).toEqual({
-      placed: {anyOf: [day, instant, wall]},
-      shipped: {anyOf: [instant, wall]},
-      slot: time,
-      paid: {type: 'boolean'},
-      tags: {type: 'array', items: {type: ['string', 'number']}},
-      status: {type: ['string', 'number', 'boolean']},
-    });
-    const orders = (populate.properties as Record<string, {items: {properties: Record<string, unknown>}}>).orders;
-    expect(orders?.items.properties).toEqual({
+    const nullable = {
       placed: {anyOf: [{anyOf: [day, instant, wall]}, {type: 'null'}]},
       shipped: {anyOf: [{anyOf: [instant, wall]}, {type: 'null'}]},
       slot: {...time, type: ['string', 'null']},
       paid: {type: ['boolean', 'null']},
       tags: {type: ['array', 'null'], items: {type: ['string', 'number']}},
       status: {type: ['string', 'number', 'boolean', 'null']},
-    });
+    };
+    expect(order?.properties).toEqual(nullable);
+    const orders = (populate.properties as Record<string, {items: {properties: Record<string, unknown>}}>).orders;
+    expect(orders?.items.properties).toEqual(nullable);
   });
 
   it('give a date or a time by the picker type', () => {
