@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it} from 'vitest';
-import {cleanup, render, screen} from '@testing-library/react';
+import {cleanup, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {createComponentImplementation} from '@a2ui/react';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
@@ -9,6 +9,9 @@ import {createChakraCatalog} from '../../src/create-catalog';
 import {renderMessages, surface} from '../../src/testing';
 import {ALL_FAMILIES, defineChakraCatalog, defineInput} from '../../src/catalog/index';
 import {ContainerShell, InputShell, readList, paletteFor, useInputValue} from '../../src/chakra/index';
+import type {A2uiComponent} from '../../src/catalog/index';
+import {hostIn, hosting} from './form-host';
+import {probeExtension, probeImplementations} from './probe-input';
 
 afterEach(cleanup);
 
@@ -35,6 +38,79 @@ describe('InputShell', () => {
     expect(screen.queryByText('Too short')).toBeNull();
     expect(screen.queryByText('We never share it.')).toBeNull();
     expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBe('true');
+  });
+});
+
+describe('InputShell built-in and parse errors', () => {
+  const ID = 'https://example.test/probe-errors';
+  const def = defineChakraCatalog({id: ID, extensions: [probeExtension]});
+  const catalog = createChakraCatalog(def, [probeImplementations]);
+  const probe = (extra: Record<string, unknown> = {}): A2uiComponent => ({id: 'field', component: 'Probe', label: 'Phone', description: 'Mobile', value: {'@path': '/v'}, ...extra});
+  const show = (components: A2uiComponent[], model: Record<string, unknown>, wrap?: (s: React.ReactNode) => React.ReactNode) =>
+    renderMessages(surface(components, model, ID), {catalog, wrap});
+  const leave = async () => {
+    await userEvent.click(screen.getByLabelText(/Phone/));
+    await userEvent.tab();
+  };
+  const failing = [{condition: {'@call': 'required', args: {value: {'@path': '/missing'}}}, message: 'Check says no'}];
+
+  it('shows a built-in error once the field is left, not before, and blocks nothing outside a Form', async () => {
+    const {actions} = show(
+      [
+        {id: 'root', component: 'Column', children: ['field', 'save']},
+        probe({problem: 'Must have its area code'}),
+        {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save'}}},
+      ],
+      {v: '555'},
+    );
+    expect(screen.queryByText('Must have its area code')).toBeNull();
+    expect(screen.getByText('Mobile')).toBeTruthy();
+    await leave();
+    expect(screen.getByText('Must have its area code')).toBeTruthy();
+    expect(screen.getByLabelText(/Phone/).getAttribute('aria-invalid')).toBe('true');
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await waitFor(() => expect(actions).toHaveLength(1));
+  });
+
+  it('shows a parse error once the field is left, and marks the control invalid', async () => {
+    show([{...probe({unparsed: 'Must be an amount'}), id: 'root'}], {v: 'abc'});
+    expect(screen.queryByText('Must be an amount')).toBeNull();
+    await leave();
+    expect(screen.getByText('Must be an amount')).toBeTruthy();
+    expect(screen.getByLabelText(/Phone/).getAttribute('aria-invalid')).toBe('true');
+  });
+
+  // Every message is set up; each case drops the ones ahead of the one expected.
+  const cases: [string, {hostError?: boolean; validate?: boolean; problem?: boolean; unparsed?: boolean; checks?: boolean}, string][] = [
+    ['host error beats host validate, built-in and @checks', {hostError: true, validate: true, problem: true, checks: true}, 'Host says no'],
+    ['host validate beats built-in and @checks', {validate: true, problem: true, checks: true}, 'Validate says no'],
+    ['built-in beats @checks', {problem: true, checks: true}, 'Built-in says no'],
+    ['@checks last', {checks: true}, 'Check says no'],
+    ['host error beats parse error', {hostError: true, unparsed: true, validate: true}, 'Host says no'],
+    ['parse error beats host validate and built-in', {unparsed: true, validate: true, problem: true}, 'Parse says no'],
+  ];
+
+  it.each(cases)('ranks messages: %s', async (_, set, expected) => {
+    const h = hosting(set.validate ? {'/v': {validate: () => 'Validate says no'}} : {}, set.hostError ? {'/v': 'Host says no'} : {});
+    show(
+      [
+        {
+          ...probe({
+            ...(set.problem ? {problem: 'Built-in says no'} : {}),
+            ...(set.unparsed ? {unparsed: 'Parse says no'} : {}),
+            ...(set.checks ? {'@checks': failing} : {}),
+          }),
+          id: 'root',
+        },
+      ],
+      {v: 'x'},
+      hostIn(h),
+    );
+    await leave();
+    expect(screen.getByText(expected)).toBeTruthy();
+    for (const other of ['Host says no', 'Validate says no', 'Built-in says no', 'Parse says no', 'Check says no'].filter(m => m !== expected)) {
+      expect(screen.queryByText(other)).toBeNull();
+    }
   });
 });
 

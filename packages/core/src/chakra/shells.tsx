@@ -1,9 +1,10 @@
-import {createContext, useCallback, useContext, useState} from 'react';
+import {createContext, useCallback, useContext, useEffect, useId, useRef, useState} from 'react';
 import type {ReactNode, Ref} from 'react';
 import {Box, Field, Flex, Heading, Text} from '@chakra-ui/react';
 import {many} from './children';
 import type {Build, Kid} from './children';
 import {useHostedField} from './form';
+import {FormErrorsContext} from './form-errors';
 
 /** True inside a disabled Fieldset: Chakra's own controls (a slider's thumb, say) are not native form controls, so the native `<fieldset disabled>` does not reach them. */
 export const FieldsetDisabledContext = createContext(false);
@@ -23,6 +24,14 @@ type InputShellProps = Readonly<{
   /** True makes the control read-only; Chakra's controls read it from the field. */
   disabled?: boolean;
   validationErrors?: string[];
+  /**
+   * The input's own rule's message (an invalid phone number, say), or undefined while the value passes. It shows once
+   * the field has been left once, after the host's `validate` and before `@checks`; while defined, the Form the input
+   * is in sends nothing.
+   */
+  builtInError?: string;
+  /** Like `builtInError`, for text that is not a value yet (an amount that does not parse): it shows ahead of the host's `validate`. */
+  parseError?: string;
   accessibilityRef?: Ref<HTMLElement>;
   validationErrorsRef?: (element: Element | null) => void;
   /** The control, or a function that receives `accessibilityRef` to attach it to the control. */
@@ -43,36 +52,48 @@ const helperOf = (description: ReactNode): ReactNode => (description == null ? n
 
 /**
  * The one layout every Chakra catalog input shares: label above, the control, then the description below. One message
- * at a time replaces the description and marks the control invalid: the A2uiFormProvider's error for the field, then its
- * `validate` (once the field has been left once), then the first failing `@checks`.
+ * at a time replaces the description and marks the control invalid: the A2uiFormProvider's error for the field, then the
+ * input's parse error, then the provider's `validate`, then the input's built-in error (those three once the field has
+ * been left once, or once a held submit reveals them), then the first failing `@checks`. A parse or built-in error is
+ * reported to the Form the input is in, which sends nothing while any input has one.
  */
-export function InputShell({value, label, description, isValid, disabled, validationErrors, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
+export function InputShell({value, label, description, isValid, disabled, validationErrors, builtInError, parseError, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
   const hosted = useHostedField();
   const [touched, setTouched] = useState(false);
+  const shown = (error: string | undefined) => (touched ? error : undefined);
   const ruleError = touched ? hosted.rules?.validate?.(value) : undefined;
   const checkError = isValid === false ? validationErrors?.[0] : undefined;
-  const message = hosted.error ?? ruleError ?? checkError;
-  const invalid = hosted.error !== undefined || ruleError !== undefined || isValid === false;
+  const message = hosted.error ?? shown(parseError) ?? ruleError ?? shown(builtInError) ?? checkError;
+  const invalid = message !== undefined || isValid === false;
   const inDisabledFieldset = useContext(FieldsetDisabledContext);
   const off = disabled === true || inDisabledFieldset;
   const required = hosted.rules?.required === true;
+  const control = useRef<HTMLElement | null>(null);
   // Chakra marks a native control `required` but sets no aria-required, and a radio group gets neither; so the control
   // the accessibility ref reaches is marked here. ARIA allows no aria-required on a slider or a group: those show the
-  // indicator on their label only.
-  const controlRef = useCallback(
+  // indicator on their label only. The control is also what a held submit focuses.
+  const ref = useCallback(
     (element: HTMLElement | null) => {
+      control.current = element;
       if (required && !NO_ARIA_REQUIRED.has(element?.getAttribute('role') ?? '')) element?.setAttribute('aria-required', 'true');
       assignRef(accessibilityRef, element);
     },
     [accessibilityRef, required],
   );
-  const ref = required ? controlRef : accessibilityRef;
+  const formErrors = useContext(FormErrorsContext);
+  const id = useId();
+  const held = parseError ?? builtInError;
+  useEffect(() => {
+    if (formErrors === undefined || held === undefined) return undefined;
+    formErrors.report(id, {message: held, focus: () => control.current?.focus(), reveal: () => setTouched(true), element: () => control.current});
+    return () => formErrors.report(id, undefined);
+  }, [formErrors, id, held]);
   return (
     <Field.Root
       invalid={invalid}
       disabled={off || undefined}
       required={required || undefined}
-      onBlur={hosted.rules?.validate ? () => setTouched(true) : undefined}
+      onBlur={() => setTouched(true)}
     >
       {label == null ? null : (
         <Field.Label>

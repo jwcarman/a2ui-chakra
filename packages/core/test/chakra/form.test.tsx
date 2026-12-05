@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it} from 'vitest';
-import {cleanup, screen, waitFor} from '@testing-library/react';
+import {act, cleanup, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {FAMILIES, defineChakraCatalog} from '../../src/catalog/index';
 import {isContainerApi} from '../../src/catalog/chakra/rules';
@@ -7,6 +7,7 @@ import type {A2uiComponent} from '../../src/catalog/index';
 import {createChakraCatalog} from '../../src/create-catalog';
 import './resize-observer';
 import {checkRules, renderMessages, surface} from '../../src/testing';
+import {probeExtension, probeImplementations} from './probe-input';
 
 // Form is a real <form> whose named Button is its default: Enter in a single-line field presses that Button, as HTML's
 // implicit submission does. The press is the Button's own, so its action and its @checks apply unchanged.
@@ -143,6 +144,87 @@ describe('Form', () => {
     await userEvent.type(await screen.findByRole('textbox', {name: 'Title'}), 'Lunch{Enter}');
     await waitFor(() => expect(actions).toHaveLength(1));
     expect(actions[0]).toMatchObject({name: 'save', context: {title: 'Lunch'}});
+  });
+});
+
+describe('Form with an input in a built-in error', () => {
+  // A probe input whose built-in error is bound to the data model, so a test can set and clear it.
+  const PROBE_ID = 'https://example.test/chakra/form-errors/v1';
+  const probeCatalog = createChakraCatalog(defineChakraCatalog({id: PROBE_ID, extensions: [probeExtension]}), [probeImplementations]);
+  const show = (components: A2uiComponent[], model: Record<string, unknown>) => renderMessages(surface(components, model, PROBE_ID), {catalog: probeCatalog});
+  type Processor = ReturnType<typeof show>['processor'];
+  const set = (processor: Processor, path: string, value: unknown) =>
+    act(async () => {
+      processor.model.surfacesMap.get('s1')!.dataModel.set(path, value);
+    });
+  const send = {event: {name: 'save'}};
+
+  /** A Form holding a phone and an email probe, each with a built-in error bound to /errors, and a Save Button. */
+  const probes = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
+    {id: 'root', component: 'Form', submit: 'save', child: 'body', actions: ['save']},
+    {id: 'body', component: 'Column', children: ['phone', 'email']},
+    {id: 'phone', component: 'Probe', label: 'Phone', value: {'@path': '/phone'}, problem: {'@path': '/errors/phone'}, ...extra},
+    {id: 'email', component: 'Probe', label: 'Email', value: {'@path': '/email'}, problem: {'@path': '/errors/email'}},
+    {id: 'save', component: 'Button', label: 'Save', variant: 'solid', action: send},
+  ];
+  const model = (phone: string, email: string) => ({phone: '555', email: 'a@', errors: {phone, email}, ui: {phone: true}});
+
+  it('sends nothing when the submit Button is pressed, focusing the input and showing its message though it was never left', async () => {
+    const {actions} = show(probes(), model('Must have its area code', ''));
+    expect(screen.queryByText('Must have its area code')).toBeNull();
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(screen.getByText('Must have its area code')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText('Phone'));
+    expect(screen.getByLabelText('Phone').getAttribute('aria-invalid')).toBe('true');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(actions).toEqual([]);
+  });
+
+  it('sends nothing on Enter in a one-line field, focusing the input in error', async () => {
+    const {actions} = show(probes(), model('', 'Must be a valid email address'));
+    screen.getByLabelText('Phone').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByText('Must be a valid email address')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText('Email'));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(actions).toEqual([]);
+  });
+
+  it('sends once the error clears', async () => {
+    const {actions, processor} = show(probes(), model('Must have its area code', ''));
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(actions).toEqual([]);
+    await set(processor, '/errors/phone', '');
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(actions[0]).toMatchObject({name: 'save'});
+  });
+
+  it('is not held by an input in error once that input is hidden', async () => {
+    const {actions, processor} = show(probes({visible: {'@path': '/ui/phone'}}), model('Must have its area code', ''));
+    await set(processor, '/ui/phone', false);
+    expect(screen.queryByLabelText('Phone')).toBeNull();
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await waitFor(() => expect(actions).toHaveLength(1));
+  });
+
+  it('focuses the first input in error in document order', async () => {
+    const {actions} = show(probes(), model('Must have its area code', 'Must be a valid email address'));
+    screen.getByLabelText('Email').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(screen.getByLabelText('Phone'));
+    expect(screen.getByText('Must have its area code')).toBeTruthy();
+    expect(screen.getByText('Must be a valid email address')).toBeTruthy();
+    expect(actions).toEqual([]);
+  });
+
+  it('is held by a parse error too', async () => {
+    const components = probes().map(c => (c.id === 'phone' ? {...c, problem: undefined, unparsed: 'Must be an amount'} : c));
+    const {actions} = show(components, model('', ''));
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(screen.getByText('Must be an amount')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText('Phone'));
+    expect(actions).toEqual([]);
   });
 });
 

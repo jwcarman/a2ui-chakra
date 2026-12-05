@@ -11,6 +11,7 @@ import {useIcon} from '../icon';
 import type {IconComponent} from '../../icons';
 import {ContainerShell, FieldsetDisabledContext} from '../shells';
 import {useOverlayTrigger} from '../trigger';
+import {FormErrorsContext, useFormErrorsRegistry} from '../form-errors';
 import {paletteFor} from '../tone';
 import {isComponentNode, peekValue} from '@a2ui/web_core';
 import {useComponentNode} from '../node';
@@ -46,19 +47,23 @@ const FormSubmitContext = createContext<string | undefined>(undefined);
  * A real form. Its `submit` Button is its only submit button, so the browser's implicit submission presses it when the
  * user presses Enter in a one-line field: the press is that Button's own, its action and its checks unchanged. A
  * multiline field, a Select or a control that handles Enter itself (TagsInput) does not submit, as in any HTML form.
- * The form never submits itself: the Button's action is what is sent.
+ * The form never submits itself: the Button's action is what is sent. While an input inside it has a built-in or parse
+ * error, the Button sends nothing: it focuses the first such input and shows its message.
  */
 export const ChakraForm = createComponentImplementation(FormApi, ({props, buildChild}) => {
   // `submit` resolves to a node of its own, not the one the Button renders as, so the two are matched by component id.
   const node = useComponentNode();
   const submit = node ? (peekValue(node.props) as Record<string, unknown>).submit : undefined;
+  const errors = useFormErrorsRegistry();
   return (
     <form noValidate onSubmit={e => e.preventDefault()}>
-      <FormSubmitContext.Provider value={isComponentNode(submit) ? submit.componentId : undefined}>
-        <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
-          {one(props.child as Kid, buildChild)}
-        </ContainerShell>
-      </FormSubmitContext.Provider>
+      <FormErrorsContext.Provider value={errors}>
+        <FormSubmitContext.Provider value={isComponentNode(submit) ? submit.componentId : undefined}>
+          <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
+            {one(props.child as Kid, buildChild)}
+          </ContainerShell>
+        </FormSubmitContext.Provider>
+      </FormErrorsContext.Provider>
     </form>
   );
 });
@@ -117,11 +122,22 @@ export const ChakraButton = createComponentImplementation(ButtonApi, ({props, ac
   const submitId = useContext(FormSubmitContext);
   const ownId = useComponentNode()?.componentId;
   const submits = submitId !== undefined && submitId === ownId;
+  const formErrors = useContext(FormErrorsContext);
+  const press = () => {
+    // A Form's submit is held while an input in it has a built-in error: that input is shown instead.
+    const held = submits ? formErrors?.first() : undefined;
+    if (held === undefined) {
+      actionOf(props.action)?.();
+      return;
+    }
+    held.reveal();
+    held.focus();
+  };
   const failing = props.isValid === false;
   const message = failing ? props.validationErrors?.[0] : undefined;
   return (
     <Stack gap="1" align="flex-start" maxW="100%">
-      <ButtonShell type={submits ? 'submit' : 'button'} variant={props.variant} tone={props.tone} size={props.size} disabled={props.disabled === true || failing} onClick={() => actionOf(props.action)?.()} buttonRef={accessibilityRef}>
+      <ButtonShell type={submits ? 'submit' : 'button'} variant={props.variant} tone={props.tone} size={props.size} disabled={props.disabled === true || failing} onClick={press} buttonRef={accessibilityRef}>
         {Glyph ? <Glyph aria-hidden size={16} /> : null}
         {toText(props.label)}
       </ButtonShell>
