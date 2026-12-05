@@ -68,7 +68,7 @@ export const ChakraRadarChart = createComponentImplementation(RadarChartApi, ({p
               fillOpacity={0.25}
             />
           ))}
-          {series.length > 1 ? <Legend content={<Chart.Legend />} /> : null}
+          {series.length > 1 ? <Legend content={<Chart.Legend />} itemSorter={null} /> : null}
         </RechartsRadarChart>
       </Chart.Root>
     </ChartFrame>

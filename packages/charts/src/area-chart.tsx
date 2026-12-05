@@ -35,7 +35,7 @@ export const ChakraAreaChart = createComponentImplementation(AreaChartApi, ({pro
               fillOpacity={0.25}
             />
           ))}
-          {series.length > 1 ? <Legend content={<Chart.Legend />} /> : null}
+          {series.length > 1 ? <Legend content={<Chart.Legend />} itemSorter={null} /> : null}
         </RechartsAreaChart>
       </Chart.Root>
     </ChartFrame>

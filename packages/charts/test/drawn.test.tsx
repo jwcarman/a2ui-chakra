@@ -215,4 +215,35 @@ describe('drawn charts', () => {
     expect(container.textContent).toContain('Store 1');
     expect(container.textContent).toContain('a: 120');
   });
+
+  // Recharts 3's Legend sorts its items by name unless told not to; the legend must follow the order of series, which
+  // is the order of the bars and colours (#7).
+  it.each(['BarChart', 'AreaChart', 'LineChart', 'RadarChart'])(
+    '%s lists its legend in series order',
+    async component => {
+      const {container} = mount(
+        {
+          component,
+          x: 'month',
+          data: {'@path': '/d'},
+          series: [
+            {key: 'won', label: 'Won'},
+            {key: 'lost', label: 'Lost'},
+          ],
+        },
+        {
+          d: [
+            {month: 'Jan', won: 3, lost: 1},
+            {month: 'Feb', won: 4, lost: 2},
+          ],
+        },
+      );
+      await settle();
+      const legend = container.querySelector('.recharts-legend-wrapper');
+      expect(legend).not.toBeNull();
+      const text = legend?.textContent ?? '';
+      expect(text.indexOf('Won')).toBeGreaterThanOrEqual(0);
+      expect(text.indexOf('Won')).toBeLessThan(text.indexOf('Lost'));
+    },
+  );
 });

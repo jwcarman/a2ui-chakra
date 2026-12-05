@@ -67,7 +67,7 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
               dot={{r: 3, fill: chart.color(s.color)}}
             />
           ))}
-          <Legend content={<Chart.Legend />} />
+          <Legend content={<Chart.Legend />} itemSorter={null} />
         </RechartsLineChart>
       </Chart.Root>
     </ChartFrame>

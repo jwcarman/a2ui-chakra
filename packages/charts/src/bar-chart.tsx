@@ -79,7 +79,7 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
               label={label}
             />
           ))}
-          {series.length > 1 ? <Legend content={<Chart.Legend />} /> : null}
+          {series.length > 1 ? <Legend content={<Chart.Legend />} itemSorter={null} /> : null}
         </RechartsBarChart>
       </Chart.Root>
     </ChartFrame>
