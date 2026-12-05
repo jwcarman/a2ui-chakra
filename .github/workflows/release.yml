@@ -1,29 +1,157 @@
 name: Release
+
 on:
   release:
     types: [published]
+
 permissions:
   contents: read
+
+# A release is a published GitHub Release whose tag is the version with a v: v0.3.0 (v0.3.0-rc.1 for a
+# pre-release). The version is committed, not taken from the tag: the tag must match the root, core and charts
+# package.json files and VERSION in packages/core/src/index.ts. Nothing publishes unless verify passes.
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # npm trusted publishing (OIDC)
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # The tag goes through env, never into run:, so a tag with shell metacharacters runs nothing.
+      - name: Check the tag is a version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if ! [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::release tag '$RELEASE_TAG' must be a version such as v0.3.0 (v, then the version)"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the committed versions match the tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          failed=0
+          for file in package.json packages/core/package.json packages/charts/package.json; do
+            found="$(node -p "require('./$file').version")"
+            if [[ "$found" != "$version" ]]; then
+              echo "::error file=$file::version is $found, but the release is $version"
+              failed=1
+            fi
+          done
+          if ! grep -q "^export const VERSION = '$version';$" packages/core/src/index.ts; then
+            echo "::error file=packages/core/src/index.ts::VERSION is not '$version'"
+            failed=1
+          fi
+          # charts peer-depends on the core it was built against: ^MAJOR.MINOR.0 of this release.
+          peer="$(node -p "require('./packages/charts/package.json').peerDependencies['@jwcarman/a2ui-chakra']")"
+          wanted="^$(echo "$version" | cut -d. -f1-2).0"
+          if [[ "${version%%-*}" == "$version" && "$peer" != "$wanted" ]]; then
+            echo "::error file=packages/charts/package.json::peer @jwcarman/a2ui-chakra is $peer, expected $wanted"
+            failed=1
+          fi
+          exit "$failed"
+      - name: Check the changelog has the release
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        # A pre-release (v0.3.0-rc.1) may still be under "## Unreleased", or already under "## 0.3.0".
+        run: |
+          version="${RELEASE_TAG#v}"
+          if grep -q "^## $version$" CHANGELOG.md; then exit 0; fi
+          if [[ "$version" == *-* ]] && grep -q -E "^## (Unreleased|${version%%-*})$" CHANGELOG.md; then exit 0; fi
+          echo "::error::CHANGELOG.md has no '## $version' section: rename Unreleased to it first"
+          exit 1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm 11.5.1 or newer; pinned so the release toolchain is reproducible
-      - run: npm install -g --ignore-scripts npm@11.21.3
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      # Trusted publishing (OIDC): no NPM_TOKEN. Order matters: charts peer-depends on the core.
-      - run: npm publish --provenance --access public -w packages/core
-      - run: npm publish --provenance --access public -w packages/charts
+      # A pre-release goes out under the dist-tag "next", so `npm install` keeps giving the latest release.
+      - name: Rehearse the publish
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          tag="$([[ "$RELEASE_TAG" == *-* ]] && echo next || echo latest)"
+          npm publish --dry-run --access public --tag "$tag" -w packages/core
+          npm publish --dry-run --access public --tag "$tag" -w packages/charts
+
+  npm:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm trusted publishing (OIDC): no token; provenance is generated automatically
+      id-token: write
+      # the GitHub attestation for the tarballs attached to the release
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          # no restored cache in a publishing job
+          package-manager-cache: false
+      # Trusted publishing needs npm 11.5.1 or newer; pinned so the release toolchain is reproducible
+      - run: npm install -g --ignore-scripts npm@11.21.3
+      - run: npm ci --ignore-scripts
+      - run: npm run build -w packages/core -w packages/charts
+      # Packed once: the tarballs npm publishes are the ones attached to the release, byte for byte.
+      - name: Pack
+        id: pack
+        run: |
+          mkdir dist-release
+          echo "core=dist-release/$(npm pack -w packages/core --pack-destination dist-release --silent)" >> "$GITHUB_OUTPUT"
+          echo "charts=dist-release/$(npm pack -w packages/charts --pack-destination dist-release --silent)" >> "$GITHUB_OUTPUT"
+      # Order matters: charts peer-depends on the core.
+      - name: Publish
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          CORE: ${{ steps.pack.outputs.core }}
+          CHARTS: ${{ steps.pack.outputs.charts }}
+        run: |
+          tag="$([[ "$RELEASE_TAG" == *-* ]] && echo next || echo latest)"
+          npm publish "$CORE" --access public --tag "$tag"
+          npm publish "$CHARTS" --access public --tag "$tag"
+      # Sigstore-signed SLSA provenance for each tarball: `gh attestation verify <tarball> -R jwcarman/a2ui-chakra`.
+      - name: Attest the tarballs
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-release/*.tgz
+      - name: Keep the signature beside the tarballs
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "$BUNDLE" dist-release/attestation.sigstore.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: dist-release/
+          retention-days: 1
+
+  # Separate from publishing, so only this job can write to the repository: it attaches the tarballs and their
+  # signature to the GitHub release.
+  assets:
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: dist-release
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" dist-release/* --repo "$GITHUB_REPOSITORY"

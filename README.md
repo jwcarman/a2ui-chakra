@@ -6,6 +6,8 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Docs](https://img.shields.io/badge/docs-site-blue)](https://jwcarman.github.io/a2ui-chakra/)
 [![Gallery](https://img.shields.io/badge/gallery-live-teal)](https://jwcarman.github.io/a2ui-chakra/gallery/)
+[![CodeQL](https://github.com/jwcarman/a2ui-chakra/actions/workflows/codeql.yml/badge.svg)](https://github.com/jwcarman/a2ui-chakra/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jwcarman/a2ui-chakra/badge)](https://scorecard.dev/viewer/?uri=github.com/jwcarman/a2ui-chakra)
 
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
 [![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-chakra&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-chakra)
@@ -93,7 +95,8 @@ python3 -m venv .venv-docs && .venv-docs/bin/pip install --require-hashes -r doc
 The component pages in `docs/components/` are generated from the catalog; after changing a component, rewrite them with
 `npx vitest run scripts/docs-pages.test.ts -u`.
 
-See the [changelog](CHANGELOG.md) for what changed in each release.
+See the [changelog](CHANGELOG.md) for what changed in each release. To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md);
+to report a security issue, see [SECURITY.md](SECURITY.md).
 
 ## Credits and license
 

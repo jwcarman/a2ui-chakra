@@ -17,9 +17,14 @@ The five 0.1 collection packages are retired. They get no 0.2.0, only an npm dep
 ## How the release fires
 
 `.github/workflows/release.yml` runs when a **GitHub Release is published** (`on: release: types: [published]`). Pushing
-a tag alone does nothing, and neither does saving a draft release. The workflow builds, typechecks, lints and tests,
-then publishes `packages/core` and then `packages/charts` with provenance through OIDC (no npm token). It publishes the
-versions in the package.json files, whatever the tag says, so the tag must match them.
+a tag alone does nothing, and neither does saving a draft release. Its `verify` job refuses a tag that is not a
+version (`v0.3.0`, or `v0.3.0-rc.1` for a pre-release), a tag that does not match the three package.json versions and
+`VERSION`, a charts peer range other than `^MAJOR.MINOR.0`, and a CHANGELOG with no `## <version>` heading (a
+pre-release may still be under `## Unreleased`). It then builds, typechecks, lints, tests and rehearses the publish. The
+`npm` job packs each package once, publishes `packages/core` and then `packages/charts` through OIDC (no npm token,
+provenance automatic; a pre-release goes under the `next` dist-tag) and signs both tarballs with a SLSA attestation. The
+`assets` job attaches the tarballs and `attestation.sigstore.json` to the GitHub Release. Check one with
+`gh attestation verify <tarball> -R jwcarman/a2ui-chakra`.
 
 ## Steps
 

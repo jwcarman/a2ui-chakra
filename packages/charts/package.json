@@ -10,8 +10,24 @@
     "directory": "packages/charts"
   },
   "homepage": "https://jwcarman.github.io/a2ui-chakra/",
+  "bugs": "https://github.com/jwcarman/a2ui-chakra/issues",
+  "keywords": [
+    "a2ui",
+    "generative-ui",
+    "agentic-ui",
+    "ai-agents",
+    "llm",
+    "react",
+    "charts",
+    "recharts",
+    "data-visualization",
+    "chakra-ui"
+  ],
   "publishConfig": {
     "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "files": [
     "dist",

@@ -103,6 +103,8 @@
   surface needs and the values it sends back. The annotations are plain JSON: no new runtime dependency.
   `ComponentApi` takes optional `metadata`, `defineInput` takes it as a fifth argument, and `valueSchema()` and
   `NUMBER_CASES` help an extension annotate its own components.
+- **Packaging.** Both packages declare Node 22 or later (`engines`), and each release's npm tarballs are attached to
+  the GitHub Release with a signed SLSA provenance attestation (`gh attestation verify <tarball> -R jwcarman/a2ui-chakra`).
 
 ## 0.2.1
 
