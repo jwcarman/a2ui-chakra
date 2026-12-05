@@ -4,7 +4,12 @@ import type {ActionListener} from './catalog';
 import type {ComponentEntry, Sample} from './samples';
 
 /** One component's samples, each rendered live in its own message processor. */
-export function ComponentPage({entry, group, onAction, onEdit}: Readonly<{
+export function ComponentPage({
+  entry,
+  group,
+  onAction,
+  onEdit,
+}: Readonly<{
   entry: ComponentEntry;
   group: string;
   onAction: ActionListener;
@@ -13,15 +18,23 @@ export function ComponentPage({entry, group, onAction, onEdit}: Readonly<{
   return (
     <Stack gap="6">
       <Stack gap="1">
-        <Text textStyle="sm" color="fg.muted">{group}</Text>
-        <Heading as="h1" size="2xl">{entry.name}</Heading>
+        <Text textStyle="sm" color="fg.muted">
+          {group}
+        </Text>
+        <Heading as="h1" size="2xl">
+          {entry.name}
+        </Heading>
       </Stack>
       {entry.samples.map(sample => (
         <Card.Root key={sample.title} variant="outline">
           <Card.Header>
             <HStack justify="space-between" gap="4">
-              <Heading as="h2" size="md">{sample.title}</Heading>
-              <Button size="xs" variant="ghost" onClick={() => onEdit(sample)}>Edit JSON</Button>
+              <Heading as="h2" size="md">
+                {sample.title}
+              </Heading>
+              <Button size="xs" variant="ghost" onClick={() => onEdit(sample)}>
+                Edit JSON
+              </Button>
             </HStack>
           </Card.Header>
           <Card.Body>

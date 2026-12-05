@@ -14,9 +14,7 @@
               "title": "No orders yet",
               "description": "Orders appear here once a customer checks out.",
               "icon": "folder",
-              "actions": [
-                "create"
-              ]
+              "actions": ["create"]
             },
             {
               "id": "create",

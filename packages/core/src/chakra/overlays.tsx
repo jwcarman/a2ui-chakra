@@ -42,14 +42,23 @@ function footerOf(actions: unknown, buildChild: Build, onPress: (() => void) | u
     const button = (e.target as Element).closest('button');
     if (button !== null && !button.disabled && e.currentTarget.contains(button)) onPress?.();
   };
-  return buttons.length ? <Flex gap="2" wrap="wrap" onClick={onPress ? onClick : undefined}>{buttons}</Flex> : null;
+  return buttons.length ? (
+    <Flex gap="2" wrap="wrap" onClick={onPress ? onClick : undefined}>
+      {buttons}
+    </Flex>
+  ) : null;
 }
 
 /**
  * The overlay's trigger, rendered in place. A Button takes the overlay's trigger props and opens it itself; any other
  * trigger (the basic catalog's Modal allows one) opens it through the wrapper, on a click no Button handled.
  */
-function TriggerOf({trigger, buildChild, props, open}: Readonly<{trigger: unknown; buildChild: Build; props: TriggerProps; open: () => void}>) {
+function TriggerOf({
+  trigger,
+  buildChild,
+  props,
+  open,
+}: Readonly<{trigger: unknown; buildChild: Build; props: TriggerProps; open: () => void}>) {
   return (
     <Box display="contents" onClick={e => (e.defaultPrevented ? undefined : open())}>
       <OverlayTriggerContext.Provider value={props}>{one(trigger as Kid, buildChild)}</OverlayTriggerContext.Provider>
@@ -93,7 +102,16 @@ export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => 
   const footer = footerOf(props.actions, buildChild, bound ? undefined : close);
   return (
     <Dialog.Root open={open} onOpenChange={e => setOpen(e.open)} placement="center" scrollBehavior="inside">
-      <Dialog.Context>{api => <TriggerOf trigger={props.trigger} buildChild={buildChild} props={api.getTriggerProps() as TriggerProps} open={() => setOpen(true)} />}</Dialog.Context>
+      <Dialog.Context>
+        {api => (
+          <TriggerOf
+            trigger={props.trigger}
+            buildChild={buildChild}
+            props={api.getTriggerProps() as TriggerProps}
+            open={() => setOpen(true)}
+          />
+        )}
+      </Dialog.Context>
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
@@ -105,7 +123,9 @@ export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => 
                   {descriptionText === undefined ? null : <Dialog.Description>{descriptionText}</Dialog.Description>}
                 </Dialog.Header>
               )}
-              <Dialog.Body pt={titleText === undefined && descriptionText === undefined ? '6' : undefined}>{one(props.child as Kid, buildChild)}</Dialog.Body>
+              <Dialog.Body pt={titleText === undefined && descriptionText === undefined ? '6' : undefined}>
+                {one(props.child as Kid, buildChild)}
+              </Dialog.Body>
               {footer === null ? null : <Dialog.Footer justifyContent="flex-start">{footer}</Dialog.Footer>}
               <Dialog.CloseTrigger asChild>
                 <CloseButton />
@@ -123,7 +143,8 @@ export const ChakraDialog = createComponentImplementation(DialogApi, DialogView)
 const PLACEMENTS = new Set(['start', 'end', 'bottom']);
 
 /** Where the drawer slides in from; "end" unless a known placement is given. */
-const placementOf = (v: unknown): 'start' | 'end' | 'bottom' => (typeof v === 'string' && PLACEMENTS.has(v) ? (v as 'start' | 'end' | 'bottom') : 'end');
+const placementOf = (v: unknown): 'start' | 'end' | 'bottom' =>
+  typeof v === 'string' && PLACEMENTS.has(v) ? (v as 'start' | 'end' | 'bottom') : 'end';
 
 /** A panel that slides in from an edge. */
 export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, buildChild}) => {
@@ -134,7 +155,16 @@ export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, bu
   const footer = footerOf(props.actions, buildChild, bound ? undefined : close);
   return (
     <Drawer.Root open={open} onOpenChange={e => setOpen(e.open)} placement={placementOf(props.placement)} size="md">
-      <Drawer.Context>{api => <TriggerOf trigger={props.trigger} buildChild={buildChild} props={api.getTriggerProps() as TriggerProps} open={() => setOpen(true)} />}</Drawer.Context>
+      <Drawer.Context>
+        {api => (
+          <TriggerOf
+            trigger={props.trigger}
+            buildChild={buildChild}
+            props={api.getTriggerProps() as TriggerProps}
+            open={() => setOpen(true)}
+          />
+        )}
+      </Drawer.Context>
       <Portal>
         <Drawer.Backdrop />
         <Drawer.Positioner>

@@ -18,14 +18,24 @@ export const ChakraBarList = createComponentImplementation(BarListApi, ({props})
   const rows = rowsOf(props.data);
   const {plot, tip} = useChartValues(props.format, rows, [y]);
   const data = slices(rows, x, y, plot);
-  const chart = useChart<BarList.Data>({data, sort: {by: 'value', direction: 'desc'}, series: [{name: 'name', color: barTint(colorAt(chartColors, 0))}]});
+  const chart = useChart<BarList.Data>({
+    data,
+    sort: {by: 'value', direction: 'desc'},
+    series: [{name: 'name', color: barTint(colorAt(chartColors, 0))}],
+  });
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} h="160px" />;
   return (
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [{key: 'name', label: cap(x)}, {key: 'shown', label: cap(y), format: tip}], rows: [...data].sort((a, b) => b.value - a.value)}}
+      table={{
+        columns: [
+          {key: 'name', label: cap(x)},
+          {key: 'shown', label: cap(y), format: tip},
+        ],
+        rows: [...data].sort((a, b) => b.value - a.value),
+      }}
     >
       <BarList.Root chart={chart}>
         <BarList.Content>

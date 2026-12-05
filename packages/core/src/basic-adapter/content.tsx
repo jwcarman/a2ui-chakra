@@ -23,8 +23,17 @@ const IMAGE_BOX = new Map<unknown, ImageBox>([
 
 /** An image in the basic variant's box (mediumFeature by default); the avatar variant is an Avatar named by the description. */
 export const BasicImage = createComponentImplementation(ImageApi, ({props, ...rest}) => {
-  if (props.variant === 'avatar') return <AvatarView {...passOn(rest)} props={{name: props.description, url: props.url}} />;
-  return <ImageFrame url={props.url} alt={props.description} fit={props.fit} box={IMAGE_BOX.get(props.variant) ?? {boxSize: '48'}} imageRef={rest.accessibilityRef} />;
+  if (props.variant === 'avatar')
+    return <AvatarView {...passOn(rest)} props={{name: props.description, url: props.url}} />;
+  return (
+    <ImageFrame
+      url={props.url}
+      alt={props.description}
+      fit={props.fit}
+      box={IMAGE_BOX.get(props.variant) ?? {boxSize: '48'}}
+      imageRef={rest.accessibilityRef}
+    />
+  );
 });
 
 /** A named icon is the Chakra Icon. The basic catalog also takes `{svgPath}`, the path data of a 24x24 glyph, which only it can draw. */
@@ -41,6 +50,10 @@ export const BasicIcon = createComponentImplementation(IconApi, ({props, ...rest
   return <IconView {...passOn(rest)} props={{name: typeof name === 'string' ? name : ''}} />;
 });
 
-export const BasicVideo = createComponentImplementation(VideoApi, ({props, ...rest}) => <VideoView {...passOn(rest)} props={{url: props.url, poster: props.posterUrl}} />);
+export const BasicVideo = createComponentImplementation(VideoApi, ({props, ...rest}) => (
+  <VideoView {...passOn(rest)} props={{url: props.url, poster: props.posterUrl}} />
+));
 
-export const BasicAudioPlayer = createComponentImplementation(AudioPlayerApi, ({props, ...rest}) => <AudioView {...passOn(rest)} props={{url: props.url, title: props.description}} />);
+export const BasicAudioPlayer = createComponentImplementation(AudioPlayerApi, ({props, ...rest}) => (
+  <AudioView {...passOn(rest)} props={{url: props.url, title: props.description}} />
+));

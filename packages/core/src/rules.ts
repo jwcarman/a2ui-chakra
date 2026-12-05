@@ -1,6 +1,21 @@
 import {z} from 'zod';
 // The rule-checking helpers are internal: they come from the rules module, not the public `./catalog` entry.
-import {CHART_FORMAT, FORMAT, ORIENTATION, SIZE, STAT_FORMAT, TONE, VALUE_FORMAT, isChildItems, isInputApi, isListOf, isSharedEnum, isSharedVisible, isSharedWeight, unwrapSchema} from './catalog/chakra/rules';
+import {
+  CHART_FORMAT,
+  FORMAT,
+  ORIENTATION,
+  SIZE,
+  STAT_FORMAT,
+  TONE,
+  VALUE_FORMAT,
+  isChildItems,
+  isInputApi,
+  isListOf,
+  isSharedEnum,
+  isSharedVisible,
+  isSharedWeight,
+  unwrapSchema,
+} from './catalog/chakra/rules';
 import type {ComponentApi} from './catalog/index';
 
 // The shared enums a prop of that name may be: a format prop is one of the format enums, each other prop its one enum.
@@ -14,12 +29,28 @@ const SHARED_ENUMS: Record<string, {name: string; enums: z.ZodTypeAny[]}> = {
   orientation: {name: 'orientation', enums: [ORIENTATION]},
 };
 const LIST_PROPS = new Set(['items', 'options', 'data']);
-const BANNED = new Set(['detail', 'helperText', 'legend', 'caption', 'cite', 'src', 'rows', 'steps', 'tabs', 'content', 'unit', 'suffix', 'checks', 'accessibility']);
+const BANNED = new Set([
+  'detail',
+  'helperText',
+  'legend',
+  'caption',
+  'cite',
+  'src',
+  'rows',
+  'steps',
+  'tabs',
+  'content',
+  'unit',
+  'suffix',
+  'checks',
+  'accessibility',
+]);
 const TEXT_COMPONENTS = new Set(['Text', 'Heading', 'Badge', 'Link', 'Blockquote']);
 const INPUT_PROPS = ['label', 'value', '@checks', '@accessibility', 'action'];
 const ANALYTICS = /sql|@result|revenue|spend|analytics|query/i;
 
-const describedAs = (schema: z.ZodTypeAny): string | undefined => schema.description ?? unwrapSchema(schema).description;
+const describedAs = (schema: z.ZodTypeAny): string | undefined =>
+  schema.description ?? unwrapSchema(schema).description;
 
 /**
  * Checks component APIs against the Chakra catalog rules; returns one message per broken rule (empty when all
@@ -50,7 +81,8 @@ function checkApi(api: ComponentApi, charts: boolean): string[] {
  * @checks (a submit that waits for valid fields) has no value and is not an input.
  */
 function inputProblems(api: ComponentApi, shape: Record<string, z.ZodTypeAny>, props: string[]): string[] {
-  const isInput = isInputApi(api) || (props.includes('value') && (props.includes('@checks') || props.includes('@accessibility')));
+  const isInput =
+    isInputApi(api) || (props.includes('value') && (props.includes('@checks') || props.includes('@accessibility')));
   if (!isInput) return [];
   const problems = INPUT_PROPS.filter(key => !props.includes(key)).map(key => `${api.name}: an input needs "${key}"`);
   if (shape.label?.isOptional()) problems.push(`${api.name}: the input's "label" must be required`);
@@ -99,11 +131,14 @@ function itemObject(schema: z.ZodTypeAny): z.ZodObject<z.ZodRawShape> | undefine
 function propProblems(name: string, prop: string, schema: z.ZodTypeAny): string[] {
   const problems: string[] = [];
   const shared = SHARED_ENUMS[prop];
-  if (shared && !shared.enums.some(e => isSharedEnum(schema, e))) problems.push(`${name}: "${prop}" is not the shared ${shared.name} enum`);
-  if (BANNED.has(prop) || (prop === 'text' && !TEXT_COMPONENTS.has(name))) problems.push(`${name}: "${prop}" is a banned prop name`);
+  if (shared && !shared.enums.some(e => isSharedEnum(schema, e)))
+    problems.push(`${name}: "${prop}" is not the shared ${shared.name} enum`);
+  if (BANNED.has(prop) || (prop === 'text' && !TEXT_COMPONENTS.has(name)))
+    problems.push(`${name}: "${prop}" is a banned prop name`);
   const item = itemObject(schema);
   if (item) problems.push(...orderProblems(`${name} ${prop}`, item.shape, Object.keys(item.shape)));
-  if (LIST_PROPS.has(prop) && !isListOf(schema) && !isChildItems(schema)) problems.push(`${name}: "${prop}" must be built with listOf (or childItems, for items that name child components)`);
+  if (LIST_PROPS.has(prop) && !isListOf(schema) && !isChildItems(schema))
+    problems.push(`${name}: "${prop}" must be built with listOf (or childItems, for items that name child components)`);
   return [...problems, ...describeProblems(`${name}: "${prop}"`, `${name}: "${prop}"`, describedAs(schema))];
 }
 
@@ -112,7 +147,8 @@ function chartProblems(name: string, props: string[]): string[] {
   if (!props.includes('data')) return [];
   const problems: string[] = [];
   if (!props.includes('x')) problems.push(`${name}: a chart that takes data must name "x"`);
-  if (!props.includes('y') && !props.includes('series')) problems.push(`${name}: a chart that takes data must name "y" or "series"`);
+  if (!props.includes('y') && !props.includes('series'))
+    problems.push(`${name}: a chart that takes data must name "y" or "series"`);
   return problems;
 }
 

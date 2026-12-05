@@ -18,7 +18,8 @@ export function useComponentNode(): ComponentNode | undefined {
 /** `impl` with its node available to `useComponentNode` in its view and everything it renders. */
 export function withNode(impl: ReactComponentImplementation): ReactComponentImplementation {
   const BaseView = impl.view;
-  if (!BaseView) throw new Error(`${impl.name} has no node view: build it with createComponentImplementation from @a2ui/react`);
+  if (!BaseView)
+    throw new Error(`${impl.name} has no node view: build it with createComponentImplementation from @a2ui/react`);
   const View = (props: NodeViewProps) => (
     <NodeContext.Provider value={props.node}>
       <BaseView {...props} />
@@ -33,7 +34,10 @@ export function useNodeDataContext(): DataContext | undefined {
   const node = useComponentNode();
   const surface = useA2uiSurface();
   const dataPath = node?.dataPath;
-  return useMemo(() => (surface && dataPath !== undefined ? new DataContext(surface, dataPath) : undefined), [surface, dataPath]);
+  return useMemo(
+    () => (surface && dataPath !== undefined ? new DataContext(surface, dataPath) : undefined),
+    [surface, dataPath],
+  );
 }
 
 /** The absolute data-model path the component's `prop` (`value` by default) is bound to; undefined for a literal or outside a surface. */

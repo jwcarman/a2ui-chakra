@@ -14,7 +14,10 @@ import {COMMON, CURRENCY_OR_MONEY, ORIENTATION, SIZE, TONE, VALUE_FORMAT, listOf
 export function iconNamesFrom(schema: unknown): z.ZodEnum<[string, ...string[]]> {
   const name = schema instanceof z.ZodObject ? (schema.shape as Record<string, unknown>).name : undefined;
   const first = name instanceof z.ZodUnion ? (name.options as unknown[])[0] : name;
-  if (!(first instanceof z.ZodEnum)) throw new Error('The basic catalog Icon schema changed: expected "name" to be an enum of icon names (or a union starting with one)');
+  if (!(first instanceof z.ZodEnum))
+    throw new Error(
+      'The basic catalog Icon schema changed: expected "name" to be an enum of icon names (or a union starting with one)',
+    );
   return first as z.ZodEnum<[string, ...string[]]>;
 }
 
@@ -25,7 +28,10 @@ export const HeadingApi = {
   schema: z
     .object({
       text: C.DynamicString.describe('The heading words, a short phrase.'),
-      level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional().describe('1 (largest, one per surface), 2 (default) or 3 (smallest).'),
+      level: z
+        .union([z.literal(1), z.literal(2), z.literal(3)])
+        .optional()
+        .describe('1 (largest, one per surface), 2 (default) or 3 (smallest).'),
       ...COMMON,
     })
     .strict()
@@ -63,8 +69,10 @@ export const BlockquoteApi = {
   name: 'Blockquote',
   schema: z
     .object({
-      text: C.DynamicString.describe('The quoted words, one to three sentences, someone else\'s, not your own prose.'),
-      source: C.DynamicString.optional().describe('Who said it or where it comes from, e.g. "Maria Lopez, customer review".'),
+      text: C.DynamicString.describe("The quoted words, one to three sentences, someone else's, not your own prose."),
+      source: C.DynamicString.optional().describe(
+        'Who said it or where it comes from, e.g. "Maria Lopez, customer review".',
+      ),
       ...COMMON,
     })
     .strict()
@@ -75,8 +83,12 @@ export const CodeBlockApi = {
   name: 'CodeBlock',
   schema: z
     .object({
-      code: C.DynamicString.describe('Preformatted text shown exactly as written in a monospace font: code, a command or a configuration file. 60 lines or fewer.'),
-      language: C.DynamicString.optional().describe('A label such as "json" or "bash", shown above the code. There is no syntax highlighting.'),
+      code: C.DynamicString.describe(
+        'Preformatted text shown exactly as written in a monospace font: code, a command or a configuration file. 60 lines or fewer.',
+      ),
+      language: C.DynamicString.optional().describe(
+        'A label such as "json" or "bash", shown above the code. There is no syntax highlighting.',
+      ),
       title: C.DynamicString.optional().describe('A short heading, such as a file name: "settings.json".'),
       ...COMMON,
     })
@@ -90,19 +102,24 @@ export const ImageApi = {
     .object({
       url: C.DynamicString.describe('The address of the image.'),
       alt: C.DynamicString.describe('What the image shows, for people who cannot see it.'),
-      fit: z.enum(['contain', 'cover', 'fill', 'none', 'scaleDown']).optional().describe('How the image fills its box (default "fill").'),
+      fit: z
+        .enum(['contain', 'cover', 'fill', 'none', 'scaleDown'])
+        .optional()
+        .describe('How the image fills its box (default "fill").'),
       size: SIZE.optional().describe('The box the image fills: "sm", "md" (default) or "lg".'),
       ...COMMON,
     })
     .strict()
-    .describe('A picture that is content, not a person\'s or organisation\'s small round picture.'),
+    .describe("A picture that is content, not a person's or organisation's small round picture."),
 };
 
 export const AvatarApi = {
   name: 'Avatar',
   schema: z
     .object({
-      name: C.DynamicString.describe('Who or what this is, e.g. "Maria Lopez" or "Acme Shipping". Its initials show when there is no image.'),
+      name: C.DynamicString.describe(
+        'Who or what this is, e.g. "Maria Lopez" or "Acme Shipping". Its initials show when there is no image.',
+      ),
       url: C.DynamicString.optional().describe('The address of a photo or logo. Leave it out to show initials.'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       ...COMMON,
@@ -115,7 +132,9 @@ export const IconApi = {
   name: 'Icon',
   schema: z
     .object({
-      name: z.union([iconNames, C.DataBinding]).describe('An icon name from the shared list, e.g. "star", or a binding to one.'),
+      name: z
+        .union([iconNames, C.DataBinding])
+        .describe('An icon name from the shared list, e.g. "star", or a binding to one.'),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       tone: TONE.optional().describe('Colours the icon; default "neutral".'),
       ...COMMON,
@@ -128,7 +147,9 @@ export const QrCodeApi = {
   name: 'QrCode',
   schema: z
     .object({
-      value: C.DynamicString.describe('What the code holds: a URL or short text, 300 characters or fewer. A phone camera scans it.'),
+      value: C.DynamicString.describe(
+        'What the code holds: a URL or short text, 300 characters or fewer. A phone camera scans it.',
+      ),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       ...COMMON,
     })
@@ -165,8 +186,12 @@ const FACT = z
     label: z.string().describe('What the fact is, e.g. "Status".'),
     value: z
       .union([C.DynamicString, C.DynamicNumber, C.DynamicBoolean])
-      .describe('The fact, e.g. "Shipped", or a binding like {"@path": "/order/total"} to it in the data model. Shown as text unless format says otherwise.'),
-    format: VALUE_FORMAT.optional().describe(`How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount; phone (an E.164 number such as "+16145550142"), email and url (http or https) read text and show links. ${CURRENCY_OR_MONEY} Leave it out to show the value as text.`),
+      .describe(
+        'The fact, e.g. "Shipped", or a binding like {"@path": "/order/total"} to it in the data model. Shown as text unless format says otherwise.',
+      ),
+    format: VALUE_FORMAT.optional().describe(
+      `How to show the value: integer, decimal, currency, percent or compact read a number; money reads an amount; phone (an E.164 number such as "+16145550142"), email and url (http or https) read text and show links. ${CURRENCY_OR_MONEY} Leave it out to show the value as text.`,
+    ),
   })
   .strict();
 
@@ -177,18 +202,32 @@ export const DataListApi = {
       items: listOf(FACT).describe(
         'Facts about one thing as an array of {"label": "Status", "value": "Shipped"} objects, or a binding like {"@path": "/order/fields"} to such an array. 12 or fewer. Use a table for many records of the same shape.',
       ),
-      orientation: ORIENTATION.optional().describe('"horizontal" (default) puts each label beside its value; "vertical" stacks them.'),
+      orientation: ORIENTATION.optional().describe(
+        '"horizontal" (default) puts each label beside its value; "vertical" stacks them.',
+      ),
       ...COMMON,
     })
     .strict()
     .describe('Labelled facts about one thing, each a label and its value.'),
 };
 
-export const TEXT_APIS: ComponentApi[] = [HeadingApi, TextApi, LinkApi, BlockquoteApi, CodeBlockApi, ImageApi, AvatarApi, IconApi, QrCodeApi, VideoApi, AudioApi, DataListApi];
+export const TEXT_APIS: ComponentApi[] = [
+  HeadingApi,
+  TextApi,
+  LinkApi,
+  BlockquoteApi,
+  CodeBlockApi,
+  ImageApi,
+  AvatarApi,
+  IconApi,
+  QrCodeApi,
+  VideoApi,
+  AudioApi,
+  DataListApi,
+];
 
 /** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
-export const TEXT_INTRO =
-  'Content and media: put content in these rather than describing it.';
+export const TEXT_INTRO = 'Content and media: put content in these rather than describing it.';
 
 /** One line per component, dropped with it when it is excluded. A line names no other component. */
 export const TEXT_GUIDANCE: Record<string, string> = {
@@ -218,8 +257,10 @@ export const validateText: Validator = (components: A2uiComponent[], dataModel: 
     if (typeof ref !== 'string' || !ref) continue;
     const name = `DataList "${c.id}" reads ${ref}`;
     const items = rowsAt(dataModel, ref);
-    if (!Array.isArray(items)) out.push(`${name}, but there is no array there (put an array of {label, value} objects at that path)`);
-    else if (!items.every(isFact)) out.push(`${name}, but not every item has both a label and a value (each item must be {label, value})`);
+    if (!Array.isArray(items))
+      out.push(`${name}, but there is no array there (put an array of {label, value} objects at that path)`);
+    else if (!items.every(isFact))
+      out.push(`${name}, but not every item has both a label and a value (each item must be {label, value})`);
   }
   return out;
 };

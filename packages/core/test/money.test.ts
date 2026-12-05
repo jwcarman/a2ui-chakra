@@ -95,8 +95,12 @@ describe('parseAmount locales', () => {
     expect(parseAmount('\u22125,00', {currency: 'SEK', digits: 2, locale: 'sv-SE'})).toEqual({minorUnits: -500});
     expect(parseAmount('\uFE635.00', {currency: 'USD', digits: 2, locale: 'en-US'})).toEqual({minorUnits: -500});
     expect(parseAmount('\uFF0D5.00', {currency: 'USD', digits: 2, locale: 'en-US'})).toEqual({minorUnits: -500});
-    expect(parseAmount('\u061C-\u0665\u066B\u0660\u0660', {currency: 'EGP', digits: 2, locale: 'ar-EG'})).toEqual({minorUnits: -500});
-    expect(parseAmount('\u200E\u2212\u06F5\u066B\u06F0\u06F0', {currency: 'IRR', digits: 2, locale: 'fa-IR'})).toEqual({minorUnits: -500});
+    expect(parseAmount('\u061C-\u0665\u066B\u0660\u0660', {currency: 'EGP', digits: 2, locale: 'ar-EG'})).toEqual({
+      minorUnits: -500,
+    });
+    expect(parseAmount('\u200E\u2212\u06F5\u066B\u06F0\u06F0', {currency: 'IRR', digits: 2, locale: 'fa-IR'})).toEqual({
+      minorUnits: -500,
+    });
     expect(parseAmount('5\u200F', {currency: 'USD', digits: 2, locale: 'en-US'})).toEqual({minorUnits: 500});
   });
   it('refuses an amount beyond safe integers', () => {
@@ -108,13 +112,20 @@ describe('parseAmount locales', () => {
 
 describe('amountText', () => {
   const amounts = [-123456789, 0, 123456789];
-  it.each(['en-US', 'de-DE', 'fr-FR', 'de-CH', 'sv-SE', 'ar-EG', 'hi-IN'])('reads back what it writes in %s', locale => {
-    for (const minorUnits of amounts) {
-      expect(parseAmount(amountText(minorUnits, 2, locale), {currency: 'EUR', digits: 2, locale})).toEqual({minorUnits});
-    }
-    expect(parseAmount(amountText(-1234, 0, locale), {currency: 'JPY', digits: 0, locale})).toEqual({minorUnits: -1234});
-  });
-  it('writes the amount in the locale\'s marks, with no symbol', () => {
+  it.each(['en-US', 'de-DE', 'fr-FR', 'de-CH', 'sv-SE', 'ar-EG', 'hi-IN'])(
+    'reads back what it writes in %s',
+    locale => {
+      for (const minorUnits of amounts) {
+        expect(parseAmount(amountText(minorUnits, 2, locale), {currency: 'EUR', digits: 2, locale})).toEqual({
+          minorUnits,
+        });
+      }
+      expect(parseAmount(amountText(-1234, 0, locale), {currency: 'JPY', digits: 0, locale})).toEqual({
+        minorUnits: -1234,
+      });
+    },
+  );
+  it("writes the amount in the locale's marks, with no symbol", () => {
     expect(amountText(123456, 2, 'en-US')).toBe('1,234.56');
     expect(amountText(-5, 2, 'en-US')).toBe('-0.05');
     expect(plain(amountText(123456, 2, 'fr-FR'))).toBe('1 234,56');
@@ -147,7 +158,12 @@ describe('formatMoney', () => {
     expect(formatMoney({minorUnits: 15000, currency: 'HUF'}, {locale: 'en-US', digits: {HUF: 2}})).toContain('150.00');
   });
   it('returns the text of a non-money value without throwing', () => {
-    for (const v of [{minorUnits: 1, currency: 'usd'}, {minorUnits: 1, currency: 'ZZ'}, {minorUnits: 1.5, currency: 'USD'}, 42]) {
+    for (const v of [
+      {minorUnits: 1, currency: 'usd'},
+      {minorUnits: 1, currency: 'ZZ'},
+      {minorUnits: 1.5, currency: 'USD'},
+      42,
+    ]) {
       expect(formatMoney(v, {locale: 'en-US'})).toBe(toText(v));
     }
   });

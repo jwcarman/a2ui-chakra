@@ -58,7 +58,11 @@ describe('chartCurrency', () => {
 describe('useValueFormat', () => {
   const wrap = (theme: Partial<typeof DEFAULT_THEME>) =>
     function Wrapper({children}: {children: ReactNode}) {
-      return <A2uiThemeContext.Provider value={{...DEFAULT_THEME, locale: 'en-US', ...theme}}>{children}</A2uiThemeContext.Provider>;
+      return (
+        <A2uiThemeContext.Provider value={{...DEFAULT_THEME, locale: 'en-US', ...theme}}>
+          {children}
+        </A2uiThemeContext.Provider>
+      );
     };
 
   it('shows money ticks in the currency with cents only when there are some, and tooltips with fixed digits', () => {
@@ -89,10 +93,14 @@ describe('useValueFormat', () => {
 const def = defineChakraCatalog({id: 'https://example.test/charts/v1', extensions: [charts]});
 const catalog = createChakraCatalog(def, [chartsUi]);
 const mount = (component: {component: string} & Record<string, unknown>, d: unknown) =>
-  renderMessages(surface([{id: 'root', data: {'@path': '/d'}, ...component}], {d}, def.id), {catalog, theme: {locale: 'en-US'}});
-const settle = () => act(async () => {
-  await new Promise(r => setTimeout(r, 20));
-});
+  renderMessages(surface([{id: 'root', data: {'@path': '/d'}, ...component}], {d}, def.id), {
+    catalog,
+    theme: {locale: 'en-US'},
+  });
+const settle = () =>
+  act(async () => {
+    await new Promise(r => setTimeout(r, 20));
+  });
 
 const money = [
   {m: 'North', a: usd(15050), b: usd(9000)},
@@ -138,7 +146,8 @@ describe('money in the drawn chart', () => {
   const hover = async (container: HTMLElement, [x, y]: [number, number]) => {
     const wrapper = container.querySelector<HTMLElement>('.recharts-wrapper');
     expect(wrapper).not.toBeNull();
-    wrapper!.getBoundingClientRect = () => ({x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON: () => ({})}) as DOMRect;
+    wrapper!.getBoundingClientRect = () =>
+      ({x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON: () => ({})}) as DOMRect;
     for (let i = 0; i < 5; i++) {
       await act(async () => {
         fireEvent.mouseEnter(wrapper!, {clientX: x + i, clientY: y});
@@ -150,15 +159,22 @@ describe('money in the drawn chart', () => {
     return container.querySelector('.recharts-tooltip-wrapper')?.textContent ?? '';
   };
 
-  it.each(['BarChart', 'DonutChart', 'BarList', 'BarSegment'])('%s shows $150.50 in its value labels', async component => {
-    const props = MONEY_CHARTS.find(([name]) => name === component)![1];
-    const {container} = mount({component, ...props}, money);
-    await settle();
-    expect(container.textContent).toContain('$150.50');
-  });
+  it.each(['BarChart', 'DonutChart', 'BarList', 'BarSegment'])(
+    '%s shows $150.50 in its value labels',
+    async component => {
+      const props = MONEY_CHARTS.find(([name]) => name === component)![1];
+      const {container} = mount({component, ...props}, money);
+      await settle();
+      expect(container.textContent).toContain('$150.50');
+    },
+  );
 
   // The pointer over North: the left of a line or area, the top of a radar (its first spoke).
-  it.each([['LineChart', 100, 150], ['AreaChart', 100, 150], ['RadarChart', 300, 60]] as const)('%s shows $150.50 in its tooltip', async (component, x, y) => {
+  it.each([
+    ['LineChart', 100, 150],
+    ['AreaChart', 100, 150],
+    ['RadarChart', 300, 60],
+  ] as const)('%s shows $150.50 in its tooltip', async (component, x, y) => {
     const props = MONEY_CHARTS.find(([name]) => name === component)![1];
     const {container} = mount({component, ...props}, money);
     await settle();

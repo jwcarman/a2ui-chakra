@@ -47,10 +47,7 @@
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "price",
-                "rate"
-              ]
+              "children": ["price", "rate"]
             },
             {
               "id": "price",

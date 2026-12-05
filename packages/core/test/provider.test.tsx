@@ -13,7 +13,11 @@ describe('A2uiChakraProvider', () => {
       icons = useA2uiTheme().icons;
       return null;
     };
-    render(<A2uiChakraProvider icons={{star: Custom}}><Probe /></A2uiChakraProvider>);
+    render(
+      <A2uiChakraProvider icons={{star: Custom}}>
+        <Probe />
+      </A2uiChakraProvider>,
+    );
     expect(icons?.star).toBe(Custom);
     expect(icons?.home).toBe(LUCIDE_ICONS.home);
   });
@@ -27,16 +31,28 @@ describe('A2uiChakraProvider', () => {
 
   it('formats with the provider locale and currency', () => {
     const Probe = () => <span data-testid="out">{useFormatter().format(1234, 'currency')}</span>;
-    render(<A2uiChakraProvider locale="en-GB" currency="GBP"><Probe /></A2uiChakraProvider>);
+    render(
+      <A2uiChakraProvider locale="en-GB" currency="GBP">
+        <Probe />
+      </A2uiChakraProvider>,
+    );
     expect(screen.getByTestId('out').textContent).toBe('£1,234');
   });
 
   it('exposes the accent, with a default', () => {
     const Probe = () => <span data-testid="accent">{useA2uiTheme().accent}</span>;
-    const {unmount} = render(<A2uiChakraProvider accent="teal"><Probe /></A2uiChakraProvider>);
+    const {unmount} = render(
+      <A2uiChakraProvider accent="teal">
+        <Probe />
+      </A2uiChakraProvider>,
+    );
     expect(screen.getByTestId('accent').textContent).toBe('teal');
     unmount();
-    render(<A2uiChakraProvider><Probe /></A2uiChakraProvider>);
+    render(
+      <A2uiChakraProvider>
+        <Probe />
+      </A2uiChakraProvider>,
+    );
     expect(screen.getByTestId('accent').textContent).toBe(DEFAULT_THEME.accent);
   });
 

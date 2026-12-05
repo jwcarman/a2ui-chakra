@@ -68,20 +68,43 @@ export function Sidebar({current}: Readonly<{current: string}>) {
         value={query}
         onChange={e => setQuery(e.target.value)}
       />
-      <NavLink route={PASTE_ROUTE} current={current}>Paste your own</NavLink>
+      <NavLink route={PASTE_ROUTE} current={current}>
+        Paste your own
+      </NavLink>
       {groups.length === 0 ? (
-        <Text px="3" textStyle="sm" color="fg.muted">No components match “{query.trim()}”.</Text>
+        <Text px="3" textStyle="sm" color="fg.muted">
+          No components match “{query.trim()}”.
+        </Text>
       ) : (
-        <Accordion.Root multiple variant="plain" size="sm" value={value} onValueChange={e => { if (!needle) setOpen(e.value); }}>
+        <Accordion.Root
+          multiple
+          variant="plain"
+          size="sm"
+          value={value}
+          onValueChange={e => {
+            if (!needle) setOpen(e.value);
+          }}
+        >
           {groups.map(group => (
             <Accordion.Item key={group.label} value={group.label}>
-              <Accordion.ItemTrigger px="3" textStyle="xs" fontWeight="semibold" color="fg.subtle" textTransform="uppercase" letterSpacing="wider">
+              <Accordion.ItemTrigger
+                px="3"
+                textStyle="xs"
+                fontWeight="semibold"
+                color="fg.subtle"
+                textTransform="uppercase"
+                letterSpacing="wider"
+              >
                 <Text flex="1">{group.label}</Text>
                 <Accordion.ItemIndicator />
               </Accordion.ItemTrigger>
               <Accordion.ItemContent>
                 <Accordion.ItemBody pt="0">
-                  {group.components.map(c => <NavLink key={c.route} route={c.route} current={current}>{c.name}</NavLink>)}
+                  {group.components.map(c => (
+                    <NavLink key={c.route} route={c.route} current={current}>
+                      {c.name}
+                    </NavLink>
+                  ))}
                 </Accordion.ItemBody>
               </Accordion.ItemContent>
             </Accordion.Item>

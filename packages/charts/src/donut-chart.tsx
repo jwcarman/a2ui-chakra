@@ -24,7 +24,13 @@ export const ChakraDonutChart = createComponentImplementation(DonutChartApi, ({p
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [{key: 'name', label: cap(x)}, {key: 'shown', label: cap(y), format: tip}], rows: data}}
+      table={{
+        columns: [
+          {key: 'name', label: cap(x)},
+          {key: 'shown', label: cap(y), format: tip},
+        ],
+        rows: data,
+      }}
     >
       <Flex gap="6" align="center" wrap="wrap">
         <Chart.Root boxSize="48" chart={chart}>

@@ -51,13 +51,7 @@
             {
               "id": "root",
               "component": "Row",
-              "children": [
-                "i0",
-                "i1",
-                "i2",
-                "i3",
-                "i4"
-              ]
+              "children": ["i0", "i1", "i2", "i3", "i4"]
             }
           ]
         }
@@ -126,14 +120,7 @@
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "i0",
-                "i1",
-                "i2",
-                "i3",
-                "i4",
-                "i5"
-              ]
+              "children": ["i0", "i1", "i2", "i3", "i4", "i5"]
             }
           ]
         }

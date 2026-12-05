@@ -38,22 +38,42 @@ describe.each(Object.entries(components))('%s', (name, props) => {
     const {container, processor} = mount([comp]);
     expect(container.querySelector('[aria-busy]')).not.toBeNull();
     await act(async () => {
-      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/d', value: [{m: '2025-01', a: 1, b: 2}]}}] as never);
+      processor.processMessages([
+        {version: '1.0', updateDataModel: {surfaceId: 's1', path: '/d', value: [{m: '2025-01', a: 1, b: 2}]}},
+      ] as never);
     });
     expect(container.querySelector('[aria-busy]')).toBeNull();
   });
 
-  it.each([['a string', 'oops'], ['an object', {a: 1}], ['malformed rows', [null, 'x', {m: '1', a: NaN, b: NaN}, {}]]])(
-    'renders without throwing when the data is %s',
-    (_n, value) => {
-      const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-      expect(() => mount([comp], {d: value})).not.toThrow();
-      spy.mockRestore();
-    },
-  );
+  it.each([
+    ['a string', 'oops'],
+    ['an object', {a: 1}],
+    ['malformed rows', [null, 'x', {m: '1', a: NaN, b: NaN}, {}]],
+  ])('renders without throwing when the data is %s', (_n, value) => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => mount([comp], {d: value})).not.toThrow();
+    spy.mockRestore();
+  });
 
   it('reads whatever field names it is given, with a Chart/Table toggle on top', async () => {
-    mount([{...comp, title: 'Orders', description: 'By week', format: 'currency', ...(name === 'Sparkline' ? {x: 'w'} : {}), ...renamed(name)}], {d: [{w: 'Mon', sales: 1234, items: 3}, {w: 'Tue', sales: 2345, items: 5}]});
+    mount(
+      [
+        {
+          ...comp,
+          title: 'Orders',
+          description: 'By week',
+          format: 'currency',
+          ...(name === 'Sparkline' ? {x: 'w'} : {}),
+          ...renamed(name),
+        },
+      ],
+      {
+        d: [
+          {w: 'Mon', sales: 1234, items: 3},
+          {w: 'Tue', sales: 2345, items: 5},
+        ],
+      },
+    );
     expect(screen.getByText('Orders')).toBeTruthy();
     expect(screen.getByText('By week')).toBeTruthy();
     expect(screen.getByText('Chart')).toBeTruthy();
@@ -81,7 +101,18 @@ function renamed(name: string): Record<string, unknown> {
 describe('Chart/Table toggle', () => {
   it('switches to a table of formatted cells and back', async () => {
     const {container} = mount(
-      [{id: 'root', component: 'BarChart', x: 'w', series: [{key: 'sales', label: 'Sales'}, {key: 'share', label: 'Share'}], data}],
+      [
+        {
+          id: 'root',
+          component: 'BarChart',
+          x: 'w',
+          series: [
+            {key: 'sales', label: 'Sales'},
+            {key: 'share', label: 'Share'},
+          ],
+          data,
+        },
+      ],
       {d: [{w: 'Mon', sales: 1234, share: 0.25}]},
     );
     expect(screen.queryByRole('table')).toBeNull();
@@ -96,7 +127,11 @@ describe('Chart/Table toggle', () => {
   });
 
   it('formats table cells with the chart format and the provider currency', async () => {
-    mount([{id: 'root', component: 'LineChart', x: 'm', series, format: 'currency', data}], {d: [{m: '2025-03', a: 1234}]}, {currency: 'GBP', locale: 'en-GB'});
+    mount(
+      [{id: 'root', component: 'LineChart', x: 'm', series, format: 'currency', data}],
+      {d: [{m: '2025-03', a: 1234}]},
+      {currency: 'GBP', locale: 'en-GB'},
+    );
     await userEvent.click(screen.getByText('Table'));
     expect(screen.getByText('£1,234')).toBeTruthy();
     expect(screen.getByText('Mar 25')).toBeTruthy();
@@ -105,19 +140,40 @@ describe('Chart/Table toggle', () => {
   });
 
   it('shows percent cells as percentages', async () => {
-    mount([{id: 'root', component: 'DonutChart', x: 'k', y: 'n', format: 'percent', data}], {d: [{k: 'Open', n: 0.25}]});
+    mount([{id: 'root', component: 'DonutChart', x: 'k', y: 'n', format: 'percent', data}], {
+      d: [{k: 'Open', n: 0.25}],
+    });
     await userEvent.click(screen.getByText('Table'));
     expect(screen.getAllByText('25%').length).toBeGreaterThan(0);
   });
 
   it('a normalized LineChart table still shows the real values', async () => {
-    mount([{id: 'root', component: 'LineChart', x: 'm', series, normalize: true, data}], {d: [{m: '2025-01', a: 3}, {m: '2025-02', a: 4.5}]});
+    mount([{id: 'root', component: 'LineChart', x: 'm', series, normalize: true, data}], {
+      d: [
+        {m: '2025-01', a: 3},
+        {m: '2025-02', a: 4.5},
+      ],
+    });
     await userEvent.click(screen.getByText('Table'));
     expect(screen.getByText('4.5')).toBeTruthy();
   });
 
   it('a ScatterChart table has the point name, x with xFormat, and y with format', async () => {
-    mount([{id: 'root', component: 'ScatterChart', x: 'share', y: 'cost', pointLabel: 'name', xFormat: 'percent', format: 'currency', data}], {d: [{name: 'Store 1', share: 0.4, cost: 1500}]});
+    mount(
+      [
+        {
+          id: 'root',
+          component: 'ScatterChart',
+          x: 'share',
+          y: 'cost',
+          pointLabel: 'name',
+          xFormat: 'percent',
+          format: 'currency',
+          data,
+        },
+      ],
+      {d: [{name: 'Store 1', share: 0.4, cost: 1500}]},
+    );
     await userEvent.click(screen.getByText('Table'));
     expect(screen.getByText('Store 1')).toBeTruthy();
     expect(screen.getByText('40%')).toBeTruthy();
@@ -134,11 +190,17 @@ describe('chartsUi', () => {
 
 describe('samples', () => {
   const dir = join(import.meta.dirname, '../samples');
-  const files = readdirSync(dir).filter(f => f.endsWith('.json')).sort();
+  const files = readdirSync(dir)
+    .filter(f => f.endsWith('.json'))
+    .sort();
   it('has one sample file per component', () => {
     expect(files.map(f => f.replace(/\.json$/, ''))).toEqual(charts.apis.map(a => a.name).sort());
   });
-  const cases = files.flatMap(f => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as {title: string; messages: unknown[]}[]).map(s => [`${f} / ${s.title}`, s.messages] as const));
+  const cases = files.flatMap(f =>
+    (JSON.parse(readFileSync(join(dir, f), 'utf8')) as {title: string; messages: unknown[]}[]).map(
+      s => [`${f} / ${s.title}`, s.messages] as const,
+    ),
+  );
   it.each(cases)('%s renders', async (_n, messages) => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => renderMessages(messages, {catalog})).not.toThrow();

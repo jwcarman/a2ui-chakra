@@ -33,9 +33,18 @@ export const ALL_FAMILIES: Family[] = ['layout', 'text', 'inputs', 'overlays', '
 
 /** The intro, then "- Name: line" for each of `apis` that has a line. */
 const render = (f: Pick<FamilyDef, 'intro' | 'guidance'>, apis: ComponentApi[]): string =>
-  [f.intro, ...apis.flatMap(a => (f.guidance[a.name] === undefined ? [] : [`- ${a.name}: ${f.guidance[a.name]}`]))].join('\n');
+  [
+    f.intro,
+    ...apis.flatMap(a => (f.guidance[a.name] === undefined ? [] : [`- ${a.name}: ${f.guidance[a.name]}`])),
+  ].join('\n');
 
-function family(name: Family, apis: ComponentApi[], intro: string, guidance: Record<string, string>, validators?: Partial<Record<string, Validator>>): FamilyDef {
+function family(
+  name: Family,
+  apis: ComponentApi[],
+  intro: string,
+  guidance: Record<string, string>,
+  validators?: Partial<Record<string, Validator>>,
+): FamilyDef {
   return {
     name,
     apis,
@@ -56,7 +65,13 @@ export const FAMILIES: Record<Family, FamilyDef> = {
   overlays: family('overlays', OVERLAYS_APIS, OVERLAYS_INTRO, OVERLAYS_GUIDANCE),
   navigation: family('navigation', NAVIGATION_APIS, NAVIGATION_INTRO, NAVIGATION_GUIDANCE),
   status: family('status', STATUS_APIS, STATUS_INTRO, STATUS_GUIDANCE),
-  data: family('data', DATA_APIS, DATA_INTRO, DATA_GUIDANCE, {Stat: validateStatMoney, DataTable: (components, dataModel) => [...validateData(components, dataModel), ...validateTableMoney(components, dataModel)]}),
+  data: family('data', DATA_APIS, DATA_INTRO, DATA_GUIDANCE, {
+    Stat: validateStatMoney,
+    DataTable: (components, dataModel) => [
+      ...validateData(components, dataModel),
+      ...validateTableMoney(components, dataModel),
+    ],
+  }),
 };
 
 /** A family as a collection, without the components in `dropped`: their guidance lines and checks go with them. */
@@ -70,7 +85,9 @@ function asCollection(f: FamilyDef, dropped: ReadonlySet<string>): Collection {
     name: f.name,
     apis,
     instructions: render(f, apis),
-    ...(checks.length ? {validate: (components, dataModel) => checks.flatMap(check => check(components, dataModel))} : {}),
+    ...(checks.length
+      ? {validate: (components, dataModel) => checks.flatMap(check => check(components, dataModel))}
+      : {}),
   };
 }
 
@@ -90,14 +107,21 @@ export function defineChakraCatalog(opts: {
 }): ChakraCatalogDefinition {
   const dropped = new Set(opts.excludeComponents ?? []);
   const known = new Set(ALL_FAMILIES.flatMap(f => FAMILIES[f].apis.map(a => a.name)));
-  for (const name of dropped) if (!known.has(name)) throw new Error(`Cannot exclude "${name}": no family defines a component of that name`);
+  for (const name of dropped)
+    if (!known.has(name)) throw new Error(`Cannot exclude "${name}": no family defines a component of that name`);
   // A family whose every component is excluded is left out, as if the family were.
-  const families = ALL_FAMILIES.filter(f => !opts.excludeFamilies?.includes(f) && FAMILIES[f].apis.some(a => !dropped.has(a.name)));
+  const families = ALL_FAMILIES.filter(
+    f => !opts.excludeFamilies?.includes(f) && FAMILIES[f].apis.some(a => !dropped.has(a.name)),
+  );
   // An extension named like an included family would be rendered with that family's implementations, not its own.
   for (const e of opts.extensions ?? []) {
-    if ((families as string[]).includes(e.name)) throw new Error(`Extension "${e.name}" has the name of an included family; give it another name`);
+    if ((families as string[]).includes(e.name))
+      throw new Error(`Extension "${e.name}" has the name of an included family; give it another name`);
   }
-  const collections: Collection[] = [...families.map(f => asCollection(FAMILIES[f], dropped)), ...(opts.extensions ?? [])];
+  const collections: Collection[] = [
+    ...families.map(f => asCollection(FAMILIES[f], dropped)),
+    ...(opts.extensions ?? []),
+  ];
   assertUniqueNames(collections);
   const instructions = [
     CONVENTIONS,
@@ -111,6 +135,7 @@ export function defineChakraCatalog(opts: {
     functions: [...basicCatalog.functions.keys()],
     instructions,
   });
-  const validate: Validator = (components, dataModel) => collections.flatMap(c => c.validate?.(components, dataModel) ?? []);
+  const validate: Validator = (components, dataModel) =>
+    collections.flatMap(c => c.validate?.(components, dataModel) ?? []);
   return {id: opts.id, collections, catalog, instructions, validate, families};
 }

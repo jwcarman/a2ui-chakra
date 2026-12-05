@@ -40,9 +40,7 @@
           "surfaceId": "s1",
           "path": "/",
           "value": {
-            "t": [
-              "m"
-            ]
+            "t": ["m"]
           }
         }
       }
@@ -90,10 +88,7 @@
           "surfaceId": "s1",
           "path": "/",
           "value": {
-            "s": [
-              "sm",
-              "lg"
-            ]
+            "s": ["sm", "lg"]
           }
         }
       }

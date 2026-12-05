@@ -5,4 +5,8 @@ import type {ViewProps} from '../chakra/view';
 export type PassedOn = Omit<ViewProps<ComponentApi>, 'props' | 'metadata'>;
 
 /** The parts of an adapter's render props that the Chakra view receives unchanged. */
-export const passOn = ({buildChild, accessibilityRef, validationErrorsRef}: PassedOn): PassedOn => ({buildChild, accessibilityRef, validationErrorsRef});
+export const passOn = ({buildChild, accessibilityRef, validationErrorsRef}: PassedOn): PassedOn => ({
+  buildChild,
+  accessibilityRef,
+  validationErrorsRef,
+});

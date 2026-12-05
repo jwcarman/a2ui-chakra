@@ -12,11 +12,7 @@
               "id": "root",
               "component": "Row",
               "gap": "md",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ]
+              "children": ["a", "b", "c"]
             },
             {
               "id": "a",
@@ -61,10 +57,7 @@
               "gap": "lg",
               "justify": "spaceBetween",
               "align": "center",
-              "children": [
-                "a",
-                "b"
-              ]
+              "children": ["a", "b"]
             },
             {
               "id": "a",
@@ -153,10 +146,7 @@
             {
               "id": "root",
               "component": "Row",
-              "children": [
-                "a",
-                "b"
-              ]
+              "children": ["a", "b"]
             },
             {
               "id": "a",

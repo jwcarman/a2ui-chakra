@@ -9,7 +9,8 @@ import {COMPONENT_PAGES, renderComponentPage} from './docs-components';
 const root = resolve(import.meta.dirname, '..');
 
 const hasSample = (name: string): boolean =>
-  existsSync(resolve(root, 'packages/core/samples/chakra', `${name}.json`)) || existsSync(resolve(root, 'packages/charts/samples', `${name}.json`));
+  existsSync(resolve(root, 'packages/core/samples/chakra', `${name}.json`)) ||
+  existsSync(resolve(root, 'packages/charts/samples', `${name}.json`));
 
 describe.each(COMPONENT_PAGES.map(p => [p.file, p] as const))('docs/components/%s.md', (file, page) => {
   const rendered = renderComponentPage(page);

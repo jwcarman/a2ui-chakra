@@ -20,7 +20,8 @@ afterEach(cleanup);
 const ID = 'https://example.test/chakra/overlays-navigation/v1';
 const def = defineChakraCatalog({id: ID});
 const catalog = createChakraCatalog(def);
-const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) =>
+  renderMessages(surface(components, model, ID), {catalog});
 
 type Processor = ReturnType<typeof renderMessages>['processor'];
 
@@ -57,21 +58,46 @@ describe('overlays and navigation families', () => {
   });
 
   it('keeps model-facing text free of analytics terms', () => {
-    const text = [...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis].map(a => JSON.stringify(a.schema.description)).join(' ') + FAMILIES.overlays.instructions + FAMILIES.navigation.instructions;
+    const text =
+      [...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis]
+        .map(a => JSON.stringify(a.schema.description))
+        .join(' ') +
+      FAMILIES.overlays.instructions +
+      FAMILIES.navigation.instructions;
     expect(text).not.toMatch(/sql|@result|revenue|spend|analytics|query/i);
   });
 });
 
 describe('overlay title', () => {
-  const shape = (api: (typeof FAMILIES.overlays.apis)[number]) => (api.schema as unknown as {shape: Record<string, unknown>}).shape;
+  const shape = (api: (typeof FAMILIES.overlays.apis)[number]) =>
+    (api.schema as unknown as {shape: Record<string, unknown>}).shape;
   it('is required on Dialog and Drawer, as the spec says, and leads after trigger', () => {
     const [dialog, drawer] = FAMILIES.overlays.apis;
     for (const api of [dialog!, drawer!]) {
       expect(api.schema.safeParse({trigger: 'open', child: 'body'}).success, api.name).toBe(false);
       expect(api.schema.safeParse({trigger: 'open', title: 'Order 1042', child: 'body'}).success, api.name).toBe(true);
     }
-    expect(Object.keys(shape(dialog!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'open', 'visible', 'weight']);
-    expect(Object.keys(shape(drawer!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'placement', 'open', 'visible', 'weight']);
+    expect(Object.keys(shape(dialog!))).toEqual([
+      'trigger',
+      'title',
+      'child',
+      'description',
+      'actions',
+      'open',
+      'visible',
+      'weight',
+    ]);
+    expect(Object.keys(shape(drawer!))).toEqual([
+      'trigger',
+      'title',
+      'child',
+      'description',
+      'actions',
+      'placement',
+      'open',
+      'visible',
+      'weight',
+    ]);
   });
   it('stays optional on Card', () => {
     const card = FAMILIES.layout.apis.find(a => a.name === 'Card')!;
@@ -81,10 +107,25 @@ describe('overlay title', () => {
 
 describe.each(['Dialog', 'Drawer'])('%s', name => {
   const components = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
-    {id: 'root', component: name, trigger: 'open', title: 'Order 1042', description: 'Shipping to Portland', child: 'body', actions: ['confirm'], ...extra},
+    {
+      id: 'root',
+      component: name,
+      trigger: 'open',
+      title: 'Order 1042',
+      description: 'Shipping to Portland',
+      child: 'body',
+      actions: ['confirm'],
+      ...extra,
+    },
     {id: 'open', component: 'Button', label: 'Details'},
     {id: 'body', component: 'Text', text: 'Two items in the box.'},
-    {id: 'confirm', component: 'Button', label: 'Confirm', variant: 'solid', action: {event: {name: 'confirm', context: {id: '1042'}}}},
+    {
+      id: 'confirm',
+      component: 'Button',
+      label: 'Confirm',
+      variant: 'solid',
+      action: {event: {name: 'confirm', context: {id: '1042'}}},
+    },
   ];
 
   it('stays closed until the trigger is pressed, then shows title, description, child and actions', async () => {
@@ -118,7 +159,7 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
     expect(actions).toEqual([]);
   });
 
-  it('fires an action Button\'s action and then closes the overlay', async () => {
+  it("fires an action Button's action and then closes the overlay", async () => {
     const {actions} = mount(components());
     await userEvent.click(screen.getByRole('button', {name: 'Details'}));
     const dialog = await screen.findByRole('dialog');
@@ -127,7 +168,7 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
     await waitFor(() => expect(dialog.getAttribute('data-state')).toBe('closed'));
   });
 
-  it('makes the trigger button itself the overlay\'s trigger, tells assistive tech, and returns focus to it on Escape', async () => {
+  it("makes the trigger button itself the overlay's trigger, tells assistive tech, and returns focus to it on Escape", async () => {
     mount(components());
     const trigger = screen.getByRole('button', {name: 'Details'});
     expect(trigger.getAttribute('data-part')).toBe('trigger');
@@ -142,10 +183,18 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
     await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
-  it('stays open after a click beside its action buttons, or on a disabled one\'s message', async () => {
+  it("stays open after a click beside its action buttons, or on a disabled one's message", async () => {
     mount([
       ...components({actions: ['confirm', 'blocked']}),
-      {id: 'blocked', component: 'Button', label: 'Ship', action: {event: {name: 'ship'}}, '@checks': [{condition: {'@call': 'required', args: {value: {'@path': '/address'}}}, message: 'Add an address first'}]},
+      {
+        id: 'blocked',
+        component: 'Button',
+        label: 'Ship',
+        action: {event: {name: 'ship'}},
+        '@checks': [
+          {condition: {'@call': 'required', args: {value: {'@path': '/address'}}}, message: 'Add an address first'},
+        ],
+      },
     ]);
     await userEvent.click(screen.getByRole('button', {name: 'Details'}));
     const dialog = await screen.findByRole('dialog');
@@ -186,7 +235,15 @@ describe.each(['Dialog', 'Drawer'])('%s with open bound to the data model', name
   // The app owns the overlay's state through a path, as an agent or a form host would: it opens and closes it by
   // writing the path, and every way the user opens or closes it writes the path too.
   const components = (): A2uiComponent[] => [
-    {id: 'root', component: name, trigger: 'open', title: 'Invite', child: 'body', actions: ['send'], open: {'@path': '/ui/invite'}},
+    {
+      id: 'root',
+      component: name,
+      trigger: 'open',
+      title: 'Invite',
+      child: 'body',
+      actions: ['send'],
+      open: {'@path': '/ui/invite'},
+    },
     {id: 'open', component: 'Button', label: 'Invite someone'},
     {id: 'body', component: 'Text', text: 'Who should join?'},
     {id: 'send', component: 'Button', label: 'Send', action: {event: {name: 'invite'}}},
@@ -243,15 +300,28 @@ describe.each(['Dialog', 'Drawer'])('%s with open bound to the data model', name
 
 describe('useCloseOverlay', () => {
   // An app's own component, e.g. a form that closes its Dialog once its command succeeds.
-  const CloserApi = {name: 'Closer', schema: z.object({...COMMON}).strict().describe('Closes the overlay it is in.')};
+  const CloserApi = {
+    name: 'Closer',
+    schema: z
+      .object({...COMMON})
+      .strict()
+      .describe('Closes the overlay it is in.'),
+  };
   const Closer = createComponentImplementation(CloserApi, () => {
     const close = useCloseOverlay();
-    return close ? <button type="button" onClick={close}>Done</button> : <span>No overlay</span>;
+    return close ? (
+      <button type="button" onClick={close}>
+        Done
+      </button>
+    ) : (
+      <span>No overlay</span>
+    );
   });
   const EXT_ID = 'https://example.test/chakra/closer/v1';
   const extDef = defineChakraCatalog({id: EXT_ID, extensions: [{name: 'closer', apis: [CloserApi], instructions: ''}]});
   const extCatalog = createChakraCatalog(extDef, [{name: 'closer', implementations: [Closer]}]);
-  const mountExt = (components: A2uiComponent[]) => renderMessages(surface(components, {}, EXT_ID), {catalog: extCatalog});
+  const mountExt = (components: A2uiComponent[]) =>
+    renderMessages(surface(components, {}, EXT_ID), {catalog: extCatalog});
 
   it.each(['Dialog', 'Drawer'])('lets content inside a %s close it, and sends nothing', async component => {
     const {actions} = mountExt([
@@ -268,7 +338,14 @@ describe('useCloseOverlay', () => {
 
   it('writes false to a bound open path', async () => {
     const {processor} = mountExt([
-      {id: 'root', component: 'Dialog', trigger: 'open', title: 'Edit order', child: 'closer', open: {'@path': '/ui/edit'}},
+      {
+        id: 'root',
+        component: 'Dialog',
+        trigger: 'open',
+        title: 'Edit order',
+        child: 'closer',
+        open: {'@path': '/ui/edit'},
+      },
       {id: 'open', component: 'Button', label: 'Edit'},
       {id: 'closer', component: 'Closer'},
     ]);
@@ -302,7 +379,14 @@ describe('useCloseOverlay', () => {
 
 describe('Drawer placement', () => {
   const drawer = (placement?: string): A2uiComponent[] => [
-    {id: 'root', component: 'Drawer', trigger: 'open', title: 'Filters', child: 'body', ...(placement ? {placement} : {})},
+    {
+      id: 'root',
+      component: 'Drawer',
+      trigger: 'open',
+      title: 'Filters',
+      child: 'body',
+      ...(placement ? {placement} : {}),
+    },
     {id: 'open', component: 'Button', label: 'Open'},
     {id: 'body', component: 'Text', text: 'Body'},
   ];
@@ -317,7 +401,12 @@ describe('Drawer placement', () => {
   }
 
   it('slides in from the end by default and from the edge named otherwise', async () => {
-    const [none, end, start, bottom] = [await styleClass(), await styleClass('end'), await styleClass('start'), await styleClass('bottom')];
+    const [none, end, start, bottom] = [
+      await styleClass(),
+      await styleClass('end'),
+      await styleClass('start'),
+      await styleClass('bottom'),
+    ];
     expect(none).toBe(end);
     expect(new Set([end, start, bottom]).size).toBe(3);
   });
@@ -339,7 +428,7 @@ describe('Breadcrumb', () => {
     expect(current.getAttribute('aria-current')).toBe('page');
   });
 
-  it('resolves @path references in an item\'s action context', async () => {
+  it("resolves @path references in an item's action context", async () => {
     const {actions} = mount([{id: 'root', component: 'Breadcrumb', items: trail}], {id: '1042'});
     await userEvent.click(screen.getByRole('button', {name: 'Orders'}));
     await waitFor(() => expect(actions).toHaveLength(1));
@@ -349,10 +438,13 @@ describe('Breadcrumb', () => {
     expect(actions[1]).toMatchObject({name: 'home'});
   });
 
-  it('runs an item\'s function call, such as openUrl, and sends nothing to the agent', async () => {
+  it("runs an item's function call, such as openUrl, and sends nothing to the agent", async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
-      const withCall = [{label: 'Docs', action: {functionCall: {call: 'openUrl', args: {url: 'https://example.com/docs'}}}}, {label: 'Here'}];
+      const withCall = [
+        {label: 'Docs', action: {functionCall: {call: 'openUrl', args: {url: 'https://example.com/docs'}}}},
+        {label: 'Here'},
+      ];
       const {actions} = mount([{id: 'root', component: 'Breadcrumb', items: withCall}]);
       expect(open).not.toHaveBeenCalled();
       await userEvent.click(screen.getByRole('button', {name: 'Docs'}));
@@ -372,7 +464,9 @@ describe('Breadcrumb', () => {
   });
 
   it('reads items from a binding and skips malformed entries', () => {
-    mount([{id: 'root', component: 'Breadcrumb', items: {'@path': '/trail'}}], {trail: [null, {label: ''}, 4, {label: 'Home'}, {label: 'Here'}]});
+    mount([{id: 'root', component: 'Breadcrumb', items: {'@path': '/trail'}}], {
+      trail: [null, {label: ''}, 4, {label: 'Home'}, {label: 'Here'}],
+    });
     expect(screen.getByText('Home')).toBeTruthy();
     expect(screen.getByText('Here').getAttribute('aria-current')).toBe('page');
   });
@@ -380,7 +474,15 @@ describe('Breadcrumb', () => {
 
 describe('Pagination', () => {
   const pager = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
-    {id: 'root', component: 'Pagination', value: {'@path': '/page'}, total: 50, pageSize: 10, action: {event: {name: 'page', context: {p: {'@path': '/page'}}}}, ...extra},
+    {
+      id: 'root',
+      component: 'Pagination',
+      value: {'@path': '/page'},
+      total: 50,
+      pageSize: 10,
+      action: {event: {name: 'page', context: {p: {'@path': '/page'}}}},
+      ...extra,
+    },
   ];
 
   it('writes the chosen page first, then sends the action with it in context', async () => {
@@ -442,21 +544,27 @@ describe('Pagination', () => {
 describe('samples', () => {
   type Sample = {title: string; messages: unknown[]};
   const dir = join(import.meta.dirname, '../../samples/chakra');
-  const toThisCatalog = (m: unknown) => (typeof m === 'object' && m !== null && 'createSurface' in m ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}} : m);
+  const toThisCatalog = (m: unknown) =>
+    typeof m === 'object' && m !== null && 'createSurface' in m
+      ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}}
+      : m;
   let errorSpy: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
   afterEach(() => errorSpy.mockRestore());
 
-  it.each([...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis].map(a => a.name))('%s has at least two samples that render without console errors', async name => {
-    const samples = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')) as Sample[];
-    expect(samples.length).toBeGreaterThanOrEqual(2);
-    for (const sample of samples) {
-      expect(() => renderMessages(sample.messages.map(toThisCatalog), {catalog}), sample.title).not.toThrow();
-      await act(async () => {});
-      cleanup();
-    }
-    expect(errorSpy.mock.calls).toEqual([]);
-  });
+  it.each([...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis].map(a => a.name))(
+    '%s has at least two samples that render without console errors',
+    async name => {
+      const samples = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')) as Sample[];
+      expect(samples.length).toBeGreaterThanOrEqual(2);
+      for (const sample of samples) {
+        expect(() => renderMessages(sample.messages.map(toThisCatalog), {catalog}), sample.title).not.toThrow();
+        await act(async () => {});
+        cleanup();
+      }
+      expect(errorSpy.mock.calls).toEqual([]);
+    },
+  );
 });

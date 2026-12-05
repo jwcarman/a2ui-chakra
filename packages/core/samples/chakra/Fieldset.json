@@ -13,10 +13,7 @@
               "component": "Fieldset",
               "title": "Shipping address",
               "description": "Where the order goes.",
-              "children": [
-                "street",
-                "city"
-              ]
+              "children": ["street", "city"]
             },
             {
               "id": "street",
@@ -64,10 +61,7 @@
               "component": "Fieldset",
               "title": "Billing",
               "disabled": true,
-              "children": [
-                "plan",
-                "auto"
-              ]
+              "children": ["plan", "auto"]
             },
             {
               "id": "plan",

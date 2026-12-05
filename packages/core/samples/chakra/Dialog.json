@@ -15,10 +15,7 @@
               "title": "Cancel order 1042?",
               "description": "The customer is notified by email.",
               "child": "body",
-              "actions": [
-                "yes",
-                "no"
-              ]
+              "actions": ["yes", "no"]
             },
             {
               "id": "open",
@@ -87,9 +84,7 @@
               "trigger": "open",
               "title": "Shipping note",
               "child": "form",
-              "actions": [
-                "save"
-              ]
+              "actions": ["save"]
             },
             {
               "id": "open",
@@ -166,9 +161,7 @@
               "component": "Form",
               "submit": "send",
               "child": "email",
-              "actions": [
-                "send"
-              ]
+              "actions": ["send"]
             },
             {
               "id": "email",

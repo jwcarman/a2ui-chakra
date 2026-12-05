@@ -17,14 +17,23 @@ afterEach(cleanup);
 const ID = 'https://example.test/chakra/form/v1';
 const def = defineChakraCatalog({id: ID});
 const catalog = createChakraCatalog(def);
-const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) =>
+  renderMessages(surface(components, model, ID), {catalog});
 
 const save = {event: {name: 'save', context: {title: {'@path': '/title'}}}};
 const cancel = {event: {name: 'cancel'}};
 
 /** A Form with one field, Cancel ahead of Save in its actions, and Save as its submit. */
 const form = (field: Record<string, unknown> = {}, extra: Record<string, unknown> = {}): A2uiComponent[] => [
-  {id: 'root', component: 'Form', submit: 'save', child: 'field', actions: ['cancel', 'save'], title: 'New item', ...extra},
+  {
+    id: 'root',
+    component: 'Form',
+    submit: 'save',
+    child: 'field',
+    actions: ['cancel', 'save'],
+    title: 'New item',
+    ...extra,
+  },
   {id: 'field', component: 'TextField', label: 'Title', value: {'@path': '/title'}, ...field},
   {id: 'cancel', component: 'Button', label: 'Cancel', action: cancel},
   {id: 'save', component: 'Button', label: 'Save', variant: 'solid', action: save},
@@ -42,7 +51,10 @@ describe('Form in the catalog', () => {
     const api = FAMILIES.inputs.apis.find(a => a.name === 'Form')!;
     expect(api.schema.safeParse({child: 'field'}).success).toBe(false);
     expect(api.schema.safeParse({submit: 'save', child: 'field'}).success).toBe(true);
-    expect(Object.keys((api.schema as unknown as {shape: Record<string, unknown>}).shape).slice(0, 2)).toEqual(['submit', 'child']);
+    expect(Object.keys((api.schema as unknown as {shape: Record<string, unknown>}).shape).slice(0, 2)).toEqual([
+      'submit',
+      'child',
+    ]);
   });
 
   it('is named in the inputs guidance', () => {
@@ -90,7 +102,13 @@ describe('Form', () => {
     const {actions} = mount(
       [
         {id: 'root', component: 'Form', submit: 'save', child: 'size', actions: ['save']},
-        {id: 'size', component: 'Select', label: 'Size', value: {'@path': '/size'}, options: [{label: 'Small', value: 'sm'}]},
+        {
+          id: 'size',
+          component: 'Select',
+          label: 'Size',
+          value: {'@path': '/size'},
+          options: [{label: 'Small', value: 'sm'}],
+        },
         {id: 'save', component: 'Button', label: 'Save', action: save},
       ],
       {size: ''},
@@ -114,8 +132,10 @@ describe('Form', () => {
     expect(actions).toEqual([]);
   });
 
-  it('sends nothing on Enter while the submit Button\'s @checks fail', async () => {
-    const required = [{condition: {'@call': 'required', args: {value: {'@path': '/title'}}}, message: 'Give it a title.'}];
+  it("sends nothing on Enter while the submit Button's @checks fail", async () => {
+    const required = [
+      {condition: {'@call': 'required', args: {value: {'@path': '/title'}}}, message: 'Give it a title.'},
+    ];
     const components = form();
     const withChecks = components.map(c => (c.id === 'save' ? {...c, '@checks': required} : c));
     const {actions} = mount(withChecks, {title: ''});
@@ -125,7 +145,10 @@ describe('Form', () => {
   });
 
   it('sends nothing on Enter while its submit Button is hidden', async () => {
-    const {actions} = mount(form().map(c => (c.id === 'save' ? {...c, visible: false} : c)), {title: ''});
+    const {actions} = mount(
+      form().map(c => (c.id === 'save' ? {...c, visible: false} : c)),
+      {title: ''},
+    );
     await userEvent.type(screen.getByRole('textbox', {name: 'Title'}), 'Lunch{Enter}');
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(actions).toEqual([]);
@@ -134,7 +157,14 @@ describe('Form', () => {
   it('works as the content of a Dialog', async () => {
     const {actions} = mount(
       [
-        {id: 'root', component: 'Dialog', trigger: 'open', title: 'New item', child: 'form', open: {'@path': '/ui/new'}},
+        {
+          id: 'root',
+          component: 'Dialog',
+          trigger: 'open',
+          title: 'New item',
+          child: 'form',
+          open: {'@path': '/ui/new'},
+        },
         {id: 'open', component: 'Button', label: 'Add'},
         ...form().map(c => (c.id === 'root' ? {...c, id: 'form', title: undefined} : c)),
       ],
@@ -150,8 +180,11 @@ describe('Form', () => {
 describe('Form with an input in a built-in error', () => {
   // A probe input whose built-in error is bound to the data model, so a test can set and clear it.
   const PROBE_ID = 'https://example.test/chakra/form-errors/v1';
-  const probeCatalog = createChakraCatalog(defineChakraCatalog({id: PROBE_ID, extensions: [probeExtension]}), [probeImplementations]);
-  const show = (components: A2uiComponent[], model: Record<string, unknown>) => renderMessages(surface(components, model, PROBE_ID), {catalog: probeCatalog});
+  const probeCatalog = createChakraCatalog(defineChakraCatalog({id: PROBE_ID, extensions: [probeExtension]}), [
+    probeImplementations,
+  ]);
+  const show = (components: A2uiComponent[], model: Record<string, unknown>) =>
+    renderMessages(surface(components, model, PROBE_ID), {catalog: probeCatalog});
   type Processor = ReturnType<typeof show>['processor'];
   const set = (processor: Processor, path: string, value: unknown) =>
     act(async () => {
@@ -163,11 +196,23 @@ describe('Form with an input in a built-in error', () => {
   const probes = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
     {id: 'root', component: 'Form', submit: 'save', child: 'body', actions: ['save']},
     {id: 'body', component: 'Column', children: ['phone', 'email']},
-    {id: 'phone', component: 'Probe', label: 'Phone', value: {'@path': '/phone'}, problem: {'@path': '/errors/phone'}, ...extra},
+    {
+      id: 'phone',
+      component: 'Probe',
+      label: 'Phone',
+      value: {'@path': '/phone'},
+      problem: {'@path': '/errors/phone'},
+      ...extra,
+    },
     {id: 'email', component: 'Probe', label: 'Email', value: {'@path': '/email'}, problem: {'@path': '/errors/email'}},
     {id: 'save', component: 'Button', label: 'Save', variant: 'solid', action: send},
   ];
-  const model = (phone: string, email: string) => ({phone: '555', email: 'a@', errors: {phone, email}, ui: {phone: true}});
+  const model = (phone: string, email: string) => ({
+    phone: '555',
+    email: 'a@',
+    errors: {phone, email},
+    ui: {phone: true},
+  });
 
   it('sends nothing when the submit Button is pressed, focusing the input and showing its message though it was never left', async () => {
     const {actions} = show(probes(), model('Must have its area code', ''));
@@ -219,7 +264,9 @@ describe('Form with an input in a built-in error', () => {
   });
 
   it('is held by a parse error too', async () => {
-    const components = probes().map(c => (c.id === 'phone' ? {...c, problem: undefined, unparsed: 'Must be an amount'} : c));
+    const components = probes().map(c =>
+      c.id === 'phone' ? {...c, problem: undefined, unparsed: 'Must be an amount'} : c,
+    );
     const {actions} = show(components, model('', ''));
     await userEvent.click(screen.getByRole('button', {name: 'Save'}));
     expect(screen.getByText('Must be an amount')).toBeTruthy();
@@ -231,7 +278,14 @@ describe('Form with an input in a built-in error', () => {
 describe('Form with a disabled input in error', () => {
   const telForm = (): A2uiComponent[] => [
     {id: 'root', component: 'Form', submit: 'save', child: 'phone', actions: ['save']},
-    {id: 'phone', component: 'TextField', type: 'tel', label: 'Phone', value: {'@path': '/phone'}, disabled: {'@path': '/off'}},
+    {
+      id: 'phone',
+      component: 'TextField',
+      type: 'tel',
+      label: 'Phone',
+      value: {'@path': '/phone'},
+      disabled: {'@path': '/off'},
+    },
     {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save'}}},
   ];
 
@@ -258,7 +312,14 @@ describe('Form with an input in error in a hidden panel', () => {
     ...(rest as A2uiComponent[]),
     save,
   ];
-  const tabs = {id: 'tabs', component: 'Tabs', items: [{title: 'Billing', child: 'name'}, {title: 'Contact', child: 'phone'}]};
+  const tabs = {
+    id: 'tabs',
+    component: 'Tabs',
+    items: [
+      {title: 'Billing', child: 'name'},
+      {title: 'Contact', child: 'phone'},
+    ],
+  };
   const press = async () => {
     await userEvent.click(screen.getByRole('button', {name: 'Save'}));
     await new Promise(resolve => setTimeout(resolve, 20));
@@ -283,7 +344,14 @@ describe('Form with an input in error in a hidden panel', () => {
   });
 
   it('opens the collapsed Accordion section the input is in, then focuses it', async () => {
-    const accordion = {id: 'sections', component: 'Accordion', items: [{title: 'Billing', child: 'name'}, {title: 'Contact', child: 'phone'}]};
+    const accordion = {
+      id: 'sections',
+      component: 'Accordion',
+      items: [
+        {title: 'Billing', child: 'name'},
+        {title: 'Contact', child: 'phone'},
+      ],
+    };
     const {actions} = mount(formOf('sections', accordion, name, phone), {phone: 'call me', name: 'Ada'});
     const contact = screen.getByRole('button', {name: 'Contact'});
     expect(contact.getAttribute('aria-expanded')).toBe('false');
@@ -316,7 +384,7 @@ describe('Form validation', () => {
     expect(check(form({}, {submit: 'sav'}))).toEqual([expect.stringContaining('Form "root"')]);
   });
 
-  it('accepts a submit Button anywhere under the Form\'s child', () => {
+  it("accepts a submit Button anywhere under the Form's child", () => {
     const nested: A2uiComponent[] = [
       {id: 'root', component: 'Form', submit: 'save', child: 'body'},
       {id: 'body', component: 'Column', children: ['field', 'row']},
@@ -327,7 +395,7 @@ describe('Form validation', () => {
     expect(check(nested)).toEqual([]);
   });
 
-  it('reports a submit Button outside the Form, such as in its Dialog\'s actions, where Enter cannot reach it', () => {
+  it("reports a submit Button outside the Form, such as in its Dialog's actions, where Enter cannot reach it", () => {
     const outside: A2uiComponent[] = [
       {id: 'root', component: 'Dialog', trigger: 'open', title: 'New item', child: 'form', actions: ['save']},
       {id: 'open', component: 'Button', label: 'Add'},

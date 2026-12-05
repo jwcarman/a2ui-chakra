@@ -39,11 +39,18 @@ export function decimalTextOf(minorUnits: number, digits: number): string {
 }
 
 /** `minorUnits` with exactly `digits` fraction digits, formatted by `options` in `locale`. */
-function formatMinor(minorUnits: number, digits: number, locale: string | undefined, options: Intl.NumberFormatOptions = {}): string {
+function formatMinor(
+  minorUnits: number,
+  digits: number,
+  locale: string | undefined,
+  options: Intl.NumberFormatOptions = {},
+): string {
   // A decimal string, not a number, so no amount passes through floating point on its way out.
-  return new Intl.NumberFormat(locale, {...options, minimumFractionDigits: digits, maximumFractionDigits: digits}).format(
-    decimalTextOf(minorUnits, digits) as unknown as number,
-  );
+  return new Intl.NumberFormat(locale, {
+    ...options,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(decimalTextOf(minorUnits, digits) as unknown as number);
 }
 
 /** `minorUnits` with `digits` fraction digits in `locale`'s marks (`150.50`, `1.234,56`), with no symbol; `parseAmount` reads it back. */
@@ -55,7 +62,10 @@ export function amountText(minorUnits: number, digits: number, locale?: string):
 export function formatMoney(v: unknown, opts: {locale?: string; digits?: Record<string, number>}): string {
   if (!isMoney(v)) return toText(v);
   try {
-    return formatMinor(v.minorUnits, digitsOf(v.currency, opts.digits), opts.locale, {style: 'currency', currency: v.currency});
+    return formatMinor(v.minorUnits, digitsOf(v.currency, opts.digits), opts.locale, {
+      style: 'currency',
+      currency: v.currency,
+    });
   } catch {
     return toText(v);
   }
@@ -90,7 +100,11 @@ function asciiDigits(text: string, locale?: string): string {
 
 /** The currency's narrow symbol and the side of the amount `locale` writes it on. */
 export function currencyPlacement(currency: string, locale?: string): {symbol: string; side: 'before' | 'after'} {
-  const parts = new Intl.NumberFormat(locale, {style: 'currency', currency, currencyDisplay: 'narrowSymbol'}).formatToParts(1);
+  const parts = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+  }).formatToParts(1);
   const symbol = parts.find(part => part.type === 'currency')?.value ?? currency;
   const amountAt = parts.findIndex(part => part.type === 'integer');
   const before = parts.slice(0, amountAt).some(part => part.type === 'currency');
@@ -149,7 +163,8 @@ function wholeAsWritten(whole: string, group: string, locale?: string): boolean 
   if (/^\d*$/.test(whole)) return true;
   const digits = whole.replaceAll(group, '');
   if (!/^\d+$/.test(digits)) return false;
-  const written = (useGrouping: 'auto' | 'always') => typed(new Intl.NumberFormat(locale, {useGrouping}).format(BigInt(digits)));
+  const written = (useGrouping: 'auto' | 'always') =>
+    typed(new Intl.NumberFormat(locale, {useGrouping}).format(BigInt(digits)));
   return whole === asciiDigits(written('auto'), locale) || whole === asciiDigits(written('always'), locale);
 }
 
@@ -162,7 +177,8 @@ export function parseAmount(text: string, opts: {currency: string; digits: numbe
   const {decimal, group} = numberMarks(locale);
   const [whole = '', fraction = '', ...rest] = asciiDigits(number, locale).split(decimal);
   const wholeRead = wholeAsWritten(whole, group, locale);
-  if (rest.length > 0 || !wholeRead || !/^\d*$/.test(fraction) || !/\d/.test(whole + fraction)) return {message: AMOUNT_MESSAGE};
+  if (rest.length > 0 || !wholeRead || !/^\d*$/.test(fraction) || !/\d/.test(whole + fraction))
+    return {message: AMOUNT_MESSAGE};
   if (fraction.length > digits) {
     return {message: digits === 0 ? 'Must be a whole amount' : `Must have at most ${digits} decimal places`};
   }

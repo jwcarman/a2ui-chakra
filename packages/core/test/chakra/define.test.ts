@@ -2,7 +2,15 @@
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
 import {basicCatalog, CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {ALL_FAMILIES, CONVENTIONS, FAMILIES, defineChakraCatalog, defineContainer, defineInput, listOf} from '../../src/catalog/index';
+import {
+  ALL_FAMILIES,
+  CONVENTIONS,
+  FAMILIES,
+  defineChakraCatalog,
+  defineContainer,
+  defineInput,
+  listOf,
+} from '../../src/catalog/index';
 import {isContainerApi, isInputApi, isListOf} from '../../src/catalog/chakra/rules';
 
 const probe = (name: string) => ({name, schema: z.object({label: z.string()})});
@@ -40,15 +48,21 @@ describe('defineChakraCatalog', () => {
   });
 
   it('throws when an extension takes the name of an included family, whose implementations would be looked up instead', () => {
-    expect(() => defineChakraCatalog({id: 'x', extensions: [{name: 'data', apis: [probe('Mine')]}]})).toThrow(/Extension "data".*family/);
-    expect(() => defineChakraCatalog({id: 'x', excludeFamilies: ['data'], extensions: [{name: 'data', apis: [probe('Mine')]}]})).not.toThrow();
+    expect(() => defineChakraCatalog({id: 'x', extensions: [{name: 'data', apis: [probe('Mine')]}]})).toThrow(
+      /Extension "data".*family/,
+    );
+    expect(() =>
+      defineChakraCatalog({id: 'x', excludeFamilies: ['data'], extensions: [{name: 'data', apis: [probe('Mine')]}]}),
+    ).not.toThrow();
   });
 
   it('throws naming both owners when an extension redefines a family component', () => {
     const saved = FAMILIES.status.apis;
     FAMILIES.status.apis = [probe('Badge')];
     try {
-      expect(() => defineChakraCatalog({id: 'x', extensions: [{name: 'mine', apis: [probe('Badge')]}]})).toThrow(/"Badge".*"status".*"mine"/);
+      expect(() => defineChakraCatalog({id: 'x', extensions: [{name: 'mine', apis: [probe('Badge')]}]})).toThrow(
+        /"Badge".*"status".*"mine"/,
+      );
     } finally {
       FAMILIES.status.apis = saved;
     }
@@ -58,7 +72,10 @@ describe('defineChakraCatalog', () => {
     const saved = FAMILIES.data.validators;
     FAMILIES.data.validators = {DataTable: () => ['from data']};
     try {
-      const def = defineChakraCatalog({id: 'x', extensions: [{name: 'mine', apis: [probe('Mine')], validate: () => ['from mine']}]});
+      const def = defineChakraCatalog({
+        id: 'x',
+        extensions: [{name: 'mine', apis: [probe('Mine')], validate: () => ['from mine']}],
+      });
       expect(def.validate([], {})).toEqual(['from data', 'from mine']);
     } finally {
       FAMILIES.data.validators = saved;
@@ -115,7 +132,8 @@ describe('family guidance', () => {
   const descriptions = (s: z.ZodTypeAny): string[] => {
     const own = s.description ? [s.description] : [];
     if (s instanceof z.ZodObject) return [...own, ...Object.values(s.shape as z.ZodRawShape).flatMap(descriptions)];
-    if (s instanceof z.ZodOptional || s instanceof z.ZodNullable) return [...own, ...descriptions(s.unwrap() as z.ZodTypeAny)];
+    if (s instanceof z.ZodOptional || s instanceof z.ZodNullable)
+      return [...own, ...descriptions(s.unwrap() as z.ZodTypeAny)];
     if (s instanceof z.ZodArray) return [...own, ...descriptions(s.element as z.ZodTypeAny)];
     if (s instanceof z.ZodUnion) return [...own, ...(s.options as z.ZodTypeAny[]).flatMap(descriptions)];
     return own;
@@ -123,14 +141,20 @@ describe('family guidance', () => {
 
   it.each(ALL_FAMILIES)('%s describes its props without sending the agent to another component', family => {
     for (const api of FAMILIES[family].apis) {
-      for (const text of descriptions(api.schema)) expect(names(text).filter(n => n !== api.name && !STRUCTURAL.has(n)), `${api.name}: ${text}`).toEqual([]);
+      for (const text of descriptions(api.schema))
+        expect(
+          names(text).filter(n => n !== api.name && !STRUCTURAL.has(n)),
+          `${api.name}: ${text}`,
+        ).toEqual([]);
     }
   });
 
   it('renders a family as its intro, then a line per component', () => {
     const def = defineChakraCatalog({id: 'x', excludeFamilies: ALL_FAMILIES.filter(f => f !== 'navigation')});
     const paragraph = def.instructions.split('\n').slice(2).join('\n');
-    expect(paragraph).toBe(`${FAMILIES.navigation.intro}\n- Breadcrumb: ${FAMILIES.navigation.guidance.Breadcrumb}\n- Pagination: ${FAMILIES.navigation.guidance.Pagination}`);
+    expect(paragraph).toBe(
+      `${FAMILIES.navigation.intro}\n- Breadcrumb: ${FAMILIES.navigation.guidance.Breadcrumb}\n- Pagination: ${FAMILIES.navigation.guidance.Pagination}`,
+    );
     expect(FAMILIES.navigation.instructions).toBe(paragraph);
   });
 });
@@ -145,7 +169,12 @@ describe('excludeComponents', () => {
     expect(def.instructions).toContain(FAMILIES.data.intro);
     // The data family's DataTable check goes with it.
     expect(def.validate([{id: 't', component: 'DataTable', data: {'@path': '/rows'}, columns: []}], {})).toEqual([]);
-    expect(defineChakraCatalog({id: 'x'}).validate([{id: 't', component: 'DataTable', data: {'@path': '/rows'}, columns: []}], {})).not.toEqual([]);
+    expect(
+      defineChakraCatalog({id: 'x'}).validate(
+        [{id: 't', component: 'DataTable', data: {'@path': '/rows'}, columns: []}],
+        {},
+      ),
+    ).not.toEqual([]);
   });
 
   it('drops a family whose every component is excluded', () => {
@@ -157,14 +186,20 @@ describe('excludeComponents', () => {
 
   it('lets an extension supply its own component of an excluded name', () => {
     const mine = {name: 'DataTable', schema: z.object({rows: z.string()})};
-    const def = defineChakraCatalog({id: 'x', excludeComponents: ['DataTable'], extensions: [{name: 'mine', apis: [mine], instructions: 'DataTable: my own table.'}]});
+    const def = defineChakraCatalog({
+      id: 'x',
+      excludeComponents: ['DataTable'],
+      extensions: [{name: 'mine', apis: [mine], instructions: 'DataTable: my own table.'}],
+    });
     expect(def.catalog.components.get('DataTable')).toBeDefined();
     expect(def.instructions).toContain('DataTable: my own table.');
     expect(def.validate([{id: 't', component: 'DataTable', rows: 'x'}], {})).toEqual([]);
   });
 
   it('still throws when an extension redefines a component that is not excluded', () => {
-    expect(() => defineChakraCatalog({id: 'x', extensions: [{name: 'mine', apis: [probe('DataTable')]}]})).toThrow(/"DataTable".*"data".*"mine"/);
+    expect(() => defineChakraCatalog({id: 'x', extensions: [{name: 'mine', apis: [probe('DataTable')]}]})).toThrow(
+      /"DataTable".*"data".*"mine"/,
+    );
   });
 
   it('throws on a name no family defines, so a typo fails loudly', () => {
@@ -186,7 +221,16 @@ describe('rule primitives', () => {
   it('defineInput adds the shared input props', () => {
     const api = defineInput('Probe', C.DynamicString, {}, 'd');
     expect(Object.keys((api.schema as z.ZodObject<z.ZodRawShape>).shape)).toEqual(
-      expect.arrayContaining(['weight', 'label', 'value', 'description', 'disabled', '@checks', '@accessibility', 'action']),
+      expect.arrayContaining([
+        'weight',
+        'label',
+        'value',
+        'description',
+        'disabled',
+        '@checks',
+        '@accessibility',
+        'action',
+      ]),
     );
     expect(api.schema.safeParse({value: 'x'}).success).toBe(false); // label required
     expect(isInputApi(api)).toBe(true);
@@ -195,7 +239,14 @@ describe('rule primitives', () => {
 
   it('defineContainer adds the shared container props', () => {
     const api = defineContainer('Box', {}, 'd');
-    expect(Object.keys((api.schema as z.ZodObject<z.ZodRawShape>).shape)).toEqual(['child', 'title', 'description', 'actions', 'visible', 'weight']);
+    expect(Object.keys((api.schema as z.ZodObject<z.ZodRawShape>).shape)).toEqual([
+      'child',
+      'title',
+      'description',
+      'actions',
+      'visible',
+      'weight',
+    ]);
     expect(api.schema.safeParse({child: 'c'}).success).toBe(true);
     expect(api.schema.safeParse({}).success).toBe(false);
     expect(isContainerApi(api)).toBe(true);

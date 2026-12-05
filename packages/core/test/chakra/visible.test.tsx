@@ -16,7 +16,8 @@ afterEach(cleanup);
 
 const ID = 'https://example.test/chakra/visible/v1';
 const catalog = createChakraCatalog(defineChakraCatalog({id: ID}));
-const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) =>
+  renderMessages(surface(components, model, ID), {catalog});
 
 type Processor = ReturnType<typeof renderMessages>['processor'];
 const set = (processor: Processor, path: string, value: unknown) =>
@@ -47,11 +48,33 @@ describe('the shared visible prop', () => {
   });
 
   it('is a rule: missing, not shared, or out of place is reported', () => {
-    const missing = {name: 'Missing', schema: z.object({label: z.string().describe('A label.'), weight: COMMON.weight}).strict().describe('Probe.')};
+    const missing = {
+      name: 'Missing',
+      schema: z
+        .object({label: z.string().describe('A label.'), weight: COMMON.weight})
+        .strict()
+        .describe('Probe.'),
+    };
     expect(checkRules([missing])).toContain('Missing: the component needs the shared "visible"');
-    const own = {name: 'Own', schema: z.object({label: z.string().describe('A label.'), visible: z.boolean().optional().describe('Mine.'), weight: COMMON.weight}).strict().describe('Probe.')};
+    const own = {
+      name: 'Own',
+      schema: z
+        .object({
+          label: z.string().describe('A label.'),
+          visible: z.boolean().optional().describe('Mine.'),
+          weight: COMMON.weight,
+        })
+        .strict()
+        .describe('Probe.'),
+    };
     expect(checkRules([own])).toContain('Own: "visible" is not the shared visible');
-    const misplaced = {name: 'Misplaced', schema: z.object({visible: COMMON.visible, label: z.string().optional().describe('A label.'), weight: COMMON.weight}).strict().describe('Probe.')};
+    const misplaced = {
+      name: 'Misplaced',
+      schema: z
+        .object({visible: COMMON.visible, label: z.string().optional().describe('A label.'), weight: COMMON.weight})
+        .strict()
+        .describe('Probe.'),
+    };
     expect(checkRules([misplaced])).toContain('Misplaced: "visible" must come just before "weight"');
   });
 
@@ -116,12 +139,18 @@ describe('visible', () => {
     expect(container.textContent?.trim()).toBe('B');
   });
 
-  it('keeps a hidden input\'s value in the data model, and a hidden Button cannot be pressed', async () => {
+  it("keeps a hidden input's value in the data model, and a hidden Button cannot be pressed", async () => {
     const {processor} = mount(
       [
         {id: 'root', component: 'Column', children: ['name', 'save']},
         {id: 'name', component: 'TextField', label: 'Name', value: {'@path': '/name'}, visible: false},
-        {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save'}}, visible: {'@path': '/canSave'}},
+        {
+          id: 'save',
+          component: 'Button',
+          label: 'Save',
+          action: {event: {name: 'save'}},
+          visible: {'@path': '/canSave'},
+        },
       ],
       {name: 'Ada', canSave: false},
     );
@@ -133,11 +162,28 @@ describe('visible', () => {
   });
 
   it('works for an extension component built with COMMON', () => {
-    const NoteApi = {name: 'Note', schema: z.object({text: z.string().describe('The note.'), ...COMMON}).strict().describe('A note.')};
+    const NoteApi = {
+      name: 'Note',
+      schema: z
+        .object({text: z.string().describe('The note.'), ...COMMON})
+        .strict()
+        .describe('A note.'),
+    };
     const Note = createComponentImplementation(NoteApi, ({props}) => <p>{String(props.text)}</p>);
     const def = defineChakraCatalog({id: ID, extensions: [{name: 'notes', apis: [NoteApi]}]});
     const notes = createChakraCatalog(def, [{name: 'notes', implementations: [Note]}]);
-    renderMessages(surface([{id: 'root', component: 'Column', children: ['a', 'b']}, {id: 'a', component: 'Note', text: 'kept'}, {id: 'b', component: 'Note', text: 'gone', visible: false}], {}, ID), {catalog: notes});
+    renderMessages(
+      surface(
+        [
+          {id: 'root', component: 'Column', children: ['a', 'b']},
+          {id: 'a', component: 'Note', text: 'kept'},
+          {id: 'b', component: 'Note', text: 'gone', visible: false},
+        ],
+        {},
+        ID,
+      ),
+      {catalog: notes},
+    );
     expect(screen.getByText('kept')).toBeTruthy();
     expect(screen.queryByText('gone')).toBeNull();
   });

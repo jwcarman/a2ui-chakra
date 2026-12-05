@@ -39,10 +39,7 @@
               "id": "root",
               "component": "Row",
               "align": "center",
-              "children": [
-                "a",
-                "b"
-              ]
+              "children": ["a", "b"]
             },
             {
               "id": "a",

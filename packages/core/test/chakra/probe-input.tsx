@@ -30,7 +30,13 @@ export const Probe = createComponentImplementation(ProbeApi, ({props, accessibil
       accessibilityRef={accessibilityRef}
       validationErrorsRef={validationErrorsRef}
     >
-      {ref => <Input ref={ref as Ref<HTMLInputElement>} value={typeof value === 'string' ? value : ''} onChange={e => write(e.target.value)} />}
+      {ref => (
+        <Input
+          ref={ref as Ref<HTMLInputElement>}
+          value={typeof value === 'string' ? value : ''}
+          onChange={e => write(e.target.value)}
+        />
+      )}
     </InputShell>
   );
 });

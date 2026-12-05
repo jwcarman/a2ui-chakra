@@ -43,12 +43,20 @@ export const CURRENCY_OR_MONEY =
  * surface's data-model schema (https://jwcarman.github.io/a2ui-surface-schema/). Inference covers most props; these
  * annotations steer the rest (a table's rows, a date's format, a page number the user changes).
  */
-export function valueSchema(binds: Record<string, unknown>): {extensions: {com_jwcarman_valueSchema: {binds: Record<string, unknown>}}} {
+export function valueSchema(binds: Record<string, unknown>): {
+  extensions: {com_jwcarman_valueSchema: {binds: Record<string, unknown>}};
+} {
   return {extensions: {com_jwcarman_valueSchema: {binds}}};
 }
 
 /** What each number format shows: the value type a field of that format holds. */
-export const NUMBER_CASES = {integer: 'integer', decimal: 'number', currency: 'number', percent: 'number', compact: 'number'};
+export const NUMBER_CASES = {
+  integer: 'integer',
+  decimal: 'number',
+  currency: 'number',
+  percent: 'number',
+  compact: 'number',
+};
 
 /** What a `money` field holds: an amount in minor units (cents) and its ISO 4217 currency code. */
 export const MONEY_SCHEMA = {
@@ -70,7 +78,12 @@ export const ORIENTATION = shared('orientation', z.enum(['horizontal', 'vertical
 
 const WEIGHT_NUMBER = shared(
   'weight',
-  z.number().positive().describe('Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else.'),
+  z
+    .number()
+    .positive()
+    .describe(
+      'Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else.',
+    ),
 );
 
 /** The optional `weight` every component accepts. */
@@ -78,7 +91,9 @@ export const WEIGHT = WEIGHT_NUMBER.optional();
 
 const VISIBLE_BOOLEAN = shared(
   'visible',
-  C.DynamicBoolean.describe('false leaves the component out of the screen, with everything inside it; bind it, e.g. {"@path": "/order/canCancel"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out.'),
+  C.DynamicBoolean.describe(
+    'false leaves the component out of the screen, with everything inside it; bind it, e.g. {"@path": "/order/canCancel"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out.',
+  ),
 );
 
 /** The optional `visible` every component accepts: false leaves it out of the screen. */
@@ -120,7 +135,8 @@ export function isChildItems(schema: z.ZodTypeAny): boolean {
 export function unwrapSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
   let current = schema;
   for (;;) {
-    if (current instanceof z.ZodOptional || current instanceof z.ZodNullable) current = current.unwrap() as z.ZodTypeAny;
+    if (current instanceof z.ZodOptional || current instanceof z.ZodNullable)
+      current = current.unwrap() as z.ZodTypeAny;
     else if (current instanceof z.ZodDefault) current = current.removeDefault() as z.ZodTypeAny;
     else return current;
   }
@@ -150,7 +166,11 @@ export function isListOf(schema: z.ZodTypeAny): boolean {
  */
 function requiredFirst<S extends z.ZodRawShape>(shape: S): S {
   const keys = Object.keys(shape).filter(k => k !== 'weight');
-  const ordered = [...keys.filter(k => !shape[k]!.isOptional()), ...keys.filter(k => shape[k]!.isOptional()), ...('weight' in shape ? ['weight'] : [])];
+  const ordered = [
+    ...keys.filter(k => !shape[k]!.isOptional()),
+    ...keys.filter(k => shape[k]!.isOptional()),
+    ...('weight' in shape ? ['weight'] : []),
+  ];
   return Object.fromEntries(ordered.map(k => [k, shape[k]])) as S;
 }
 
@@ -178,17 +198,26 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(
   const api = {
     name,
     schema: z
-      .object(requiredFirst({
-        label: C.DynamicString.describe('What the input is for, shown above it, e.g. "Email".'),
-        value: valueSchema,
-        description: C.DynamicString.optional().describe('Helper text shown below the input; the first check error replaces it while the input is invalid.'),
-        disabled: C.DynamicBoolean.optional().describe('True to disable the input: it cannot be changed or focused.'),
-        '@checks': z.array(C.CheckRule).optional().describe('Validation checks. Put the error message in each check.'),
-        '@accessibility': C.AccessibilityAttributes.optional(),
-        action: C.Action.optional().describe('Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form.'),
-        ...extra,
-        ...COMMON,
-      }))
+      .object(
+        requiredFirst({
+          label: C.DynamicString.describe('What the input is for, shown above it, e.g. "Email".'),
+          value: valueSchema,
+          description: C.DynamicString.optional().describe(
+            'Helper text shown below the input; the first check error replaces it while the input is invalid.',
+          ),
+          disabled: C.DynamicBoolean.optional().describe('True to disable the input: it cannot be changed or focused.'),
+          '@checks': z
+            .array(C.CheckRule)
+            .optional()
+            .describe('Validation checks. Put the error message in each check.'),
+          '@accessibility': C.AccessibilityAttributes.optional(),
+          action: C.Action.optional().describe(
+            'Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form.',
+          ),
+          ...extra,
+          ...COMMON,
+        }),
+      )
       .strict()
       .describe(describe),
     ...(metadata ? {metadata} : {}),
@@ -208,15 +237,17 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
   const api = {
     name,
     schema: z
-      .object(requiredFirst({
-        ...(lead as Partial<E>),
-        title: C.DynamicString.optional().describe('The container\'s heading.'),
-        description: C.DynamicString.optional().describe('Supporting text under the title.'),
-        child: C.ComponentId.describe('Id of the one component shown inside.'),
-        actions: C.ChildList.optional().describe('Ids of Buttons shown as the container\'s actions.'),
-        ...extra,
-        ...COMMON,
-      }))
+      .object(
+        requiredFirst({
+          ...(lead as Partial<E>),
+          title: C.DynamicString.optional().describe("The container's heading."),
+          description: C.DynamicString.optional().describe('Supporting text under the title.'),
+          child: C.ComponentId.describe('Id of the one component shown inside.'),
+          actions: C.ChildList.optional().describe("Ids of Buttons shown as the container's actions."),
+          ...extra,
+          ...COMMON,
+        }),
+      )
       .strict()
       .describe(describe),
   };
@@ -227,9 +258,9 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
 /** The one conventions paragraph every Chakra catalog starts its instructions with. */
 export const CONVENTIONS =
   'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). ' +
-  'size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact; currency is a plain number in the app\'s currency. ' +
+  "size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact; currency is a plain number in the app's currency. " +
   'Where a format also offers money, money is an amount in its own currency, {"minorUnits", "currency"}: {"minorUnits": 15000, "currency": "USD"} is $150.00. Table columns and listed facts also offer phone, email and url, shown as links. ' +
   'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model, except items that name child components, which are always literal. ' +
-    'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. ' +
+  'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. ' +
   'action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a "click" event that nothing needs. ' +
   'Every component takes visible: false leaves it, and everything inside it, off the screen; bind it to a path or a function such as not to show it only while the data says so. A hidden input keeps its value, and checks that read that value still apply.';

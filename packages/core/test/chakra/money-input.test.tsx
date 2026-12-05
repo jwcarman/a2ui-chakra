@@ -14,20 +14,28 @@ afterEach(cleanup);
 const ID = 'https://example.test/chakra/money/v1';
 const catalog = createChakraCatalog(defineChakraCatalog({id: ID}));
 
-type Options = {props?: Record<string, unknown>; theme?: Record<string, unknown>; wrap?: (surfaces: ReactNode) => ReactNode};
+type Options = {
+  props?: Record<string, unknown>;
+  theme?: Record<string, unknown>;
+  wrap?: (surfaces: ReactNode) => ReactNode;
+};
 
 /** A MoneyInput labelled "Price" bound to /v, in en-US unless the theme says otherwise. */
 const money = (model: unknown, {props = {}, theme = {}, wrap}: Options = {}) =>
-  renderMessages(surface([{id: 'root', component: 'MoneyInput', label: 'Price', value: {'@path': '/v'}, ...props}], {v: model}, ID), {
-    catalog,
-    theme: {locale: 'en-US', ...theme},
-    ...(wrap ? {wrap} : {}),
-  });
+  renderMessages(
+    surface([{id: 'root', component: 'MoneyInput', label: 'Price', value: {'@path': '/v'}, ...props}], {v: model}, ID),
+    {
+      catalog,
+      theme: {locale: 'en-US', ...theme},
+      ...(wrap ? {wrap} : {}),
+    },
+  );
 
 type Processor = ReturnType<typeof renderMessages>['processor'];
 
 /** The value at `path`; the data model drops a path set to null, so a missing value reads as null. */
-const modelValue = (processor: Processor, path = '/v'): unknown => processor.model.surfacesMap.get('s1')?.dataModel.get(path) ?? null;
+const modelValue = (processor: Processor, path = '/v'): unknown =>
+  processor.model.surfacesMap.get('s1')?.dataModel.get(path) ?? null;
 
 const setModel = (processor: Processor, value: unknown) =>
   act(() => {
@@ -47,7 +55,9 @@ const retype = async (text: string) => {
 /** Which side of the input the currency symbol sits on. */
 const sideOf = (symbol: string): 'before' | 'after' =>
   // DOCUMENT_POSITION_FOLLOWING: the input comes after the symbol.
-  (screen.getByText(symbol).compareDocumentPosition(field()) & Node.DOCUMENT_POSITION_FOLLOWING) === 0 ? 'after' : 'before';
+  (screen.getByText(symbol).compareDocumentPosition(field()) & Node.DOCUMENT_POSITION_FOLLOWING) === 0
+    ? 'after'
+    : 'before';
 
 describe('MoneyInput', () => {
   it('shows a bound amount with its symbol before it, writes what is typed, and reformats on blur', async () => {
@@ -62,7 +72,7 @@ describe('MoneyInput', () => {
     expect(field().value).toBe('150.50');
   });
 
-  it('uses the bound value\'s currency over the currency prop, the prop with no value, and the provider\'s with neither', async () => {
+  it("uses the bound value's currency over the currency prop, the prop with no value, and the provider's with neither", async () => {
     const first = money({minorUnits: 100, currency: 'EUR'}, {props: {currency: 'GBP'}});
     expect(screen.getByText('€')).toBeDefined();
     await retype('2');
@@ -87,7 +97,7 @@ describe('MoneyInput', () => {
     expect(modelValue(processor)).toEqual({minorUnits: 1200, currency: 'EUR'});
   });
 
-  it('writes null for text that is not an amount and shows the amount message once left, ahead of the host\'s validate', async () => {
+  it("writes null for text that is not an amount and shows the amount message once left, ahead of the host's validate", async () => {
     const h = hosting({'/v': {required: true, validate: v => (v == null ? 'Must not be empty' : undefined)}});
     const {processor} = money({minorUnits: 100, currency: 'USD'}, {wrap: hostIn(h)});
     await retype('abc');
@@ -99,7 +109,7 @@ describe('MoneyInput', () => {
     expect(field().value).toBe('abc');
   });
 
-  it('shows the host\'s error ahead of the amount message', async () => {
+  it("shows the host's error ahead of the amount message", async () => {
     money(null, {wrap: hostIn(hosting({}, {'/v': 'Too dear.'}))});
     expect(screen.getByText('Too dear.')).toBeDefined();
     // "abc" is not an amount, so it writes null over null: nothing is sent, and the host's error stays.
@@ -140,7 +150,7 @@ describe('MoneyInput', () => {
     expect(modelValue(processor)).toEqual({minorUnits: 200000, currency: 'USD'});
   });
 
-  it('reads and writes the locale\'s marks, with the symbol on the locale\'s side', async () => {
+  it("reads and writes the locale's marks, with the symbol on the locale's side", async () => {
     const {processor} = money({minorUnits: 0, currency: 'EUR'}, {theme: {locale: 'de-DE'}});
     expect(sideOf('€')).toBe('after');
     await retype('1.234,56');
@@ -157,7 +167,7 @@ describe('MoneyInput', () => {
     await waitFor(() => expect(field().value).toBe('99.00'));
   });
 
-  it('takes the data model\'s values in turn, even one equal to what it wrote before', async () => {
+  it("takes the data model's values in turn, even one equal to what it wrote before", async () => {
     const {processor} = money(null);
     await userEvent.type(field(), '1.5');
     setModel(processor, {minorUnits: 200, currency: 'USD'});
@@ -187,7 +197,10 @@ describe('MoneyInput', () => {
       {id: 'price', component: 'MoneyInput', label: 'Price', value: {'@path': '/v'}},
       {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save', context: {v: {'@path': '/v'}}}}},
     ];
-    const {actions} = renderMessages(surface(components, {v: {minorUnits: 15050, currency: 'usd'}}, ID), {catalog, theme: {locale: 'en-US'}});
+    const {actions} = renderMessages(surface(components, {v: {minorUnits: 15050, currency: 'usd'}}, ID), {
+      catalog,
+      theme: {locale: 'en-US'},
+    });
     await userEvent.click(screen.getByRole('button', {name: 'Save'}));
     await act(async () => {});
     expect(actions).toHaveLength(0);
@@ -199,7 +212,7 @@ describe('MoneyInput', () => {
     expect(actions[0]).toMatchObject({context: {v: {minorUnits: 15050, currency: 'USD'}}});
   });
 
-  it('takes the provider\'s amount message', async () => {
+  it("takes the provider's amount message", async () => {
     money(null, {theme: {messages: {amount: 'Enter an amount'}}});
     await userEvent.type(field(), 'abc');
     await leave();

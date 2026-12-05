@@ -20,7 +20,8 @@ const PACKAGES = ['core', 'charts'];
 // Both packages release together, at the monorepo's version.
 const VERSION = (JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {version: string}).version;
 
-const manifest = (dir: string): Manifest => JSON.parse(readFileSync(resolve(root, 'packages', dir, 'package.json'), 'utf8')) as Manifest;
+const manifest = (dir: string): Manifest =>
+  JSON.parse(readFileSync(resolve(root, 'packages', dir, 'package.json'), 'utf8')) as Manifest;
 
 describe.each(PACKAGES)('packages/%s', dir => {
   const pkg = manifest(dir);

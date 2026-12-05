@@ -24,7 +24,6 @@ const TREND_ICON = new Map<unknown, ReactNode>([
   ['flat', <LuMinus key="flat" aria-label="flat" />],
 ]);
 
-
 /** A headline number. A number is shown with its format, text as it is. While a bound value is unset it shows a skeleton. */
 export const ChakraStat = createComponentImplementation(StatApi, ({props}) => {
   const {format} = useFormatter();
@@ -42,7 +41,10 @@ export const ChakraStat = createComponentImplementation(StatApi, ({props}) => {
       </Card.Root>
     );
   }
-  const value = typeof props.value === 'number' && !Number.isFinite(props.value) ? '' : format(props.value, asValueFormat(props.format));
+  const value =
+    typeof props.value === 'number' && !Number.isFinite(props.value)
+      ? ''
+      : format(props.value, asValueFormat(props.format));
   const change = toText(props.change);
   const description = toText(props.description);
   return (
@@ -112,7 +114,11 @@ export const ChakraDataTable = createComponentImplementation(DataTableApi, ({pro
           </Table.Header>
           <Table.Body>
             {keyed(rows).map(({key, item: r}, i) => (
-              <Table.Row key={key} bg={i === props.highlightRow ? 'bg.muted' : undefined} fontWeight={i === props.highlightRow ? 'semibold' : undefined}>
+              <Table.Row
+                key={key}
+                bg={i === props.highlightRow ? 'bg.muted' : undefined}
+                fontWeight={i === props.highlightRow ? 'semibold' : undefined}
+              >
                 {columns.map(c => (
                   <Table.Cell key={c.key} textAlign={align(c)} css={{fontVariantNumeric: 'tabular-nums'}}>
                     <ValueCell value={r[c.key]} format={asValueFormat(c.format)} />

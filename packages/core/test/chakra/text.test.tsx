@@ -19,15 +19,31 @@ afterEach(cleanup);
 const ID = 'https://example.test/chakra/text/v1';
 const def = defineChakraCatalog({id: ID});
 const catalog = createChakraCatalog(def);
-const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}, theme?: Omit<A2uiChakraProviderProps, 'children'>) =>
-  renderMessages(surface(components, model, ID), {catalog, theme});
+const mount = (
+  components: A2uiComponent[],
+  model: Record<string, unknown> = {},
+  theme?: Omit<A2uiChakraProviderProps, 'children'>,
+) => renderMessages(surface(components, model, ID), {catalog, theme});
 const settle = () => act(async () => {});
 const basicIconSchema = () => basicCatalog.components.get('Icon')?.schema;
 const fontSize = (el: Element) => getComputedStyle(el).fontSize;
 
 describe('text family', () => {
   it('registers every text and media component with an implementation', () => {
-    const names = ['Heading', 'Text', 'Link', 'Blockquote', 'CodeBlock', 'Image', 'Avatar', 'Icon', 'QrCode', 'Video', 'Audio', 'DataList'];
+    const names = [
+      'Heading',
+      'Text',
+      'Link',
+      'Blockquote',
+      'CodeBlock',
+      'Image',
+      'Avatar',
+      'Icon',
+      'QrCode',
+      'Video',
+      'Audio',
+      'DataList',
+    ];
     expect(FAMILIES.text.apis.map(a => a.name)).toEqual(names);
     expect(FAMILY_UI.text.map(i => i.name)).toEqual(names);
     expect(FAMILIES.text.instructions).not.toBe('');
@@ -89,7 +105,9 @@ describe('Text', () => {
     const {processor} = mount([{id: 'root', component: 'Text', text: {'@path': '/msg'}}], {msg: 'first'});
     expect(await screen.findByText('first')).toBeTruthy();
     act(() => {
-      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/msg', value: 'second'}}] as never);
+      processor.processMessages([
+        {version: '1.0', updateDataModel: {surfaceId: 's1', path: '/msg', value: 'second'}},
+      ] as never);
     });
     expect(await screen.findByText('second')).toBeTruthy();
   });
@@ -117,11 +135,14 @@ describe('Link', () => {
 });
 
 describe('Link with other addresses', () => {
-  it.each(['JavaScript:alert(1)', 'data:text/html,<b>x</b>', 'vbscript:x', '/relative/path'])('shows plain text for %s', url => {
-    mount([{id: 'root', component: 'Link', text: 'Click', url}]);
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.getByText('Click')).toBeTruthy();
-  });
+  it.each(['JavaScript:alert(1)', 'data:text/html,<b>x</b>', 'vbscript:x', '/relative/path'])(
+    'shows plain text for %s',
+    url => {
+      mount([{id: 'root', component: 'Link', text: 'Click', url}]);
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(screen.getByText('Click')).toBeTruthy();
+    },
+  );
 
   it('trims a leading space and still opens https in a new tab', () => {
     mount([{id: 'root', component: 'Link', text: 'Track', url: '  https://example.com/o/1'}]);
@@ -150,7 +171,9 @@ describe('CodeBlock', () => {
 
 describe('Image', () => {
   it('renders its alt text and url', () => {
-    mount([{id: 'root', component: 'Image', url: 'https://example.com/a.png', alt: 'A red kite', fit: 'cover', size: 'lg'}]);
+    mount([
+      {id: 'root', component: 'Image', url: 'https://example.com/a.png', alt: 'A red kite', fit: 'cover', size: 'lg'},
+    ]);
     const img = screen.getByAltText('A red kite');
     expect(img.getAttribute('src')).toBe('https://example.com/a.png');
   });
@@ -171,7 +194,9 @@ describe('Icon', () => {
   });
 
   it('draws the fallback, hidden from screen readers, when the bound name is missing', () => {
-    const Fallback: IconComponent = props => <svg data-testid="fallback-icon" aria-hidden={props['aria-hidden']} aria-label={props['aria-label']} />;
+    const Fallback: IconComponent = props => (
+      <svg data-testid="fallback-icon" aria-hidden={props['aria-hidden']} aria-label={props['aria-label']} />
+    );
     mount([{id: 'root', component: 'Icon', name: {'@path': '/icon'}}], {icon: 42}, {icons: {fallback: Fallback}});
     const icon = screen.getByTestId('fallback-icon');
     expect(icon.getAttribute('aria-hidden')).toBe('true');
@@ -180,7 +205,11 @@ describe('Icon', () => {
 
   it('draws the fallback for a bound name that is not an icon', () => {
     const Fallback: IconComponent = () => <svg data-testid="fallback-icon" />;
-    mount([{id: 'root', component: 'Icon', name: {'@path': '/icon'}}], {icon: 'constructor'}, {icons: {fallback: Fallback}});
+    mount(
+      [{id: 'root', component: 'Icon', name: {'@path': '/icon'}}],
+      {icon: 'constructor'},
+      {icons: {fallback: Fallback}},
+    );
     expect(screen.getByTestId('fallback-icon')).toBeTruthy();
   });
 });
@@ -194,14 +223,18 @@ describe('QrCode', () => {
 
 describe('Video and Audio', () => {
   it('Video shows the poster', () => {
-    const {container} = mount([{id: 'root', component: 'Video', url: 'https://example.com/v.mp4', poster: 'https://example.com/p.png'}]);
+    const {container} = mount([
+      {id: 'root', component: 'Video', url: 'https://example.com/v.mp4', poster: 'https://example.com/p.png'},
+    ]);
     const video = container.querySelector('video') as HTMLVideoElement;
     expect(video.getAttribute('src')).toBe('https://example.com/v.mp4');
     expect(video.getAttribute('poster')).toBe('https://example.com/p.png');
   });
 
   it('Audio shows its title', () => {
-    const {container} = mount([{id: 'root', component: 'Audio', url: 'https://example.com/a.mp3', title: 'Standup recording'}]);
+    const {container} = mount([
+      {id: 'root', component: 'Audio', url: 'https://example.com/a.mp3', title: 'Standup recording'},
+    ]);
     expect(screen.getByText('Standup recording')).toBeTruthy();
     expect(container.querySelector('audio')?.getAttribute('src')).toBe('https://example.com/a.mp3');
   });
@@ -209,14 +242,26 @@ describe('Video and Audio', () => {
 
 describe('DataList', () => {
   it('renders each label and value', () => {
-    mount([{id: 'root', component: 'DataList', orientation: 'vertical', items: [{label: 'Status', value: 'Shipped'}, {label: 'Total', value: 42}]}]);
+    mount([
+      {
+        id: 'root',
+        component: 'DataList',
+        orientation: 'vertical',
+        items: [
+          {label: 'Status', value: 'Shipped'},
+          {label: 'Total', value: 42},
+        ],
+      },
+    ]);
     expect(screen.getByText('Status')).toBeTruthy();
     expect(screen.getByText('Shipped')).toBeTruthy();
     expect(screen.getByText('42')).toBeTruthy();
   });
 
   it('reads items from a binding and skips malformed items', () => {
-    mount([{id: 'root', component: 'DataList', items: {'@path': '/facts'}}], {facts: [{label: 'Status', value: 'Shipped'}, 7, null, {label: 'No value'}, {value: 'No label'}]});
+    mount([{id: 'root', component: 'DataList', items: {'@path': '/facts'}}], {
+      facts: [{label: 'Status', value: 'Shipped'}, 7, null, {label: 'No value'}, {value: 'No label'}],
+    });
     expect(screen.getByText('Status')).toBeTruthy();
     expect(screen.queryByText('No value')).toBeNull();
     expect(screen.queryByText('No label')).toBeNull();
@@ -224,7 +269,16 @@ describe('DataList', () => {
 
   it('shows a fact with a format: an amount bound from the data model, and a phone as a tel: link', () => {
     mount(
-      [{id: 'root', component: 'DataList', items: [{label: 'Total', value: {'@path': '/order/total'}, format: 'money'}, {label: 'Phone', value: '+16145550142', format: 'phone'}]}],
+      [
+        {
+          id: 'root',
+          component: 'DataList',
+          items: [
+            {label: 'Total', value: {'@path': '/order/total'}, format: 'money'},
+            {label: 'Phone', value: '+16145550142', format: 'phone'},
+          ],
+        },
+      ],
       {order: {total: {minorUnits: 15000, currency: 'USD'}}},
     );
     expect(screen.getByText('$150.00')).toBeTruthy();
@@ -237,7 +291,9 @@ describe('DataList', () => {
   });
 
   it('lists each fact as label, value, then the optional format', () => {
-    const list = unwrapSchema(DataListApi.schema.shape.items) as unknown as {options: [{element: z.ZodObject<z.ZodRawShape>}]};
+    const list = unwrapSchema(DataListApi.schema.shape.items) as unknown as {
+      options: [{element: z.ZodObject<z.ZodRawShape>}];
+    };
     const fact = list.options[0].element;
     expect(Object.keys(fact.shape)).toEqual(['label', 'value', 'format']);
     expect(fact.shape.format!.isOptional()).toBe(true);
@@ -259,12 +315,29 @@ describe('DataList', () => {
 describe('samples', () => {
   type Sample = {title: string; messages: unknown[]};
   const dir = join(import.meta.dirname, '../../samples/chakra');
-  const files = readdirSync(dir).filter(f => f.endsWith('.json')).sort();
-  const samples = files.flatMap(f => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as Sample[]).map(s => [`${f} / ${s.title}`, s.messages] as const));
-  const toThisCatalog = (m: unknown) => (typeof m === 'object' && m !== null && 'createSurface' in m ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}} : m);
+  const files = readdirSync(dir)
+    .filter(f => f.endsWith('.json'))
+    .sort();
+  const samples = files.flatMap(f =>
+    (JSON.parse(readFileSync(join(dir, f), 'utf8')) as Sample[]).map(s => [`${f} / ${s.title}`, s.messages] as const),
+  );
+  const toThisCatalog = (m: unknown) =>
+    typeof m === 'object' && m !== null && 'createSurface' in m
+      ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}}
+      : m;
 
   it('has a sample file for every layout, text, inputs, overlays, navigation, status and data component', () => {
-    const names = [...FAMILIES.layout.apis, ...FAMILIES.text.apis, ...FAMILIES.inputs.apis, ...FAMILIES.overlays.apis, ...FAMILIES.navigation.apis, ...FAMILIES.status.apis, ...FAMILIES.data.apis].map(a => a.name).sort();
+    const names = [
+      ...FAMILIES.layout.apis,
+      ...FAMILIES.text.apis,
+      ...FAMILIES.inputs.apis,
+      ...FAMILIES.overlays.apis,
+      ...FAMILIES.navigation.apis,
+      ...FAMILIES.status.apis,
+      ...FAMILIES.data.apis,
+    ]
+      .map(a => a.name)
+      .sort();
     expect(files.map(f => f.replace(/\.json$/, ''))).toEqual(names);
   });
 

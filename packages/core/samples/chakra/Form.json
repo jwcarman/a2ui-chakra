@@ -15,18 +15,12 @@
               "title": "New customer",
               "description": "Press Enter in a field to save.",
               "child": "fields",
-              "actions": [
-                "cancel",
-                "save"
-              ]
+              "actions": ["cancel", "save"]
             },
             {
               "id": "fields",
               "component": "Column",
-              "children": [
-                "name",
-                "email"
-              ]
+              "children": ["name", "email"]
             },
             {
               "id": "name",
@@ -105,9 +99,7 @@
               "component": "Form",
               "submit": "send",
               "child": "note",
-              "actions": [
-                "send"
-              ]
+              "actions": ["send"]
             },
             {
               "id": "note",
@@ -178,17 +170,12 @@
               "title": "New contact",
               "submit": "save",
               "child": "fields",
-              "actions": [
-                "save"
-              ]
+              "actions": ["save"]
             },
             {
               "id": "fields",
               "component": "Column",
-              "children": [
-                "name",
-                "phone"
-              ]
+              "children": ["name", "phone"]
             },
             {
               "id": "name",

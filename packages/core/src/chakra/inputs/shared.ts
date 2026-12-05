@@ -50,18 +50,26 @@ export const optionsFrom = (v: unknown): Option[] => {
 
 /** The entries of a list that are plain objects; anything else (or a non-list) is skipped. */
 export const objects = (v: unknown): Record<string, unknown>[] =>
-  Array.isArray(v) ? v.filter((x: unknown): x is Record<string, unknown> => x != null && typeof x === 'object' && !Array.isArray(x)) : [];
+  Array.isArray(v)
+    ? v.filter((x: unknown): x is Record<string, unknown> => x != null && typeof x === 'object' && !Array.isArray(x))
+    : [];
 
 /** A resolved action, or undefined when there is none. */
-export const actionOf = (v: unknown): (() => void) | undefined => (typeof v === 'function' ? (v as () => void) : undefined);
+export const actionOf = (v: unknown): (() => void) | undefined =>
+  typeof v === 'function' ? (v as () => void) : undefined;
 
 /** The shell hands every control the one `accessibilityRef`; this types it for the element the control renders. */
-export const refAs = <T extends HTMLElement>(ref: Ref<HTMLElement> | undefined): Ref<T> | undefined => ref as Ref<T> | undefined;
+export const refAs = <T extends HTMLElement>(ref: Ref<HTMLElement> | undefined): Ref<T> | undefined =>
+  ref as Ref<T> | undefined;
 
 /** Where `sendItemAction` resolves an action, and how it sends one: the component's data context and dispatch. */
-export type ItemActionTarget = {dataContext: Pick<DataContext, 'resolveAction'>; dispatch: (action: Record<string, unknown>) => Promise<void>};
+export type ItemActionTarget = {
+  dataContext: Pick<DataContext, 'resolveAction'>;
+  dispatch: (action: Record<string, unknown>) => Promise<void>;
+};
 
-const isThenable = (v: unknown): v is PromiseLike<unknown> => v != null && typeof (v as {then?: unknown}).then === 'function';
+const isThenable = (v: unknown): v is PromiseLike<unknown> =>
+  v != null && typeof (v as {then?: unknown}).then === 'function';
 
 /**
  * Runs the action of an item in an `items` list (a Menu item, a Breadcrumb item) the way the binder runs a Button's.
@@ -78,7 +86,8 @@ export async function sendItemAction(target: ItemActionTarget, action: unknown):
   }
   if (action == null || typeof action !== 'object' || Array.isArray(action)) return;
   const raw = action as Record<string, unknown>;
-  const isFunctionCall = (raw.functionCall != null && typeof raw.functionCall === 'object') || 'call' in raw || '@call' in raw;
+  const isFunctionCall =
+    (raw.functionCall != null && typeof raw.functionCall === 'object') || 'call' in raw || '@call' in raw;
   let resolved: unknown = target.dataContext.resolveAction(raw, {userActivation: true});
   if (isThenable(resolved)) resolved = await resolved;
   if (isFunctionCall || resolved == null || typeof resolved !== 'object') return;
@@ -95,6 +104,9 @@ export function useSendItemAction(): (action: unknown) => void {
   const dataContext = useNodeDataContext();
   return action => {
     if (!node || !surface || !dataContext) return;
-    void sendItemAction({dataContext, dispatch: resolved => surface.dispatchAction(resolved, node.componentId)}, action);
+    void sendItemAction(
+      {dataContext, dispatch: resolved => surface.dispatchAction(resolved, node.componentId)},
+      action,
+    );
   };
 }

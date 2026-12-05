@@ -8,10 +8,12 @@ const VALUE_FORMATS = new Set<string>(VALUE_FORMAT.options);
 const NUMBER_FORMATS = new Set<string>(FORMAT.options);
 
 /** The format a prop names, when it is one; anything else (a typo, a number, nothing) is no format. */
-export const asValueFormat = (v: unknown): ValueFormat | undefined => (typeof v === 'string' && VALUE_FORMATS.has(v) ? (v as ValueFormat) : undefined);
+export const asValueFormat = (v: unknown): ValueFormat | undefined =>
+  typeof v === 'string' && VALUE_FORMATS.has(v) ? (v as ValueFormat) : undefined;
 
 /** True for the formats that show amounts (the number formats and money), which sit right-aligned in a column. */
-export const isAmountFormat = (f: ValueFormat | undefined): boolean => f !== undefined && (f === 'money' || NUMBER_FORMATS.has(f));
+export const isAmountFormat = (f: ValueFormat | undefined): boolean =>
+  f !== undefined && (f === 'money' || NUMBER_FORMATS.has(f));
 
 /** The link a phone, email or url value opens, or undefined when it is shown as text. Only http and https pages are linked. */
 function hrefOf(value: unknown, format: ValueFormat | undefined): string | undefined {

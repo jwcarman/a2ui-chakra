@@ -24,5 +24,15 @@ export {ChakraSparkline} from './sparkline';
 /** The Chakra implementations of the `charts` collection, matched to it by name. */
 export const chartsUi: CollectionUi = {
   name: 'charts',
-  implementations: [ChakraBarChart, ChakraDonutChart, ChakraLineChart, ChakraAreaChart, ChakraBarList, ChakraBarSegment, ChakraScatterChart, ChakraRadarChart, ChakraSparkline],
+  implementations: [
+    ChakraBarChart,
+    ChakraDonutChart,
+    ChakraLineChart,
+    ChakraAreaChart,
+    ChakraBarList,
+    ChakraBarSegment,
+    ChakraScatterChart,
+    ChakraRadarChart,
+    ChakraSparkline,
+  ],
 };

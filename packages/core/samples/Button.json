@@ -68,11 +68,7 @@
             {
               "id": "root",
               "component": "Row",
-              "children": [
-                "b0",
-                "b1",
-                "b2"
-              ]
+              "children": ["b0", "b1", "b2"]
             }
           ]
         }

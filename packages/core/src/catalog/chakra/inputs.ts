@@ -2,7 +2,18 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {A2uiComponent, ComponentApi, Validator} from '../define';
 import {iconNames} from './text';
-import {COMMON, CONTACT_CASES, FORMAT, MONEY_SCHEMA, SIZE, TONE, defineContainer, defineInput, listOf, valueSchema} from './rules';
+import {
+  COMMON,
+  CONTACT_CASES,
+  FORMAT,
+  MONEY_SCHEMA,
+  SIZE,
+  TONE,
+  defineContainer,
+  defineInput,
+  listOf,
+  valueSchema,
+} from './rules';
 
 // The inputs family: everything the user types into, picks from or presses. Only Zod schemas live here (no React).
 
@@ -16,7 +27,10 @@ const OPTION = z
   })
   .strict();
 
-const options = (what: string) => listOf(OPTION).describe(`${what} Each is {"label", "value", "description"?}, or a binding like {"@path": "/sizes"} to such an array.`);
+const options = (what: string) =>
+  listOf(OPTION).describe(
+    `${what} Each is {"label", "value", "description"?}, or a binding like {"@path": "/sizes"} to such an array.`,
+  );
 
 export const TextFieldApi = defineInput(
   'TextField',
@@ -26,30 +40,57 @@ export const TextFieldApi = defineInput(
     type: z
       .enum(['text', 'email', 'password', 'multiline', 'tel', 'url'])
       .optional()
-      .describe('"text" (default), "email", "password" (hides what is typed), "multiline" (a taller box for longer text), "tel" (a phone number, written as E.164 such as "+16145550142") or "url" (a web address starting with https://, or http://). A tel, email or url field checks what is typed and shows a message when it is not one; a form is not sent while it does.'),
+      .describe(
+        '"text" (default), "email", "password" (hides what is typed), "multiline" (a taller box for longer text), "tel" (a phone number, written as E.164 such as "+16145550142") or "url" (a web address starting with https://, or http://). A tel, email or url field checks what is typed and shows a message when it is not one; a form is not sent while it does.',
+      ),
   },
   'A box the user types text into.',
-  valueSchema({value: {mode: 'readWrite', select: '/type', cases: {tel: CONTACT_CASES.phone, email: CONTACT_CASES.email, url: CONTACT_CASES.url}, default: {type: 'string'}}}),
+  valueSchema({
+    value: {
+      mode: 'readWrite',
+      select: '/type',
+      cases: {tel: CONTACT_CASES.phone, email: CONTACT_CASES.email, url: CONTACT_CASES.url},
+      default: {type: 'string'},
+    },
+  }),
 );
 
 export const NumberInputApi = defineInput(
   'NumberInput',
-  C.DynamicNumber.describe(`${BOUND}a number is written there, and null when the box is emptied. Use it for an exact number, typed or stepped.`),
+  C.DynamicNumber.describe(
+    `${BOUND}a number is written there, and null when the box is emptied. Use it for an exact number, typed or stepped.`,
+  ),
   {
     min: z.number().optional().describe('The smallest allowed value.'),
     max: z.number().optional().describe('The largest allowed value.'),
     step: z.number().positive().optional().describe('How much the steppers add or take away; default 1.'),
-    format: FORMAT.optional().describe('How the number is shown, as everywhere: "integer", "decimal", "currency", "percent" (a fraction: 0.25 is 25%) or "compact" (edited in full, since "1.2K" cannot be typed back).'),
+    format: FORMAT.optional().describe(
+      'How the number is shown, as everywhere: "integer", "decimal", "currency", "percent" (a fraction: 0.25 is 25%) or "compact" (edited in full, since "1.2K" cannot be typed back).',
+    ),
   },
   'An exact number with plus and minus steppers.',
 );
 
 export const MoneyInputApi = defineInput(
   'MoneyInput',
-  C.DynamicValue.describe('Bind it to the data model, e.g. {"@path": "/price"}; the amount typed is written there as {"minorUnits", "currency"} in whole minor units ({"minorUnits": 15050, "currency": "USD"} is $150.50), and null while the box is empty or holds no amount. A check on the number binds to its minorUnits, e.g. {"@path": "/price/minorUnits"}.'),
+  C.DynamicValue.describe(
+    'Bind it to the data model, e.g. {"@path": "/price"}; the amount typed is written there as {"minorUnits", "currency"} in whole minor units ({"minorUnits": 15050, "currency": "USD"} is $150.50), and null while the box is empty or holds no amount. A check on the number binds to its minorUnits, e.g. {"@path": "/price/minorUnits"}.',
+  ),
   {
-    currency: z.string().regex(/^[A-Z]{3}$/).optional().describe('The ISO 4217 code of the amount typed, e.g. "EUR", used while the bound value has none of its own; default the app\'s currency.'),
-    min: z.number().int().optional().describe('The smallest allowed amount, in minor units: 0 refuses a negative amount, 1000 is $10.00. Leave it out where the app has its own rules for the field.'),
+    currency: z
+      .string()
+      .regex(/^[A-Z]{3}$/)
+      .optional()
+      .describe(
+        'The ISO 4217 code of the amount typed, e.g. "EUR", used while the bound value has none of its own; default the app\'s currency.',
+      ),
+    min: z
+      .number()
+      .int()
+      .optional()
+      .describe(
+        'The smallest allowed amount, in minor units: 0 refuses a negative amount, 1000 is $10.00. Leave it out where the app has its own rules for the field.',
+      ),
     max: z.number().int().optional().describe('The largest allowed amount, in minor units.'),
   },
   'An amount of money typed in its currency.',
@@ -70,7 +111,9 @@ export const SliderApi = defineInput(
 
 export const DateTimeInputApi = defineInput(
   'DateTimeInput',
-  C.DynamicString.describe(`${BOUND}an ISO 8601 text is written there: "2026-12-03" for a date, "09:30" for a time, "2026-12-03T09:30" for both.`),
+  C.DynamicString.describe(
+    `${BOUND}an ISO 8601 text is written there: "2026-12-03" for a date, "09:30" for a time, "2026-12-03T09:30" for both.`,
+  ),
   {
     type: z.enum(['date', 'time', 'datetime']).optional().describe('"date" (default), "time" or "datetime".'),
     min: C.DynamicString.optional().describe('The earliest allowed value, in the same format as the value.'),
@@ -83,7 +126,11 @@ export const DateTimeInputApi = defineInput(
     value: {
       mode: 'readWrite',
       select: '/type',
-      cases: {date: 'date', time: 'time', datetime: {type: 'string', pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`}},
+      cases: {
+        date: 'date',
+        time: 'time',
+        datetime: {type: 'string', pattern: String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$`},
+      },
       default: 'date',
     },
   }),
@@ -91,7 +138,9 @@ export const DateTimeInputApi = defineInput(
 
 export const CheckboxApi = defineInput(
   'Checkbox',
-  C.DynamicBoolean.describe(`${BOUND}true is ticked. Use it for agreeing to something or ticking an item in a form that is submitted.`),
+  C.DynamicBoolean.describe(
+    `${BOUND}true is ticked. Use it for agreeing to something or ticking an item in a form that is submitted.`,
+  ),
   {},
   'A tick box for a yes or no answer.',
 );
@@ -105,7 +154,9 @@ export const SwitchApi = defineInput(
 
 export const PinInputApi = defineInput(
   'PinInput',
-  C.DynamicString.describe(`${BOUND}the characters typed so far are written there as one string. Use it only for a short code, such as a one-time password.`),
+  C.DynamicString.describe(
+    `${BOUND}the characters typed so far are written there as one string. Use it only for a short code, such as a one-time password.`,
+  ),
   {
     length: z.number().int().min(4).max(8).optional().describe('How many characters the code has, 4 to 8; default 6.'),
     mask: z.boolean().optional().describe('true hides the characters as they are typed.'),
@@ -122,7 +173,9 @@ export const RatingApi = defineInput(
 
 export const TagsInputApi = defineInput(
   'TagsInput',
-  C.DynamicStringList.describe(`${BOUND}the entries are written there as an array of strings. Use it for a free-form list of short entries, when the choices are not known in advance.`),
+  C.DynamicStringList.describe(
+    `${BOUND}the entries are written there as an array of strings. Use it for a free-form list of short entries, when the choices are not known in advance.`,
+  ),
   {
     placeholder: C.DynamicString.optional().describe('Shown in the empty box, e.g. "Add a label".'),
     max: z.number().int().min(1).optional().describe('The most entries allowed.'),
@@ -132,14 +185,18 @@ export const TagsInputApi = defineInput(
 
 export const RadioGroupApi = defineInput(
   'RadioGroup',
-  C.DynamicString.describe(`${BOUND}the chosen option's value is written there. Use it when the user should see every choice at once.`),
+  C.DynamicString.describe(
+    `${BOUND}the chosen option's value is written there. Use it when the user should see every choice at once.`,
+  ),
   {options: options('The choices, in order.')},
   'One choice from a few, all visible.',
 );
 
 export const SelectApi = defineInput(
   'Select',
-  C.DynamicString.describe(`${BOUND}the chosen option's value is written there. Use it for a long list of choices (more than 6).`),
+  C.DynamicString.describe(
+    `${BOUND}the chosen option's value is written there. Use it for a long list of choices (more than 6).`,
+  ),
   {
     options: options('The choices, in order.'),
     placeholder: C.DynamicString.optional().describe('Shown while nothing is chosen, e.g. "Choose a country".'),
@@ -159,7 +216,10 @@ export const CheckboxGroupApi = defineInput(
   C.DynamicStringList.describe(`${BOUND}the values of the ticked options are written there as an array of strings.`),
   {
     options: options('The choices, in order.'),
-    variant: z.enum(['list', 'chips']).optional().describe('"list" (default) shows ticked boxes in a column; "chips" shows toggle buttons side by side.'),
+    variant: z
+      .enum(['list', 'chips'])
+      .optional()
+      .describe('"list" (default) shows ticked boxes in a column; "chips" shows toggle buttons side by side.'),
   },
   'Any number of choices from a list.',
 );
@@ -171,7 +231,9 @@ export const FieldsetApi = {
       title: C.DynamicString.describe('The heading of the group, e.g. "Shipping address".'),
       children: C.ChildList.describe('The ids of the related inputs to group, in order.'),
       description: C.DynamicString.optional().describe('One short sentence under the title that explains the group.'),
-      disabled: C.DynamicBoolean.optional().describe('true disables every input in the group: none can be changed or focused.'),
+      disabled: C.DynamicBoolean.optional().describe(
+        'true disables every input in the group: none can be changed or focused.',
+      ),
       ...COMMON,
     })
     .strict()
@@ -180,8 +242,12 @@ export const FieldsetApi = {
 
 export const FormApi = defineContainer(
   'Form',
-  {submit: C.ComponentId.describe('Id of the Button that submits the form: pressing Enter in a one-line field presses it. It must be inside the form, usually one of its actions; in an overlay, put the buttons in the form\'s actions, not the overlay\'s.')},
-  'A form: its fields in child and its Buttons in actions. Pressing Enter in a one-line field presses the submit Button, which sends that Button\'s action.',
+  {
+    submit: C.ComponentId.describe(
+      "Id of the Button that submits the form: pressing Enter in a one-line field presses it. It must be inside the form, usually one of its actions; in an overlay, put the buttons in the form's actions, not the overlay's.",
+    ),
+  },
+  "A form: its fields in child and its Buttons in actions. Pressing Enter in a one-line field presses the submit Button, which sends that Button's action.",
 );
 
 export const ButtonApi = {
@@ -190,13 +256,25 @@ export const ButtonApi = {
     .object({
       // action follows label: agents may call Button(label, action) positionally, so it must be the second prop.
       label: C.DynamicString.describe('What pressing it does, a short phrase, e.g. "Save".'),
-      action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out unless something should be sent, as on the trigger of an overlay, which opens it by itself.'),
+      action: C.Action.optional().describe(
+        'Sent when the button is pressed. Put the data it needs in its context. Leave it out unless something should be sent, as on the trigger of an overlay, which opens it by itself.',
+      ),
       icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
-      variant: z.enum(['solid', 'outline', 'ghost']).optional().describe('"solid" for the main action, "outline" (default) or "ghost" for a quiet one.'),
-      tone: TONE.optional().describe('Colours the button; "error" for an action that deletes or cancels something. Default "neutral".'),
+      variant: z
+        .enum(['solid', 'outline', 'ghost'])
+        .optional()
+        .describe('"solid" for the main action, "outline" (default) or "ghost" for a quiet one.'),
+      tone: TONE.optional().describe(
+        'Colours the button; "error" for an action that deletes or cancels something. Default "neutral".',
+      ),
       size: SIZE.optional().describe('"sm", "md" (default) or "lg".'),
       disabled: C.DynamicBoolean.optional().describe('True to make the button unusable.'),
-      '@checks': z.array(C.CheckRule).optional().describe('Conditions that must hold before it can be pressed, e.g. a form\'s submit that waits for valid fields. While any fails the button is disabled and shows that check\'s message.'),
+      '@checks': z
+        .array(C.CheckRule)
+        .optional()
+        .describe(
+          "Conditions that must hold before it can be pressed, e.g. a form's submit that waits for valid fields. While any fails the button is disabled and shows that check's message.",
+        ),
       ...COMMON,
     })
     .strict()
@@ -217,7 +295,9 @@ export const MenuApi = {
   schema: z
     .object({
       label: C.DynamicString.describe('The text of the button that opens the menu, e.g. "Actions".'),
-      items: listOf(MENU_ITEM).describe('The actions, 8 or fewer, in order, each {"label", "action", "icon"?, "tone"?}, or a binding like {"@path": "/actions"} to such an array.'),
+      items: listOf(MENU_ITEM).describe(
+        'The actions, 8 or fewer, in order, each {"label", "action", "icon"?, "tone"?}, or a binding like {"@path": "/actions"} to such an array.',
+      ),
       ...COMMON,
     })
     .strict()
@@ -247,7 +327,7 @@ export const INPUTS_APIS: ComponentApi[] = [
 
 /** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
 export const INPUTS_INTRO =
-  'Inputs: every input binds its value to the data model and writes it on each change, so leave an input\'s action out and send the form with a button whose action context reads the bound paths. Give an input an action only when each change should reach you at once; it is sent right after the write. Choose an input by the answer it takes.';
+  "Inputs: every input binds its value to the data model and writes it on each change, so leave an input's action out and send the form with a button whose action context reads the bound paths. Give an input an action only when each change should reach you at once; it is sent right after the write. Choose an input by the answer it takes.";
 
 /** One line per component, dropped with it when it is excluded. A line names no other component. */
 export const INPUTS_GUIDANCE: Record<string, string> = {
@@ -301,9 +381,16 @@ export const validateInputs: Validator = (components: A2uiComponent[]) => {
   return components.flatMap(c => {
     if (c.component !== 'Form' || typeof c.submit !== 'string') return [];
     const target = byId.get(c.submit);
-    if (target === undefined) return [`Form "${c.id}" submits with "${c.submit}", but there is no component with that id (name the id of one of its Buttons)`];
-    if (target.component !== 'Button') return [`Form "${c.id}" submits with "${c.submit}", which is a ${target.component}, not a Button`];
-    if (!inside(c, byId).has(c.submit)) return [`Form "${c.id}" submits with "${c.submit}", which is not inside it: put that Button in the Form's actions (a Dialog's own actions are outside its Form)`];
+    if (target === undefined)
+      return [
+        `Form "${c.id}" submits with "${c.submit}", but there is no component with that id (name the id of one of its Buttons)`,
+      ];
+    if (target.component !== 'Button')
+      return [`Form "${c.id}" submits with "${c.submit}", which is a ${target.component}, not a Button`];
+    if (!inside(c, byId).has(c.submit))
+      return [
+        `Form "${c.id}" submits with "${c.submit}", which is not inside it: put that Button in the Form's actions (a Dialog's own actions are outside its Form)`,
+      ];
     return [];
   });
 };

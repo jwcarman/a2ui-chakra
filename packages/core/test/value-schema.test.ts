@@ -9,16 +9,30 @@ import {CONTACT_CASES, MONEY_SCHEMA, defineChakraCatalog} from '../src/catalog/i
 // can't: a table's rows, a date's format, a page number the user changes. The annotations must be valid, and a server
 // deriving a surface's data-model schema from the catalog must get the types they describe.
 describe('the value-schema annotations', () => {
-  const doc = defineChakraCatalog({id: 'https://example.test/chakra/v1'}).catalog.toJson() as unknown as CatalogDocument;
-  const annotated = Object.entries(doc.components).filter(([, schema]) => schema.metadata?.extensions?.com_jwcarman_valueSchema);
+  const doc = defineChakraCatalog({
+    id: 'https://example.test/chakra/v1',
+  }).catalog.toJson() as unknown as CatalogDocument;
+  const annotated = Object.entries(doc.components).filter(
+    ([, schema]) => schema.metadata?.extensions?.com_jwcarman_valueSchema,
+  );
 
   it('are on these components, and valid', () => {
-    expect(annotated.map(([name]) => name)).toEqual(['TextField', 'MoneyInput', 'DateTimeInput', 'Pagination', 'Stat', 'DataTable']);
+    expect(annotated.map(([name]) => name)).toEqual([
+      'TextField',
+      'MoneyInput',
+      'DateTimeInput',
+      'Pagination',
+      'Stat',
+      'DataTable',
+    ]);
     const ajv = new Ajv2020({strict: false});
     ajv.addSchema(extension);
     const check = ajv.compile({$ref: `${extension.$id}#/$defs/ComponentExtension`});
     for (const [name, schema] of annotated) {
-      expect(check(schema.metadata?.extensions?.com_jwcarman_valueSchema), `${name}: ${ajv.errorsText(check.errors)}`).toBe(true);
+      expect(
+        check(schema.metadata?.extensions?.com_jwcarman_valueSchema),
+        `${name}: ${ajv.errorsText(check.errors)}`,
+      ).toBe(true);
     }
   });
 
@@ -31,7 +45,11 @@ describe('the value-schema annotations', () => {
         id: 'orders',
         component: 'DataTable',
         data: {'@path': '/orders'},
-        columns: [{key: 'customer', label: 'Customer'}, {key: 'items', label: 'Items', format: 'integer'}, {key: 'total', label: 'Total', format: 'currency'}],
+        columns: [
+          {key: 'customer', label: 'Customer'},
+          {key: 'items', label: 'Items', format: 'integer'},
+          {key: 'total', label: 'Total', format: 'currency'},
+        ],
       },
       {id: 'when', component: 'DateTimeInput', label: 'Delivery', value: {'@path': '/delivery'}, type: 'datetime'},
       {id: 'pages', component: 'Pagination', value: {'@path': '/page'}, total: {'@path': '/count'}},
@@ -93,15 +111,22 @@ describe('the value-schema annotations', () => {
         type: 'array',
         items: {
           type: 'object',
-          properties: {balance: orNull(MONEY_SCHEMA), phone: orNull(CONTACT_CASES.phone), email: orNull(CONTACT_CASES.email), site: orNull(CONTACT_CASES.url)},
+          properties: {
+            balance: orNull(MONEY_SCHEMA),
+            phone: orNull(CONTACT_CASES.phone),
+            email: orNull(CONTACT_CASES.email),
+            site: orNull(CONTACT_CASES.url),
+          },
           required: ['balance', 'phone', 'email', 'site'],
         },
       },
     });
   });
 
-  it('type a money input\'s value as money or null, which it writes when emptied', () => {
-    const {populate, submit} = surfaceSchema(doc, [{id: 'price', component: 'MoneyInput', label: 'Price', value: {'@path': '/price'}}]);
+  it("type a money input's value as money or null, which it writes when emptied", () => {
+    const {populate, submit} = surfaceSchema(doc, [
+      {id: 'price', component: 'MoneyInput', label: 'Price', value: {'@path': '/price'}},
+    ]);
     expect(submit.properties).toEqual({price: {anyOf: [MONEY_SCHEMA, {type: 'null'}]}});
     expect(populate.required ?? []).not.toContain('price');
   });
@@ -109,9 +134,13 @@ describe('the value-schema annotations', () => {
   // Known gap: the extension (0.3.0) keys `binds` by top-level prop name and does not walk a literal array's items, so a
   // binding in a DataList item (`/items/*/value`, typed by `/items/*/format`) cannot be annotated, and the path is left
   // out of the derived schema. When the extension learns this, annotate DataListApi and this test will say so.
-  it('leave a DataList item\'s bound value out: the extension cannot express a binding inside a literal item', () => {
+  it("leave a DataList item's bound value out: the extension cannot express a binding inside a literal item", () => {
     const {populate, unresolved} = surfaceSchema(doc, [
-      {id: 'facts', component: 'DataList', items: [{label: 'Total', value: {'@path': '/order/total'}, format: 'money'}]},
+      {
+        id: 'facts',
+        component: 'DataList',
+        items: [{label: 'Total', value: {'@path': '/order/total'}, format: 'money'}],
+      },
     ]);
     expect(populate.properties).toEqual({});
     expect(unresolved).toEqual([]);
@@ -120,14 +149,24 @@ describe('the value-schema annotations', () => {
 
   it('give a date or a time by the picker type', () => {
     const typed = (type?: string) =>
-      surfaceSchema(doc, [{id: 'when', component: 'DateTimeInput', label: 'When', value: {'@path': '/when'}, ...(type ? {type} : {})}]).submit.properties;
+      surfaceSchema(doc, [
+        {id: 'when', component: 'DateTimeInput', label: 'When', value: {'@path': '/when'}, ...(type ? {type} : {})},
+      ]).submit.properties;
     expect(typed()).toEqual({when: {type: 'string', format: 'date'}});
     expect(typed('time')).toEqual({when: {type: 'string', pattern: String.raw`^\d{2}:\d{2}(:\d{2})?$`}});
   });
 
-  it('give a text field\'s value by its type: a phone, an email or a web address', () => {
+  it("give a text field's value by its type: a phone, an email or a web address", () => {
     const typed = (type?: string) =>
-      surfaceSchema(doc, [{id: 'contact', component: 'TextField', label: 'Contact', value: {'@path': '/contact'}, ...(type ? {type} : {})}]).submit.properties;
+      surfaceSchema(doc, [
+        {
+          id: 'contact',
+          component: 'TextField',
+          label: 'Contact',
+          value: {'@path': '/contact'},
+          ...(type ? {type} : {}),
+        },
+      ]).submit.properties;
     expect(typed('tel')).toEqual({contact: CONTACT_CASES.phone});
     expect(typed('email')).toEqual({contact: CONTACT_CASES.email});
     expect(typed('url')).toEqual({contact: CONTACT_CASES.url});

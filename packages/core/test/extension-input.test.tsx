@@ -17,7 +17,12 @@ import {hostIn, hosting} from './chakra/form-host';
 
 afterEach(cleanup);
 
-const CentsApi = defineInput('Cents', C.DynamicNumber.describe('The amount in cents. Bind it, e.g. {"@path": "/order/total"}.'), {}, 'An amount of money, typed in dollars and stored in cents.');
+const CentsApi = defineInput(
+  'Cents',
+  C.DynamicNumber.describe('The amount in cents. Bind it, e.g. {"@path": "/order/total"}.'),
+  {},
+  'An amount of money, typed in dollars and stored in cents.',
+);
 
 const Cents = createComponentImplementation(CentsApi, ({props, accessibilityRef, validationErrorsRef}) => {
   const off = useDisabled(props.disabled);
@@ -40,9 +45,13 @@ const Cents = createComponentImplementation(CentsApi, ({props, accessibilityRef,
 const ID = 'https://example.test/extension-input/v1';
 const def = defineChakraCatalog({id: ID, extensions: [{name: 'money', apis: [CentsApi], instructions: ''}]});
 const catalog = createChakraCatalog(def, [{name: 'money', implementations: [Cents]}]);
-const mount = (components: A2uiComponent[], model: Record<string, unknown>, wrap?: NonNullable<Parameters<typeof renderMessages>[1]>['wrap']) =>
-  renderMessages(surface(components, model, ID), {catalog, wrap});
-const modelValue = (processor: ReturnType<typeof mount>['processor'], path: string) => processor.model.surfacesMap.get('s1')!.dataModel.get(path);
+const mount = (
+  components: A2uiComponent[],
+  model: Record<string, unknown>,
+  wrap?: NonNullable<Parameters<typeof renderMessages>[1]>['wrap'],
+) => renderMessages(surface(components, model, ID), {catalog, wrap});
+const modelValue = (processor: ReturnType<typeof mount>['processor'], path: string) =>
+  processor.model.surfacesMap.get('s1')!.dataModel.get(path);
 
 describe('an extension input built from the exported building blocks', () => {
   it('passes the catalog rules', () => {
@@ -50,7 +59,9 @@ describe('an extension input built from the exported building blocks', () => {
   });
 
   it('shows its label and description, and is labelled by its label', () => {
-    mount([{id: 'root', component: 'Cents', label: 'Total', description: 'Before tax', value: {'@path': '/total'}}], {total: 1250});
+    mount([{id: 'root', component: 'Cents', label: 'Total', description: 'Before tax', value: {'@path': '/total'}}], {
+      total: 1250,
+    });
     const field = screen.getByLabelText('Total') as HTMLInputElement;
     expect(field.value).toBe('12.50');
     expect(screen.getByText('Before tax')).toBeTruthy();
@@ -58,7 +69,15 @@ describe('an extension input built from the exported building blocks', () => {
 
   it('writes to its bound path, then sends its action with the new value', async () => {
     const {processor, actions} = mount(
-      [{id: 'root', component: 'Cents', label: 'Total', value: {'@path': '/total'}, action: {event: {name: 'changed', context: {total: {'@path': '/total'}}}}}],
+      [
+        {
+          id: 'root',
+          component: 'Cents',
+          label: 'Total',
+          value: {'@path': '/total'},
+          action: {event: {name: 'changed', context: {total: {'@path': '/total'}}}},
+        },
+      ],
       {total: 0},
     );
     const field = screen.getByLabelText('Total');
@@ -68,9 +87,18 @@ describe('an extension input built from the exported building blocks', () => {
     await waitFor(() => expect(actions.at(-1)).toMatchObject({name: 'changed', context: {total: 350}}));
   });
 
-  it('shows a failing check\'s message in place of its description and marks the control invalid', () => {
+  it("shows a failing check's message in place of its description and marks the control invalid", () => {
     mount(
-      [{id: 'root', component: 'Cents', label: 'Total', description: 'Before tax', value: {'@path': '/total'}, '@checks': [{condition: {'@call': 'required', args: {value: {'@path': '/total'}}}, message: 'Enter a total'}]}],
+      [
+        {
+          id: 'root',
+          component: 'Cents',
+          label: 'Total',
+          description: 'Before tax',
+          value: {'@path': '/total'},
+          '@checks': [{condition: {'@call': 'required', args: {value: {'@path': '/total'}}}, message: 'Enter a total'}],
+        },
+      ],
       {},
     );
     expect(screen.getByText('Enter a total')).toBeTruthy();
@@ -78,7 +106,7 @@ describe('an extension input built from the exported building blocks', () => {
     expect(screen.getByLabelText('Total').getAttribute('aria-invalid')).toBe('true');
   });
 
-  it('is disabled inside a disabled Fieldset, as the catalog\'s inputs are', () => {
+  it("is disabled inside a disabled Fieldset, as the catalog's inputs are", () => {
     mount(
       [
         {id: 'root', component: 'Fieldset', title: 'Payment', disabled: true, children: ['total']},

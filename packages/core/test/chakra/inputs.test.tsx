@@ -17,7 +17,8 @@ afterEach(cleanup);
 const ID = 'https://example.test/chakra/inputs/v1';
 const def = defineChakraCatalog({id: ID});
 const catalog = createChakraCatalog(def);
-const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) =>
+  renderMessages(surface(components, model, ID), {catalog});
 
 type Processor = ReturnType<typeof renderMessages>['processor'];
 
@@ -39,7 +40,9 @@ function valuesWhenSent(processor: Processor, path: string): unknown[] {
   return seen;
 }
 
-const required = (path: string, message: string) => [{condition: {'@call': 'required', args: {value: {'@path': path}}}, message}];
+const required = (path: string, message: string) => [
+  {condition: {'@call': 'required', args: {value: {'@path': path}}}, message},
+];
 const PHONE = 'Must have its area code, or + and its country code';
 const changed = {event: {name: 'changed', context: {v: {'@path': '/v'}}}};
 const OPTIONS = [
@@ -49,7 +52,26 @@ const OPTIONS = [
 
 describe('inputs family', () => {
   it('registers every input component with an implementation', () => {
-    const names = ['TextField', 'NumberInput', 'MoneyInput', 'Slider', 'DateTimeInput', 'Checkbox', 'Switch', 'PinInput', 'Rating', 'TagsInput', 'RadioGroup', 'Select', 'SegmentedControl', 'CheckboxGroup', 'Fieldset', 'Form', 'Button', 'Menu'];
+    const names = [
+      'TextField',
+      'NumberInput',
+      'MoneyInput',
+      'Slider',
+      'DateTimeInput',
+      'Checkbox',
+      'Switch',
+      'PinInput',
+      'Rating',
+      'TagsInput',
+      'RadioGroup',
+      'Select',
+      'SegmentedControl',
+      'CheckboxGroup',
+      'Fieldset',
+      'Form',
+      'Button',
+      'Menu',
+    ];
     expect(FAMILIES.inputs.apis.map(a => a.name)).toEqual(names);
     expect(FAMILY_UI.inputs.map(i => i.name)).toEqual(names);
     expect(FAMILIES.inputs.instructions).not.toBe('');
@@ -64,30 +86,44 @@ describe('inputs family', () => {
 
 // One row per input: how to drive it once, and what the bound value then is. Every input writes, then fires its action
 // with the new value in the context, and shows the first failing check in place of its description.
-const driven: {name: string; props: Record<string, unknown>; model: unknown; drive: () => Promise<void>; expected: unknown}[] = [
+const driven: {
+  name: string;
+  props: Record<string, unknown>;
+  model: unknown;
+  drive: () => Promise<void>;
+  expected: unknown;
+}[] = [
   {
-    name: 'TextField', props: {}, model: '',
+    name: 'TextField',
+    props: {},
+    model: '',
     drive: async () => {
       await userEvent.type(screen.getByLabelText('L'), 'a');
     },
     expected: 'a',
   },
   {
-    name: 'NumberInput', props: {}, model: 0,
+    name: 'NumberInput',
+    props: {},
+    model: 0,
     drive: async () => {
       await userEvent.type(screen.getByLabelText('L'), '7');
     },
     expected: 7,
   },
   {
-    name: 'MoneyInput', props: {}, model: null,
+    name: 'MoneyInput',
+    props: {},
+    model: null,
     drive: async () => {
       await userEvent.type(screen.getByLabelText('L'), '7');
     },
     expected: {minorUnits: 700, currency: 'USD'},
   },
   {
-    name: 'Slider', props: {min: 0, max: 100}, model: 0,
+    name: 'Slider',
+    props: {min: 0, max: 100},
+    model: 0,
     drive: async () => {
       screen.getByRole('slider', {hidden: true}).focus();
       await userEvent.keyboard('{ArrowRight}');
@@ -95,71 +131,93 @@ const driven: {name: string; props: Record<string, unknown>; model: unknown; dri
     expected: 1,
   },
   {
-    name: 'DateTimeInput', props: {}, model: '',
+    name: 'DateTimeInput',
+    props: {},
+    model: '',
     drive: async () => {
       await userEvent.type(screen.getByLabelText('L'), '2026-12-03');
     },
     expected: '2026-12-03',
   },
   {
-    name: 'Checkbox', props: {}, model: false,
+    name: 'Checkbox',
+    props: {},
+    model: false,
     drive: async () => {
       await userEvent.click(screen.getByLabelText('L'));
     },
     expected: true,
   },
   {
-    name: 'Switch', props: {}, model: false,
+    name: 'Switch',
+    props: {},
+    model: false,
     drive: async () => {
       await userEvent.click(screen.getByLabelText('L'));
     },
     expected: true,
   },
   {
-    name: 'PinInput', props: {length: 4}, model: '',
+    name: 'PinInput',
+    props: {length: 4},
+    model: '',
     drive: async () => {
-      await userEvent.click(document.querySelector<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]') as HTMLElement);
+      await userEvent.click(
+        document.querySelector<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]') as HTMLElement,
+      );
       await userEvent.keyboard('12');
     },
     expected: '12',
   },
   {
-    name: 'Rating', props: {}, model: 0,
+    name: 'Rating',
+    props: {},
+    model: 0,
     drive: async () => {
       await userEvent.click(screen.getByRole('radio', {name: '4 stars'}));
     },
     expected: 4,
   },
   {
-    name: 'TagsInput', props: {}, model: [],
+    name: 'TagsInput',
+    props: {},
+    model: [],
     drive: async () => {
       await userEvent.type(screen.getByLabelText('L'), 'urgent{Enter}');
     },
     expected: ['urgent'],
   },
   {
-    name: 'RadioGroup', props: {options: OPTIONS}, model: '',
+    name: 'RadioGroup',
+    props: {options: OPTIONS},
+    model: '',
     drive: async () => {
       await userEvent.click(screen.getByRole('radio', {name: 'Large'}));
     },
     expected: 'lg',
   },
   {
-    name: 'Select', props: {options: OPTIONS}, model: '',
+    name: 'Select',
+    props: {options: OPTIONS},
+    model: '',
     drive: async () => {
       await userEvent.selectOptions(screen.getByLabelText('L'), 'Large');
     },
     expected: 'lg',
   },
   {
-    name: 'SegmentedControl', props: {options: OPTIONS}, model: 'sm',
+    name: 'SegmentedControl',
+    props: {options: OPTIONS},
+    model: 'sm',
     drive: async () => {
       await userEvent.click(screen.getByLabelText('Large'));
     },
     expected: 'lg',
   },
   {
-    name: 'CheckboxGroup', props: {options: OPTIONS}, model: [],
+    name: 'CheckboxGroup',
+    props: {options: OPTIONS},
+    model: [],
     drive: async () => {
       await userEvent.click(screen.getByRole('checkbox', {name: 'Large'}));
     },
@@ -168,7 +226,9 @@ const driven: {name: string; props: Record<string, unknown>; model: unknown; dri
 ];
 
 describe.each(driven)('$name', ({name, props, model, drive, expected}) => {
-  const comp = (extra: Record<string, unknown> = {}): A2uiComponent[] => [{id: 'root', component: name, label: 'L', value: {'@path': '/v'}, ...props, ...extra}];
+  const comp = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
+    {id: 'root', component: name, label: 'L', value: {'@path': '/v'}, ...props, ...extra},
+  ];
 
   it('writes the bound value, then sends its action with the new value', async () => {
     const {processor, actions} = mount(comp({action: changed}), {v: model});
@@ -181,17 +241,24 @@ describe.each(driven)('$name', ({name, props, model, drive, expected}) => {
   });
 
   it('shows a failing check instead of the description, and the description otherwise', () => {
-    mount(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {v: Array.isArray(model) ? [] : ''});
+    mount(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {
+      v: Array.isArray(model) ? [] : '',
+    });
     expect(screen.getByText('Fill this in.')).toBeTruthy();
     expect(screen.queryByText('Helper text')).toBeNull();
     cleanup();
-    mount(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {v: Array.isArray(model) ? ['x'] : model === 0 || model === false ? 'x' : 'x'});
+    mount(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {
+      v: Array.isArray(model) ? ['x'] : model === 0 || model === false ? 'x' : 'x',
+    });
     expect(screen.getByText('Helper text')).toBeTruthy();
   });
 
-  it('shows the form host\'s error for its bound path over a failing check, and clears it when edited', async () => {
+  it("shows the form host's error for its bound path over a failing check, and clears it when edited", async () => {
     const h = hosting({}, {'/v': 'Taken already.'});
-    renderMessages(surface(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {v: model}, ID), {catalog, wrap: hostIn(h)});
+    renderMessages(
+      surface(comp({description: 'Helper text', '@checks': required('/v', 'Fill this in.')}), {v: model}, ID),
+      {catalog, wrap: hostIn(h)},
+    );
     expect(screen.getByText('Taken already.')).toBeTruthy();
     expect(screen.queryByText('Fill this in.')).toBeNull();
     expect(screen.queryByText('Helper text')).toBeNull();
@@ -201,19 +268,29 @@ describe.each(driven)('$name', ({name, props, model, drive, expected}) => {
     expect(h.cleared).toContain('/v');
   });
 
-  it('is marked required when the form host\'s rules require it', () => {
+  it("is marked required when the form host's rules require it", () => {
     renderMessages(surface(comp(), {v: model}, ID), {catalog, wrap: hostIn(hosting({'/v': {required: true}}))});
     // ARIA has no aria-required for a slider or a group (of checkboxes, of PIN boxes): their label's indicator says it.
-    if (name === 'Slider' || name === 'CheckboxGroup' || name === 'PinInput') expect(document.querySelector('.chakra-field__requiredIndicator')).not.toBeNull();
+    if (name === 'Slider' || name === 'CheckboxGroup' || name === 'PinInput')
+      expect(document.querySelector('.chakra-field__requiredIndicator')).not.toBeNull();
     else expect(document.querySelector('[aria-required="true"]')).not.toBeNull();
   });
 
   it('does not write when disabled', async () => {
     const {processor, actions} = mount(comp({disabled: true, action: changed}), {v: model});
     // The control must really be disabled, not merely unreachable: find what the family renders for it.
-    const controls = [...document.querySelectorAll<HTMLElement>('input:not([hidden]), textarea, select, button, [role="slider"], [data-scope="rating-group"][data-part="item"]')];
+    const controls = [
+      ...document.querySelectorAll<HTMLElement>(
+        'input:not([hidden]), textarea, select, button, [role="slider"], [data-scope="rating-group"][data-part="item"]',
+      ),
+    ];
     expect(controls.length).toBeGreaterThan(0);
-    expect(controls.every(el => el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('data-disabled'))).toBe(true);
+    expect(
+      controls.every(
+        el =>
+          el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('data-disabled'),
+      ),
+    ).toBe(true);
     await drive();
     expect(modelValue(processor, '/v')).toEqual(model);
     expect(actions).toHaveLength(0);
@@ -221,11 +298,26 @@ describe.each(driven)('$name', ({name, props, model, drive, expected}) => {
 });
 
 describe('label above, description below', () => {
-  it.each(['TextField', 'NumberInput', 'DateTimeInput', 'Select'])('%s shows the label and the description', component => {
-    mount([{id: 'root', component, label: 'Name', description: 'As on your ID.', value: {'@path': '/v'}, ...(component === 'Select' ? {options: OPTIONS} : {})}], {v: ''});
-    expect(screen.getByText('Name')).toBeTruthy();
-    expect(screen.getByText('As on your ID.')).toBeTruthy();
-  });
+  it.each(['TextField', 'NumberInput', 'DateTimeInput', 'Select'])(
+    '%s shows the label and the description',
+    component => {
+      mount(
+        [
+          {
+            id: 'root',
+            component,
+            label: 'Name',
+            description: 'As on your ID.',
+            value: {'@path': '/v'},
+            ...(component === 'Select' ? {options: OPTIONS} : {}),
+          },
+        ],
+        {v: ''},
+      );
+      expect(screen.getByText('Name')).toBeTruthy();
+      expect(screen.getByText('As on your ID.')).toBeTruthy();
+    },
+  );
 });
 
 describe('TextField', () => {
@@ -236,7 +328,19 @@ describe('TextField', () => {
     mount([{id: 'root', component: 'TextField', label: 'Notes', type: 'multiline', value: {'@path': '/v'}}], {v: ''});
     expect(screen.getByLabelText('Notes').tagName).toBe('TEXTAREA');
     cleanup();
-    mount([{id: 'root', component: 'TextField', label: 'Email', type: 'email', placeholder: 'you@example.com', value: {'@path': '/v'}}], {v: ''});
+    mount(
+      [
+        {
+          id: 'root',
+          component: 'TextField',
+          label: 'Email',
+          type: 'email',
+          placeholder: 'you@example.com',
+          value: {'@path': '/v'},
+        },
+      ],
+      {v: ''},
+    );
     const input = screen.getByLabelText('Email');
     expect(input.getAttribute('type')).toBe('email');
     expect(input.getAttribute('placeholder')).toBe('you@example.com');
@@ -249,7 +353,15 @@ describe('TextField', () => {
   });
 
   it('puts @accessibility on the input itself: its label names it and its description is announced', async () => {
-    mount([{id: 'root', component: 'TextField', label: 'Name', value: '', '@accessibility': {label: 'Full name', description: 'As on your passport'}}]);
+    mount([
+      {
+        id: 'root',
+        component: 'TextField',
+        label: 'Name',
+        value: '',
+        '@accessibility': {label: 'Full name', description: 'As on your passport'},
+      },
+    ]);
     const input = await screen.findByRole('textbox', {name: 'Full name'});
     expect(input.getAttribute('aria-description')).toContain('As on your passport');
   });
@@ -257,7 +369,10 @@ describe('TextField', () => {
 
 describe('TextField tel, email and url', () => {
   const contact = (type: string, model: unknown = '', theme: Record<string, unknown> = {}) =>
-    renderMessages(surface([{id: 'root', component: 'TextField', label: 'Contact', type, value: {'@path': '/v'}}], {v: model}, ID), {catalog, theme});
+    renderMessages(
+      surface([{id: 'root', component: 'TextField', label: 'Contact', type, value: {'@path': '/v'}}], {v: model}, ID),
+      {catalog, theme},
+    );
   const field = () => screen.getByLabelText('Contact') as HTMLInputElement;
   const leave = async () => {
     await userEvent.tab();
@@ -314,7 +429,9 @@ describe('TextField tel, email and url', () => {
     const {processor} = contact('tel');
     await userEvent.type(field(), '614');
     act(() => {
-      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value: '+442071234567'}}]);
+      processor.processMessages([
+        {version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value: '+442071234567'}},
+      ]);
     });
     await waitFor(() => expect(field().value).toBe('+442071234567'));
   });
@@ -322,18 +439,21 @@ describe('TextField tel, email and url', () => {
   it.each([
     ['tel', '614-555-0142', '+442071234567', '+16145550142'],
     ['text', 'abc', 'other', 'abc'],
-  ])('a %s field takes the data model\'s values in turn, even one equal to what it wrote before', async (type, typed, b, a) => {
-    const {processor} = contact(type);
-    await userEvent.type(field(), typed);
-    const set = (value: string) =>
-      act(() => {
-        processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value}}]);
-      });
-    set(b);
-    await waitFor(() => expect(field().value).toBe(b));
-    set(a);
-    await waitFor(() => expect(field().value).toBe(a));
-  });
+  ])(
+    "a %s field takes the data model's values in turn, even one equal to what it wrote before",
+    async (type, typed, b, a) => {
+      const {processor} = contact(type);
+      await userEvent.type(field(), typed);
+      const set = (value: string) =>
+        act(() => {
+          processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value}}]);
+        });
+      set(b);
+      await waitFor(() => expect(field().value).toBe(b));
+      set(a);
+      await waitFor(() => expect(field().value).toBe(a));
+    },
+  );
 
   it('tel with northAmerican false keeps a valid +1 number valid after blur', async () => {
     const {processor} = contact('tel', '', {phone: {northAmerican: false}});
@@ -354,14 +474,14 @@ describe('TextField tel, email and url', () => {
     expect(screen.getByText('Must be a valid email address')).toBeDefined();
   });
 
-  it('email takes the provider\'s message', async () => {
+  it("email takes the provider's message", async () => {
     contact('email', '', {messages: {email: 'Check the address'}});
     await userEvent.type(field(), 'ann@');
     await leave();
     expect(screen.getByText('Check the address')).toBeDefined();
   });
 
-  it('url refuses an address without http or https, and takes the provider\'s message', async () => {
+  it("url refuses an address without http or https, and takes the provider's message", async () => {
     const {processor} = contact('url');
     await userEvent.type(field(), 'example.com');
     await leave();
@@ -394,7 +514,12 @@ describe('TextField tel, email and url', () => {
         [
           {id: 'root', component: 'Form', submit: 'save', child: 'phone', actions: ['save']},
           {id: 'phone', component: 'TextField', label: 'Contact', type: 'tel', value: {'@path': '/v'}},
-          {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save', context: {v: {'@path': '/v'}}}}},
+          {
+            id: 'save',
+            component: 'Button',
+            label: 'Save',
+            action: {event: {name: 'save', context: {v: {'@path': '/v'}}}},
+          },
         ],
         {v: model},
       );
@@ -413,7 +538,12 @@ describe('TextField tel, email and url', () => {
           [
             {id: 'root', component: 'Form', submit: 'save', child: 'phone', actions: ['save']},
             {id: 'phone', component: 'TextField', label: 'Contact', type: 'tel', value: {'@path': '/v'}},
-            {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save', context: {v: {'@path': '/v'}}}}},
+            {
+              id: 'save',
+              component: 'Button',
+              label: 'Save',
+              action: {event: {name: 'save', context: {v: {'@path': '/v'}}}},
+            },
           ],
           {v: ''},
           ID,
@@ -557,7 +687,11 @@ describe('Slider in a disabled Fieldset', () => {
       {v: 10},
     );
     const thumb = screen.getByRole('slider', {hidden: true});
-    expect(thumb.matches(':disabled') || thumb.getAttribute('aria-disabled') === 'true' || thumb.hasAttribute('data-disabled')).toBe(true);
+    expect(
+      thumb.matches(':disabled') ||
+        thumb.getAttribute('aria-disabled') === 'true' ||
+        thumb.hasAttribute('data-disabled'),
+    ).toBe(true);
     thumb.focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(modelValue(processor, '/v')).toBe(10);
@@ -567,17 +701,25 @@ describe('Slider in a disabled Fieldset', () => {
 
 describe('Slider', () => {
   it.each([false, true])('names its thumb with its label (showValue %s)', showValue => {
-    mount([{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 10, showValue, value: {'@path': '/v'}}], {v: 4});
+    mount([{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 10, showValue, value: {'@path': '/v'}}], {
+      v: 4,
+    });
     expect(screen.getByRole('slider', {hidden: true}).getAttribute('aria-label')).toBe('Volume');
   });
 
   it('shows its value when showValue is set', () => {
-    mount([{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 10, showValue: true, value: {'@path': '/v'}}], {v: 4});
+    mount(
+      [{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 10, showValue: true, value: {'@path': '/v'}}],
+      {v: 4},
+    );
     expect(screen.getByText('4')).toBeTruthy();
   });
 
   it('moves by step', async () => {
-    const {processor} = mount([{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 100, step: 10, value: {'@path': '/v'}}], {v: 0});
+    const {processor} = mount(
+      [{id: 'root', component: 'Slider', label: 'Volume', min: 0, max: 100, step: 10, value: {'@path': '/v'}}],
+      {v: 0},
+    );
     screen.getByRole('slider', {hidden: true}).focus();
     for (let i = 0; i < 4; i++) await userEvent.keyboard('{ArrowRight}');
     expect(modelValue(processor, '/v')).toBe(40);
@@ -587,7 +729,10 @@ describe('Slider', () => {
 describe('DateTimeInput', () => {
   it('renders a date input by default, a time input for time and a local date-time for datetime', () => {
     const typeOf = (type?: string) => {
-      mount([{id: 'root', component: 'DateTimeInput', label: 'When', ...(type ? {type} : {}), value: {'@path': '/v'}}], {v: ''});
+      mount(
+        [{id: 'root', component: 'DateTimeInput', label: 'When', ...(type ? {type} : {}), value: {'@path': '/v'}}],
+        {v: ''},
+      );
       const t = screen.getByLabelText('When').getAttribute('type');
       cleanup();
       return t;
@@ -607,7 +752,19 @@ describe('DateTimeInput', () => {
   });
 
   it('leaves an unreadable value blank and passes min and max', () => {
-    mount([{id: 'root', component: 'DateTimeInput', label: 'When', min: '2026-01-01', max: '2026-12-31', value: {'@path': '/v'}}], {v: 'soon'});
+    mount(
+      [
+        {
+          id: 'root',
+          component: 'DateTimeInput',
+          label: 'When',
+          min: '2026-01-01',
+          max: '2026-12-31',
+          value: {'@path': '/v'},
+        },
+      ],
+      {v: 'soon'},
+    );
     const input = screen.getByLabelText('When') as HTMLInputElement;
     expect(input.value).toBe('');
     expect(input.min).toBe('2026-01-01');
@@ -627,8 +784,11 @@ describe('Checkbox and Switch', () => {
 
 describe('PinInput and TagsInput and Rating', () => {
   it('PinInput takes a new code from the data model, but keeps its own boxes for the code it wrote', async () => {
-    const {processor} = mount([{id: 'root', component: 'PinInput', label: 'Code', length: 4, value: {'@path': '/v'}}], {v: '12'});
-    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]')].map(b => b.value);
+    const {processor} = mount([{id: 'root', component: 'PinInput', label: 'Code', length: 4, value: {'@path': '/v'}}], {
+      v: '12',
+    });
+    const boxes = () =>
+      [...document.querySelectorAll<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]')].map(b => b.value);
     act(() => {
       processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value: '9876'}}]);
     });
@@ -636,14 +796,18 @@ describe('PinInput and TagsInput and Rating', () => {
   });
 
   it('PinInput shows one box per character, hides them when masked', () => {
-    mount([{id: 'root', component: 'PinInput', label: 'Code', length: 5, mask: true, value: {'@path': '/v'}}], {v: '12'});
+    mount([{id: 'root', component: 'PinInput', label: 'Code', length: 5, mask: true, value: {'@path': '/v'}}], {
+      v: '12',
+    });
     const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-scope="pin-input"][data-part="input"]')];
     expect(boxes.map(b => b.value)).toEqual(['1', '2', '', '', '']);
     expect(boxes.every(b => b.type === 'password')).toBe(true);
   });
 
   it('TagsInput shows the bound entries and removes one', async () => {
-    const {processor} = mount([{id: 'root', component: 'TagsInput', label: 'Labels', value: {'@path': '/v'}}], {v: ['billing', 'urgent']});
+    const {processor} = mount([{id: 'root', component: 'TagsInput', label: 'Labels', value: {'@path': '/v'}}], {
+      v: ['billing', 'urgent'],
+    });
     expect(screen.getByText('billing')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', {name: 'Delete tag billing', hidden: true}));
     expect(modelValue(processor, '/v')).toEqual(['urgent']);
@@ -658,19 +822,36 @@ describe('PinInput and TagsInput and Rating', () => {
 describe('choices', () => {
   it('Select, RadioGroup and SegmentedControl read options from a binding', async () => {
     for (const component of ['Select', 'RadioGroup', 'SegmentedControl']) {
-      mount([{id: 'root', component, label: 'Size', options: {'@path': '/sizes'}, value: {'@path': '/v'}}], {v: 'sm', sizes: OPTIONS});
+      mount([{id: 'root', component, label: 'Size', options: {'@path': '/sizes'}, value: {'@path': '/v'}}], {
+        v: 'sm',
+        sizes: OPTIONS,
+      });
       expect(screen.getAllByText('Large').length, component).toBeGreaterThan(0);
       cleanup();
     }
   });
 
   it('skips malformed options', () => {
-    mount([{id: 'root', component: 'RadioGroup', label: 'Size', options: {'@path': '/sizes'}, value: {'@path': '/v'}}], {v: '', sizes: [null, 3, {label: 'No value'}, {label: 'Ok', value: 'ok'}, {label: 'Dup', value: 'ok'}]});
+    mount(
+      [{id: 'root', component: 'RadioGroup', label: 'Size', options: {'@path': '/sizes'}, value: {'@path': '/v'}}],
+      {v: '', sizes: [null, 3, {label: 'No value'}, {label: 'Ok', value: 'ok'}, {label: 'Dup', value: 'ok'}]},
+    );
     expect(screen.getAllByRole('radio')).toHaveLength(1);
   });
 
   it('RadioGroup shows an option description', () => {
-    mount([{id: 'root', component: 'RadioGroup', label: 'Plan', options: [{label: 'Pro', value: 'pro', description: 'Billed yearly'}], value: {'@path': '/v'}}], {v: ''});
+    mount(
+      [
+        {
+          id: 'root',
+          component: 'RadioGroup',
+          label: 'Plan',
+          options: [{label: 'Pro', value: 'pro', description: 'Billed yearly'}],
+          value: {'@path': '/v'},
+        },
+      ],
+      {v: ''},
+    );
     expect(screen.getByText('Billed yearly')).toBeTruthy();
   });
 
@@ -680,12 +861,27 @@ describe('choices', () => {
   });
 
   it('Select shows a placeholder while nothing is chosen', () => {
-    mount([{id: 'root', component: 'Select', label: 'Size', placeholder: 'Pick one', options: OPTIONS, value: {'@path': '/v'}}], {v: ''});
+    mount(
+      [
+        {
+          id: 'root',
+          component: 'Select',
+          label: 'Size',
+          placeholder: 'Pick one',
+          options: OPTIONS,
+          value: {'@path': '/v'},
+        },
+      ],
+      {v: ''},
+    );
     expect(screen.getByRole('option', {name: 'Pick one'})).toBeTruthy();
   });
 
   it('CheckboxGroup writes a string array and removes a cleared choice', async () => {
-    const {processor} = mount([{id: 'root', component: 'CheckboxGroup', label: 'Sizes', options: OPTIONS, value: {'@path': '/v'}}], {v: ['sm']});
+    const {processor} = mount(
+      [{id: 'root', component: 'CheckboxGroup', label: 'Sizes', options: OPTIONS, value: {'@path': '/v'}}],
+      {v: ['sm']},
+    );
     await userEvent.click(screen.getByRole('checkbox', {name: 'Large'}));
     expect(modelValue(processor, '/v')).toEqual(['sm', 'lg']);
     await userEvent.click(screen.getByRole('checkbox', {name: 'Small'}));
@@ -693,7 +889,19 @@ describe('choices', () => {
   });
 
   it('CheckboxGroup variant chips renders toggle chips', async () => {
-    const {processor} = mount([{id: 'root', component: 'CheckboxGroup', label: 'Sizes', variant: 'chips', options: OPTIONS, value: {'@path': '/v'}}], {v: ['sm']});
+    const {processor} = mount(
+      [
+        {
+          id: 'root',
+          component: 'CheckboxGroup',
+          label: 'Sizes',
+          variant: 'chips',
+          options: OPTIONS,
+          value: {'@path': '/v'},
+        },
+      ],
+      {v: ['sm']},
+    );
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     const small = screen.getByRole('button', {name: 'Small'});
     const large = screen.getByRole('button', {name: 'Large'});
@@ -708,7 +916,14 @@ describe('choices', () => {
 
 describe('Fieldset', () => {
   const components = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
-    {id: 'root', component: 'Fieldset', title: 'Shipping address', description: 'Where it goes.', children: ['street', 'city'], ...extra},
+    {
+      id: 'root',
+      component: 'Fieldset',
+      title: 'Shipping address',
+      description: 'Where it goes.',
+      children: ['street', 'city'],
+      ...extra,
+    },
     {id: 'street', component: 'TextField', label: 'Street', value: {'@path': '/street'}},
     {id: 'city', component: 'TextField', label: 'City', value: {'@path': '/city'}},
   ];
@@ -742,7 +957,10 @@ function cssOf(el: Element): string {
 describe('Button', () => {
   it('takes action right after label, so an agent calling Button("Save", action) positionally fills action', () => {
     const button = FAMILIES.inputs.apis.find(api => api.name === 'Button')!;
-    expect(Object.keys((button.schema as unknown as {shape: Record<string, unknown>}).shape).slice(0, 2)).toEqual(['label', 'action']);
+    expect(Object.keys((button.schema as unknown as {shape: Record<string, unknown>}).shape).slice(0, 2)).toEqual([
+      'label',
+      'action',
+    ]);
   });
 
   it('without an action renders and sends nothing when pressed', async () => {
@@ -774,7 +992,10 @@ describe('Button', () => {
   });
 
   it('with @checks stays disabled while a check fails and says why, then sends its action once they pass', async () => {
-    const required = {condition: {'@call': 'required', args: {value: {'@path': '/email'}}}, message: 'Enter an email first'};
+    const required = {
+      condition: {'@call': 'required', args: {value: {'@path': '/email'}}},
+      message: 'Enter an email first',
+    };
     const {actions, processor} = mount(
       [
         {id: 'root', component: 'Column', children: ['email', 'submit']},
@@ -845,7 +1066,7 @@ describe('Menu', () => {
     expect(red.className).not.toBe(plain.className);
   });
 
-  it('resolves @path references in an item\'s action context', async () => {
+  it("resolves @path references in an item's action context", async () => {
     const withPath = [{label: 'Cancel order', action: {event: {name: 'cancel', context: {id: {'@path': '/id'}}}}}];
     const {actions} = mount([{id: 'root', component: 'Menu', label: 'Actions', items: withPath}], {id: '1042'});
     await userEvent.click(screen.getByRole('button', {name: 'Actions'}));
@@ -854,10 +1075,15 @@ describe('Menu', () => {
     expect(actions[0]).toMatchObject({name: 'cancel', context: {id: '1042'}});
   });
 
-  it('runs an item\'s function call, such as openUrl, and sends nothing to the agent', async () => {
+  it("runs an item's function call, such as openUrl, and sends nothing to the agent", async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
-      const withCall = [{label: 'Open order', action: {functionCall: {call: 'openUrl', args: {url: 'https://example.com/orders/1042'}}}}];
+      const withCall = [
+        {
+          label: 'Open order',
+          action: {functionCall: {call: 'openUrl', args: {url: 'https://example.com/orders/1042'}}},
+        },
+      ];
       const {actions} = mount([{id: 'root', component: 'Menu', label: 'Actions', items: withCall}]);
       expect(open).not.toHaveBeenCalled();
       await userEvent.click(screen.getByRole('button', {name: 'Actions'}));
@@ -871,7 +1097,9 @@ describe('Menu', () => {
   });
 
   it('reads items from a binding and skips malformed entries', async () => {
-    mount([{id: 'root', component: 'Menu', label: 'More', items: {'@path': '/items'}}], {items: [null, {label: ''}, 4, {label: 'Archive'}]});
+    mount([{id: 'root', component: 'Menu', label: 'More', items: {'@path': '/items'}}], {
+      items: [null, {label: ''}, 4, {label: 'Archive'}],
+    });
     await userEvent.click(screen.getByRole('button', {name: 'More'}));
     const entries = await screen.findAllByRole('menuitem');
     expect(entries.map(e => e.textContent)).toEqual(['Archive']);
@@ -881,21 +1109,27 @@ describe('Menu', () => {
 describe('samples', () => {
   type Sample = {title: string; messages: unknown[]};
   const dir = join(import.meta.dirname, '../../samples/chakra');
-  const toThisCatalog = (m: unknown) => (typeof m === 'object' && m !== null && 'createSurface' in m ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}} : m);
+  const toThisCatalog = (m: unknown) =>
+    typeof m === 'object' && m !== null && 'createSurface' in m
+      ? {...m, createSurface: {...(m as {createSurface: object}).createSurface, catalogId: ID}}
+      : m;
   let errorSpy: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
   afterEach(() => errorSpy.mockRestore());
 
-  it.each(FAMILIES.inputs.apis.map(a => a.name))('%s has at least two samples that render without console errors', async name => {
-    const samples = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')) as Sample[];
-    expect(samples.length).toBeGreaterThanOrEqual(2);
-    for (const sample of samples) {
-      expect(() => renderMessages(sample.messages.map(toThisCatalog), {catalog}), sample.title).not.toThrow();
-      await act(async () => {});
-      cleanup();
-    }
-    expect(errorSpy.mock.calls).toEqual([]);
-  });
+  it.each(FAMILIES.inputs.apis.map(a => a.name))(
+    '%s has at least two samples that render without console errors',
+    async name => {
+      const samples = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')) as Sample[];
+      expect(samples.length).toBeGreaterThanOrEqual(2);
+      for (const sample of samples) {
+        expect(() => renderMessages(sample.messages.map(toThisCatalog), {catalog}), sample.title).not.toThrow();
+        await act(async () => {});
+        cleanup();
+      }
+      expect(errorSpy.mock.calls).toEqual([]);
+    },
+  );
 });

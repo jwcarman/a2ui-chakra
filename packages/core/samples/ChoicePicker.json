@@ -41,9 +41,7 @@
           "surfaceId": "s1",
           "path": "/",
           "value": {
-            "picked": [
-              "a"
-            ]
+            "picked": ["a"]
           }
         }
       }
@@ -91,9 +89,7 @@
           "surfaceId": "s1",
           "path": "/",
           "value": {
-            "picked": [
-              "b"
-            ]
+            "picked": ["b"]
           }
         }
       }
@@ -190,9 +186,7 @@
           "surfaceId": "s1",
           "path": "/",
           "value": {
-            "picked": [
-              "c"
-            ]
+            "picked": ["c"]
           }
         }
       }

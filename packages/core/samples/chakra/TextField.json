@@ -45,11 +45,7 @@
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "email",
-                "pw",
-                "notes"
-              ]
+              "children": ["email", "pw", "notes"]
             },
             {
               "id": "email",
@@ -155,10 +151,7 @@
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "mobile",
-                "site"
-              ]
+              "children": ["mobile", "site"]
             },
             {
               "id": "mobile",

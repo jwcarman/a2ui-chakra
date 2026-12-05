@@ -27,23 +27,35 @@ afterEach(cleanup);
 const def = defineChakraCatalog({id: 'https://example.test/charts/v1', extensions: [charts]});
 const catalog = createChakraCatalog(def, [chartsUi]);
 type Theme = NonNullable<Parameters<typeof renderMessages>[1]>['theme'];
-const mount = (component: {component: string} & Record<string, unknown>, model: Record<string, unknown>, theme?: Theme) =>
-  renderMessages(surface([{id: 'root', ...component}], model, def.id), {catalog, theme});
+const mount = (
+  component: {component: string} & Record<string, unknown>,
+  model: Record<string, unknown>,
+  theme?: Theme,
+) => renderMessages(surface([{id: 'root', ...component}], model, def.id), {catalog, theme});
 /** Every CSS rule Chakra has inserted so far, as one string. */
 const css = () =>
   [...document.styleSheets].flatMap(sheet => [...sheet.cssRules].map(rule => rule.cssText)).join('\n') +
   [...document.querySelectorAll('style')].map(el => el.textContent ?? '').join('\n');
-const settle = () => act(async () => {
-  await new Promise(r => setTimeout(r, 20));
-});
+const settle = () =>
+  act(async () => {
+    await new Promise(r => setTimeout(r, 20));
+  });
 
-const rows = [{region: 'North', sales: 4200}, {region: 'South', sales: 3100}, {region: 'East', sales: 2600}];
+const rows = [
+  {region: 'North', sales: 4200},
+  {region: 'South', sales: 3100},
+  {region: 'East', sales: 2600},
+];
 
 describe('drawn charts', () => {
   it('tints BarList bars from any chart color token, not only *.solid ones', async () => {
     // An app names its colors however it likes (a2ui-agent uses series.spruce); the bar is that color at 25% opacity.
     const system = createA2uiSystem({theme: {semanticTokens: {colors: {series: {spruce: {value: '#2A6F5C'}}}}}});
-    const {container} = mount({component: 'BarList', x: 'region', y: 'sales', data: {'@path': '/d'}}, {d: rows}, {system, chartColors: ['series.spruce']});
+    const {container} = mount(
+      {component: 'BarList', x: 'region', y: 'sales', data: {'@path': '/d'}},
+      {d: rows},
+      {system, chartColors: ['series.spruce']},
+    );
     await settle();
     expect(container.querySelectorAll('[style*="--bar-width"]')).toHaveLength(3);
     expect(css()).toContain('color-mix(in srgb, var(--chakra-colors-series-spruce) 25%, transparent)');
@@ -58,7 +70,16 @@ describe('drawn charts', () => {
   });
 
   it('draws one bar per row in a single color, with value labels', async () => {
-    const {container} = mount({component: 'BarChart', x: 'region', series: [{key: 'sales', label: 'Sales'}], format: 'currency', data: {'@path': '/d'}}, {d: rows});
+    const {container} = mount(
+      {
+        component: 'BarChart',
+        x: 'region',
+        series: [{key: 'sales', label: 'Sales'}],
+        format: 'currency',
+        data: {'@path': '/d'},
+      },
+      {d: rows},
+    );
     await settle();
     const fills = [...container.querySelectorAll('.recharts-bar-rectangle path')].map(p => p.getAttribute('fill'));
     expect(fills).toHaveLength(3);
@@ -67,10 +88,16 @@ describe('drawn charts', () => {
   });
 
   it('draws a bar per series for each row, stacked or not, in either orientation', async () => {
-    const two = [{key: 'sales', label: 'Sales'}, {key: 'cost', label: 'Cost'}];
+    const two = [
+      {key: 'sales', label: 'Sales'},
+      {key: 'cost', label: 'Cost'},
+    ];
     const model = {d: rows.map(r => ({...r, cost: r.sales / 2}))};
     for (const extra of [{}, {stacked: true}, {orientation: 'horizontal'}]) {
-      const {container, unmount} = mount({component: 'BarChart', x: 'region', series: two, data: {'@path': '/d'}, ...extra}, model);
+      const {container, unmount} = mount(
+        {component: 'BarChart', x: 'region', series: two, data: {'@path': '/d'}, ...extra},
+        model,
+      );
       await settle();
       expect(container.querySelectorAll('.recharts-bar-rectangle path')).toHaveLength(6);
       unmount();
@@ -84,7 +111,8 @@ describe('drawn charts', () => {
     expect(wrapper).not.toBeNull();
     expect(el).not.toBeNull();
     // jsdom has no layout: give the wrapper a box so Recharts can map the pointer to a category.
-    wrapper!.getBoundingClientRect = () => ({x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON: () => ({})}) as DOMRect;
+    wrapper!.getBoundingClientRect = () =>
+      ({x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON: () => ({})}) as DOMRect;
     for (let i = 0; i < 5; i++) {
       await act(async () => {
         fireEvent.mouseEnter(el!, {clientX: 300 + i, clientY: 150});
@@ -96,10 +124,23 @@ describe('drawn charts', () => {
     return container.querySelector('.recharts-tooltip-wrapper')?.textContent ?? '';
   };
 
-  const rates = [{month: '2025-01', rate: 0.087}, {month: '2025-02', rate: 0.091}, {month: '2025-03', rate: 0.095}];
+  const rates = [
+    {month: '2025-01', rate: 0.087},
+    {month: '2025-02', rate: 0.091},
+    {month: '2025-03', rate: 0.095},
+  ];
 
   it('formats a LineChart tooltip with the chart format, as on the axis', async () => {
-    const {container} = mount({component: 'LineChart', x: 'month', series: [{key: 'rate', label: 'Return rate'}], format: 'percent', data: {'@path': '/d'}}, {d: rates});
+    const {container} = mount(
+      {
+        component: 'LineChart',
+        x: 'month',
+        series: [{key: 'rate', label: 'Return rate'}],
+        format: 'percent',
+        data: {'@path': '/d'},
+      },
+      {d: rates},
+    );
     await settle();
     const tip = await hover(container);
     expect(tip).toMatch(/Return rate\s*9(\.\d)?%/);
@@ -107,7 +148,17 @@ describe('drawn charts', () => {
   });
 
   it('shows the real value, not the index, in a normalized LineChart tooltip', async () => {
-    const {container} = mount({component: 'LineChart', x: 'month', series: [{key: 'rate', label: 'Return rate'}], format: 'percent', normalize: true, data: {'@path': '/d'}}, {d: rates});
+    const {container} = mount(
+      {
+        component: 'LineChart',
+        x: 'month',
+        series: [{key: 'rate', label: 'Return rate'}],
+        format: 'percent',
+        normalize: true,
+        data: {'@path': '/d'},
+      },
+      {d: rates},
+    );
     await settle();
     const tip = await hover(container);
     expect(tip).toMatch(/Return rate\s*9(\.\d)?%/);
@@ -115,9 +166,17 @@ describe('drawn charts', () => {
   });
 
   it('formats AreaChart, BarChart and RadarChart tooltips with the chart format', async () => {
-    const money = [{region: 'North', sales: 4200}, {region: 'South', sales: 3100}, {region: 'East', sales: 2600}, {region: 'West', sales: 1900}];
+    const money = [
+      {region: 'North', sales: 4200},
+      {region: 'South', sales: 3100},
+      {region: 'East', sales: 2600},
+      {region: 'West', sales: 1900},
+    ];
     for (const component of ['AreaChart', 'BarChart', 'RadarChart']) {
-      const {container, unmount} = mount({component, x: 'region', series: [{key: 'sales', label: 'Sales'}], format: 'currency', data: {'@path': '/d'}}, {d: money});
+      const {container, unmount} = mount(
+        {component, x: 'region', series: [{key: 'sales', label: 'Sales'}], format: 'currency', data: {'@path': '/d'}},
+        {d: money},
+      );
       await settle();
       const tip = await hover(container);
       expect(tip, component).toMatch(/Sales\s*\$\d,\d{3}/);
@@ -126,7 +185,10 @@ describe('drawn charts', () => {
   });
 
   it('formats a DonutChart slice tooltip with the chart format', async () => {
-    const {container} = mount({component: 'DonutChart', x: 'region', y: 'sales', format: 'currency', data: {'@path': '/d'}}, {d: rows});
+    const {container} = mount(
+      {component: 'DonutChart', x: 'region', y: 'sales', format: 'currency', data: {'@path': '/d'}},
+      {d: rows},
+    );
     await settle();
     const tip = await hover(container, '.recharts-pie-sector');
     expect(tip).toMatch(/\$\d,\d{3}/);
@@ -135,7 +197,12 @@ describe('drawn charts', () => {
   it('shows a scatter point tooltip with its name and both values', async () => {
     const {container} = mount(
       {component: 'ScatterChart', x: 'a', y: 'b', pointLabel: 'name', data: {'@path': '/d'}},
-      {d: [{name: 'Store 1', a: 120, b: 7}, {name: 'Store 2', a: 80, b: 3}]},
+      {
+        d: [
+          {name: 'Store 1', a: 120, b: 7},
+          {name: 'Store 2', a: 80, b: 3},
+        ],
+      },
     );
     await settle();
     const point = container.querySelector('.recharts-scatter-symbol');

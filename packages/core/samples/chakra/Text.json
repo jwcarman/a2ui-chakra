@@ -39,12 +39,7 @@
               "id": "root",
               "component": "Column",
               "gap": "sm",
-              "children": [
-                "a",
-                "b",
-                "c",
-                "d"
-              ]
+              "children": ["a", "b", "c", "d"]
             },
             {
               "id": "a",

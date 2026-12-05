@@ -7,7 +7,14 @@ export type Sample = {title: string; messages: unknown[]};
 export type ComponentEntry = {name: string; route: string; samples: Sample[]};
 export type Group = {label: string; components: ComponentEntry[]};
 
-const files = import.meta.glob<Sample[]>(['../../packages/core/samples/*.json', '../../packages/core/samples/chakra/*.json', '../../packages/charts/samples/*.json'], {eager: true, import: 'default'});
+const files = import.meta.glob<Sample[]>(
+  [
+    '../../packages/core/samples/*.json',
+    '../../packages/core/samples/chakra/*.json',
+    '../../packages/charts/samples/*.json',
+  ],
+  {eager: true, import: 'default'},
+);
 
 /** One group per family of the Chakra catalog: the components come from the family that owns them. */
 const FAMILY_GROUPS: {label: string; family: Family}[] = [
@@ -52,7 +59,13 @@ function entries(dir: string, opts: {catalogId?: string; routePrefix?: string; o
 
 /** Every component with samples, grouped: one group per Chakra catalog family, then Charts, then the basic catalog. */
 export const SAMPLE_GROUPS: Group[] = [
-  ...FAMILY_GROUPS.map(g => ({label: g.label, components: entries('core/samples/chakra', {catalogId: GALLERY_CATALOG_ID, only: new Set(FAMILIES[g.family].apis.map(a => a.name))})})),
+  ...FAMILY_GROUPS.map(g => ({
+    label: g.label,
+    components: entries('core/samples/chakra', {
+      catalogId: GALLERY_CATALOG_ID,
+      only: new Set(FAMILIES[g.family].apis.map(a => a.name)),
+    }),
+  })),
   {label: 'Charts', components: entries('charts/samples', {catalogId: GALLERY_CATALOG_ID})},
   {label: 'Basic', components: entries('core/samples', {routePrefix: 'basic/'})},
 ];

@@ -13,7 +13,10 @@ export const rowsOf = (v: unknown): Row[] => readList(v, isObject);
 
 /** Series definitions, dropping malformed entries and capping at `max`. */
 export const seriesOf = (v: unknown, max: number): SeriesDef[] =>
-  readList(v, (s): s is SeriesDef => isObject(s) && typeof s.key === 'string' && typeof s.label === 'string').slice(0, max);
+  readList(v, (s): s is SeriesDef => isObject(s) && typeof s.key === 'string' && typeof s.label === 'string').slice(
+    0,
+    max,
+  );
 
 export const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
@@ -69,7 +72,10 @@ export function useValueFormat(format: ChartFormat | undefined, currency: string
     const ticks = new Intl.NumberFormat(locale, {...base, trailingZeroDisplay: 'stripIfInteger'});
     const tips = new Intl.NumberFormat(locale, base);
     const of = (nf: Intl.NumberFormat) => (v: unknown) => (finite(v) ? nf.format(v) : toText(v));
-    return {tick: of(ticks), tip: (v: unknown) => (isMoney(v) ? formatMoney(v, {locale, digits: currencyDigits}) : of(tips)(v))};
+    return {
+      tick: of(ticks),
+      tip: (v: unknown) => (isMoney(v) ? formatMoney(v, {locale, digits: currencyDigits}) : of(tips)(v)),
+    };
   }, [format, currency, locale, currencyDigits, show]);
 }
 
@@ -78,10 +84,15 @@ export function useValueFormat(format: ChartFormat | undefined, currency: string
  * drawn number, and the formatters. Under `money` the chart shows the currency of its first money value in `keys`, and
  * a value in any other currency is left out, as a non-number is.
  */
-export function useChartValues(format: ChartFormat | undefined, rows: Row[], keys: string[]): ValueFormat & {plot: Plot} {
+export function useChartValues(
+  format: ChartFormat | undefined,
+  rows: Row[],
+  keys: string[],
+): ValueFormat & {plot: Plot} {
   const {currencyDigits} = useA2uiTheme();
   const currency = format === 'money' ? chartCurrency(rows, keys) : undefined;
-  const plot: Plot = v => (format === 'money' && isMoney(v) && v.currency !== currency ? undefined : plotValue(v, format, currencyDigits));
+  const plot: Plot = v =>
+    format === 'money' && isMoney(v) && v.currency !== currency ? undefined : plotValue(v, format, currencyDigits);
   return {...useValueFormat(format, currency), plot};
 }
 
@@ -91,10 +102,18 @@ export const seriesData = (rows: Row[], x: string, series: SeriesDef[], plot: Pl
 
 /** The same rows for the chart's table: each value as the row holds it (so money stays exact), a value `plot` cannot draw as a gap. */
 export const seriesTable = (rows: Row[], x: string, series: SeriesDef[], plot: Plot): Record<string, unknown>[] =>
-  rows.map(r => ({[x]: toText(r[x]), ...Object.fromEntries(series.map(s => [s.key, plot(r[s.key]) === undefined ? null : r[s.key]]))}));
+  rows.map(r => ({
+    [x]: toText(r[x]),
+    ...Object.fromEntries(series.map(s => [s.key, plot(r[s.key]) === undefined ? null : r[s.key]])),
+  }));
 
 /** {name, value, shown} rows from a category field and a value field: `value` as drawn, `shown` as the row holds it; rows `plot` cannot draw are skipped. */
-export const slices = (rows: Row[], x: string, y: string, plot: Plot): {name: string; value: number; shown: unknown}[] =>
+export const slices = (
+  rows: Row[],
+  x: string,
+  y: string,
+  plot: Plot,
+): {name: string; value: number; shown: unknown}[] =>
   rows.flatMap(r => {
     const value = plot(r[y]);
     return value === undefined ? [] : [{name: toText(r[x]), value, shown: r[y]}];

@@ -35,18 +35,24 @@ export function PastePanel({initialText, onAction}: Readonly<{initialText: strin
           placeholder='[{"version":"1.0","createSurface":{...}}, {"version":"1.0","updateDataModel":{...}}]'
         />
         <Field.HelperText>
-          A JSON array of A2UI v1.0 messages. Use the gallery's catalog id for the Chakra catalog and the charts, or the basic catalog id.
+          A JSON array of A2UI v1.0 messages. Use the gallery's catalog id for the Chakra catalog and the charts, or the
+          basic catalog id.
         </Field.HelperText>
       </Field.Root>
       <HStack>
         <Button onClick={() => setResult(parseMessages(text))}>Render</Button>
       </HStack>
-      {result && ('error' in result ? (
-        <ErrorNotice message={result.error} />
-      ) : (
-        <Rendered messages={result.messages} onAction={onAction} />
-      ))}
-      {!result && <Text color="fg.muted" textStyle="sm">Paste messages and press Render.</Text>}
+      {result &&
+        ('error' in result ? (
+          <ErrorNotice message={result.error} />
+        ) : (
+          <Rendered messages={result.messages} onAction={onAction} />
+        ))}
+      {!result && (
+        <Text color="fg.muted" textStyle="sm">
+          Paste messages and press Render.
+        </Text>
+      )}
     </Stack>
   );
 }

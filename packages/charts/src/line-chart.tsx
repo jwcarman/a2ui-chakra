@@ -5,7 +5,19 @@ import {CartesianGrid, Legend, Line, LineChart as RechartsLineChart, Tooltip, XA
 import {axisLabel, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {LineChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
-import {Waiting, cap, colorAt, finite, isPending, rowsOf, seriesData, seriesOf, seriesTable, textOf, useChartValues} from './common';
+import {
+  Waiting,
+  cap,
+  colorAt,
+  finite,
+  isPending,
+  rowsOf,
+  seriesData,
+  seriesOf,
+  seriesTable,
+  textOf,
+  useChartValues,
+} from './common';
 
 /** The value a normalized line is indexed from: its first finite, non-zero value; undefined when it has none. */
 export const indexBase = (rows: ReadonlyArray<Record<string, unknown>>, key: string): number | undefined =>
@@ -18,20 +30,32 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
   const rows = rowsOf(props.data);
   const series = seriesOf(props.series, 3);
   const {x} = props;
-  const {plot, tick, tip} = useChartValues(props.format, rows, series.map(s => s.key));
+  const {plot, tick, tip} = useChartValues(
+    props.format,
+    rows,
+    series.map(s => s.key),
+  );
   const norm = props.normalize === true;
   const real = seriesData(rows, x, series, plot);
   // Indexing to 100 at the first non-zero value lets measures on different scales share one axis. A line with no such
   // value has nothing to index from, so it is not drawn.
   const bases = new Map(series.map(s => [s.key, indexBase(real, s.key)]));
   const data = norm
-    ? real.map(r => ({...r, ...Object.fromEntries(series.map(s => {
-        const base = bases.get(s.key);
-        const v = r[s.key];
-        return [s.key, finite(v) && base !== undefined ? (v / base) * 100 : null];
-      }))}))
+    ? real.map(r => ({
+        ...r,
+        ...Object.fromEntries(
+          series.map(s => {
+            const base = bases.get(s.key);
+            const v = r[s.key];
+            return [s.key, finite(v) && base !== undefined ? (v / base) * 100 : null];
+          }),
+        ),
+      }))
     : real;
-  const chart = useChart({data, series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label}))});
+  const chart = useChart({
+    data,
+    series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label})),
+  });
   const yfmt = norm ? (v: unknown) => format(v, 'integer') : tick;
   // The tooltip shows the real value in the chart's format, like the table. A normalized line draws v / base * 100, so
   // the tooltip reverses that with the base of the series it names (by label, which is what the tooltip passes).
@@ -46,7 +70,10 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: tip}))], rows: seriesTable(rows, x, series, plot)}}
+      table={{
+        columns: [{key: x, label: cap(x)}, ...series.map(s => ({key: s.key, label: s.label, format: tip}))],
+        rows: seriesTable(rows, x, series, plot),
+      }}
     >
       {norm ? (
         <Text fontSize="sm" color="fg.muted" mb="1">
@@ -60,7 +87,14 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
           <YAxis axisLine={false} tickLine={false} domain={['auto', 'auto']} tickFormatter={yfmt} width={64} />
           <Tooltip animationDuration={100} cursor={false} content={<Chart.Tooltip formatter={tipfmt} />} />
           {chart.series.map(s => (
-            <Line key={String(s.name)} isAnimationActive={false} dataKey={chart.key(String(s.name))} stroke={chart.color(s.color)} strokeWidth={2.5} dot={{r: 3, fill: chart.color(s.color)}} />
+            <Line
+              key={String(s.name)}
+              isAnimationActive={false}
+              dataKey={chart.key(String(s.name))}
+              stroke={chart.color(s.color)}
+              strokeWidth={2.5}
+              dot={{r: 3, fill: chart.color(s.color)}}
+            />
           ))}
           <Legend content={<Chart.Legend />} />
         </RechartsLineChart>

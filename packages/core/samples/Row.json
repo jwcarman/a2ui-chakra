@@ -26,85 +26,49 @@
             {
               "id": "g0",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "justify": "start"
             },
             {
               "id": "g1",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "justify": "center"
             },
             {
               "id": "g2",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "justify": "end"
             },
             {
               "id": "g3",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "justify": "spaceBetween"
             },
             {
               "id": "g4",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "justify": "spaceAround"
             },
             {
               "id": "g5",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "justify": "spaceEvenly"
             },
             {
               "id": "g6",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "justify": "stretch"
             },
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "g0",
-                "g1",
-                "g2",
-                "g3",
-                "g4",
-                "g5",
-                "g6"
-              ]
+              "children": ["g0", "g1", "g2", "g3", "g4", "g5", "g6"]
             }
           ]
         }
@@ -146,52 +110,31 @@
             {
               "id": "g0",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "align": "start"
             },
             {
               "id": "g1",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "align": "center"
             },
             {
               "id": "g2",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "align": "end"
             },
             {
               "id": "g3",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "align": "stretch"
             },
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "g0",
-                "g1",
-                "g2",
-                "g3"
-              ]
+              "children": ["g0", "g1", "g2", "g3"]
             }
           ]
         }
@@ -264,11 +207,7 @@
             {
               "id": "root",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "accessibility": {
                 "label": "Three columns"
               }

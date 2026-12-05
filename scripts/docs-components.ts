@@ -1,5 +1,11 @@
 import {z} from 'zod';
-import {ALL_FAMILIES, FAMILIES, isSharedVisible, isSharedWeight, unwrapSchema} from '../packages/core/src/catalog/chakra';
+import {
+  ALL_FAMILIES,
+  FAMILIES,
+  isSharedVisible,
+  isSharedWeight,
+  unwrapSchema,
+} from '../packages/core/src/catalog/chakra';
 import type {Family} from '../packages/core/src/catalog/chakra';
 import {charts} from '../packages/charts/src/catalog';
 
@@ -10,7 +16,14 @@ import {charts} from '../packages/charts/src/catalog';
 
 type Api = {name: string; schema: z.ZodTypeAny};
 
-export type ComponentPage = {file: string; title: string; intro: string; apis: Api[]; guidance: Record<string, string>; preface?: string};
+export type ComponentPage = {
+  file: string;
+  title: string;
+  intro: string;
+  apis: Api[];
+  guidance: Record<string, string>;
+  preface?: string;
+};
 
 const CHARTS_SETUP = [
   '## Setup',
@@ -34,19 +47,50 @@ const CHARTS_SETUP = [
   '- `@jwcarman/a2ui-chakra-charts`: `chartsUi`, the `Chakra*` chart implementations and `ChartFrame`.',
   '- `@jwcarman/a2ui-chakra-charts/catalog` (React-free): the `charts` extension with the Zod APIs, the model instructions and a validator for the fields each chart names.',
   '',
-  'Every chart has the same Chart/Table toggle; the table uses the chart\'s own fields and `format`. Series colors come from the provider\'s `chartColors` (see [Providers & Settings](../guides/providers.md)); keep that a stable reference.',
+  "Every chart has the same Chart/Table toggle; the table uses the chart's own fields and `format`. Series colors come from the provider's `chartColors` (see [Providers & Settings](../guides/providers.md)); keep that a stable reference.",
 ].join('\n');
 
 /** What each family page says before its components: written for people, where FAMILIES[f].intro is written for an agent. */
 const INTROS: Record<Family | 'charts', {title: string; intro: string}> = {
-  layout: {title: 'Layout', intro: 'Components that arrange other components: rows, columns, grids, cards, and sections the user switches between or expands.'},
-  text: {title: 'Text', intro: 'Components that show content: headings and paragraphs, links and quotes, code, pictures, icons, media players and labelled facts.'},
-  inputs: {title: 'Inputs', intro: 'Components the user fills in or presses. Every input writes its value to the data model at the path its `value` binds, and a Form gathers fields with the Buttons that submit them. See [Forms & Validation](../guides/forms.md) for rules and errors.'},
-  overlays: {title: 'Overlays', intro: 'Windows that open over the page when their trigger is pressed. Both take a bindable `open`, so the app can close one when its action worked (see [Forms & Validation](../guides/forms.md#submitting-and-closing-a-dialog-when-it-worked)).'},
-  navigation: {title: 'Navigation', intro: 'Components that move the user between pages: where they are, and the next page of a long list.'},
-  status: {title: 'Status', intro: 'Components that say where things stand: a state label, a message, progress, the steps of a process, what happened when, and what to do when there is nothing to show.'},
-  data: {title: 'Data', intro: 'Components that show figures and records: headline numbers, and rows of records as a formatted table. Number columns use the shared [formats](../guides/formats.md).'},
-  charts: {title: 'Charts', intro: 'The charts come in a separate package, `@jwcarman/a2ui-chakra-charts`, built on Chakra UI Charts and Recharts. Install it and add its collection to the catalog as shown below. Every chart names the fields of its rows (`x`, plus `y` or `series`), so no chart needs rows with fixed field names.'},
+  layout: {
+    title: 'Layout',
+    intro:
+      'Components that arrange other components: rows, columns, grids, cards, and sections the user switches between or expands.',
+  },
+  text: {
+    title: 'Text',
+    intro:
+      'Components that show content: headings and paragraphs, links and quotes, code, pictures, icons, media players and labelled facts.',
+  },
+  inputs: {
+    title: 'Inputs',
+    intro:
+      'Components the user fills in or presses. Every input writes its value to the data model at the path its `value` binds, and a Form gathers fields with the Buttons that submit them. See [Forms & Validation](../guides/forms.md) for rules and errors.',
+  },
+  overlays: {
+    title: 'Overlays',
+    intro:
+      'Windows that open over the page when their trigger is pressed. Both take a bindable `open`, so the app can close one when its action worked (see [Forms & Validation](../guides/forms.md#submitting-and-closing-a-dialog-when-it-worked)).',
+  },
+  navigation: {
+    title: 'Navigation',
+    intro: 'Components that move the user between pages: where they are, and the next page of a long list.',
+  },
+  status: {
+    title: 'Status',
+    intro:
+      'Components that say where things stand: a state label, a message, progress, the steps of a process, what happened when, and what to do when there is nothing to show.',
+  },
+  data: {
+    title: 'Data',
+    intro:
+      'Components that show figures and records: headline numbers, and rows of records as a formatted table. Number columns use the shared [formats](../guides/formats.md).',
+  },
+  charts: {
+    title: 'Charts',
+    intro:
+      'The charts come in a separate package, `@jwcarman/a2ui-chakra-charts`, built on Chakra UI Charts and Recharts. Install it and add its collection to the catalog as shown below. Every chart names the fields of its rows (`x`, plus `y` or `series`), so no chart needs rows with fixed field names.',
+  },
 };
 
 /** Every component page, in the order the site's navigation lists them. */
@@ -105,10 +149,19 @@ function section(api: Api, guidance: string | undefined): string {
   const shape = shapeOf(api.schema).shape;
   const rows = Object.entries(shape)
     .filter(([, s]) => !isSharedVisible(s) && !isSharedWeight(s))
-    .map(([name, s]) => `| \`${name}\`${s.isOptional() ? '' : ' (required)'} | ${typeLabel(s)} | ${cell(describe(s))} |`);
+    .map(
+      ([name, s]) => `| \`${name}\`${s.isOptional() ? '' : ' (required)'} | ${typeLabel(s)} | ${cell(describe(s))} |`,
+    );
   const lines = [`## ${api.name}`, '', api.schema.description ?? shapeOf(api.schema).description ?? ''];
   if (guidance) lines.push('', `**When to use it:** ${guidance}`);
-  lines.push('', '| Property | Type | Description |', '| --- | --- | --- |', ...rows, '', `[Live example](../../gallery/#/${api.name}){ .md-button }`);
+  lines.push(
+    '',
+    '| Property | Type | Description |',
+    '| --- | --- | --- |',
+    ...rows,
+    '',
+    `[Live example](../../gallery/#/${api.name}){ .md-button }`,
+  );
   return lines.join('\n');
 }
 

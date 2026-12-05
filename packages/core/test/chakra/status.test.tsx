@@ -13,14 +13,21 @@ afterEach(cleanup);
 const ID = 'https://example.test/chakra/status/v1';
 const def = defineChakraCatalog({id: ID});
 const catalog = createChakraCatalog(def);
-const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}, theme = {}) => renderMessages(surface(components, model, ID), {catalog, theme});
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}, theme = {}) =>
+  renderMessages(surface(components, model, ID), {catalog, theme});
 
 // What a model could send despite the catalog: the processor rejects it against the schemas, so to reach the components
 // with a tone the catalog does not know, the same implementations are mounted under permissive schemas.
 const loose = z.object({}).passthrough();
 const laxId = 'https://example.test/chakra/status-lax/v1';
-const laxDef = defineChakraCatalog({id: laxId, excludeFamilies: ['status'], extensions: [{name: 'status', apis: FAMILIES.status.apis.map(a => ({name: a.name, schema: loose}))}]});
-const laxCatalog = createChakraCatalog(laxDef, [{name: 'status', implementations: FAMILY_UI.status.map(i => ({...i, schema: loose}))}]);
+const laxDef = defineChakraCatalog({
+  id: laxId,
+  excludeFamilies: ['status'],
+  extensions: [{name: 'status', apis: FAMILIES.status.apis.map(a => ({name: a.name, schema: loose}))}],
+});
+const laxCatalog = createChakraCatalog(laxDef, [
+  {name: 'status', implementations: FAMILY_UI.status.map(i => ({...i, schema: loose}))},
+]);
 
 /** The CSS rules that apply to an element through its generated class names. */
 function cssOf(el: Element): string {
@@ -34,7 +41,10 @@ function cssOf(el: Element): string {
 
 /** What a component with this tone renders, to compare one tone with another. */
 function look(component: Record<string, unknown>, tone?: string): string {
-  const {container} = renderMessages(surface([{id: 'root', ...component, ...(tone ? {tone} : {})} as A2uiComponent], {}, laxId), {catalog: laxCatalog});
+  const {container} = renderMessages(
+    surface([{id: 'root', ...component, ...(tone ? {tone} : {})} as A2uiComponent], {}, laxId),
+    {catalog: laxCatalog},
+  );
   const html = container.innerHTML.replace(/-_r_\w+_/g, '-id'); // Chakra numbers its generated ids
   cleanup();
   return html;
@@ -42,8 +52,22 @@ function look(component: Record<string, unknown>, tone?: string): string {
 
 describe('status family', () => {
   it('registers every component with an implementation', () => {
-    expect(FAMILIES.status.apis.map(a => a.name)).toEqual(['Badge', 'Alert', 'Progress', 'Steps', 'Timeline', 'EmptyState']);
-    expect(FAMILY_UI.status.map(i => i.name)).toEqual(['Badge', 'Alert', 'Progress', 'Steps', 'Timeline', 'EmptyState']);
+    expect(FAMILIES.status.apis.map(a => a.name)).toEqual([
+      'Badge',
+      'Alert',
+      'Progress',
+      'Steps',
+      'Timeline',
+      'EmptyState',
+    ]);
+    expect(FAMILY_UI.status.map(i => i.name)).toEqual([
+      'Badge',
+      'Alert',
+      'Progress',
+      'Steps',
+      'Timeline',
+      'EmptyState',
+    ]);
     expect(FAMILIES.status.instructions).not.toBe('');
   });
 
@@ -52,7 +76,8 @@ describe('status family', () => {
   });
 
   it('keeps model-facing text free of analytics terms', () => {
-    const text = FAMILIES.status.apis.map(a => JSON.stringify(a.schema.description)).join(' ') + FAMILIES.status.instructions;
+    const text =
+      FAMILIES.status.apis.map(a => JSON.stringify(a.schema.description)).join(' ') + FAMILIES.status.instructions;
     expect(text).not.toMatch(/sql|@result|revenue|spend|analytics|query/i);
   });
 });
@@ -65,7 +90,8 @@ describe('every tone renders its own palette', () => {
     ['Progress', {component: 'Progress', value: 40}],
     ['Timeline', {component: 'Timeline', items: [{title: 'x'}]}],
   ])('%s', (_name, component) => {
-    const withTone = (tone: string) => (component.component === 'Timeline' ? {...component, items: [{title: 'x', tone}]} : {...component, tone});
+    const withTone = (tone: string) =>
+      component.component === 'Timeline' ? {...component, items: [{title: 'x', tone}]} : {...component, tone};
     expect(new Set(TONES.map(t => look(withTone(t)))).size).toBe(5);
   });
 
@@ -105,7 +131,15 @@ describe('Badge', () => {
 
 describe('Alert', () => {
   it('shows its title and description as a status message', () => {
-    mount([{id: 'root', component: 'Alert', title: 'Your changes were saved.', description: 'They apply to new orders.', tone: 'success'}]);
+    mount([
+      {
+        id: 'root',
+        component: 'Alert',
+        title: 'Your changes were saved.',
+        description: 'They apply to new orders.',
+        tone: 'success',
+      },
+    ]);
     expect(screen.getByText('Your changes were saved.')).toBeTruthy();
     expect(screen.getByText('They apply to new orders.')).toBeTruthy();
     expect(screen.getByRole('status')).toBeTruthy();
@@ -138,16 +172,22 @@ describe('Progress', () => {
   });
 
   it('is indeterminate when the value is unset or bound to nothing', () => {
-    const {container} = mount([{id: 'root', component: 'Progress', label: 'Waiting', value: {'@path': '/missing'}, showValue: true}]);
+    const {container} = mount([
+      {id: 'root', component: 'Progress', label: 'Waiting', value: {'@path': '/missing'}, showValue: true},
+    ]);
     expect(container.querySelector('[data-state="indeterminate"]')).not.toBeNull();
     expect(screen.queryByText(/%/)).toBeNull();
   });
 
   it('follows its binding as the data changes', async () => {
-    const {processor} = mount([{id: 'root', component: 'Progress', value: {'@path': '/done'}, showValue: true}], {done: 10});
+    const {processor} = mount([{id: 'root', component: 'Progress', value: {'@path': '/done'}, showValue: true}], {
+      done: 10,
+    });
     expect(screen.getByText('10%')).toBeTruthy();
     await act(async () => {
-      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/done', value: 60}}] as never);
+      processor.processMessages([
+        {version: '1.0', updateDataModel: {surfaceId: 's1', path: '/done', value: 60}},
+      ] as never);
     });
     expect(screen.getByText('60%')).toBeTruthy();
   });
@@ -158,7 +198,9 @@ describe('Progress', () => {
   });
 
   it('draws a circle with its value inside', () => {
-    const {container} = mount([{id: 'root', component: 'Progress', value: 75, variant: 'circle', showValue: true, label: 'Tasks'}]);
+    const {container} = mount([
+      {id: 'root', component: 'Progress', value: 75, variant: 'circle', showValue: true, label: 'Tasks'},
+    ]);
     expect(container.querySelector('svg circle')).not.toBeNull();
     expect(screen.getByText('75%')).toBeTruthy();
   });
@@ -190,16 +232,22 @@ describe('Steps', () => {
   });
 
   it('reads value from a binding and follows it', async () => {
-    const {container, processor} = mount([{id: 'root', component: 'Steps', items, value: {'@path': '/step'}}], {step: 2});
+    const {container, processor} = mount([{id: 'root', component: 'Steps', items, value: {'@path': '/step'}}], {
+      step: 2,
+    });
     expect(parts(container).filter(p => p.hasAttribute('data-complete'))).toHaveLength(2);
     await act(async () => {
-      processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/step', value: 1}}] as never);
+      processor.processMessages([
+        {version: '1.0', updateDataModel: {surfaceId: 's1', path: '/step', value: 1}},
+      ] as never);
     });
     expect(parts(container).filter(p => p.hasAttribute('data-complete'))).toHaveLength(1);
   });
 
   it('reads items from a binding, skipping malformed ones', () => {
-    const {container} = mount([{id: 'root', component: 'Steps', items: {'@path': '/steps'}, value: 0}], {steps: [null, 'x', {title: 7}, {title: 'Only'}, {description: 'no title'}]});
+    const {container} = mount([{id: 'root', component: 'Steps', items: {'@path': '/steps'}, value: 0}], {
+      steps: [null, 'x', {title: 7}, {title: 'Only'}, {description: 'no title'}],
+    });
     expect(parts(container)).toHaveLength(1);
     expect(screen.getByText('Only')).toBeTruthy();
   });
@@ -218,20 +266,27 @@ describe('Steps', () => {
   });
 
   it('renders no items when items is not a list', () => {
-    const {container} = mount([{id: 'root', component: 'Steps', items: {'@path': '/steps'}, value: 0}], {steps: 'oops'});
+    const {container} = mount([{id: 'root', component: 'Steps', items: {'@path': '/steps'}, value: 0}], {
+      steps: 'oops',
+    });
     expect(parts(container)).toHaveLength(0);
   });
 });
 
 describe('Timeline', () => {
-  const titles = (container: HTMLElement) => Array.from(container.querySelectorAll('.chakra-timeline__title')).map(t => t.textContent);
+  const titles = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll('.chakra-timeline__title')).map(t => t.textContent);
 
   it('renders items in order with time and description', () => {
     const {container} = mount([
       {
         id: 'root',
         component: 'Timeline',
-        items: [{title: 'Order placed', time: 'Mar 5', tone: 'info'}, {title: 'Shipped', description: 'Left the warehouse.', tone: 'success'}, {title: 'Delivered'}],
+        items: [
+          {title: 'Order placed', time: 'Mar 5', tone: 'info'},
+          {title: 'Shipped', description: 'Left the warehouse.', tone: 'success'},
+          {title: 'Delivered'},
+        ],
       },
     ]);
     expect(titles(container)).toEqual(['Order placed', 'Shipped', 'Delivered']);
@@ -253,7 +308,10 @@ describe('Timeline', () => {
 
   it('colours the marker by tone', () => {
     const marker = (tone: string) => {
-      const {container} = renderMessages(surface([{id: 'root', component: 'Timeline', items: [{title: 'x', tone}]}], {}, laxId), {catalog: laxCatalog});
+      const {container} = renderMessages(
+        surface([{id: 'root', component: 'Timeline', items: [{title: 'x', tone}]}], {}, laxId),
+        {catalog: laxCatalog},
+      );
       const html = container.querySelector('.chakra-timeline__indicator')?.outerHTML ?? '';
       cleanup();
       return html;
@@ -265,7 +323,9 @@ describe('Timeline', () => {
 
 describe('EmptyState', () => {
   it('shows title, description and the named icon', () => {
-    const {container} = mount([{id: 'root', component: 'EmptyState', title: 'No orders yet', description: 'They appear here.', icon: 'folder'}]);
+    const {container} = mount([
+      {id: 'root', component: 'EmptyState', title: 'No orders yet', description: 'They appear here.', icon: 'folder'},
+    ]);
     expect(screen.getByText('No orders yet')).toBeTruthy();
     expect(screen.getByText('They appear here.')).toBeTruthy();
     expect(container.querySelector('.chakra-empty-state__indicator svg')).not.toBeNull();
@@ -286,7 +346,13 @@ describe('EmptyState', () => {
   it('renders its actions as Buttons that send their action', async () => {
     const {actions} = mount([
       {id: 'root', component: 'EmptyState', title: 'No orders yet', actions: ['create']},
-      {id: 'create', component: 'Button', label: 'Create order', variant: 'solid', action: {event: {name: 'create', context: {}}}},
+      {
+        id: 'create',
+        component: 'Button',
+        label: 'Create order',
+        variant: 'solid',
+        action: {event: {name: 'create', context: {}}},
+      },
     ]);
     await userEvent.click(screen.getByRole('button', {name: 'Create order'}));
     expect(actions).toHaveLength(1);

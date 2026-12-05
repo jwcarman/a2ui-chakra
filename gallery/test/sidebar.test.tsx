@@ -11,7 +11,12 @@ const groupOf = (route: string) => SAMPLE_GROUPS.find(g => g.components.some(c =
 const otherGroup = (route: string) => SAMPLE_GROUPS.find(g => g !== groupOf(route))!;
 const trigger = (label: string) => screen.getByRole('button', {name: label});
 
-const mount = (current: string) => render(<A2uiChakraProvider><Sidebar current={current} /></A2uiChakraProvider>);
+const mount = (current: string) =>
+  render(
+    <A2uiChakraProvider>
+      <Sidebar current={current} />
+    </A2uiChakraProvider>,
+  );
 
 describe('Sidebar', () => {
   it('opens only the group holding the current page', () => {
@@ -37,7 +42,11 @@ describe('Sidebar', () => {
     const basic = SAMPLE_GROUPS.find(g => g.components.some(c => c.route.startsWith('basic/')))!;
     expect(trigger(basic.label).getAttribute('aria-expanded')).toBe('false');
     const [first] = basic.components;
-    rerender(<A2uiChakraProvider><Sidebar current={first!.route} /></A2uiChakraProvider>);
+    rerender(
+      <A2uiChakraProvider>
+        <Sidebar current={first!.route} />
+      </A2uiChakraProvider>,
+    );
     expect(trigger(basic.label).getAttribute('aria-expanded')).toBe('true');
     expect(trigger(groupOf('Button').label).getAttribute('aria-expanded')).toBe('false');
   });

@@ -1,7 +1,15 @@
 import {useState} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Field, Input, NumberInput, PinInput, RatingGroup, Slider, TagsInput, Textarea} from '@chakra-ui/react';
-import {DateTimeInputApi, NumberInputApi, PinInputApi, RatingApi, SliderApi, TagsInputApi, TextFieldApi} from '../../catalog/chakra/inputs';
+import {
+  DateTimeInputApi,
+  NumberInputApi,
+  PinInputApi,
+  RatingApi,
+  SliderApi,
+  TagsInputApi,
+  TextFieldApi,
+} from '../../catalog/chakra/inputs';
 import {EMAIL_MESSAGE, PHONE_MESSAGE, URL_MESSAGE, isEmail, isWebUrl, phoneDisplay, toE164} from '../../contact';
 import {useFormatter} from '../../format';
 import {useA2uiTheme} from '../../theme';
@@ -35,7 +43,9 @@ function contactError(type: unknown, text: string, contact: Contact): string | u
   if (trimmed === '') return undefined;
   switch (type) {
     case 'tel':
-      return toE164(trimmed, {northAmerican: contact.northAmerican}) === undefined ? (contact.phoneMessage ?? PHONE_MESSAGE) : undefined;
+      return toE164(trimmed, {northAmerican: contact.northAmerican}) === undefined
+        ? (contact.phoneMessage ?? PHONE_MESSAGE)
+        : undefined;
     case 'email':
       return isEmail(trimmed) ? undefined : (contact.emailMessage ?? EMAIL_MESSAGE);
     case 'url':
@@ -52,7 +62,12 @@ function contactError(type: unknown, text: string, contact: Contact): string | u
 export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof TextFieldApi>) => {
   const off = useDisabled(props.disabled);
   const {phone, messages} = useA2uiTheme();
-  const contact: Contact = {northAmerican: phone?.northAmerican, phoneMessage: phone?.message, emailMessage: messages?.email, urlMessage: messages?.url};
+  const contact: Contact = {
+    northAmerican: phone?.northAmerican,
+    phoneMessage: phone?.message,
+    emailMessage: messages?.email,
+    urlMessage: messages?.url,
+  };
   const {value, write} = useInputValue(props);
   const {rules} = useHostedField();
   const current = toText(value);
@@ -93,8 +108,19 @@ export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: Vi
     if (toE164(display, opts) === e164) setText(display);
   };
   return (
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} builtInError={contactError(props.type, text, contact)}>
-      {ref => (props.type === 'multiline' ? <Textarea ref={refAs(ref)} {...common} /> : <Input ref={refAs(ref)} {...common} onBlur={onBlur} type={props.type ?? 'text'} />)}
+    <InputShell
+      {...props}
+      accessibilityRef={accessibilityRef}
+      validationErrorsRef={validationErrorsRef}
+      builtInError={contactError(props.type, text, contact)}
+    >
+      {ref =>
+        props.type === 'multiline' ? (
+          <Textarea ref={refAs(ref)} {...common} />
+        ) : (
+          <Input ref={refAs(ref)} {...common} onBlur={onBlur} type={props.type ?? 'text'} />
+        )
+      }
     </InputShell>
   );
 };
@@ -184,7 +210,12 @@ export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewP
   const current = toNumber(value) ?? min;
   const label = toText(props.label);
   return (
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={props.showValue === true ? undefined : props.label}>
+    <InputShell
+      {...props}
+      accessibilityRef={accessibilityRef}
+      validationErrorsRef={validationErrorsRef}
+      label={props.showValue === true ? undefined : props.label}
+    >
       {ref => (
         <Slider.Root
           min={min}
@@ -248,7 +279,11 @@ function displayValue(type: InputKind, value: unknown): string {
 
 const KIND: Record<string, InputKind> = {date: 'date', time: 'time', datetime: 'datetime-local'};
 
-export const DateTimeInputView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof DateTimeInputApi>) => {
+export const DateTimeInputView = ({
+  props,
+  accessibilityRef,
+  validationErrorsRef,
+}: ViewProps<typeof DateTimeInputApi>) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const type = KIND[String(props.type)] ?? 'date';
@@ -337,7 +372,13 @@ export const RatingView = ({props, accessibilityRef, validationErrorsRef}: ViewP
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
       {ref => (
-        <RatingGroup.Root count={count} value={toNumber(value) ?? 0} disabled={off} aria-label={toText(props.label)} onValueChange={e => write(e.value)}>
+        <RatingGroup.Root
+          count={count}
+          value={toNumber(value) ?? 0}
+          disabled={off}
+          aria-label={toText(props.label)}
+          onValueChange={e => write(e.value)}
+        >
           <RatingGroup.HiddenInput />
           <RatingGroup.Control ref={refAs(ref)}>
             <RatingGroup.Items />
@@ -356,9 +397,21 @@ export const TagsInputView = ({props, accessibilityRef, validationErrorsRef}: Vi
   const {value, write} = useInputValue(props);
   return (
     // Chakra points the field's label at the hidden input, so the label sits inside the TagsInput, where it names the typing box.
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
+    <InputShell
+      {...props}
+      accessibilityRef={accessibilityRef}
+      validationErrorsRef={validationErrorsRef}
+      label={undefined}
+    >
       {ref => (
-        <TagsInput.Root value={toStringList(value)} max={toNumber(props.max)} blurBehavior="add" addOnPaste disabled={off} onValueChange={e => write(e.value)}>
+        <TagsInput.Root
+          value={toStringList(value)}
+          max={toNumber(props.max)}
+          blurBehavior="add"
+          addOnPaste
+          disabled={off}
+          onValueChange={e => write(e.value)}
+        >
           <TagsInput.Label>
             {props.label}
             <Field.RequiredIndicator />

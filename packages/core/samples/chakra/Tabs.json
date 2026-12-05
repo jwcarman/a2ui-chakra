@@ -75,10 +75,7 @@
             {
               "id": "a",
               "component": "Column",
-              "children": [
-                "a1",
-                "a2"
-              ]
+              "children": ["a1", "a2"]
             },
             {
               "id": "a1",

@@ -49,7 +49,7 @@ describe('currency and money', () => {
     expect(us.format(1235, 'currency')).toBe('$1,235');
   });
 
-  it('formats money in the currency\'s own digits', () => {
+  it("formats money in the currency's own digits", () => {
     const de = createFormatter({locale: 'de-DE', currency: 'USD'});
     expect(plain(de.format({minorUnits: 15050, currency: 'EUR'}, 'money'))).toBe('150,50 €');
   });
@@ -83,12 +83,23 @@ describe('axisLabel', () => {
     expect(axisLabel('2025-12-31')).toBe('Dec 31');
   });
 
-  it.each(['2025-00', '2025-13', '2025-Q0', '2025-Q5', '2025-00-07', '2025-13-07', 'x2025-03', '2025-03x', 'x2025-Q2', '2025-Q2x', 'x2025-03-07', '2025-03-07x', '25-03'])(
-    'shows %s as is: it is not a month, quarter or day',
-    label => {
-      expect(axisLabel(label)).toBe(label);
-    },
-  );
+  it.each([
+    '2025-00',
+    '2025-13',
+    '2025-Q0',
+    '2025-Q5',
+    '2025-00-07',
+    '2025-13-07',
+    'x2025-03',
+    '2025-03x',
+    'x2025-Q2',
+    '2025-Q2x',
+    'x2025-03-07',
+    '2025-03-07x',
+    '25-03',
+  ])('shows %s as is: it is not a month, quarter or day', label => {
+    expect(axisLabel(label)).toBe(label);
+  });
 
   it('shows a number as its text', () => {
     expect(axisLabel(2025)).toBe('2025');

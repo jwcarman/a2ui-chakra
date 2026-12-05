@@ -50,10 +50,7 @@
             {
               "id": "col",
               "component": "Column",
-              "children": [
-                "a",
-                "b"
-              ]
+              "children": ["a", "b"]
             },
             {
               "id": "a",
@@ -94,10 +91,7 @@
               "title": "Order 1042",
               "description": "Placed on 3 December",
               "child": "body",
-              "actions": [
-                "approve",
-                "cancel"
-              ]
+              "actions": ["approve", "cancel"]
             },
             {
               "id": "body",

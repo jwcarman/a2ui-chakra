@@ -110,11 +110,7 @@
             {
               "id": "root",
               "component": "Row",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ],
+              "children": ["a", "b", "c"],
               "gap": "md"
             },
             {

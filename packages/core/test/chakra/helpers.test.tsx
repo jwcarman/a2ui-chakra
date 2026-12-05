@@ -9,7 +9,9 @@ afterEach(cleanup);
 describe('reading bound values', () => {
   it('toNumber takes finite numbers and numeric text, nothing else', () => {
     expect([3, '4.5', ' 7 ', -0.5].map(toNumber)).toEqual([3, 4.5, 7, -0.5]);
-    expect([Number.NaN, Infinity, '', '   ', 'abc', '1e999', null, {}, true].map(toNumber)).toEqual(Array(9).fill(undefined));
+    expect([Number.NaN, Infinity, '', '   ', 'abc', '1e999', null, {}, true].map(toNumber)).toEqual(
+      Array(9).fill(undefined),
+    );
   });
 
   it('clampInt rounds into range, or falls back when the value is not a number', () => {
@@ -47,7 +49,13 @@ describe('sendItemAction', () => {
   const contextFor = (resolved: unknown) => {
     const resolveAction = vi.fn(() => resolved);
     const dispatchAction = vi.fn(async () => {});
-    return {context: {dataContext: {resolveAction}, dispatch: dispatchAction} as unknown as Parameters<typeof sendItemAction>[0], resolveAction, dispatchAction};
+    return {
+      context: {dataContext: {resolveAction}, dispatch: dispatchAction} as unknown as Parameters<
+        typeof sendItemAction
+      >[0],
+      resolveAction,
+      dispatchAction,
+    };
   };
 
   it('runs an action the binder already made into a function', async () => {
@@ -79,7 +87,11 @@ describe('sendItemAction', () => {
     expect(dispatchAction).toHaveBeenCalledWith({event: {name: 'later'}});
   });
 
-  it.each([{'@call': 'openUrl', args: {url: 'https://example.com'}}, {call: 'openUrl'}, {functionCall: {call: 'openUrl'}}])('runs a function call (%j) without sending anything', async action => {
+  it.each([
+    {'@call': 'openUrl', args: {url: 'https://example.com'}},
+    {call: 'openUrl'},
+    {functionCall: {call: 'openUrl'}},
+  ])('runs a function call (%j) without sending anything', async action => {
     const {context, resolveAction, dispatchAction} = contextFor({});
     await sendItemAction(context, action);
     expect(resolveAction).toHaveBeenCalledOnce();
@@ -95,9 +107,17 @@ describe('sendItemAction', () => {
 
 describe('CodeCopyButton', () => {
   const writeText = vi.fn<(text: string) => Promise<void>>();
-  const show = (code: string) => render(<A2uiChakraProvider><CodeCopyButton code={code} /></A2uiChakraProvider>);
+  const show = (code: string) =>
+    render(
+      <A2uiChakraProvider>
+        <CodeCopyButton code={code} />
+      </A2uiChakraProvider>,
+    );
   const button = () => screen.getByRole('button');
-  const press = () => act(async () => { fireEvent.click(button()); });
+  const press = () =>
+    act(async () => {
+      fireEvent.click(button());
+    });
 
   beforeEach(() => {
     writeText.mockReset();
@@ -117,9 +137,13 @@ describe('CodeCopyButton', () => {
     expect(writeText).toHaveBeenCalledWith('npm test');
     expect(button().getAttribute('aria-label')).toBe('Copied');
     expect(button().textContent).toBe('Copied');
-    act(() => { vi.advanceTimersByTime(1999); });
+    act(() => {
+      vi.advanceTimersByTime(1999);
+    });
     expect(button().textContent).toBe('Copied');
-    act(() => { vi.advanceTimersByTime(1); });
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(button().getAttribute('aria-label')).toBe('Copy code');
   });
 
@@ -128,7 +152,11 @@ describe('CodeCopyButton', () => {
     const {rerender} = show('npm test');
     await press();
     expect(button().textContent).toBe('Copied');
-    rerender(<A2uiChakraProvider><CodeCopyButton code="npm run build" /></A2uiChakraProvider>);
+    rerender(
+      <A2uiChakraProvider>
+        <CodeCopyButton code="npm run build" />
+      </A2uiChakraProvider>,
+    );
     expect(button().textContent).toBe('Copy');
   });
 

@@ -13,7 +13,7 @@
  * next to this one (codec's hex tape is in codec.css).
  */
 
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
   --jw-ink: #171b3a;
@@ -26,12 +26,12 @@
   --jw-paper: #f7f7fb;
   --jw-slate: #0f1226;
   --jw-slate-raised: #161a38;
-  --jw-display: "Instrument Sans", "Source Sans 3", system-ui, sans-serif;
+  --jw-display: 'Instrument Sans', 'Source Sans 3', system-ui, sans-serif;
 }
 
 /* ---------- Material palette hooks ---------- */
 
-[data-md-color-scheme="default"] {
+[data-md-color-scheme='default'] {
   --md-primary-fg-color: var(--jw-ink);
   --md-primary-fg-color--light: var(--jw-ink-light);
   --md-primary-fg-color--dark: var(--jw-ink-dark);
@@ -43,7 +43,7 @@
   --md-code-hl-color: rgba(242, 169, 59, 0.25);
 }
 
-[data-md-color-scheme="slate"] {
+[data-md-color-scheme='slate'] {
   --md-hue: 232;
   --md-primary-fg-color: var(--jw-ink);
   --md-primary-fg-color--light: var(--jw-ink-light);
@@ -86,7 +86,7 @@
   color: var(--jw-ink);
 }
 
-[data-md-color-scheme="slate"] .md-typeset h1 {
+[data-md-color-scheme='slate'] .md-typeset h1 {
   color: #fff;
 }
 
@@ -98,7 +98,7 @@
   border-left: 3px solid var(--jw-cobalt);
 }
 
-[data-md-color-scheme="slate"] .md-typeset a:hover {
+[data-md-color-scheme='slate'] .md-typeset a:hover {
   color: var(--jw-signal);
 }
 
@@ -127,7 +127,7 @@
   color: var(--jw-cobalt);
 }
 
-[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+[data-md-color-scheme='slate'] .md-typeset .md-button:not(.md-button--primary) {
   border-color: var(--jw-cobalt-soft);
   color: var(--jw-cobalt-soft);
 }
@@ -179,7 +179,7 @@
   border-color: var(--jw-cobalt);
 }
 
-[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li {
+[data-md-color-scheme='slate'] .md-typeset .grid.cards > ul > li {
   background-color: var(--jw-slate-raised);
   border-color: rgba(154, 166, 240, 0.2);
   transition:
@@ -188,7 +188,7 @@
 }
 
 /* Scheme-scoped so it outranks the scheme-scoped resting rule above. */
-[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover {
+[data-md-color-scheme='slate'] .md-typeset .grid.cards > ul > li:hover {
   background-color: #1b2046;
   border-color: var(--jw-cobalt-soft);
 }

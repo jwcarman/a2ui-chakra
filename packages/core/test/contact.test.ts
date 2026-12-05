@@ -17,11 +17,11 @@ describe('toE164', () => {
     expect(toE164(input)).toBe(expected);
   });
 
-  it.each(phone.invalid)('refuses %j', (input) => {
+  it.each(phone.invalid)('refuses %j', input => {
     expect(toE164(input)).toBeUndefined();
   });
 
-  it('uses roux\'s message', () => {
+  it("uses roux's message", () => {
     expect(PHONE_MESSAGE).toBe(phone.message);
   });
 
@@ -44,29 +44,29 @@ describe('phoneDisplay', () => {
 });
 
 describe('isEmail', () => {
-  it.each(email.valid)('accepts %j', (text) => {
+  it.each(email.valid)('accepts %j', text => {
     expect(isEmail(text)).toBe(true);
   });
 
-  it.each(email.invalid)('refuses %j', (text) => {
+  it.each(email.invalid)('refuses %j', text => {
     expect(isEmail(text)).toBe(false);
   });
 
-  it('compiles roux\'s pattern', () => {
+  it("compiles roux's pattern", () => {
     expect(emailPattern.source).toBe(new RegExp(email.pattern).source);
   });
 
-  it('uses roux\'s message', () => {
+  it("uses roux's message", () => {
     expect(EMAIL_MESSAGE).toBe(email.message);
   });
 });
 
 describe('isWebUrl', () => {
-  it.each(['https://example.com/a?b', 'http://x.io'])('accepts %j', (text) => {
+  it.each(['https://example.com/a?b', 'http://x.io'])('accepts %j', text => {
     expect(isWebUrl(text)).toBe(true);
   });
 
-  it.each(['javascript:alert(1)', 'ftp://x.io', 'example.com', ''])('refuses %j', (text) => {
+  it.each(['javascript:alert(1)', 'ftp://x.io', 'example.com', ''])('refuses %j', text => {
     expect(isWebUrl(text)).toBe(false);
   });
 

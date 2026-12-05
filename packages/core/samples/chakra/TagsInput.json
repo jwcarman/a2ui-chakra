@@ -27,10 +27,7 @@
           "surfaceId": "s1",
           "path": "/",
           "value": {
-            "labels": [
-              "billing",
-              "urgent"
-            ]
+            "labels": ["billing", "urgent"]
           }
         }
       }

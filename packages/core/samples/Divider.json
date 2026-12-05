@@ -31,12 +31,7 @@
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "a",
-                "h",
-                "b",
-                "v"
-              ]
+              "children": ["a", "h", "b", "v"]
             }
           ]
         }

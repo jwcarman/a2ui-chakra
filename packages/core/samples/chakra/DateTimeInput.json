@@ -44,10 +44,7 @@
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "t",
-                "dt"
-              ]
+              "children": ["t", "dt"]
             },
             {
               "id": "t",

@@ -15,7 +15,11 @@ export type Formatter = {
   format(v: unknown, f?: ValueFormat): string;
 };
 
-export function createFormatter({locale, currency, currencyDigits}: {
+export function createFormatter({
+  locale,
+  currency,
+  currencyDigits,
+}: {
   locale?: string;
   currency: string;
   currencyDigits?: Record<string, number>;
@@ -43,8 +47,11 @@ export const FormatterContext = createContext<Formatter>(createFormatter({curren
 export const useFormatter = () => useContext(FormatterContext);
 
 /** Memoised formatter for a locale/currency pair; used by the provider. */
-export const useCreateFormatter = (locale: string | undefined, currency: string, currencyDigits?: Record<string, number>) =>
-  useMemo(() => createFormatter({locale, currency, currencyDigits}), [locale, currency, currencyDigits]);
+export const useCreateFormatter = (
+  locale: string | undefined,
+  currency: string,
+  currencyDigits?: Record<string, number>,
+) => useMemo(() => createFormatter({locale, currency, currencyDigits}), [locale, currency, currencyDigits]);
 
 // Axis and tooltip labels for time: "2025-03" -> "Mar 25", "2025-Q2" -> "Q2 25", "2025-03-07" -> "Mar 7". Anything else is shown as is.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

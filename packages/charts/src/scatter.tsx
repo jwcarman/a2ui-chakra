@@ -25,14 +25,35 @@ export const ChakraScatterChart = createComponentImplementation(ScatterChartApi,
   const chart = useChart({data, series: [{name: y, color}]});
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} h="320px" />;
-  const columns: TableColumn[] = [...(pointLabel ? [{key: pointLabel, label: cap(pointLabel)}] : []), {key: x, label: cap(x), format: xs.tip}, {key: y, label: cap(y), format: ys.tip}];
+  const columns: TableColumn[] = [
+    ...(pointLabel ? [{key: pointLabel, label: cap(pointLabel)}] : []),
+    {key: x, label: cap(x), format: xs.tip},
+    {key: y, label: cap(y), format: ys.tip},
+  ];
   return (
     <ChartFrame title={title} description={textOf(props.description)} table={{columns, rows}}>
       <Chart.Root chart={chart} h="320px">
         <RechartsScatterChart responsive margin={{left: 8, right: 16, bottom: 16}}>
           <CartesianGrid stroke={chart.color('border.muted')} />
-          <XAxis type="number" dataKey={x} name={x} domain={['auto', 'auto']} tickFormatter={xs.tick} axisLine={false} tickLine={false} />
-          <YAxis type="number" dataKey={y} name={y} domain={['auto', 'auto']} tickFormatter={ys.tick} axisLine={false} tickLine={false} width={64} />
+          <XAxis
+            type="number"
+            dataKey={x}
+            name={x}
+            domain={['auto', 'auto']}
+            tickFormatter={xs.tick}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            type="number"
+            dataKey={y}
+            name={y}
+            domain={['auto', 'auto']}
+            tickFormatter={ys.tick}
+            axisLine={false}
+            tickLine={false}
+            width={64}
+          />
           <Tooltip
             cursor={{strokeDasharray: '3 3'}}
             animationDuration={100}

@@ -30,7 +30,12 @@ describe('InputShell', () => {
 
   it('shows the first error instead of the description, and marks the control invalid', () => {
     mount(
-      <InputShell label="Email" description="We never share it." isValid={false} validationErrors={['Required', 'Too short']}>
+      <InputShell
+        label="Email"
+        description="We never share it."
+        isValid={false}
+        validationErrors={['Required', 'Too short']}
+      >
         <Input />
       </InputShell>,
     );
@@ -45,9 +50,19 @@ describe('InputShell built-in and parse errors', () => {
   const ID = 'https://example.test/probe-errors';
   const def = defineChakraCatalog({id: ID, extensions: [probeExtension]});
   const catalog = createChakraCatalog(def, [probeImplementations]);
-  const probe = (extra: Record<string, unknown> = {}): A2uiComponent => ({id: 'field', component: 'Probe', label: 'Phone', description: 'Mobile', value: {'@path': '/v'}, ...extra});
-  const show = (components: A2uiComponent[], model: Record<string, unknown>, wrap?: (s: React.ReactNode) => React.ReactNode) =>
-    renderMessages(surface(components, model, ID), {catalog, wrap});
+  const probe = (extra: Record<string, unknown> = {}): A2uiComponent => ({
+    id: 'field',
+    component: 'Probe',
+    label: 'Phone',
+    description: 'Mobile',
+    value: {'@path': '/v'},
+    ...extra,
+  });
+  const show = (
+    components: A2uiComponent[],
+    model: Record<string, unknown>,
+    wrap?: (s: React.ReactNode) => React.ReactNode,
+  ) => renderMessages(surface(components, model, ID), {catalog, wrap});
   const leave = async () => {
     await userEvent.click(screen.getByLabelText(/Phone/));
     await userEvent.tab();
@@ -81,8 +96,16 @@ describe('InputShell built-in and parse errors', () => {
   });
 
   // Every message is set up; each case drops the ones ahead of the one expected.
-  const cases: [string, {hostError?: boolean; validate?: boolean; problem?: boolean; unparsed?: boolean; checks?: boolean}, string][] = [
-    ['host error beats host validate, built-in and @checks', {hostError: true, validate: true, problem: true, checks: true}, 'Host says no'],
+  const cases: [
+    string,
+    {hostError?: boolean; validate?: boolean; problem?: boolean; unparsed?: boolean; checks?: boolean},
+    string,
+  ][] = [
+    [
+      'host error beats host validate, built-in and @checks',
+      {hostError: true, validate: true, problem: true, checks: true},
+      'Host says no',
+    ],
     ['host validate beats built-in and @checks', {validate: true, problem: true, checks: true}, 'Validate says no'],
     ['built-in beats @checks', {problem: true, checks: true}, 'Built-in says no'],
     ['@checks last', {checks: true}, 'Check says no'],
@@ -91,7 +114,10 @@ describe('InputShell built-in and parse errors', () => {
   ];
 
   it.each(cases)('ranks messages: %s', async (_, set, expected) => {
-    const h = hosting(set.validate ? {'/v': {validate: () => 'Validate says no'}} : {}, set.hostError ? {'/v': 'Host says no'} : {});
+    const h = hosting(
+      set.validate ? {'/v': {validate: () => 'Validate says no'}} : {},
+      set.hostError ? {'/v': 'Host says no'} : {},
+    );
     show(
       [
         {
@@ -108,7 +134,13 @@ describe('InputShell built-in and parse errors', () => {
     );
     await leave();
     expect(screen.getByText(expected)).toBeTruthy();
-    for (const other of ['Host says no', 'Validate says no', 'Built-in says no', 'Parse says no', 'Check says no'].filter(m => m !== expected)) {
+    for (const other of [
+      'Host says no',
+      'Validate says no',
+      'Built-in says no',
+      'Parse says no',
+      'Check says no',
+    ].filter(m => m !== expected)) {
       expect(screen.queryByText(other)).toBeNull();
     }
   });
@@ -124,12 +156,28 @@ describe('useInputValue', () => {
       </button>
     );
   });
-  const def = defineChakraCatalog({id: 'https://example.test/probe', excludeFamilies: ALL_FAMILIES, extensions: [{name: 'probe', apis: [ProbeApi]}]});
+  const def = defineChakraCatalog({
+    id: 'https://example.test/probe',
+    excludeFamilies: ALL_FAMILIES,
+    extensions: [{name: 'probe', apis: [ProbeApi]}],
+  });
   const catalog = createChakraCatalog(def, [{name: 'probe', implementations: [Probe]}]);
 
   it('writes the bound value before the action leaves', async () => {
     const {processor, actions} = renderMessages(
-      surface([{id: 'root', component: 'Probe', label: 'L', value: {'@path': '/v'}, action: {event: {name: 'changed', context: {v: {'@path': '/v'}}}}}], {v: 'old'}, def.id),
+      surface(
+        [
+          {
+            id: 'root',
+            component: 'Probe',
+            label: 'L',
+            value: {'@path': '/v'},
+            action: {event: {name: 'changed', context: {v: {'@path': '/v'}}}},
+          },
+        ],
+        {v: 'old'},
+        def.id,
+      ),
       {catalog},
     );
     const s = processor.model.surfacesMap.get('s1');
@@ -144,7 +192,10 @@ describe('useInputValue', () => {
   });
 
   it('writes without an action', async () => {
-    const {processor, actions} = renderMessages(surface([{id: 'root', component: 'Probe', label: 'L', value: {'@path': '/v'}}], {v: 'old'}, def.id), {catalog});
+    const {processor, actions} = renderMessages(
+      surface([{id: 'root', component: 'Probe', label: 'L', value: {'@path': '/v'}}], {v: 'old'}, def.id),
+      {catalog},
+    );
     await userEvent.click(screen.getByRole('button'));
     expect(processor.model.surfacesMap.get('s1')?.dataModel.get('/v')).toBe('next');
     expect(actions).toHaveLength(0);
@@ -154,14 +205,23 @@ describe('useInputValue', () => {
 describe('createChakraCatalog with a Chakra definition', () => {
   it('has no basic components and throws when an extension has no implementation', () => {
     const ProbeApi = defineInput('Probe', C.DynamicString.describe('The text.'), {}, 'A probe input.');
-    const def = defineChakraCatalog({id: 'https://example.test/p2', excludeFamilies: ALL_FAMILIES, extensions: [{name: 'probe', apis: [ProbeApi]}]});
+    const def = defineChakraCatalog({
+      id: 'https://example.test/p2',
+      excludeFamilies: ALL_FAMILIES,
+      extensions: [{name: 'probe', apis: [ProbeApi]}],
+    });
     expect(() => createChakraCatalog(def, [])).toThrow('No implementation for "Probe" (collection "probe")');
-    expect([...createChakraCatalog(defineChakraCatalog({id: 'https://example.test/p3', excludeFamilies: ALL_FAMILIES})).components.keys()]).toEqual([]);
+    expect([
+      ...createChakraCatalog(
+        defineChakraCatalog({id: 'https://example.test/p3', excludeFamilies: ALL_FAMILIES}),
+      ).components.keys(),
+    ]).toEqual([]);
   });
 });
 
 describe('readList', () => {
-  const isItem = (v: unknown): v is {label: string} => typeof v === 'object' && v !== null && typeof (v as {label?: unknown}).label === 'string';
+  const isItem = (v: unknown): v is {label: string} =>
+    typeof v === 'object' && v !== null && typeof (v as {label?: unknown}).label === 'string';
   it('skips malformed entries', () => {
     expect(readList([1, null, {label: 'ok'}], isItem)).toEqual([{label: 'ok'}]);
   });
@@ -173,7 +233,13 @@ describe('readList', () => {
 
 describe('paletteFor', () => {
   it('maps tones to Chakra palettes', () => {
-    expect(['neutral', 'info', 'success', 'warning', 'error'].map(paletteFor)).toEqual(['gray', 'blue', 'green', 'orange', 'red']);
+    expect(['neutral', 'info', 'success', 'warning', 'error'].map(paletteFor)).toEqual([
+      'gray',
+      'blue',
+      'green',
+      'orange',
+      'red',
+    ]);
   });
   it('falls back to gray', () => {
     expect(paletteFor('loud')).toBe('gray');

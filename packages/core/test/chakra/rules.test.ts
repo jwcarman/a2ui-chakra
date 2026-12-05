@@ -2,9 +2,31 @@
 import {describe, expect, it} from 'vitest';
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {CHART_FORMAT, COMMON, CONVENTIONS, FAMILIES, FORMAT, ORIENTATION, SIZE, STAT_FORMAT, TONE, VALUE_FORMAT, WEIGHT, defineContainer, defineInput, listOf} from '../../src/catalog/index';
+import {
+  CHART_FORMAT,
+  COMMON,
+  CONVENTIONS,
+  FAMILIES,
+  FORMAT,
+  ORIENTATION,
+  SIZE,
+  STAT_FORMAT,
+  TONE,
+  VALUE_FORMAT,
+  WEIGHT,
+  defineContainer,
+  defineInput,
+  listOf,
+} from '../../src/catalog/index';
 import {checkRules} from '../../src/rules';
-import {childItems, isContainerApi, isInputApi, isListOf, isSharedEnum, unwrapSchema} from '../../src/catalog/chakra/rules';
+import {
+  childItems,
+  isContainerApi,
+  isInputApi,
+  isListOf,
+  isSharedEnum,
+  unwrapSchema,
+} from '../../src/catalog/chakra/rules';
 
 const api = (name: string, shape: z.ZodRawShape, describe: string | null = 'A probe component.') => {
   const schema = z.object({...shape, ...COMMON}).strict();
@@ -15,15 +37,26 @@ const text = C.DynamicString.describe('Some text.');
 describe('checkRules', () => {
   it('passes an API built only from the shared primitives', () => {
     const apis = [
-      defineInput('Probe', C.DynamicString.describe('The value.'), {size: SIZE.optional().describe('Size.')}, 'A probe input.'),
+      defineInput(
+        'Probe',
+        C.DynamicString.describe('The value.'),
+        {size: SIZE.optional().describe('Size.')},
+        'A probe input.',
+      ),
       api('Text', {text, tone: TONE.optional().describe('Tone.')}),
-      api('Table', {title: text, data: listOf(z.object({a: z.string()})).describe('Rows.'), format: FORMAT.optional().describe('Format.')}),
+      api('Table', {
+        title: text,
+        data: listOf(z.object({a: z.string()})).describe('Rows.'),
+        format: FORMAT.optional().describe('Format.'),
+      }),
     ];
     expect(checkRules(apis)).toEqual([]);
   });
 
   it('flags a schema that is not an object', () => {
-    expect(checkRules([{name: 'Probe', schema: z.string().describe('Nope.')}])).toEqual(['Probe: the schema is not an object']);
+    expect(checkRules([{name: 'Probe', schema: z.string().describe('Nope.')}])).toEqual([
+      'Probe: the schema is not an object',
+    ]);
   });
 
   it('flags an input whose label is optional', () => {
@@ -38,45 +71,82 @@ describe('checkRules', () => {
   });
 
   it('names the exact problem in each message', () => {
-    expect(checkRules([api('Probe', {gap: z.enum(['sm', 'md', 'lg']).optional().describe('Gap.')})])).toEqual(['Probe: "gap" is not the shared size enum']);
-    expect(checkRules([api('Probe', {tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('T.')})])).toEqual(['Probe: "tone" is not the shared tone enum']);
+    expect(checkRules([api('Probe', {gap: z.enum(['sm', 'md', 'lg']).optional().describe('Gap.')})])).toEqual([
+      'Probe: "gap" is not the shared size enum',
+    ]);
+    expect(
+      checkRules([
+        api('Probe', {tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('T.')}),
+      ]),
+    ).toEqual(['Probe: "tone" is not the shared tone enum']);
     expect(checkRules([api('Probe', {legend: text})])).toEqual(['Probe: "legend" is a banned prop name']);
-    expect(checkRules([api('Probe', {options: z.array(z.string()).describe('O.')})])).toEqual(['Probe: "options" must be built with listOf (or childItems, for items that name child components)']);
-    expect(checkRules([api('Probe', {items: childItems(z.object({title: z.string(), child: C.ComponentId})).describe('I.')})])).toEqual([]);
+    expect(checkRules([api('Probe', {options: z.array(z.string()).describe('O.')})])).toEqual([
+      'Probe: "options" must be built with listOf (or childItems, for items that name child components)',
+    ]);
+    expect(
+      checkRules([
+        api('Probe', {items: childItems(z.object({title: z.string(), child: C.ComponentId})).describe('I.')}),
+      ]),
+    ).toEqual([]);
   });
 
-  it('checks that a list\'s items list their required fields first, as agents may write them positionally too', () => {
+  it("checks that a list's items list their required fields first, as agents may write them positionally too", () => {
     const items = listOf(z.object({icon: z.string().optional(), action: z.string()})).describe('I.');
-    expect(checkRules([api('Probe', {items})])).toEqual(['Probe items: required "action" follows optional "icon"; required props come first']);
+    expect(checkRules([api('Probe', {items})])).toEqual([
+      'Probe items: required "action" follows optional "icon"; required props come first',
+    ]);
     expect(checkRules([api('Probe', {a: z.string()})])).toEqual(['Probe: "a" has no describe text']);
-    expect(checkRules([api('Probe', {a: z.string().describe('The sql rows.')})])).toEqual(['Probe: "a" describe text uses analytics or SQL wording']);
+    expect(checkRules([api('Probe', {a: z.string().describe('The sql rows.')})])).toEqual([
+      'Probe: "a" describe text uses analytics or SQL wording',
+    ]);
     expect(checkRules([api('Probe', {a: text}, null)])).toEqual(['Probe: the component has no describe text']);
-    expect(checkRules([api('Probe', {a: text}, 'Shows revenue.')])).toEqual(['Probe: the component\'s describe text uses analytics or SQL wording']);
+    expect(checkRules([api('Probe', {a: text}, 'Shows revenue.')])).toEqual([
+      "Probe: the component's describe text uses analytics or SQL wording",
+    ]);
   });
 
   it('only asks a chart for fields when it takes data', () => {
     expect(checkRules([api('Bar', {title: text})], {charts: true})).toEqual([]);
     const data = listOf(z.object({a: z.string()})).describe('Rows.');
-    expect(checkRules([api('Bar', {data})], {charts: true})).toEqual(['Bar: a chart that takes data must name "x"', 'Bar: a chart that takes data must name "y" or "series"']);
+    expect(checkRules([api('Bar', {data})], {charts: true})).toEqual([
+      'Bar: a chart that takes data must name "x"',
+      'Bar: a chart that takes data must name "y" or "series"',
+    ]);
     expect(checkRules([api('Bar', {data})])).toEqual([]);
   });
 
-  it('lists an input\'s missing props one by one', () => {
-    const probe = api('Probe', {label: text, value: text, '@accessibility': C.AccessibilityAttributes.optional().describe('A.')});
+  it("lists an input's missing props one by one", () => {
+    const probe = api('Probe', {
+      label: text,
+      value: text,
+      '@accessibility': C.AccessibilityAttributes.optional().describe('A.'),
+    });
     expect(checkRules([probe])).toEqual(['Probe: an input needs "@checks"', 'Probe: an input needs "action"']);
   });
 
-  it('flags a component without an input\'s value as no input at all', () => {
-    expect(checkRules([api('Probe', {label: text, '@accessibility': C.AccessibilityAttributes.optional().describe('A.')})])).toEqual([]);
+  it("flags a component without an input's value as no input at all", () => {
+    expect(
+      checkRules([api('Probe', {label: text, '@accessibility': C.AccessibilityAttributes.optional().describe('A.')})]),
+    ).toEqual([]);
   });
 
   it('flags an input without a label', () => {
-    const broken = api('Probe', {value: text, description: text, '@checks': z.array(C.CheckRule).optional().describe('Checks.'), '@accessibility': C.AccessibilityAttributes.optional().describe('Accessibility.'), action: C.Action.optional().describe('Action.')});
+    const broken = api('Probe', {
+      value: text,
+      description: text,
+      '@checks': z.array(C.CheckRule).optional().describe('Checks.'),
+      '@accessibility': C.AccessibilityAttributes.optional().describe('Accessibility.'),
+      action: C.Action.optional().describe('Action.'),
+    });
     expect(checkRules([broken])).toEqual([expect.stringContaining('label')]);
   });
 
   it('flags an input without checks or accessibility', () => {
-    const broken = api('Probe', {label: text, value: text, '@checks': z.array(C.CheckRule).optional().describe('Checks.')});
+    const broken = api('Probe', {
+      label: text,
+      value: text,
+      '@checks': z.array(C.CheckRule).optional().describe('Checks.'),
+    });
     expect(checkRules([broken]).join('\n')).toContain('@accessibility');
   });
 
@@ -86,7 +156,9 @@ describe('checkRules', () => {
   });
 
   it('flags a tone that is a fresh enum, even with the same values', () => {
-    const broken = api('Probe', {tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('Tone.')});
+    const broken = api('Probe', {
+      tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('Tone.'),
+    });
     expect(checkRules([broken])).toEqual([expect.stringContaining('tone')]);
   });
 
@@ -116,7 +188,9 @@ describe('checkRules', () => {
   it('flags missing describe text and analytics wording', () => {
     expect(checkRules([api('Probe', {a: text}, null)])).toEqual([expect.stringContaining('describe')]);
     expect(checkRules([api('Probe', {a: z.string()})])).toEqual([expect.stringContaining('describe')]);
-    expect(checkRules([api('Probe', {a: z.string().describe('Rows from the sql query.')})])).toEqual([expect.stringContaining('wording')]);
+    expect(checkRules([api('Probe', {a: z.string().describe('Rows from the sql query.')})])).toEqual([
+      expect.stringContaining('wording'),
+    ]);
   });
 
   describe.each([
@@ -133,10 +207,14 @@ describe('checkRules', () => {
   ])('the shared %s enum', (prop, shared) => {
     const values = [...shared.options] as [string, ...string[]];
     it('flags a fresh enum with the same values', () => {
-      expect(checkRules([api('Probe', {[prop]: z.enum(values).optional().describe('P.')})])).toEqual([expect.stringContaining(prop)]);
+      expect(checkRules([api('Probe', {[prop]: z.enum(values).optional().describe('P.')})])).toEqual([
+        expect.stringContaining(prop),
+      ]);
     });
     it('flags a fresh enum built from the shared options array itself', () => {
-      expect(checkRules([api('Probe', {[prop]: z.enum(shared.options as [string, ...string[]]).describe('P.')})])).toEqual([expect.stringContaining(prop)]);
+      expect(
+        checkRules([api('Probe', {[prop]: z.enum(shared.options as [string, ...string[]]).describe('P.')})]),
+      ).toEqual([expect.stringContaining(prop)]);
     });
     it('accepts the shared enum in either wrapper order', () => {
       expect(checkRules([api('Probe', {[prop]: shared.optional().describe('P.')})])).toEqual([]);
@@ -171,7 +249,8 @@ describe('checkRules', () => {
       const withMoney = (s: z.ZodTypeAny, at: string): [string, string | undefined][] => {
         if ([STAT_FORMAT, CHART_FORMAT, VALUE_FORMAT].some(e => isSharedEnum(s, e))) return [[at, s.description]];
         const inner = unwrapSchema(s);
-        if (inner instanceof z.ZodObject) return Object.entries(inner.shape as z.ZodRawShape).flatMap(([k, v]) => withMoney(v, `${at}.${k}`));
+        if (inner instanceof z.ZodObject)
+          return Object.entries(inner.shape as z.ZodRawShape).flatMap(([k, v]) => withMoney(v, `${at}.${k}`));
         if (inner instanceof z.ZodArray) return withMoney(inner.element as z.ZodTypeAny, `${at}[]`);
         if (inner instanceof z.ZodUnion) return (inner.options as z.ZodTypeAny[]).flatMap(o => withMoney(o, at));
         return [];
@@ -179,7 +258,9 @@ describe('checkRules', () => {
       const props = Object.values(FAMILIES).flatMap(f => f.apis.flatMap(a => withMoney(a.schema, a.name)));
       expect(props.map(([at]) => at)).toEqual(['DataList.items[].format', 'Stat.format', 'DataTable.columns[].format']);
       for (const [at, text] of props) {
-        expect(text, at).toContain("currency is a plain number in the app's currency; for an amount with its own currency, use money");
+        expect(text, at).toContain(
+          "currency is a plain number in the app's currency; for an amount with its own currency, use money",
+        );
         expect(text, at).toContain('{"minorUnits", "currency"}');
       }
     });
@@ -197,19 +278,53 @@ describe('checkRules', () => {
     // the wrong argument: BarList("Top items", $/top, "name", "count") would put the rows into the description.
     it('flags a required prop that follows an optional one', () => {
       const broken = api('Probe', {title: text.optional(), data: listOf(z.object({a: z.string()})).describe('Rows.')});
-      expect(checkRules([broken])).toEqual(['Probe: required "data" follows optional "title"; required props come first']);
+      expect(checkRules([broken])).toEqual([
+        'Probe: required "data" follows optional "title"; required props come first',
+      ]);
     });
     it('accepts required props first and optional ones after', () => {
-      expect(checkRules([api('Probe', {data: listOf(z.object({a: z.string()})).describe('Rows.'), title: text.optional()})])).toEqual([]);
+      expect(
+        checkRules([api('Probe', {data: listOf(z.object({a: z.string()})).describe('Rows.'), title: text.optional()})]),
+      ).toEqual([]);
     });
     it('defineInput puts a required extra right after value, and optional extras after action', () => {
-      const probe = defineInput('Probe', text, {min: z.number().optional().describe('Min.'), max: z.number().describe('Max.')}, 'A probe input.');
-      expect(Object.keys(probe.schema.shape)).toEqual(['label', 'value', 'max', 'description', 'disabled', '@checks', '@accessibility', 'action', 'min', 'visible', 'weight']);
+      const probe = defineInput(
+        'Probe',
+        text,
+        {min: z.number().optional().describe('Min.'), max: z.number().describe('Max.')},
+        'A probe input.',
+      );
+      expect(Object.keys(probe.schema.shape)).toEqual([
+        'label',
+        'value',
+        'max',
+        'description',
+        'disabled',
+        '@checks',
+        '@accessibility',
+        'action',
+        'min',
+        'visible',
+        'weight',
+      ]);
       expect(checkRules([probe])).toEqual([]);
     });
     it('defineContainer puts required extras, then child, before its optional props', () => {
-      const probe = defineContainer('Probe', {trigger: C.ComponentId.describe('Trigger.'), placement: text.optional()}, 'A probe container.');
-      expect(Object.keys(probe.schema.shape)).toEqual(['trigger', 'child', 'title', 'description', 'actions', 'placement', 'visible', 'weight']);
+      const probe = defineContainer(
+        'Probe',
+        {trigger: C.ComponentId.describe('Trigger.'), placement: text.optional()},
+        'A probe container.',
+      );
+      expect(Object.keys(probe.schema.shape)).toEqual([
+        'trigger',
+        'child',
+        'title',
+        'description',
+        'actions',
+        'placement',
+        'visible',
+        'weight',
+      ]);
       expect(checkRules([probe])).toEqual([]);
     });
   });
@@ -248,17 +363,24 @@ describe('checkRules', () => {
   });
 
   describe('the shared weight', () => {
-    const bare = (shape: z.ZodRawShape) => ({name: 'Probe', schema: z.object(shape).strict().describe('A probe component.')});
+    const bare = (shape: z.ZodRawShape) => ({
+      name: 'Probe',
+      schema: z.object(shape).strict().describe('A probe component.'),
+    });
     // The probes leave visible out, so only weight's problems are read here; visible.test.tsx covers visible's.
     const weightProblems = (probe: ReturnType<typeof bare>) => checkRules([probe]).filter(p => p.includes('"weight"'));
     it('flags a component without weight', () => {
       expect(weightProblems(bare({title: text}))).toEqual(['Probe: the component needs the shared "weight"']);
     });
     it('flags a fresh z.number() weight', () => {
-      expect(weightProblems(bare({weight: z.number().positive().optional().describe('W.')}))).toEqual(['Probe: "weight" is not the shared weight']);
+      expect(weightProblems(bare({weight: z.number().positive().optional().describe('W.')}))).toEqual([
+        'Probe: "weight" is not the shared weight',
+      ]);
     });
     it('flags a weight that is not the last prop, since positional calls would fill it first', () => {
-      expect(weightProblems(bare({weight: WEIGHT, title: text}))).toEqual([expect.stringContaining('"weight" must be the last prop')]);
+      expect(weightProblems(bare({weight: WEIGHT, title: text}))).toEqual([
+        expect.stringContaining('"weight" must be the last prop'),
+      ]);
     });
     it('accepts the shared weight in either wrapper order', () => {
       expect(weightProblems(bare({weight: WEIGHT}))).toEqual([]);

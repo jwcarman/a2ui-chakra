@@ -1,7 +1,26 @@
 import {useId} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import {Button, Checkbox, CheckboxGroup, Field, Flex, NativeSelect, RadioGroup, SegmentGroup, Switch, Text, Wrap} from '@chakra-ui/react';
-import {CheckboxApi, CheckboxGroupApi, RadioGroupApi, SegmentedControlApi, SelectApi, SwitchApi} from '../../catalog/chakra/inputs';
+import {
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  Field,
+  Flex,
+  NativeSelect,
+  RadioGroup,
+  SegmentGroup,
+  Switch,
+  Text,
+  Wrap,
+} from '@chakra-ui/react';
+import {
+  CheckboxApi,
+  CheckboxGroupApi,
+  RadioGroupApi,
+  SegmentedControlApi,
+  SelectApi,
+  SwitchApi,
+} from '../../catalog/chakra/inputs';
 import {toText} from '../../text';
 import {InputShell, useDisabled, useInputValue} from '../shells';
 import type {ViewProps} from '../view';
@@ -16,7 +35,12 @@ export const CheckboxView = ({props, accessibilityRef, validationErrorsRef}: Vie
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
+    <InputShell
+      {...props}
+      accessibilityRef={accessibilityRef}
+      validationErrorsRef={validationErrorsRef}
+      label={undefined}
+    >
       {ref => (
         <Checkbox.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked === true)}>
           <Checkbox.HiddenInput ref={refAs(ref)} />
@@ -38,7 +62,12 @@ export const SwitchView = ({props, accessibilityRef, validationErrorsRef}: ViewP
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   return (
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
+    <InputShell
+      {...props}
+      accessibilityRef={accessibilityRef}
+      validationErrorsRef={validationErrorsRef}
+      label={undefined}
+    >
       {ref => (
         <Switch.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked)}>
           <Switch.HiddenInput ref={refAs(ref)} />
@@ -130,7 +159,11 @@ export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewP
 export const ChakraSelect = createComponentImplementation(SelectApi, SelectView);
 
 /** A few views or modes side by side. Writes the chosen option's value. */
-export const SegmentedControlView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof SegmentedControlApi>) => {
+export const SegmentedControlView = ({
+  props,
+  accessibilityRef,
+  validationErrorsRef,
+}: ViewProps<typeof SegmentedControlApi>) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
   const options = optionsFrom(props.options);
@@ -163,7 +196,11 @@ export const SegmentedControlView = ({props, accessibilityRef, validationErrorsR
 export const ChakraSegmentedControl = createComponentImplementation(SegmentedControlApi, SegmentedControlView);
 
 /** Any number of choices from a list: ticked boxes, or toggle chips. Writes the array of chosen values. */
-export const CheckboxGroupView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof CheckboxGroupApi>) => {
+export const CheckboxGroupView = ({
+  props,
+  accessibilityRef,
+  validationErrorsRef,
+}: ViewProps<typeof CheckboxGroupApi>) => {
   const off = useDisabled(props.disabled);
   const uid = useId();
   const {value, write} = useInputValue(props);
@@ -179,7 +216,16 @@ export const CheckboxGroupView = ({props, accessibilityRef, validationErrorsRef}
             {options.map(o => {
               const on = selected.includes(o.value);
               return (
-                <Button key={o.value} size="sm" rounded="full" variant={on ? 'solid' : 'outline'} colorPalette={on ? undefined : 'gray'} aria-pressed={on} disabled={off} onClick={() => toggle(o.value)}>
+                <Button
+                  key={o.value}
+                  size="sm"
+                  rounded="full"
+                  variant={on ? 'solid' : 'outline'}
+                  colorPalette={on ? undefined : 'gray'}
+                  aria-pressed={on}
+                  disabled={off}
+                  onClick={() => toggle(o.value)}
+                >
                   {o.label}
                 </Button>
               );
@@ -189,7 +235,13 @@ export const CheckboxGroupView = ({props, accessibilityRef, validationErrorsRef}
           <CheckboxGroup ref={refAs(ref)} value={selected} disabled={off} onValueChange={write}>
             <Flex direction="column" gap="2">
               {options.map(o => (
-                <Checkbox.Root key={o.value} value={o.value} alignItems="flex-start" ids={{hiddenInput: `${uid}-${o.value}`}} required={false}>
+                <Checkbox.Root
+                  key={o.value}
+                  value={o.value}
+                  alignItems="flex-start"
+                  ids={{hiddenInput: `${uid}-${o.value}`}}
+                  required={false}
+                >
                   <Checkbox.HiddenInput />
                   <Checkbox.Control />
                   <Flex direction="column">

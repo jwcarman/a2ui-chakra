@@ -1,5 +1,16 @@
 import {createComponentImplementation} from '@a2ui/react';
-import {AbsoluteCenter, Alert, Badge, EmptyState, Flex, Progress, ProgressCircle, Steps, Text, Timeline} from '@chakra-ui/react';
+import {
+  AbsoluteCenter,
+  Alert,
+  Badge,
+  EmptyState,
+  Flex,
+  Progress,
+  ProgressCircle,
+  Steps,
+  Text,
+  Timeline,
+} from '@chakra-ui/react';
 import {useMemo} from 'react';
 import {AlertApi, BadgeApi, EmptyStateApi, ProgressApi, StepsApi, TimelineApi} from '../catalog/chakra/status';
 import {many} from './children';
@@ -12,7 +23,6 @@ import {paletteFor} from './tone';
 
 // The status family. Bound lists and numbers come straight from the data model, so everything is read defensively:
 // malformed entries are skipped, never thrown on.
-
 
 /** A non-empty string, or undefined. */
 const text = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
@@ -32,7 +42,10 @@ const ALERT_STATUS = new Set(['neutral', 'info', 'success', 'warning', 'error'])
 
 /** A message about the screen or the user's last action, coloured by tone. Unknown or missing tones read as info. */
 export const ChakraAlert = createComponentImplementation(AlertApi, ({props}) => {
-  const tone = typeof props.tone === 'string' && ALERT_STATUS.has(props.tone) ? (props.tone as 'neutral' | 'info' | 'success' | 'warning' | 'error') : 'info';
+  const tone =
+    typeof props.tone === 'string' && ALERT_STATUS.has(props.tone)
+      ? (props.tone as 'neutral' | 'info' | 'success' | 'warning' | 'error')
+      : 'info';
   const description = optionalText(props.description);
   return (
     <Alert.Root role="status" status={tone} variant="subtle" rounded="md" alignItems="flex-start">
@@ -118,7 +131,16 @@ export const ChakraSteps = createComponentImplementation(StepsApi, ({props}) => 
 export const ChakraTimeline = createComponentImplementation(TimelineApi, ({props}) => {
   const items = objects(props.items).flatMap(i => {
     const title = text(i.title);
-    return title ? [{title, time: text(i.time), description: text(i.description), tone: typeof i.tone === 'string' ? i.tone : undefined}] : [];
+    return title
+      ? [
+          {
+            title,
+            time: text(i.time),
+            description: text(i.description),
+            tone: typeof i.tone === 'string' ? i.tone : undefined,
+          },
+        ]
+      : [];
   });
   return (
     <Timeline.Root>
@@ -154,7 +176,11 @@ export const ChakraEmptyState = createComponentImplementation(EmptyStateApi, ({p
         ) : null}
         <EmptyState.Title>{toText(props.title)}</EmptyState.Title>
         {description === undefined ? null : <EmptyState.Description>{description}</EmptyState.Description>}
-        {buttons.length ? <Flex gap="2" wrap="wrap" justify="center">{buttons}</Flex> : null}
+        {buttons.length ? (
+          <Flex gap="2" wrap="wrap" justify="center">
+            {buttons}
+          </Flex>
+        ) : null}
       </EmptyState.Content>
     </EmptyState.Root>
   );

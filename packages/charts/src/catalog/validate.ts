@@ -10,12 +10,25 @@ const unique = (keys: string[]) => [...new Set(keys)];
 const isMoney = (v: unknown): v is {minorUnits: number; currency: string} =>
   isObject(v) && Number.isSafeInteger(v.minorUnits) && typeof v.currency === 'string' && /^[A-Z]{3}$/.test(v.currency);
 /** "USD", "USD and EUR", "USD, EUR and GBP". */
-const listed = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : (words[0] ?? ''));
+const listed = (words: string[]) =>
+  words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : (words[0] ?? '');
 
-const CHARTS = new Set(['BarChart', 'DonutChart', 'LineChart', 'AreaChart', 'BarList', 'BarSegment', 'ScatterChart', 'RadarChart', 'Sparkline']);
+const CHARTS = new Set([
+  'BarChart',
+  'DonutChart',
+  'LineChart',
+  'AreaChart',
+  'BarList',
+  'BarSegment',
+  'ScatterChart',
+  'RadarChart',
+  'Sparkline',
+]);
 
 const seriesKeys = (c: A2uiComponent): string[] =>
-  (Array.isArray(c.series) ? (c.series as unknown[]) : []).flatMap(s => (isObject(s) && typeof s.key === 'string' ? [s.key] : []));
+  (Array.isArray(c.series) ? (c.series as unknown[]) : []).flatMap(s =>
+    isObject(s) && typeof s.key === 'string' ? [s.key] : [],
+  );
 
 /** The fields a chart reads: the category, the value fields, which format applies to which, and which hold money. */
 function fieldsOf(c: A2uiComponent) {
@@ -56,22 +69,39 @@ function checkChart(c: A2uiComponent, ref: string, dataModel: unknown): string[]
   const have = () => [...new Set(objects.flatMap(r => Object.keys(r)))].join(', ');
   const {named, numbers, money, formats} = fieldsOf(c);
   const missing = named.filter(k => !has(k));
-  if (missing.length) out.push(`${name}, but its rows have fields [${have()}] and no ${missing.join(', ')} (x, y and every series key must be fields)`);
-  const inEveryRow = (k: string, ok: (v: unknown) => boolean) => objects.length === rows.length && objects.every(r => ok(r[k]));
+  if (missing.length)
+    out.push(
+      `${name}, but its rows have fields [${have()}] and no ${missing.join(', ')} (x, y and every series key must be fields)`,
+    );
+  const inEveryRow = (k: string, ok: (v: unknown) => boolean) =>
+    objects.length === rows.length && objects.every(r => ok(r[k]));
   const notNumbers = numbers.filter(k => has(k) && !inEveryRow(k, finite));
-  if (notNumbers.length) out.push(`${name}, but ${notNumbers.join(', ')} is not a number in every row (rows have fields [${have()}]; y and every series key must hold numbers)`);
+  if (notNumbers.length)
+    out.push(
+      `${name}, but ${notNumbers.join(', ')} is not a number in every row (rows have fields [${have()}]; y and every series key must hold numbers)`,
+    );
   const notMoney = money.filter(k => has(k) && !inEveryRow(k, isMoney));
-  if (notMoney.length) out.push(`${name}, but ${notMoney.join(', ')} is money, which reads {"minorUnits", "currency"}; for a plain number use currency`);
+  if (notMoney.length)
+    out.push(
+      `${name}, but ${notMoney.join(', ')} is money, which reads {"minorUnits", "currency"}; for a plain number use currency`,
+    );
   // In the order the rows hold them, the first being the chart's currency.
-  const currencies = unique(objects.flatMap(r => money.flatMap(k => {
-    const v = r[k];
-    return isMoney(v) ? [v.currency] : [];
-  })));
-  if (currencies.length > 1) out.push(`${name}, but it mixes currencies ${listed(currencies)}; one chart shows one currency`);
+  const currencies = unique(
+    objects.flatMap(r =>
+      money.flatMap(k => {
+        const v = r[k];
+        return isMoney(v) ? [v.currency] : [];
+      }),
+    ),
+  );
+  if (currencies.length > 1)
+    out.push(`${name}, but it mixes currencies ${listed(currencies)}; one chart shows one currency`);
   for (const {format, fields} of formats) {
     const values = fields.flatMap(k => objects.map(r => r[k])).filter(finite);
     if (format === 'percent' && values.length > 0 && values.every(v => v > 1)) {
-      out.push(`${name}, but format is "percent" and every value of ${fields.join(', ')} is above 1: percent reads fractions; 0.25 means 25%`);
+      out.push(
+        `${name}, but format is "percent" and every value of ${fields.join(', ')} is above 1: percent reads fractions; 0.25 means 25%`,
+      );
     }
   }
   return out;

@@ -1,31 +1,58 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import {CHART_FORMAT, COMMON, CURRENCY_OR_MONEY, MONEY_SCHEMA, ORIENTATION, TONE, listOf, valueSchema} from '@jwcarman/a2ui-chakra/catalog';
+import {
+  CHART_FORMAT,
+  COMMON,
+  CURRENCY_OR_MONEY,
+  MONEY_SCHEMA,
+  ORIENTATION,
+  TONE,
+  listOf,
+  valueSchema,
+} from '@jwcarman/a2ui-chakra/catalog';
 
 // What an agent may put on a screen. Only Zod schemas live here (no React), so an agent server can import this entry
 // point. The `.describe()` text is the model's documentation: it ends up in the prompt. Every chart names the fields of
 // its rows (`x`, plus `y` or `series`), so no chart needs rows with fixed field names.
 
 const TITLE = C.DynamicString.optional().describe('Title shown above the chart.');
-const DESCRIPTION = C.DynamicString.optional().describe('Supporting text under the title, e.g. what the figures cover.');
+const DESCRIPTION = C.DynamicString.optional().describe(
+  'Supporting text under the title, e.g. what the figures cover.',
+);
 const DATA = (example: string) =>
-  listOf(z.record(z.string(), z.unknown())).describe(`The rows, one per category or point: an array of objects, or a binding like {"@path": "${example}"} to such an array in the data model.`);
+  listOf(z.record(z.string(), z.unknown())).describe(
+    `The rows, one per category or point: an array of objects, or a binding like {"@path": "${example}"} to such an array in the data model.`,
+  );
 // What each chart's rows hold (a2ui-surface-schema's com_jwcarman_valueSchema extension): the fields its props name, numbers where it draws
 // them, or money objects under a money format. A category may be a name or a number (a year).
 const CATEGORY = {type: ['string', 'number']};
 const ROWS = (fields: Record<string, unknown>[]) => valueSchema({data: {container: 'array', fields}});
 const X_CATEGORY = {name: '/x', type: CATEGORY};
-const VALUE = (name: string, format: string) => ({name, select: format, cases: {money: MONEY_SCHEMA}, default: {type: 'number'}});
+const VALUE = (name: string, format: string) => ({
+  name,
+  select: format,
+  cases: {money: MONEY_SCHEMA},
+  default: {type: 'number'},
+});
 const Y_NUMBER = VALUE('/y', '/format');
 const SERIES_NUMBERS = VALUE('/series/*/key', '/format');
 
 const FORMAT_OF = (what: string) =>
-  CHART_FORMAT.optional().describe(`How ${what} are shown. "percent" reads fractions: 0.25 is shown as 25%. ${CURRENCY_OR_MONEY} Under money every value of the chart is money in one currency.`);
+  CHART_FORMAT.optional().describe(
+    `How ${what} are shown. "percent" reads fractions: 0.25 is shown as 25%. ${CURRENCY_OR_MONEY} Under money every value of the chart is money in one currency.`,
+  );
 const X = (what: string) => z.string().describe(what);
 const Y = (what: string) => z.string().describe(what);
 const SERIES = (max: number) =>
   z
-    .array(z.object({key: z.string().describe('The field of each row that holds this number.'), label: z.string().describe('Legend and column name for this series.')}).strict())
+    .array(
+      z
+        .object({
+          key: z.string().describe('The field of each row that holds this number.'),
+          label: z.string().describe('Legend and column name for this series.'),
+        })
+        .strict(),
+    )
     .max(max)
     .describe(`The number fields to draw (at most ${max}): the row field and a label for each.`);
 
@@ -39,7 +66,9 @@ export const BarChartApi = {
       title: TITLE,
       description: DESCRIPTION,
       stacked: z.boolean().optional().describe('True to stack the series so each bar is their total.'),
-      orientation: ORIENTATION.optional().describe('"vertical" draws columns (default); "horizontal" draws bars from the left, best for long names.'),
+      orientation: ORIENTATION.optional().describe(
+        '"vertical" draws columns (default); "horizontal" draws bars from the left, best for long names.',
+      ),
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -74,7 +103,12 @@ export const LineChartApi = {
       series: SERIES(3),
       title: TITLE,
       description: DESCRIPTION,
-      normalize: z.boolean().optional().describe('True to index every line to 100 at its first non-zero value, so measures on different scales can be compared by trend. The table still shows the real values.'),
+      normalize: z
+        .boolean()
+        .optional()
+        .describe(
+          'True to index every line to 100 at its first non-zero value, so measures on different scales can be compared by trend. The table still shows the real values.',
+        ),
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -92,7 +126,12 @@ export const AreaChartApi = {
       series: SERIES(3),
       title: TITLE,
       description: DESCRIPTION,
-      stacked: z.boolean().optional().describe('True to stack the series so the top edge is their total: use it for how a total is made up over time.'),
+      stacked: z
+        .boolean()
+        .optional()
+        .describe(
+          'True to stack the series so the top edge is their total: use it for how a total is made up over time.',
+        ),
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -107,7 +146,7 @@ export const BarListApi = {
     .object({
       data: DATA('/top'),
       x: X('Field of each row that names the item.'),
-      y: Y('Field of each row that holds the item\'s number. Items are shown largest first; 15 or fewer.'),
+      y: Y("Field of each row that holds the item's number. Items are shown largest first; 15 or fewer."),
       title: TITLE,
       description: DESCRIPTION,
       format: FORMAT_OF('values'),
@@ -124,7 +163,7 @@ export const BarSegmentApi = {
     .object({
       data: DATA('/mix'),
       x: X('Field of each row that names the part.'),
-      y: Y('Field of each row that holds the part\'s size, a number that is not negative. 2 to 6 parts.'),
+      y: Y("Field of each row that holds the part's size, a number that is not negative. 2 to 6 parts."),
       title: TITLE,
       description: DESCRIPTION,
       format: FORMAT_OF('values'),
@@ -144,7 +183,10 @@ export const ScatterChartApi = {
       y: Y('Field of each row with the number on the vertical axis.'),
       title: TITLE,
       description: DESCRIPTION,
-      pointLabel: z.string().optional().describe('Field of each row that names its point (shown on hover), e.g. "name".'),
+      pointLabel: z
+        .string()
+        .optional()
+        .describe('Field of each row that names its point (shown on hover), e.g. "name".'),
       xFormat: FORMAT_OF('x values'),
       format: FORMAT_OF('y values'),
       ...COMMON,
@@ -180,7 +222,9 @@ export const SparklineApi = {
       title: TITLE,
       description: DESCRIPTION,
       x: z.string().optional().describe('Field of each row that orders the points, e.g. "month"; shown in the table.'),
-      tone: TONE.optional().describe('Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral".'),
+      tone: TONE.optional().describe(
+        'Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral".',
+      ),
       format: FORMAT_OF('values'),
       ...COMMON,
     })

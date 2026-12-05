@@ -47,7 +47,9 @@ function LastAction({action}: Readonly<{action: unknown}>) {
       {action === undefined ? (
         <Text>none yet. Press a button in a sample.</Text>
       ) : (
-        <Code size="sm" whiteSpace="pre-wrap" wordBreak="break-all">{JSON.stringify(action)}</Code>
+        <Code size="sm" whiteSpace="pre-wrap" wordBreak="break-all">
+          {JSON.stringify(action)}
+        </Code>
       )}
     </HStack>
   );
@@ -75,7 +77,9 @@ export function App() {
   if (route === PASTE_ROUTE) {
     page = (
       <Stack gap="6">
-        <Heading as="h1" size="2xl">Paste your own</Heading>
+        <Heading as="h1" size="2xl">
+          Paste your own
+        </Heading>
         <PastePanel key={paste.version} initialText={paste.text} onAction={onAction} />
       </Stack>
     );
@@ -89,12 +93,22 @@ export function App() {
     <A2uiChakraProvider accent={settings.accent} locale={settings.locale || undefined} currency={settings.currency}>
       <MarkdownContext.Provider value={renderMarkdown}>
         <Box minH="100vh" bg="bg" color="fg">
-          <Box as="header" ref={header.ref} borderBottomWidth="1px" bg="bg.panel" position="sticky" top="0" zIndex="docked">
+          <Box
+            as="header"
+            ref={header.ref}
+            borderBottomWidth="1px"
+            bg="bg.panel"
+            position="sticky"
+            top="0"
+            zIndex="docked"
+          >
             <Container maxW="7xl" py="3">
               <Flex gap="4" justify="space-between" align="end" wrap="wrap">
                 <Stack gap="0">
                   <Heading size="lg">a2ui-chakra</Heading>
-                  <Text textStyle="sm" color="fg.muted">Every A2UI component, rendered with Chakra UI</Text>
+                  <Text textStyle="sm" color="fg.muted">
+                    Every A2UI component, rendered with Chakra UI
+                  </Text>
                 </Stack>
                 <Controls settings={settings} onChange={setSettings} />
               </Flex>

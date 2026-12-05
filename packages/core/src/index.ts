@@ -13,7 +13,16 @@ export {A2uiChakraProvider} from './provider';
 export type {A2uiChakraProviderProps} from './provider';
 export {createBasicCatalog, createChakraCatalog} from './create-catalog';
 export type {CollectionUi} from './create-catalog';
-export {ContainerShell, InputShell, ValueCell, paletteFor, readList, useCloseOverlay, useDisabled, useInputValue} from './chakra/index';
+export {
+  ContainerShell,
+  InputShell,
+  ValueCell,
+  paletteFor,
+  readList,
+  useCloseOverlay,
+  useDisabled,
+  useInputValue,
+} from './chakra/index';
 export {useBoundPath, useComponentNode} from './chakra/node';
 export {useSendItemAction} from './chakra/inputs/shared';
 export {A2uiFormProvider, useHostedField} from './chakra/form';

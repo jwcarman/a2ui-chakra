@@ -37,7 +37,9 @@ describe('README', () => {
     const onAction = (action: unknown): void => void action;
     const catalogDef = defineChakraCatalog({id: 'https://myapp.example/catalog/v1'});
     const processor = new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(catalogDef)], onAction);
-    processor.processMessages(surface([{id: 'root', component: 'Heading', text: 'Hello'}], {}, catalogDef.id) as ProcessableMessagePayload);
+    processor.processMessages(
+      surface([{id: 'root', component: 'Heading', text: 'Hello'}], {}, catalogDef.id) as ProcessableMessagePayload,
+    );
     expect(mount(processor).container.textContent).toContain('Hello');
   });
 
@@ -48,11 +50,17 @@ describe('README', () => {
     expect(mount(processor).container.textContent).toContain('Hello');
   });
 
-  it('money: the formats guide\'s MoneyInput example renders', () => {
+  it("money: the formats guide's MoneyInput example renders", () => {
     const catalogDef = defineChakraCatalog({id: 'https://myapp.example/catalog/v1'});
     const processor = new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(catalogDef)], () => undefined);
     const example = {...jsonExample('MoneyInput'), id: 'root'};
-    processor.processMessages(surface([example as {id: string; component: string}], {price: {minorUnits: 15000, currency: 'USD'}}, catalogDef.id) as ProcessableMessagePayload);
+    processor.processMessages(
+      surface(
+        [example as {id: string; component: string}],
+        {price: {minorUnits: 15000, currency: 'USD'}},
+        catalogDef.id,
+      ) as ProcessableMessagePayload,
+    );
     mount(processor, 'en-US');
     expect((screen.getByLabelText(/^Price/) as HTMLInputElement).value).toBe('150.00');
     expect(screen.getByText('$')).toBeDefined();

@@ -43,10 +43,27 @@ describe('createChakraCatalog', () => {
 
   it('can be registered beside the basic catalog', () => {
     const def = defineChakraCatalog({id: 'https://example.test/both/v1'});
-    const processor = new MessageProcessor<ReactCatalogComponent>([createBasicCatalog(), createChakraCatalog(def)], () => undefined);
+    const processor = new MessageProcessor<ReactCatalogComponent>(
+      [createBasicCatalog(), createChakraCatalog(def)],
+      () => undefined,
+    );
     processor.processMessages([
-      {version: '1.0', createSurface: {surfaceId: 'basic', catalogId: BASIC_CATALOG_ID, components: [{id: 'root', component: 'ChoicePicker', options: [], value: []}]}},
-      {version: '1.0', createSurface: {surfaceId: 'chakra', catalogId: def.id, components: [{id: 'root', component: 'Heading', text: 'Hi'}]}},
+      {
+        version: '1.0',
+        createSurface: {
+          surfaceId: 'basic',
+          catalogId: BASIC_CATALOG_ID,
+          components: [{id: 'root', component: 'ChoicePicker', options: [], value: []}],
+        },
+      },
+      {
+        version: '1.0',
+        createSurface: {
+          surfaceId: 'chakra',
+          catalogId: def.id,
+          components: [{id: 'root', component: 'Heading', text: 'Hi'}],
+        },
+      },
     ] as ProcessableMessagePayload);
     expect([...processor.model.surfacesMap.keys()]).toEqual(['basic', 'chakra']);
   });
@@ -62,18 +79,30 @@ describe('createChakraCatalog called twice', () => {
 
 describe('createChakraCatalog with an implementation that has no node view', () => {
   it('throws naming it, since its node and visible could not be applied', () => {
-    const NoteApi = {name: 'Note', schema: z.object({text: z.string().describe('The note.')}).strict().describe('A note.')};
+    const NoteApi = {
+      name: 'Note',
+      schema: z
+        .object({text: z.string().describe('The note.')})
+        .strict()
+        .describe('A note.'),
+    };
     const Note = {...createComponentImplementation(NoteApi, () => null), view: undefined};
     const def = defineChakraCatalog({id: 'x', extensions: [{name: 'notes', apis: [NoteApi]}]});
-    expect(() => createChakraCatalog(def, [{name: 'notes', implementations: [Note]}])).toThrow(/Note has no node view: build it with createComponentImplementation/);
+    expect(() => createChakraCatalog(def, [{name: 'notes', implementations: [Note]}])).toThrow(
+      /Note has no node view: build it with createComponentImplementation/,
+    );
   });
 });
 
 describe('createChakraCatalog with a component excluded', () => {
-  it('renders an extension\'s own component in place of the excluded one', () => {
+  it("renders an extension's own component in place of the excluded one", () => {
     const MyTableApi = {name: 'DataTable', schema: z.object({caption: z.string()}).strict().describe('My own table.')};
     const MyTable = createComponentImplementation(MyTableApi, ({props}) => <p>my table: {String(props.caption)}</p>);
-    const def = defineChakraCatalog({id: 'https://example.test/own-table/v1', excludeComponents: ['DataTable'], extensions: [{name: 'mine', apis: [MyTableApi]}]});
+    const def = defineChakraCatalog({
+      id: 'https://example.test/own-table/v1',
+      excludeComponents: ['DataTable'],
+      extensions: [{name: 'mine', apis: [MyTableApi]}],
+    });
     const catalog = createChakraCatalog(def, [{name: 'mine', implementations: [MyTable]}]);
     renderMessages(surface([{id: 'root', component: 'DataTable', caption: 'Orders'}], {}, def.id), {catalog});
     expect(screen.getByText('my table: Orders')).toBeTruthy();

@@ -45,7 +45,8 @@ export function assertUniqueNames(sources: {name: string; apis: {name: string}[]
   for (const source of sources) {
     for (const api of source.apis) {
       const first = owners.get(api.name);
-      if (first !== undefined) throw new Error(`Component "${api.name}" is defined by both "${first}" and "${source.name}"`);
+      if (first !== undefined)
+        throw new Error(`Component "${api.name}" is defined by both "${first}" and "${source.name}"`);
       owners.set(api.name, source.name);
     }
   }

@@ -26,7 +26,16 @@ export type A2uiTheme = {
 
 export const DEFAULT_THEME: A2uiTheme = {
   accent: 'blue',
-  chartColors: ['blue.solid', 'orange.solid', 'green.solid', 'red.solid', 'purple.solid', 'cyan.solid', 'pink.solid', 'teal.solid'],
+  chartColors: [
+    'blue.solid',
+    'orange.solid',
+    'green.solid',
+    'red.solid',
+    'purple.solid',
+    'cyan.solid',
+    'pink.solid',
+    'teal.solid',
+  ],
   locale: undefined,
   currency: 'USD',
   icons: LUCIDE_ICONS,

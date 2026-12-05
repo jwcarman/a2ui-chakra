@@ -5,6 +5,22 @@ import {BasicCard, BasicColumn, BasicDivider, BasicList, BasicModal, BasicRow, B
 
 /** The basic catalog's 18 components, each an adapter that renders a Chakra catalog component from the basic props. */
 export const BASIC_ADAPTERS: ReactComponentImplementation[] = [
-  BasicColumn, BasicRow, BasicList, BasicCard, BasicDivider, BasicTabs, BasicModal, BasicText, BasicImage, BasicIcon, BasicVideo, BasicAudioPlayer,
-  BasicButton, BasicTextField, BasicCheckBox, BasicChoicePicker, BasicSlider, BasicDateTimeInput,
+  BasicColumn,
+  BasicRow,
+  BasicList,
+  BasicCard,
+  BasicDivider,
+  BasicTabs,
+  BasicModal,
+  BasicText,
+  BasicImage,
+  BasicIcon,
+  BasicVideo,
+  BasicAudioPlayer,
+  BasicButton,
+  BasicTextField,
+  BasicCheckBox,
+  BasicChoicePicker,
+  BasicSlider,
+  BasicDateTimeInput,
 ];

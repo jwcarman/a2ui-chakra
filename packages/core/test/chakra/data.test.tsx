@@ -14,7 +14,8 @@ afterEach(cleanup);
 const ID = 'https://example.test/chakra/data/v1';
 const def = defineChakraCatalog({id: ID});
 const catalog = createChakraCatalog(def);
-const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) =>
+  renderMessages(surface(components, model, ID), {catalog});
 
 describe('data family', () => {
   it('registers every component with an implementation', () => {
@@ -35,7 +36,8 @@ describe('data family', () => {
   });
 
   it('keeps model-facing text free of analytics terms', () => {
-    const text = FAMILIES.data.apis.map(a => JSON.stringify(a.schema.description)).join(' ') + FAMILIES.data.instructions;
+    const text =
+      FAMILIES.data.apis.map(a => JSON.stringify(a.schema.description)).join(' ') + FAMILIES.data.instructions;
     expect(text).not.toMatch(/sql|@result|revenue|spend|analytics|query/i);
   });
 });
@@ -58,7 +60,9 @@ describe('Stat', () => {
   });
 
   it('shows a bound value and updates when it is not yet set', () => {
-    mount([{id: 'root', component: 'Stat', label: 'Total', value: {'@path': '/total'}, format: 'currency'}], {total: 4200});
+    mount([{id: 'root', component: 'Stat', label: 'Total', value: {'@path': '/total'}, format: 'currency'}], {
+      total: 4200,
+    });
     expect(screen.getByText('$4,200')).toBeTruthy();
   });
 
@@ -68,7 +72,18 @@ describe('Stat', () => {
   });
 
   it('shows description, change and trend', () => {
-    mount([{id: 'root', component: 'Stat', label: 'Total', value: 10, description: 'Since Monday', change: '+12% vs last week', trend: 'up', tone: 'success'}]);
+    mount([
+      {
+        id: 'root',
+        component: 'Stat',
+        label: 'Total',
+        value: 10,
+        description: 'Since Monday',
+        change: '+12% vs last week',
+        trend: 'up',
+        tone: 'success',
+      },
+    ]);
     expect(screen.getByText('Since Monday')).toBeTruthy();
     expect(screen.getByText('+12% vs last week')).toBeTruthy();
     expect(screen.getByLabelText('up')).toBeTruthy();
@@ -81,12 +96,16 @@ describe('Stat', () => {
   });
 
   it('shows a bound money value in its own currency', () => {
-    mount([{id: 'root', component: 'Stat', label: 'Owed', value: {'@path': '/owed'}, format: 'money'}], {owed: {minorUnits: 15000, currency: 'USD'}});
+    mount([{id: 'root', component: 'Stat', label: 'Owed', value: {'@path': '/owed'}, format: 'money'}], {
+      owed: {minorUnits: 15000, currency: 'USD'},
+    });
     expect(screen.getByText('$150.00')).toBeTruthy();
   });
 
   it('shows a malformed money value as raw text, without throwing', () => {
-    mount([{id: 'root', component: 'Stat', label: 'Owed', value: {'@path': '/owed'}, format: 'money'}], {owed: {minorUnits: 1, currency: 'ZZ'}});
+    mount([{id: 'root', component: 'Stat', label: 'Owed', value: {'@path': '/owed'}, format: 'money'}], {
+      owed: {minorUnits: 1, currency: 'ZZ'},
+    });
     expect(screen.getByText('{"minorUnits":1,"currency":"ZZ"}')).toBeTruthy();
   });
 
@@ -125,7 +144,20 @@ describe('DataTable', () => {
   });
 
   it('right-aligns a column with align right, and left-aligns the others', () => {
-    mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: [{key: 'name', label: 'Customer'}, {key: 'total', label: 'Total', align: 'right'}]}], {rows});
+    mount(
+      [
+        {
+          id: 'root',
+          component: 'DataTable',
+          data: {'@path': '/rows'},
+          columns: [
+            {key: 'name', label: 'Customer'},
+            {key: 'total', label: 'Total', align: 'right'},
+          ],
+        },
+      ],
+      {rows},
+    );
     const total = screen.getByText('Total');
     const name = screen.getByText('Customer');
     expect(getComputedStyle(total).textAlign).toBe('end');
@@ -139,9 +171,13 @@ describe('DataTable', () => {
   });
 
   it('emphasises the highlighted row', () => {
-    mount([{id: 'root', component: 'DataTable', data: rows, columns: [{key: 'name', label: 'Customer'}], highlightRow: 1}]);
+    mount([
+      {id: 'root', component: 'DataTable', data: rows, columns: [{key: 'name', label: 'Customer'}], highlightRow: 1},
+    ]);
     const row = screen.getByText('Grace').closest('tr') as HTMLElement;
-    expect(getComputedStyle(row).fontWeight).not.toBe(getComputedStyle(screen.getByText('Ada').closest('tr') as HTMLElement).fontWeight);
+    expect(getComputedStyle(row).fontWeight).not.toBe(
+      getComputedStyle(screen.getByText('Ada').closest('tr') as HTMLElement).fontWeight,
+    );
     expect(within(row).getByText('Grace')).toBeTruthy();
   });
 
@@ -151,8 +187,23 @@ describe('DataTable', () => {
   });
 
   it('leaves a cell blank when its number is not finite', () => {
-    mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: [{key: 'name', label: 'Customer'}, {key: 'total', label: 'Total', format: 'integer'}]}], {rows: [{name: 'Ada', total: Number.NaN}]});
-    const cells = [...(screen.getByText('Ada').closest('tr') as HTMLElement).querySelectorAll('td')].map(td => td.textContent);
+    mount(
+      [
+        {
+          id: 'root',
+          component: 'DataTable',
+          data: {'@path': '/rows'},
+          columns: [
+            {key: 'name', label: 'Customer'},
+            {key: 'total', label: 'Total', format: 'integer'},
+          ],
+        },
+      ],
+      {rows: [{name: 'Ada', total: Number.NaN}]},
+    );
+    const cells = [...(screen.getByText('Ada').closest('tr') as HTMLElement).querySelectorAll('td')].map(
+      td => td.textContent,
+    );
     expect(cells).toEqual(['Ada', '']);
   });
 
@@ -164,8 +215,15 @@ describe('DataTable', () => {
       {key: 'email', label: 'Email', format: 'email'},
       {key: 'site', label: 'Site', format: 'url'},
     ];
-    const row = {name: 'Ada', owed: {minorUnits: 123450, currency: 'EUR'}, phone: '+16145550142', email: 'ada@example.com', site: 'https://example.com/ada'};
-    const show = (r: Record<string, unknown>) => mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: contacts}], {rows: [r]});
+    const row = {
+      name: 'Ada',
+      owed: {minorUnits: 123450, currency: 'EUR'},
+      phone: '+16145550142',
+      email: 'ada@example.com',
+      site: 'https://example.com/ada',
+    };
+    const show = (r: Record<string, unknown>) =>
+      mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: contacts}], {rows: [r]});
 
     it('shows money in its own currency, right-aligned', () => {
       show(row);
@@ -204,7 +262,8 @@ describe('DataTable', () => {
 
     it('left-aligns phone, email and url columns', () => {
       show(row);
-      for (const label of ['Phone', 'Email', 'Site']) expect(getComputedStyle(screen.getByText(label)).textAlign, label).toBe('start');
+      for (const label of ['Phone', 'Email', 'Site'])
+        expect(getComputedStyle(screen.getByText(label)).textAlign, label).toBe('start');
       expect(getComputedStyle(screen.getByText('(614) 555-0142').closest('td') as HTMLElement).textAlign).toBe('start');
     });
 
@@ -217,14 +276,20 @@ describe('DataTable', () => {
   });
 
   it('skips malformed rows and columns', () => {
-    mount([{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: [{key: 'name', label: 'Customer'}]}], {rows: [{name: 'Ada'}, 7, null, {name: 'Grace'}]});
+    mount(
+      [{id: 'root', component: 'DataTable', data: {'@path': '/rows'}, columns: [{key: 'name', label: 'Customer'}]}],
+      {rows: [{name: 'Ada'}, 7, null, {name: 'Grace'}]},
+    );
     expect(screen.getByText('Ada')).toBeTruthy();
     expect(screen.getByText('Grace')).toBeTruthy();
   });
 });
 
 describe('data validation', () => {
-  const columns = [{key: 'name', label: 'Customer'}, {key: 'total', label: 'Total'}];
+  const columns = [
+    {key: 'name', label: 'Customer'},
+    {key: 'total', label: 'Total'},
+  ];
   const table = (data: unknown): A2uiComponent[] => [{id: 't', component: 'DataTable', data, columns} as A2uiComponent];
   const validate = FAMILIES.data.validators?.DataTable;
 
@@ -243,12 +308,23 @@ describe('data validation', () => {
   });
 
   it('reads no row past the first when the first has every key', () => {
-    const untouchable = new Proxy({}, {has: () => { throw new Error('read'); }, ownKeys: () => { throw new Error('read'); }});
+    const untouchable = new Proxy(
+      {},
+      {
+        has: () => {
+          throw new Error('read');
+        },
+        ownKeys: () => {
+          throw new Error('read');
+        },
+      },
+    );
     expect(validate?.(table({'@path': '/rows'}), {rows: [{name: 'Ada', total: 1}, untouchable]})).toEqual([]);
   });
 
   it('lists the fields of every row when a key is in none of them', () => {
-    const [message] = validate?.(table({'@path': '/rows'}), {rows: [{name: 'Ada'}, 'oops', {name: 'Grace', amount: 3}]}) ?? [];
+    const [message] =
+      validate?.(table({'@path': '/rows'}), {rows: [{name: 'Ada'}, 'oops', {name: 'Grace', amount: 3}]}) ?? [];
     expect(message).toContain('fields [name, amount]');
     expect(message).toContain('no total');
   });
@@ -275,19 +351,33 @@ describe('data validation', () => {
 
 describe('money validation', () => {
   const money = {minorUnits: 15050, currency: 'USD'};
-  const stat = (format: string, value: unknown = {'@path': '/price'}): A2uiComponent[] => [{id: 's', component: 'Stat', label: 'Price', value, format} as A2uiComponent];
+  const stat = (format: string, value: unknown = {'@path': '/price'}): A2uiComponent[] => [
+    {id: 's', component: 'Stat', label: 'Price', value, format} as A2uiComponent,
+  ];
   const table = (format: string, data: unknown = {'@path': '/rows'}): A2uiComponent[] => [
-    {id: 't', component: 'DataTable', data, columns: [{key: 'name', label: 'Customer'}, {key: 'total', label: 'Total', format}]} as A2uiComponent,
+    {
+      id: 't',
+      component: 'DataTable',
+      data,
+      columns: [
+        {key: 'name', label: 'Customer'},
+        {key: 'total', label: 'Total', format},
+      ],
+    } as A2uiComponent,
   ];
   const validateStat = FAMILIES.data.validators?.Stat;
   const validateTable = FAMILIES.data.validators?.DataTable;
 
   it('reports a money Stat bound to a plain number', () => {
-    expect(validateStat?.(stat('money'), {price: 150.5})).toEqual(['Stat "s" reads /price, but money reads {"minorUnits", "currency"}; for a plain number use currency']);
+    expect(validateStat?.(stat('money'), {price: 150.5})).toEqual([
+      'Stat "s" reads /price, but money reads {"minorUnits", "currency"}; for a plain number use currency',
+    ]);
   });
 
   it('reports a currency Stat bound to a money object', () => {
-    expect(validateStat?.(stat('currency'), {price: money})).toEqual(['Stat "s" reads /price, but currency reads a plain number; for {"minorUnits", "currency"} use money']);
+    expect(validateStat?.(stat('currency'), {price: money})).toEqual([
+      'Stat "s" reads /price, but currency reads a plain number; for {"minorUnits", "currency"} use money',
+    ]);
   });
 
   it('accepts a Stat whose value has the shape its format reads', () => {
@@ -295,11 +385,19 @@ describe('money validation', () => {
     expect(validateStat?.(stat('currency'), {price: 150.5})).toEqual([]);
   });
 
-  it.each([['a string', '150.50'], ['a lowercase currency code', {minorUnits: 100, currency: 'usd'}], ['fractional minorUnits', {minorUnits: 1.5, currency: 'USD'}], ['no currency', {minorUnits: 100}]])('reports a money Stat holding %s', (_, value) => {
+  it.each([
+    ['a string', '150.50'],
+    ['a lowercase currency code', {minorUnits: 100, currency: 'usd'}],
+    ['fractional minorUnits', {minorUnits: 1.5, currency: 'USD'}],
+    ['no currency', {minorUnits: 100}],
+  ])('reports a money Stat holding %s', (_, value) => {
     expect(validateStat?.(stat('money'), {price: value})).toHaveLength(1);
   });
 
-  it.each([['an object without money keys', {amount: 5}], ['an array', [5]]])('reports a currency Stat holding %s', (_, value) => {
+  it.each([
+    ['an object without money keys', {amount: 5}],
+    ['an array', [5]],
+  ])('reports a currency Stat holding %s', (_, value) => {
     expect(validateStat?.(stat('currency'), {price: value})).toHaveLength(1);
   });
 
@@ -322,15 +420,30 @@ describe('money validation', () => {
   });
 
   it('accepts columns whose rows have the shape their format reads, and empty cells', () => {
-    expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total: money}, {name: 'Grace', total: null}]})).toEqual([]);
+    expect(
+      validateTable?.(table('money'), {
+        rows: [
+          {name: 'Ada', total: money},
+          {name: 'Grace', total: null},
+        ],
+      }),
+    ).toEqual([]);
     expect(validateTable?.(table('currency'), {rows: [{name: 'Ada', total: 3}]})).toEqual([]);
   });
 
-  it.each([['a string', '150.50'], ['a lowercase currency code', {minorUnits: 100, currency: 'usd'}], ['fractional minorUnits', {minorUnits: 1.5, currency: 'USD'}], ['no currency', {minorUnits: 100}]])('reports a money column whose cell is %s', (_, total) => {
+  it.each([
+    ['a string', '150.50'],
+    ['a lowercase currency code', {minorUnits: 100, currency: 'usd'}],
+    ['fractional minorUnits', {minorUnits: 1.5, currency: 'USD'}],
+    ['no currency', {minorUnits: 100}],
+  ])('reports a money column whose cell is %s', (_, total) => {
     expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total}]})).toHaveLength(1);
   });
 
-  it.each([['an object without money keys', {amount: 5}], ['an array', [5]]])('reports a currency column whose cell is %s', (_, total) => {
+  it.each([
+    ['an object without money keys', {amount: 5}],
+    ['an array', [5]],
+  ])('reports a currency column whose cell is %s', (_, total) => {
     expect(validateTable?.(table('currency'), {rows: [{name: 'Ada', total}]})).toHaveLength(1);
   });
 
@@ -346,12 +459,32 @@ describe('money validation', () => {
   });
 
   it('reads rows only until the first offending row', () => {
-    const untouchable = new Proxy({}, {has: () => { throw new Error('read'); }, get: () => { throw new Error('read'); }, ownKeys: () => { throw new Error('read'); }});
+    const untouchable = new Proxy(
+      {},
+      {
+        has: () => {
+          throw new Error('read');
+        },
+        get: () => {
+          throw new Error('read');
+        },
+        ownKeys: () => {
+          throw new Error('read');
+        },
+      },
+    );
     expect(validateTable?.(table('money'), {rows: [{name: 'Ada', total: 1.5}, untouchable]})).toHaveLength(1);
   });
 
   it('reports a table column once however many rows are wrong', () => {
-    expect(validateTable?.(table('money'), {rows: [{name: 'a', total: 1}, {name: 'b', total: 2}]})).toHaveLength(1);
+    expect(
+      validateTable?.(table('money'), {
+        rows: [
+          {name: 'a', total: 1},
+          {name: 'b', total: 2},
+        ],
+      }),
+    ).toHaveLength(1);
   });
 
   it('reaches the combined catalog validator', () => {

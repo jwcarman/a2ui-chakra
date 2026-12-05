@@ -21,7 +21,13 @@ export const ChakraBarSegment = createComponentImplementation(BarSegmentApi, ({p
     <ChartFrame
       title={title}
       description={textOf(props.description)}
-      table={{columns: [{key: 'name', label: cap(x)}, {key: 'shown', label: cap(y), format: tip}], rows: data}}
+      table={{
+        columns: [
+          {key: 'name', label: cap(x)},
+          {key: 'shown', label: cap(y), format: tip},
+        ],
+        rows: data,
+      }}
     >
       <BarSegment.Root chart={chart}>
         <BarSegment.Content>

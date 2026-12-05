@@ -60,7 +60,8 @@ function assignRef<T>(ref: Ref<T> | undefined, element: T | null): void {
 const NO_ARIA_REQUIRED = new Set(['slider', 'group']);
 
 /** The description under a control, or nothing when there is none. */
-const helperOf = (description: ReactNode): ReactNode => (description == null ? null : <Field.HelperText>{description}</Field.HelperText>);
+const helperOf = (description: ReactNode): ReactNode =>
+  description == null ? null : <Field.HelperText>{description}</Field.HelperText>;
 
 /**
  * The one layout every Chakra catalog input shares: label above, the control, then the description below. One message
@@ -69,7 +70,19 @@ const helperOf = (description: ReactNode): ReactNode => (description == null ? n
  * been left once, or once a held submit reveals them), then the first failing `@checks`. A parse or built-in error is
  * reported to the Form the input is in, which sends nothing while any enabled input has one.
  */
-export function InputShell({value, label, description, isValid, disabled, validationErrors, builtInError, parseError, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
+export function InputShell({
+  value,
+  label,
+  description,
+  isValid,
+  disabled,
+  validationErrors,
+  builtInError,
+  parseError,
+  accessibilityRef,
+  validationErrorsRef,
+  children,
+}: InputShellProps) {
   const hosted = useHostedField();
   const [touched, setTouched] = useState(false);
   const shown = (error: string | undefined) => (touched ? error : undefined);
@@ -87,7 +100,8 @@ export function InputShell({value, label, description, isValid, disabled, valida
   const ref = useCallback(
     (element: HTMLElement | null) => {
       control.current = element;
-      if (required && !NO_ARIA_REQUIRED.has(element?.getAttribute('role') ?? '')) element?.setAttribute('aria-required', 'true');
+      if (required && !NO_ARIA_REQUIRED.has(element?.getAttribute('role') ?? ''))
+        element?.setAttribute('aria-required', 'true');
       assignRef(accessibilityRef, element);
     },
     [accessibilityRef, required],
@@ -105,7 +119,12 @@ export function InputShell({value, label, description, isValid, disabled, valida
         revealPanel?.();
         setTouched(true);
       });
-    formErrors.report(id, {message: held, focus: () => focusWhenShown(control.current), reveal, element: () => control.current});
+    formErrors.report(id, {
+      message: held,
+      focus: () => focusWhenShown(control.current),
+      reveal,
+      element: () => control.current,
+    });
     return () => formErrors.report(id, undefined);
   }, [formErrors, revealPanel, id, held]);
   return (
@@ -167,7 +186,11 @@ export function ContainerShell({title, description, actions, buildChild, childre
         </Box>
       )}
       {children}
-      {footer.length ? <Flex gap="2" wrap="wrap">{footer}</Flex> : null}
+      {footer.length ? (
+        <Flex gap="2" wrap="wrap">
+          {footer}
+        </Flex>
+      ) : null}
     </Flex>
   );
 }

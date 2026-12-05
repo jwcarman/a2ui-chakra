@@ -1,6 +1,19 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {Avatar, Blockquote, Box, chakra, DataList, Flex, Heading, Image, Link, QrCode, Text} from '@chakra-ui/react';
-import {AudioApi, AvatarApi, BlockquoteApi, CodeBlockApi, DataListApi, HeadingApi, IconApi, ImageApi, LinkApi, QrCodeApi, TextApi, VideoApi} from '../catalog/chakra/text';
+import {
+  AudioApi,
+  AvatarApi,
+  BlockquoteApi,
+  CodeBlockApi,
+  DataListApi,
+  HeadingApi,
+  IconApi,
+  ImageApi,
+  LinkApi,
+  QrCodeApi,
+  TextApi,
+  VideoApi,
+} from '../catalog/chakra/text';
 import type {IconComponent} from '../icons';
 import {useA2uiTheme} from '../theme';
 import {keyed, toText} from '../text';
@@ -52,7 +65,12 @@ export const ChakraLink = createComponentImplementation(LinkApi, ({props}) => {
   if (!href) return <Text>{label}</Text>;
   const web = /^https?:/i.test(href);
   return (
-    <Link href={href} target={web ? '_blank' : undefined} rel={web ? 'noopener noreferrer' : undefined} alignSelf="flex-start">
+    <Link
+      href={href}
+      target={web ? '_blank' : undefined}
+      rel={web ? 'noopener noreferrer' : undefined}
+      alignSelf="flex-start"
+    >
       {label}
     </Link>
   );
@@ -98,12 +116,24 @@ export const ChakraCodeBlock = createComponentImplementation(CodeBlockApi, ({pro
 });
 
 const IMAGE_BOX: Record<string, string> = {sm: '24', md: '48', lg: '72'};
-const FIT: Record<string, string> = {contain: 'contain', cover: 'cover', fill: 'fill', none: 'none', scaleDown: 'scale-down'};
+const FIT: Record<string, string> = {
+  contain: 'contain',
+  cover: 'cover',
+  fill: 'fill',
+  none: 'none',
+  scaleDown: 'scale-down',
+};
 
 /** The box an image fills: a square of a size token, or a full-width banner capped at a height. */
 export type ImageBox = {boxSize: string} | {width: 'full'; maxH: string};
 
-type ImageFrameProps = Readonly<{url: unknown; alt: unknown; fit: unknown; box: ImageBox; imageRef?: (element: Element | null) => void}>;
+type ImageFrameProps = Readonly<{
+  url: unknown;
+  alt: unknown;
+  fit: unknown;
+  box: ImageBox;
+  imageRef?: (element: Element | null) => void;
+}>;
 
 /** The one Image look: the picture fitted into its box. The Chakra Image picks a square by `size`; the basic adapter also uses the basic catalog's icon and banner boxes. */
 export function ImageFrame({url, alt, fit, box, imageRef}: ImageFrameProps) {
@@ -111,7 +141,13 @@ export function ImageFrame({url, alt, fit, box, imageRef}: ImageFrameProps) {
 }
 
 export const ImageView = ({props, accessibilityRef}: ViewProps<typeof ImageApi>) => (
-  <ImageFrame url={props.url} alt={props.alt} fit={props.fit} box={{boxSize: IMAGE_BOX[String(props.size)] ?? '48'}} imageRef={accessibilityRef} />
+  <ImageFrame
+    url={props.url}
+    alt={props.alt}
+    fit={props.fit}
+    box={{boxSize: IMAGE_BOX[String(props.size)] ?? '48'}}
+    imageRef={accessibilityRef}
+  />
 );
 
 export const ChakraImage = createComponentImplementation(ImageApi, ImageView);
@@ -138,7 +174,9 @@ const ICON_PX: Record<ChakraSize, number> = {sm: 16, md: 20, lg: 28};
 export const IconView = ({props}: ViewProps<typeof IconApi>) => {
   const icons = useA2uiTheme().icons;
   const name = typeof props.name === 'string' ? props.name : '';
-  const Glyph = Object.hasOwn(icons, name) ? ((icons as Partial<Record<string, IconComponent>>)[name] ?? icons.fallback) : icons.fallback;
+  const Glyph = Object.hasOwn(icons, name)
+    ? ((icons as Partial<Record<string, IconComponent>>)[name] ?? icons.fallback)
+    : icons.fallback;
   const color = toneFg(props.tone);
   return (
     <Box as="span" display="inline-flex" alignSelf="flex-start" color={color}>
@@ -164,7 +202,13 @@ export const ChakraQrCode = createComponentImplementation(QrCodeApi, ({props}) =
 ));
 
 export const VideoView = ({props}: ViewProps<typeof VideoApi>) => (
-  <chakra.video controls src={toText(props.url)} poster={props.poster ? toText(props.poster) : undefined} rounded="md" width="full" />
+  <chakra.video
+    controls
+    src={toText(props.url)}
+    poster={props.poster ? toText(props.poster) : undefined}
+    rounded="md"
+    width="full"
+  />
 );
 
 export const ChakraVideo = createComponentImplementation(VideoApi, VideoView);
@@ -206,4 +250,17 @@ export const ChakraDataList = createComponentImplementation(DataListApi, ({props
   );
 });
 
-export const TEXT_UI = [ChakraHeading, ChakraText, ChakraLink, ChakraBlockquote, ChakraCodeBlock, ChakraImage, ChakraAvatar, ChakraIcon, ChakraQrCode, ChakraVideo, ChakraAudio, ChakraDataList];
+export const TEXT_UI = [
+  ChakraHeading,
+  ChakraText,
+  ChakraLink,
+  ChakraBlockquote,
+  ChakraCodeBlock,
+  ChakraImage,
+  ChakraAvatar,
+  ChakraIcon,
+  ChakraQrCode,
+  ChakraVideo,
+  ChakraAudio,
+  ChakraDataList,
+];

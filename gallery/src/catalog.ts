@@ -16,11 +16,14 @@ const CATALOGS = [createChakraCatalog(galleryDefinition, [chartsUi]), createBasi
 
 export type ActionListener = (action: unknown) => void;
 
-export type Processed = {processor: MessageProcessor<ReactCatalogComponent>; error?: undefined} | {processor?: undefined; error: string};
+export type Processed =
+  {processor: MessageProcessor<ReactCatalogComponent>; error?: undefined} | {processor?: undefined; error: string};
 
 /** Feeds `messages` to a fresh processor that checks them against the catalog. A processing error is returned, never thrown. */
 export function processMessages(messages: unknown[], onAction: ActionListener): Processed {
-  const processor = new MessageProcessor<ReactCatalogComponent>(CATALOGS, onAction, {validationConfig: STRICT_VALIDATION});
+  const processor = new MessageProcessor<ReactCatalogComponent>(CATALOGS, onAction, {
+    validationConfig: STRICT_VALIDATION,
+  });
   try {
     processor.processMessages(messages as ProcessableMessagePayload);
     return {processor};

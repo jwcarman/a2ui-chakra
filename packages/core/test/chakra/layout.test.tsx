@@ -15,13 +15,17 @@ afterEach(cleanup);
 const ID = 'https://example.test/chakra/layout/v1';
 // The inputs family (Button) does not exist yet, so a stand-in extension component supplies a button for Card's actions.
 const PressApi = {name: 'Press', schema: z.object({label: C.DynamicString}).strict()};
-const Press = createComponentImplementation(PressApi, ({props}) => <button type="button">{String(props.label)}</button>);
+const Press = createComponentImplementation(PressApi, ({props}) => (
+  <button type="button">{String(props.label)}</button>
+));
 const LooseApi = {name: 'Loose', schema: z.object({text: C.DynamicString}).passthrough()};
 const Loose = createComponentImplementation(LooseApi, ({props}) => <p>{String(props.text)}</p>);
 const def = defineChakraCatalog({id: ID, extensions: [{name: 'press', apis: [PressApi, LooseApi]}]});
 const catalog = createChakraCatalog(def, [{name: 'press', implementations: [Press, Loose]}]);
-const ancestors = (el: HTMLElement): HTMLElement[] => (el.parentElement ? [el.parentElement, ...ancestors(el.parentElement)] : []);
-const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) => renderMessages(surface(components, model, ID), {catalog});
+const ancestors = (el: HTMLElement): HTMLElement[] =>
+  el.parentElement ? [el.parentElement, ...ancestors(el.parentElement)] : [];
+const mount = (components: A2uiComponent[], model: Record<string, unknown> = {}) =>
+  renderMessages(surface(components, model, ID), {catalog});
 const settle = () => act(async () => {}); // Text renders its markdown asynchronously
 
 const texts = (n: number) => Array.from({length: n}, (_, i) => ({id: `t${i}`, component: 'Text', text: `Item ${i}`}));
@@ -73,7 +77,11 @@ describe('Row and Column', () => {
 describe('weight', () => {
   // The nearest ancestor-or-self with a flex-grow or min-width, which is the weighted wrapper when there is one.
   const styleOf = (text: string, prop: 'flexGrow' | 'flexBasis' | 'minWidth' | 'minHeight') => {
-    for (let el: HTMLElement | null = screen.getByText(text); el && el.dataset.a2uiLayout === undefined; el = el.parentElement) {
+    for (
+      let el: HTMLElement | null = screen.getByText(text);
+      el && el.dataset.a2uiLayout === undefined;
+      el = el.parentElement
+    ) {
       const v = getComputedStyle(el)[prop];
       if (v !== '' && v !== '0' && v !== 'auto') return v;
     }
@@ -81,14 +89,21 @@ describe('weight', () => {
   };
 
   it.each(['Row', 'Column'])('%s: a weighted child grows by that factor, with a zero basis', async component => {
-    mount([{id: 'root', component, children: ['a', 'b']}, {id: 'a', component: 'Text', text: 'Narrow', weight: 1}, {id: 'b', component: 'Text', text: 'Wide', weight: 2}]);
+    mount([
+      {id: 'root', component, children: ['a', 'b']},
+      {id: 'a', component: 'Text', text: 'Narrow', weight: 1},
+      {id: 'b', component: 'Text', text: 'Wide', weight: 2},
+    ]);
     await settle();
     expect(styleOf('Narrow', 'flexGrow')).toBe('1');
     expect(styleOf('Wide', 'flexGrow')).toBe('2');
   });
 
   it('keeps the minimum size on the main axis at zero so a weighted child can shrink', async () => {
-    mount([{id: 'root', component: 'Row', children: ['a']}, {id: 'a', component: 'Text', text: 'Only', weight: 1}]);
+    mount([
+      {id: 'root', component: 'Row', children: ['a']},
+      {id: 'a', component: 'Text', text: 'Only', weight: 1},
+    ]);
     await settle();
     expect(styleOf('Only', 'flexGrow')).toBe('1');
     const wrapper = screen.getByText('Only').closest('[class]') as HTMLElement;
@@ -99,7 +114,10 @@ describe('weight', () => {
 
   // A catalog's schemas reject these, so a stand-in component with a permissive schema carries them to the layout.
   it.each([0, -1, 'heavy', null])('ignores a weight of %j', async weight => {
-    mount([{id: 'root', component: 'Column', children: ['a']}, {id: 'a', component: 'Loose', text: 'Plain', weight}]);
+    mount([
+      {id: 'root', component: 'Column', children: ['a']},
+      {id: 'a', component: 'Loose', text: 'Plain', weight},
+    ]);
     await settle();
     expect(styleOf('Plain', 'flexGrow')).toBeUndefined();
   });
@@ -202,8 +220,18 @@ describe('Tabs', () => {
     {id: 'b', component: 'Text', text: 'Second body'},
   ];
 
-  it('reads items from a literal array and shows the chosen tab\'s child', async () => {
-    mount([{id: 'root', component: 'Tabs', items: [{title: 'One', child: 'a'}, {title: 'Two', child: 'b'}]}, ...kids]);
+  it("reads items from a literal array and shows the chosen tab's child", async () => {
+    mount([
+      {
+        id: 'root',
+        component: 'Tabs',
+        items: [
+          {title: 'One', child: 'a'},
+          {title: 'Two', child: 'b'},
+        ],
+      },
+      ...kids,
+    ]);
     await settle();
     expect(screen.getByRole('tab', {name: 'One'})).toBeTruthy();
     expect(screen.getByRole('tab', {name: 'Two'})).toBeTruthy();
@@ -212,7 +240,9 @@ describe('Tabs', () => {
 
   // A child id read from the data model is never resolved to a component, so a bound list could only show empty panels.
   it('takes only a literal array: a binding is not accepted', () => {
-    expect(FAMILIES.layout.apis.find(a => a.name === 'Tabs')!.schema.safeParse({items: {'@path': '/tabs'}}).success).toBe(false);
+    expect(
+      FAMILIES.layout.apis.find(a => a.name === 'Tabs')!.schema.safeParse({items: {'@path': '/tabs'}}).success,
+    ).toBe(false);
   });
 
   it('renders an empty tab list when there are no sections', async () => {
@@ -229,17 +259,32 @@ describe('Accordion', () => {
   ];
 
   it('reads items from a literal array', async () => {
-    mount([{id: 'root', component: 'Accordion', items: [{title: 'Shipping', child: 'a'}, {title: 'Returns', child: 'b'}]}, ...kids]);
+    mount([
+      {
+        id: 'root',
+        component: 'Accordion',
+        items: [
+          {title: 'Shipping', child: 'a'},
+          {title: 'Returns', child: 'b'},
+        ],
+      },
+      ...kids,
+    ]);
     await settle();
     expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Shipping', 'Returns']);
   });
 
   it('takes only a literal array: a binding is not accepted', () => {
-    expect(FAMILIES.layout.apis.find(a => a.name === 'Accordion')!.schema.safeParse({items: {'@path': '/sections'}}).success).toBe(false);
+    expect(
+      FAMILIES.layout.apis.find(a => a.name === 'Accordion')!.schema.safeParse({items: {'@path': '/sections'}}).success,
+    ).toBe(false);
   });
 
   it('opens a section when its heading is clicked', async () => {
-    const {container} = mount([{id: 'root', component: 'Accordion', multiple: true, items: [{title: 'Shipping', child: 'a'}]}, ...kids]);
+    const {container} = mount([
+      {id: 'root', component: 'Accordion', multiple: true, items: [{title: 'Shipping', child: 'a'}]},
+      ...kids,
+    ]);
     await settle();
     const item = container.querySelector('[data-scope="accordion"][data-part="item"]') as HTMLElement;
     expect(item.getAttribute('data-state')).toBe('closed');

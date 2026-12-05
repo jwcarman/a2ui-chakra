@@ -27,7 +27,16 @@ export const ChakraSparkline = createComponentImplementation(SparklineApi, ({pro
       <Chart.Root chart={chart} h="10" maxW="48">
         <RechartsAreaChart responsive data={chart.data} margin={{top: 2, bottom: 2, left: 0, right: 0}}>
           <YAxis hide domain={['dataMin', 'dataMax']} />
-          <Area type="monotone" isAnimationActive={false} dataKey={chart.key('value')} stroke={chart.color(color)} strokeWidth={2} fill={chart.color(color)} fillOpacity={0.15} dot={false} />
+          <Area
+            type="monotone"
+            isAnimationActive={false}
+            dataKey={chart.key('value')}
+            stroke={chart.color(color)}
+            strokeWidth={2}
+            fill={chart.color(color)}
+            fillOpacity={0.15}
+            dot={false}
+          />
         </RechartsAreaChart>
       </Chart.Root>
     </ChartFrame>

@@ -1,86 +1,86 @@
 version: 2
 updates:
   # The packages and the gallery (one npm workspace, one lockfile)
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'npm'
+    directory: '/'
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "America/New_York"
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/New_York'
     open-pull-requests-limit: 10
     labels:
-      - "dependencies"
-      - "automated"
+      - 'dependencies'
+      - 'automated'
     commit-message:
-      prefix: "deps"
-      include: "scope"
+      prefix: 'deps'
+      include: 'scope'
     ignore:
       # engines says Node >= 22, so the types stay on 22: newer ones would allow APIs Node 22 lacks.
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
       # @a2ui/web_core's catalog API is built on zod 3; zod 4 breaks it. Lift this when A2UI moves to zod 4.
-      - dependency-name: "zod"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: 'zod'
+        update-types: ['version-update:semver-major']
     groups:
       # The renderer stack moves together and breaks in the same place: the peer dependencies we render with.
       a2ui:
         patterns:
-          - "@a2ui/*"
-          - "@jwcarman/*"
-          - "@chakra-ui/*"
-          - "@emotion/*"
-          - "react"
-          - "react-dom"
-          - "@types/react"
-          - "@types/react-dom"
-          - "recharts"
+          - '@a2ui/*'
+          - '@jwcarman/*'
+          - '@chakra-ui/*'
+          - '@emotion/*'
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+          - 'recharts'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
       tooling:
         patterns:
-          - "*"
+          - '*'
         exclude-patterns:
-          - "@a2ui/*"
-          - "@jwcarman/*"
-          - "@chakra-ui/*"
-          - "@emotion/*"
-          - "react"
-          - "react-dom"
-          - "@types/react"
-          - "@types/react-dom"
-          - "recharts"
+          - '@a2ui/*'
+          - '@jwcarman/*'
+          - '@chakra-ui/*'
+          - '@emotion/*'
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+          - 'recharts'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
 
   # The docs site (MkDocs Material, pinned by hash in docs/requirements.txt)
-  - package-ecosystem: "pip"
-    directory: "/docs"
+  - package-ecosystem: 'pip'
+    directory: '/docs'
     schedule:
-      interval: "monthly"
+      interval: 'monthly'
     open-pull-requests-limit: 5
     labels:
-      - "dependencies"
-      - "docs"
-      - "automated"
+      - 'dependencies'
+      - 'docs'
+      - 'automated'
     commit-message:
-      prefix: "deps(docs)"
+      prefix: 'deps(docs)'
 
   # GitHub Actions (pinned by SHA)
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: 'github-actions'
+    directory: '/'
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "America/New_York"
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/New_York'
     open-pull-requests-limit: 5
     labels:
-      - "dependencies"
-      - "github-actions"
-      - "automated"
+      - 'dependencies'
+      - 'github-actions'
+      - 'automated'
     commit-message:
-      prefix: "ci"
-      include: "scope"
+      prefix: 'ci'
+      include: 'scope'

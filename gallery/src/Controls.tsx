@@ -14,7 +14,9 @@ const CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY'];
 function Labeled({label, children}: Readonly<{label: string; children: ReactNode}>) {
   return (
     <Stack gap="1">
-      <Text textStyle="xs" color="fg.muted">{label}</Text>
+      <Text textStyle="xs" color="fg.muted">
+        {label}
+      </Text>
       {children}
     </Stack>
   );
@@ -49,17 +51,33 @@ export function Controls({settings, onChange}: Readonly<{settings: Settings; onC
       </Labeled>
       <Labeled label="Locale">
         <NativeSelect.Root size="sm" w="36">
-          <NativeSelect.Field aria-label="Locale" value={settings.locale} onChange={e => onChange({...settings, locale: e.target.value})}>
+          <NativeSelect.Field
+            aria-label="Locale"
+            value={settings.locale}
+            onChange={e => onChange({...settings, locale: e.target.value})}
+          >
             <option value="">Browser default</option>
-            {LOCALES.map(l => <option key={l} value={l}>{l}</option>)}
+            {LOCALES.map(l => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
           </NativeSelect.Field>
           <NativeSelect.Indicator />
         </NativeSelect.Root>
       </Labeled>
       <Labeled label="Currency">
         <NativeSelect.Root size="sm" w="24">
-          <NativeSelect.Field aria-label="Currency" value={settings.currency} onChange={e => onChange({...settings, currency: e.target.value})}>
-            {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+          <NativeSelect.Field
+            aria-label="Currency"
+            value={settings.currency}
+            onChange={e => onChange({...settings, currency: e.target.value})}
+          >
+            {CURRENCIES.map(c => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
           </NativeSelect.Field>
           <NativeSelect.Indicator />
         </NativeSelect.Root>

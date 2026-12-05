@@ -15,9 +15,7 @@
               "title": "Order 1042",
               "description": "Placed on 3 December",
               "child": "body",
-              "actions": [
-                "print"
-              ]
+              "actions": ["print"]
             },
             {
               "id": "open",
@@ -71,9 +69,7 @@
               "title": "Filters",
               "child": "form",
               "placement": "start",
-              "actions": [
-                "apply"
-              ]
+              "actions": ["apply"]
             },
             {
               "id": "open",
@@ -124,9 +120,7 @@
           "surfaceId": "s1",
           "path": "/",
           "value": {
-            "status": [
-              "open"
-            ]
+            "status": ["open"]
           }
         }
       }

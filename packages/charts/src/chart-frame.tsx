@@ -16,7 +16,12 @@ const VIEWS = [
  * What every chart sits in: its title and description, and the one Chart/Table toggle in the same place. The table shows
  * the chart's own fields: values with the column's format, other fields as text (times as axis labels).
  */
-export function ChartFrame({title, description, table, children}: Readonly<{title?: string; description?: string; table: ChartTable; children: ReactNode}>) {
+export function ChartFrame({
+  title,
+  description,
+  table,
+  children,
+}: Readonly<{title?: string; description?: string; table: ChartTable; children: ReactNode}>) {
   const [view, setView] = useState('chart');
   const columns = keyed(table.columns);
   const cell = (v: unknown, show?: (v: unknown) => string): string => {
@@ -50,7 +55,12 @@ export function ChartFrame({title, description, table, children}: Readonly<{titl
             <Table.Header>
               <Table.Row bg="bg.subtle">
                 {columns.map(({key, item: c}) => (
-                  <Table.ColumnHeader key={key} textAlign={numeric(c) ? 'end' : 'start'} color="fg.muted" fontWeight="medium">
+                  <Table.ColumnHeader
+                    key={key}
+                    textAlign={numeric(c) ? 'end' : 'start'}
+                    color="fg.muted"
+                    fontWeight="medium"
+                  >
                     {c.label}
                   </Table.ColumnHeader>
                 ))}
@@ -60,7 +70,11 @@ export function ChartFrame({title, description, table, children}: Readonly<{titl
               {keyed(table.rows).map(({key: rowKey, item: r}) => (
                 <Table.Row key={rowKey}>
                   {columns.map(({key, item: c}) => (
-                    <Table.Cell key={key} textAlign={numeric(c) ? 'end' : 'start'} css={{fontVariantNumeric: 'tabular-nums'}}>
+                    <Table.Cell
+                      key={key}
+                      textAlign={numeric(c) ? 'end' : 'start'}
+                      css={{fontVariantNumeric: 'tabular-nums'}}
+                    >
                       {cell(r[c.key], c.format)}
                     </Table.Cell>
                   ))}

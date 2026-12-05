@@ -29,7 +29,9 @@ describe('catalog entry is React-free', () => {
     for (const f of files) {
       const src = readFileSync(join(dir, f), 'utf8');
       // every module specifier: `from 'x'`, side-effect `import 'x'`, dynamic `import('x')`, `require('x')`
-      const specifiers = [...src.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g)].map(m => m[1] ?? '');
+      const specifiers = [...src.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g)].map(
+        m => m[1] ?? '',
+      );
       for (const spec of specifiers) {
         expect(spec, f).not.toMatch(/^(react|react-dom|@a2ui\/react|@chakra-ui\/.*|react-icons.*)(\/.*)?$/);
         // relative imports may go up within src/catalog (chakra/ uses ../define) but never out of it

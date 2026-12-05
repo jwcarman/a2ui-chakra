@@ -13,7 +13,11 @@ import type {A2uiComponent} from './catalog/define';
 import {BASIC_CATALOG_ID} from './catalog/define';
 
 /** Builds the `createSurface` + `updateDataModel` messages for surface `s1`, so tests stay short. */
-export function surface(components: A2uiComponent[], data: Record<string, unknown> = {}, catalogId: string = BASIC_CATALOG_ID): unknown[] {
+export function surface(
+  components: A2uiComponent[],
+  data: Record<string, unknown> = {},
+  catalogId: string = BASIC_CATALOG_ID,
+): unknown[] {
   return [
     {version: '1.0', createSurface: {surfaceId: 's1', catalogId, components}},
     {version: '1.0', updateDataModel: {surfaceId: 's1', path: '/', value: data}},
@@ -27,7 +31,11 @@ export function surface(components: A2uiComponent[], data: Record<string, unknow
  */
 export function renderMessages(
   messages: unknown[],
-  opts: {catalog?: WebCatalog<ReactCatalogComponent>; theme?: Omit<A2uiChakraProviderProps, 'children'>; wrap?: (surfaces: ReactNode) => ReactNode} = {},
+  opts: {
+    catalog?: WebCatalog<ReactCatalogComponent>;
+    theme?: Omit<A2uiChakraProviderProps, 'children'>;
+    wrap?: (surfaces: ReactNode) => ReactNode;
+  } = {},
 ): {actions: unknown[]; processor: MessageProcessor} & RenderResult {
   const actions: unknown[] = [];
   const processor = new MessageProcessor<ReactCatalogComponent>([opts.catalog ?? createBasicCatalog()], a => {
@@ -37,7 +45,9 @@ export function renderMessages(
   const surfaces = Array.from(processor.model.surfacesMap.values()).map(s => <A2uiSurface key={s.id} surface={s} />);
   const result = render(
     <A2uiChakraProvider {...opts.theme}>
-      <MarkdownContext.Provider value={renderMarkdown}>{opts.wrap ? opts.wrap(surfaces) : surfaces}</MarkdownContext.Provider>
+      <MarkdownContext.Provider value={renderMarkdown}>
+        {opts.wrap ? opts.wrap(surfaces) : surfaces}
+      </MarkdownContext.Provider>
     </A2uiChakraProvider>,
   );
   return {actions, processor, ...result};

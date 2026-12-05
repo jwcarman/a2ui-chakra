@@ -14,19 +14,22 @@ function flexItem(el: HTMLElement): HTMLElement {
 const grow = (el: HTMLElement) => getComputedStyle(flexItem(el)).flexGrow;
 
 describe('weight', () => {
-  it.each(['Row', 'Column', 'List'])('%s wraps weighted children with flex-grow and leaves the others alone', async container => {
-    renderMessages(
-      surface([
-        {id: 'root', component: container, children: ['a', 'b', 'c']},
-        {id: 'a', component: 'Text', text: 'Alpha', weight: 2},
-        {id: 'b', component: 'Text', text: 'Beta', weight: 1},
-        {id: 'c', component: 'Text', text: 'Gamma'},
-      ]),
-    );
-    expect(grow(await screen.findByText('Alpha'))).toBe('2');
-    expect(grow(await screen.findByText('Beta'))).toBe('1');
-    expect(['', '0']).toContain(grow(await screen.findByText('Gamma')));
-  });
+  it.each(['Row', 'Column', 'List'])(
+    '%s wraps weighted children with flex-grow and leaves the others alone',
+    async container => {
+      renderMessages(
+        surface([
+          {id: 'root', component: container, children: ['a', 'b', 'c']},
+          {id: 'a', component: 'Text', text: 'Alpha', weight: 2},
+          {id: 'b', component: 'Text', text: 'Beta', weight: 1},
+          {id: 'c', component: 'Text', text: 'Gamma'},
+        ]),
+      );
+      expect(grow(await screen.findByText('Alpha'))).toBe('2');
+      expect(grow(await screen.findByText('Beta'))).toBe('1');
+      expect(['', '0']).toContain(grow(await screen.findByText('Gamma')));
+    },
+  );
 });
 
 describe('accessibility', () => {
@@ -38,7 +41,13 @@ describe('accessibility', () => {
   it('Button: label is the accessible name, description is announced', async () => {
     renderMessages(
       surface([
-        {id: 'root', component: 'Button', child: 't', action: {event: {name: 'x'}}, accessibility: {label, description}},
+        {
+          id: 'root',
+          component: 'Button',
+          child: 't',
+          action: {event: {name: 'x'}},
+          accessibility: {label, description},
+        },
         {id: 't', component: 'Text', text: 'Go'},
       ]),
     );
@@ -47,13 +56,19 @@ describe('accessibility', () => {
   });
 
   it('TextField', async () => {
-    renderMessages(surface([{id: 'root', component: 'TextField', label: 'Name', value: '', accessibility: {label, description}}]));
+    renderMessages(
+      surface([{id: 'root', component: 'TextField', label: 'Name', value: '', accessibility: {label, description}}]),
+    );
     const input = await screen.findByRole('textbox', {name: label});
     expect(describedBy(input)).toContain(description);
   });
 
   it('Image', async () => {
-    renderMessages(surface([{id: 'root', component: 'Image', url: 'https://example.com/a.png', accessibility: {label, description}}]));
+    renderMessages(
+      surface([
+        {id: 'root', component: 'Image', url: 'https://example.com/a.png', accessibility: {label, description}},
+      ]),
+    );
     const img = await screen.findByLabelText(label);
     expect(describedBy(img)).toContain(description);
   });
@@ -72,7 +87,9 @@ describe('Icon', () => {
   });
 
   it('draws a bound SVG path', () => {
-    const {container} = renderMessages(surface([{id: 'root', component: 'Icon', name: {svgPath: {'@path': '/p'}}}], {p: 'M0 0h10v10z'}));
+    const {container} = renderMessages(
+      surface([{id: 'root', component: 'Icon', name: {svgPath: {'@path': '/p'}}}], {p: 'M0 0h10v10z'}),
+    );
     expect(container.querySelector('svg path')?.getAttribute('d')).toBe('M0 0h10v10z');
   });
 });
@@ -84,12 +101,23 @@ describe('option inputs are named by their own label', () => {
   });
 
   it('ChoicePicker checkboxes and radios', async () => {
-    const options = [{label: 'Alpha', value: 'a'}, {label: 'Beta', value: 'b'}];
-    renderMessages(surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'multipleSelection', options, value: []}]));
+    const options = [
+      {label: 'Alpha', value: 'a'},
+      {label: 'Beta', value: 'b'},
+    ];
+    renderMessages(
+      surface([
+        {id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'multipleSelection', options, value: []},
+      ]),
+    );
     expect(await screen.findByRole('checkbox', {name: 'Alpha'})).toBeTruthy();
     expect(screen.getByRole('checkbox', {name: 'Beta'})).toBeTruthy();
     cleanup();
-    renderMessages(surface([{id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'mutuallyExclusive', options, value: []}]));
+    renderMessages(
+      surface([
+        {id: 'root', component: 'ChoicePicker', label: 'Pick', variant: 'mutuallyExclusive', options, value: []},
+      ]),
+    );
     expect(await screen.findByRole('radio', {name: 'Alpha'})).toBeTruthy();
     expect(screen.getByRole('radio', {name: 'Beta'})).toBeTruthy();
   });
@@ -137,7 +165,12 @@ describe('weight, dynamic cases', () => {
     );
     expect(grow(await screen.findByText('Alpha'))).toBe('1');
     await act(async () => {
-      processor.processMessages([{version: '1.0', updateComponents: {surfaceId: 's1', components: [{id: 'a', component: 'Text', text: 'Alpha', weight: 3}]}}] as never);
+      processor.processMessages([
+        {
+          version: '1.0',
+          updateComponents: {surfaceId: 's1', components: [{id: 'a', component: 'Text', text: 'Alpha', weight: 3}]},
+        },
+      ] as never);
     });
     expect(grow(await screen.findByText('Alpha'))).toBe('3');
   });

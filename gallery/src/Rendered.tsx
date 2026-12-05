@@ -9,7 +9,9 @@ export function ErrorNotice({message}: Readonly<{message: string}>) {
       <Alert.Indicator />
       <Alert.Content>
         <Alert.Title>Could not render</Alert.Title>
-        <Alert.Description whiteSpace="pre-wrap" wordBreak="break-word">{message}</Alert.Description>
+        <Alert.Description whiteSpace="pre-wrap" wordBreak="break-word">
+          {message}
+        </Alert.Description>
       </Alert.Content>
     </Alert.Root>
   );
@@ -34,7 +36,10 @@ let renders = 0;
 /** Renders `messages` in their own message processor, or the error that processing them raised. */
 export function Rendered({messages, onAction}: Readonly<{messages: unknown[]; onAction: ActionListener}>) {
   // A new id per processed result remounts the boundary, so an earlier render error doesn't outlive its messages.
-  const {result, id} = useMemo(() => ({result: processMessages(messages, onAction), id: ++renders}), [messages, onAction]);
+  const {result, id} = useMemo(
+    () => ({result: processMessages(messages, onAction), id: ++renders}),
+    [messages, onAction],
+  );
   if (result.error !== undefined) return <ErrorNotice message={result.error} />;
   return (
     <Boundary key={id}>

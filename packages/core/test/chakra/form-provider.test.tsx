@@ -18,7 +18,16 @@ const ID = 'https://example.test/chakra/form-provider/v1';
 const catalog = createChakraCatalog(defineChakraCatalog({id: ID}));
 const mount = (components: A2uiComponent[], model: Record<string, unknown>, h?: Hosting) =>
   renderMessages(surface(components, model, ID), {catalog, ...(h ? {wrap: hostIn(h)} : {})});
-const field = (extra: Record<string, unknown> = {}): A2uiComponent[] => [{id: 'root', component: 'TextField', label: 'Title', value: {'@path': '/title'}, description: 'Short and clear.', ...extra}];
+const field = (extra: Record<string, unknown> = {}): A2uiComponent[] => [
+  {
+    id: 'root',
+    component: 'TextField',
+    label: 'Title',
+    value: {'@path': '/title'},
+    description: 'Short and clear.',
+    ...extra,
+  },
+];
 const notEmpty = (message: string) => [{condition: {'@call': 'required', args: {value: {'@path': '/title'}}}, message}];
 
 describe('without an A2uiFormProvider', () => {
@@ -54,10 +63,17 @@ describe('the bound path', () => {
 
   it('works for a basic-catalog TextField rendered through the adapter', () => {
     const h = hosting({}, {'/name': 'Already used.'});
-    renderMessages(surface([{id: 'root', component: 'TextField', label: 'Name', value: {'@path': '/name'}}], {name: 'x'}, BASIC_CATALOG_ID), {
-      catalog: createBasicCatalog(),
-      wrap: hostIn(h),
-    });
+    renderMessages(
+      surface(
+        [{id: 'root', component: 'TextField', label: 'Name', value: {'@path': '/name'}}],
+        {name: 'x'},
+        BASIC_CATALOG_ID,
+      ),
+      {
+        catalog: createBasicCatalog(),
+        wrap: hostIn(h),
+      },
+    );
     expect(screen.getByText('Already used.')).toBeTruthy();
   });
 });
@@ -89,7 +105,9 @@ describe('the outside error', () => {
 });
 
 describe('validate', () => {
-  const tooShort = {'/title': {validate: (v: unknown) => (typeof v === 'string' && v.length < 3 ? 'At least 3 letters.' : undefined)}};
+  const tooShort = {
+    '/title': {validate: (v: unknown) => (typeof v === 'string' && v.length < 3 ? 'At least 3 letters.' : undefined)},
+  };
 
   it('says nothing until the field has been touched (left once)', async () => {
     mount(field(), {title: 'a'}, hosting(tooShort));
@@ -133,7 +151,7 @@ describe('validate', () => {
 });
 
 describe('required', () => {
-  it('marks the field required: Chakra\'s indicator on the label, and aria-required on the control', () => {
+  it("marks the field required: Chakra's indicator on the label, and aria-required on the control", () => {
     mount(field(), {title: ''}, hosting({'/title': {required: true}}));
     const input = screen.getByRole('textbox', {name: /Title/});
     expect(input.getAttribute('aria-required')).toBe('true');

@@ -9,14 +9,21 @@ const GAP = SIZE.optional().describe('The space between children: "sm", "md" (de
 const JUSTIFY = z
   .enum(['start', 'center', 'end', 'spaceBetween', 'spaceAround', 'spaceEvenly', 'stretch'])
   .optional()
-  .describe('How children are spread along the main axis (default "start"). Use "spaceBetween" to push items to the edges.');
-const ALIGN = z.enum(['start', 'center', 'end', 'stretch']).optional().describe('How children line up across the main axis (default "stretch").');
+  .describe(
+    'How children are spread along the main axis (default "start"). Use "spaceBetween" to push items to the edges.',
+  );
+const ALIGN = z
+  .enum(['start', 'center', 'end', 'stretch'])
+  .optional()
+  .describe('How children line up across the main axis (default "stretch").');
 
 export const RowApi = {
   name: 'Row',
   schema: z
     .object({
-      children: C.ChildList.describe('The children, side by side: ids of components, or a template that makes one child per item of a data list.'),
+      children: C.ChildList.describe(
+        'The children, side by side: ids of components, or a template that makes one child per item of a data list.',
+      ),
       gap: GAP,
       align: ALIGN,
       justify: JUSTIFY,
@@ -30,7 +37,9 @@ export const ColumnApi = {
   name: 'Column',
   schema: z
     .object({
-      children: C.ChildList.describe('The children, stacked top to bottom: ids of components, or a template that makes one child per item of a data list.'),
+      children: C.ChildList.describe(
+        'The children, stacked top to bottom: ids of components, or a template that makes one child per item of a data list.',
+      ),
       gap: GAP,
       align: ALIGN,
       justify: JUSTIFY,
@@ -48,7 +57,9 @@ export const GridApi = {
       columns: z
         .union([z.literal(2), z.literal(3), z.literal(4)])
         .optional()
-        .describe('The most columns to use, 2 to 4 (default 2). The grid uses fewer when the space is narrow, down to one.'),
+        .describe(
+          'The most columns to use, 2 to 4 (default 2). The grid uses fewer when the space is narrow, down to one.',
+        ),
       gap: GAP,
       ...COMMON,
     })
@@ -56,7 +67,11 @@ export const GridApi = {
     .describe('Lays out like items in even columns.'),
 };
 
-export const CardApi = defineContainer('Card', {}, 'A bordered panel that groups related content under an optional title, with optional action buttons at the bottom.');
+export const CardApi = defineContainer(
+  'Card',
+  {},
+  'A bordered panel that groups related content under an optional title, with optional action buttons at the bottom.',
+);
 
 const SECTION = z
   .object({
@@ -69,7 +84,9 @@ export const TabsApi = {
   name: 'Tabs',
   schema: z
     .object({
-      items: childItems(SECTION).describe('The tabs, each {"title", "child"}, as a literal array. Each child id is used once.'),
+      items: childItems(SECTION).describe(
+        'The tabs, each {"title", "child"}, as a literal array. Each child id is used once.',
+      ),
       ...COMMON,
     })
     .strict()
@@ -80,8 +97,13 @@ export const AccordionApi = {
   name: 'Accordion',
   schema: z
     .object({
-      items: childItems(SECTION).describe('The sections, each {"title", "child"}, as a literal array. Each child id is used once.'),
-      multiple: z.boolean().optional().describe('true lets several sections be open at once; by default opening one closes the others.'),
+      items: childItems(SECTION).describe(
+        'The sections, each {"title", "child"}, as a literal array. Each child id is used once.',
+      ),
+      multiple: z
+        .boolean()
+        .optional()
+        .describe('true lets several sections be open at once; by default opening one closes the others.'),
       ...COMMON,
     })
     .strict()
@@ -92,7 +114,9 @@ export const DividerApi = {
   name: 'Divider',
   schema: z
     .object({
-      orientation: ORIENTATION.optional().describe('"horizontal" (default) separates things above and below; "vertical" separates things side by side.'),
+      orientation: ORIENTATION.optional().describe(
+        '"horizontal" (default) separates things above and below; "vertical" separates things side by side.',
+      ),
       ...COMMON,
     })
     .strict()

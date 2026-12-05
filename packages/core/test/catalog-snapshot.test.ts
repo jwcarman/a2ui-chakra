@@ -9,7 +9,9 @@ describe('the Chakra catalog an agent sees', () => {
   const def = defineChakraCatalog({id: 'https://example.test/chakra/v1'});
 
   it('has this catalog document', async () => {
-    await expect(JSON.stringify(def.catalog.toJson(), null, 2) + '\n').toMatchFileSnapshot('__snapshots__/chakra-catalog.json');
+    await expect(JSON.stringify(def.catalog.toJson(), null, 2) + '\n').toMatchFileSnapshot(
+      '__snapshots__/chakra-catalog.json',
+    );
   });
 
   it('has these instructions', async () => {

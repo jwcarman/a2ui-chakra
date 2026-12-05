@@ -20,14 +20,24 @@ const GAP: Record<string, string> = {sm: '2', md: '3', lg: '5'};
 const gapToken = (gap: unknown): string => GAP[String(gap)] ?? '3';
 
 const JUSTIFY: Record<string, string> = {
-  start: 'flex-start', center: 'center', end: 'flex-end', spaceBetween: 'space-between', spaceAround: 'space-around', spaceEvenly: 'space-evenly', stretch: 'stretch',
+  start: 'flex-start',
+  center: 'center',
+  end: 'flex-end',
+  spaceBetween: 'space-between',
+  spaceAround: 'space-around',
+  spaceEvenly: 'space-evenly',
+  stretch: 'stretch',
 };
 const ALIGN: Record<string, string> = {start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch'};
 
 // A child's `weight` is a property of the child's own component, but only its parent knows it sits in a flex
 // container. Row and Column therefore render through the node-based `view` of @a2ui/react, which hands the parent each
 // child as a live node, and wrap a weighted child in a flex item that grows by that factor.
-function WeightedChild({node, axis, children}: Readonly<{node: ComponentNode; axis: 'row' | 'column'; children: ReactNode}>) {
+function WeightedChild({
+  node,
+  axis,
+  children,
+}: Readonly<{node: ComponentNode; axis: 'row' | 'column'; children: ReactNode}>) {
   const resolved = useSignalValue(node.props) as Record<string, unknown> | undefined;
   // A hidden child renders nothing; its flex item must go too, or it would still take its share of the row.
   const hidden = useHidden(node);
@@ -36,7 +46,12 @@ function WeightedChild({node, axis, children}: Readonly<{node: ComponentNode; ax
   const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
   if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) return <>{children}</>;
   return (
-    <Box flexGrow={weight} flexBasis="0" minW={axis === 'row' ? '0' : undefined} minH={axis === 'column' ? '0' : undefined}>
+    <Box
+      flexGrow={weight}
+      flexBasis="0"
+      minW={axis === 'row' ? '0' : undefined}
+      minH={axis === 'column' ? '0' : undefined}
+    >
       {children}
     </Box>
   );
@@ -46,15 +61,26 @@ function WeightedChild({node, axis, children}: Readonly<{node: ComponentNode; ax
  * Adds weight handling to a layout implementation; `axisOf` says which way its children are laid out, from its
  * resolved props (the basic catalog's List reads its `direction`).
  */
-export function withWeight(base: ReactComponentImplementation, axisOf: (props: Record<string, unknown>) => 'row' | 'column'): ReactComponentImplementation {
+export function withWeight(
+  base: ReactComponentImplementation,
+  axisOf: (props: Record<string, unknown>) => 'row' | 'column',
+): ReactComponentImplementation {
   const BaseView = base.view;
   if (!BaseView) throw new Error(`${base.name} has no node view`);
   const View = ({node, buildChild}: NodeViewProps) => {
     const resolved = useSignalValue(node.props) as Record<string, unknown> | undefined;
-    const direction = resolved?.direction instanceof ResolvedBinding ? (resolved.direction.value as unknown) : resolved?.direction;
+    const direction =
+      resolved?.direction instanceof ResolvedBinding ? (resolved.direction.value as unknown) : resolved?.direction;
     const axis = axisOf({direction});
     const build = useCallback<NodeBuildChild>(
-      (child, basePath) => (typeof child === 'string' ? buildChild(child, basePath) : <WeightedChild node={child} axis={axis}>{buildChild(child, basePath)}</WeightedChild>),
+      (child, basePath) =>
+        typeof child === 'string' ? (
+          buildChild(child, basePath)
+        ) : (
+          <WeightedChild node={child} axis={axis}>
+            {buildChild(child, basePath)}
+          </WeightedChild>
+        ),
       [buildChild, axis],
     );
     return <BaseView node={node} buildChild={build} />;
@@ -126,7 +152,12 @@ const columnsOf = (value: unknown): number => (value === 3 || value === 4 ? valu
 export const ChakraGrid = createComponentImplementation(GridApi, ({props, buildChild}) => {
   const columns = columnsOf(props.columns);
   return (
-    <Grid data-a2ui-grid="" data-columns={columns} gap={gapToken(props.gap)} gridTemplateColumns={gridTemplate(columns, props.gap)}>
+    <Grid
+      data-a2ui-grid=""
+      data-columns={columns}
+      gap={gapToken(props.gap)}
+      gridTemplateColumns={gridTemplate(columns, props.gap)}
+    >
       {many(props.children, buildChild)}
     </Grid>
   );
@@ -135,7 +166,12 @@ export const ChakraGrid = createComponentImplementation(GridApi, ({props, buildC
 export const CardView = ({props, buildChild}: ViewProps<typeof CardApi>) => (
   <Card.Root variant="outline">
     <Card.Body>
-      <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
+      <ContainerShell
+        title={props.title}
+        description={props.description}
+        actions={props.actions}
+        buildChild={buildChild}
+      >
         {one(props.child as Kid, buildChild)}
       </ContainerShell>
     </Card.Body>
@@ -144,7 +180,9 @@ export const CardView = ({props, buildChild}: ViewProps<typeof CardApi>) => (
 
 export const ChakraCard = createComponentImplementation(CardApi, CardView);
 
-export const DividerView = ({props}: ViewProps<typeof DividerApi>) => <Separator orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'} />;
+export const DividerView = ({props}: ViewProps<typeof DividerApi>) => (
+  <Separator orientation={props.orientation === 'vertical' ? 'vertical' : 'horizontal'} />
+);
 
 export const ChakraDivider = createComponentImplementation(DividerApi, DividerView);
 
@@ -155,7 +193,12 @@ const isSection = (v: unknown): v is Section => {
   const {title, child} = v as Record<string, unknown>;
   if (typeof title !== 'string') return false;
   if (typeof child === 'string') return child !== '';
-  return child != null && typeof child === 'object' && typeof (child as {id?: unknown}).id === 'string' && (child as {id: string}).id !== '';
+  return (
+    child != null &&
+    typeof child === 'object' &&
+    typeof (child as {id?: unknown}).id === 'string' &&
+    (child as {id: string}).id !== ''
+  );
 };
 const childKey = (s: Section): string => (typeof s.child === 'string' ? s.child : s.child.id);
 
@@ -171,7 +214,11 @@ function sectionsOf(items: unknown): Section[] {
 }
 
 /** Gives what is inside one panel (a Tab, an Accordion section) a way to bring that panel, and those around it, into view. */
-function RevealPanel({section, show, children}: Readonly<{section: string; show: (section: string) => void; children: ReactNode}>) {
+function RevealPanel({
+  section,
+  show,
+  children,
+}: Readonly<{section: string; show: (section: string) => void; children: ReactNode}>) {
   const around = useContext(RevealPanelContext);
   const reveal = useCallback(() => {
     around?.();
@@ -212,7 +259,8 @@ export const ChakraAccordion = createComponentImplementation(AccordionApi, ({pro
   const multiple = props.multiple === true;
   const [open, setOpen] = useState<string[]>([]);
   const show = useCallback(
-    (section: string) => setOpen(current => (current.includes(section) ? current : multiple ? [...current, section] : [section])),
+    (section: string) =>
+      setOpen(current => (current.includes(section) ? current : multiple ? [...current, section] : [section])),
     [multiple],
   );
   return (

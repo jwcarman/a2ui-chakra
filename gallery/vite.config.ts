@@ -15,7 +15,10 @@ export default defineConfig({
             {name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/},
             {name: 'chakra', test: /node_modules[\\/](@chakra-ui|@ark-ui|@zag-js|@emotion|@pandacss)[\\/]/},
             {name: 'recharts', test: /node_modules[\\/]recharts[\\/]/},
-            {name: 'chart-deps', test: /node_modules[\\/](d3-[^\\/]+|victory-vendor|es-toolkit|immer|redux|@reduxjs|reselect)[\\/]/},
+            {
+              name: 'chart-deps',
+              test: /node_modules[\\/](d3-[^\\/]+|victory-vendor|es-toolkit|immer|redux|@reduxjs|reselect)[\\/]/,
+            },
             {name: 'a2ui', test: /node_modules[\\/]@a2ui[\\/]/},
             {name: 'a2ui-deps', test: /node_modules[\\/](zod|markdown-it|@preact|[^\\/]*markdown[^\\/]*)[\\/]/},
             {name: 'icons', test: /node_modules[\\/]react-icons[\\/]/},

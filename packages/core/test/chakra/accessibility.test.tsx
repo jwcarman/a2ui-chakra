@@ -14,7 +14,10 @@ afterEach(cleanup);
 
 const ID = 'https://example.test/chakra/accessibility/v1';
 const catalog = createChakraCatalog(defineChakraCatalog({id: ID}));
-const options = [{label: 'Red', value: 'red'}, {label: 'Blue', value: 'blue'}];
+const options = [
+  {label: 'Red', value: 'red'},
+  {label: 'Blue', value: 'blue'},
+];
 const mount = (component: A2uiComponent, required = false) =>
   renderMessages(surface([{label: 'Colour', value: {'@path': '/v'}, ...component, id: 'root'}], {}, ID), {
     catalog,
@@ -32,7 +35,10 @@ describe('@accessibility on a composite control', () => {
     // Without a ref to attach to, the label falls back to the a2ui host element, which is not the control. jsdom keeps a
     // slider's thumb hidden until it is measured, so the control's own attributes are read rather than its computed name.
     // The innermost match: a field's own wrapper is a group too.
-    const control = screen.getAllByRole(role, {hidden: true}).filter(e => !e.tagName.toLowerCase().startsWith('a2ui-')).at(-1);
+    const control = screen
+      .getAllByRole(role, {hidden: true})
+      .filter(e => !e.tagName.toLowerCase().startsWith('a2ui-'))
+      .at(-1);
     expect(control?.getAttribute('aria-label')).toBe('Favourite colour');
     // A non-empty aria-labelledby would win over the label.
     expect(control?.getAttribute('aria-labelledby') || null).toBeNull();
@@ -40,15 +46,19 @@ describe('@accessibility on a composite control', () => {
 });
 
 describe('required from an A2uiFormProvider', () => {
-  it.each(['Checkbox', 'Switch', 'TagsInput'])('shows the indicator on a %s, whose label sits inside its control', component => {
-    mount({id: 'root', component} as A2uiComponent, true);
-    expect(document.querySelector('.chakra-field__requiredIndicator')).not.toBeNull();
-  });
+  it.each(['Checkbox', 'Switch', 'TagsInput'])(
+    'shows the indicator on a %s, whose label sits inside its control',
+    component => {
+      mount({id: 'root', component} as A2uiComponent, true);
+      expect(document.querySelector('.chakra-field__requiredIndicator')).not.toBeNull();
+    },
+  );
 
   it('marks a CheckboxGroup required as a whole, not each of its boxes', () => {
     mount({id: 'root', component: 'CheckboxGroup', options} as A2uiComponent, true);
     expect(document.querySelector('.chakra-field__requiredIndicator')).not.toBeNull();
-    for (const box of screen.getAllByRole('checkbox')) expect((box as HTMLInputElement).required, box.outerHTML).toBe(false);
+    for (const box of screen.getAllByRole('checkbox'))
+      expect((box as HTMLInputElement).required, box.outerHTML).toBe(false);
   });
 
   it('marks a RadioGroup required with aria-required on the group', () => {

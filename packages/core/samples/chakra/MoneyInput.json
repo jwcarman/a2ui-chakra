@@ -48,10 +48,7 @@
             {
               "id": "root",
               "component": "Column",
-              "children": [
-                "deposit",
-                "fee"
-              ]
+              "children": ["deposit", "fee"]
             },
             {
               "id": "deposit",

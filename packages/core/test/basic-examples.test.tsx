@@ -60,7 +60,10 @@ async function consoleProblems(run: () => Promise<void>): Promise<string[]> {
 }
 
 // Markdown renders asynchronously; let it and any effects finish.
-const settle = () => act(async () => { await new Promise(r => setTimeout(r, 30)); });
+const settle = () =>
+  act(async () => {
+    await new Promise(r => setTimeout(r, 30));
+  });
 
 afterEach(cleanup);
 
@@ -115,7 +118,9 @@ describe('a Button with @checks', () => {
   it('login-form: Sign in waits for a valid email and an 8-character password', async () => {
     const {actions} = renderMessages(load('login-form.json').messages);
     await settle();
-    const signIn = screen.getAllByRole('button').find(b => /sign in|log in|login/i.test(b.textContent ?? '')) as HTMLButtonElement;
+    const signIn = screen
+      .getAllByRole('button')
+      .find(b => /sign in|log in|login/i.test(b.textContent ?? '')) as HTMLButtonElement;
     expect(signIn.disabled).toBe(true);
     await userEvent.type(screen.getByLabelText('Email'), 'pat@example.com');
     await userEvent.type(screen.getByLabelText('Password'), 'short');
@@ -129,7 +134,9 @@ describe('a Button with @checks', () => {
   it('advanced-form-validator: Submit waits for the terms, a contact and a zip code', async () => {
     const {actions} = renderMessages(load('advanced-form-validator.json').messages);
     await settle();
-    const submit = screen.getAllByRole('button').find(b => /submit|register/i.test(b.textContent ?? '')) as HTMLButtonElement;
+    const submit = screen
+      .getAllByRole('button')
+      .find(b => /submit|register/i.test(b.textContent ?? '')) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
     await userEvent.type(screen.getByLabelText('Phone Number'), '+15551234567');
     await userEvent.type(screen.getByLabelText('Zip Code'), '43215');

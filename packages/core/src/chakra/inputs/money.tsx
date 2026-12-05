@@ -26,7 +26,8 @@ function shownText(value: unknown, locale: string | undefined, overrides: Record
 const notMoney = (value: unknown): boolean => value != null && value !== '' && !isMoney(value);
 
 /** One key per bound value, so the field can tell its own write's echo from a new value. */
-const keyOf = (value: unknown): string => (isMoney(value) ? `${value.minorUnits} ${value.currency}` : JSON.stringify(value ?? null));
+const keyOf = (value: unknown): string =>
+  isMoney(value) ? `${value.minorUnits} ${value.currency}` : JSON.stringify(value ?? null);
 
 /**
  * An amount of money. Writes `{minorUnits, currency}` while the text is an amount, keeping the text as typed until the
@@ -59,13 +60,24 @@ export const MoneyInputView = ({props, accessibilityRef, validationErrorsRef}: V
   const off = disabled ?? (currency === undefined ? true : undefined);
   const digits = currency === undefined ? 0 : digitsOf(currency, currencyDigits);
   // Until the user types, a bound value that is not money reads as no amount: it shows the amount message and holds the Form.
-  const parsed = currency === undefined ? undefined : notMoney(value) ? {message: AMOUNT_MESSAGE} : parseAmount(text, {currency, digits, locale});
-  const parseError = parsed !== undefined && 'message' in parsed ? (parsed.message === AMOUNT_MESSAGE ? (messages?.amount ?? AMOUNT_MESSAGE) : parsed.message) : undefined;
+  const parsed =
+    currency === undefined
+      ? undefined
+      : notMoney(value)
+        ? {message: AMOUNT_MESSAGE}
+        : parseAmount(text, {currency, digits, locale});
+  const parseError =
+    parsed !== undefined && 'message' in parsed
+      ? parsed.message === AMOUNT_MESSAGE
+        ? (messages?.amount ?? AMOUNT_MESSAGE)
+        : parsed.message
+      : undefined;
   const asMoney = (minorUnits: number) => formatMoney({minorUnits, currency}, {locale, digits: currencyDigits});
   let rangeError: string | undefined;
   if (parsed !== undefined && 'minorUnits' in parsed) {
     const {min, max} = props;
-    if (min !== undefined && parsed.minorUnits < min) rangeError = min === 0 ? 'Must not be negative' : `Must be at least ${asMoney(min)}`;
+    if (min !== undefined && parsed.minorUnits < min)
+      rangeError = min === 0 ? 'Must not be negative' : `Must be at least ${asMoney(min)}`;
     else if (max !== undefined && parsed.minorUnits > max) rangeError = `Must be at most ${asMoney(max)}`;
   }
   const placement = currency === undefined ? undefined : currencyPlacement(currency, locale);
@@ -85,9 +97,18 @@ export const MoneyInputView = ({props, accessibilityRef, validationErrorsRef}: V
   };
   const symbol = placement?.symbol;
   return (
-    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} parseError={parseError} builtInError={rangeError}>
+    <InputShell
+      {...props}
+      accessibilityRef={accessibilityRef}
+      validationErrorsRef={validationErrorsRef}
+      parseError={parseError}
+      builtInError={rangeError}
+    >
       {ref => (
-        <InputGroup startElement={placement?.side === 'before' ? symbol : undefined} endElement={placement?.side === 'after' ? symbol : undefined}>
+        <InputGroup
+          startElement={placement?.side === 'before' ? symbol : undefined}
+          endElement={placement?.side === 'after' ? symbol : undefined}
+        >
           <Input
             ref={refAs(ref)}
             value={text}

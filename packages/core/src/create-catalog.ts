@@ -36,12 +36,17 @@ export type CollectionUi = {name: string; implementations: ReactComponentImpleme
  * The catalog the browser renders a Chakra catalog definition with: every included family's components plus, for
  * each extension, its implementations from `uis`. Throws when an extension component has no implementation.
  */
-export function createChakraCatalog(def: ChakraCatalogDefinition, uis: CollectionUi[] = []): WebCatalog<ReactCatalogComponent> {
+export function createChakraCatalog(
+  def: ChakraCatalogDefinition,
+  uis: CollectionUi[] = [],
+): WebCatalog<ReactCatalogComponent> {
   const families = def.families as string[];
   const implementations: ReactComponentImplementation[] = [];
   for (const collection of def.collections) {
     // A family is built in; every other collection is an extension that brings its own UI.
-    const pool = families.includes(collection.name) ? FAMILY_UI[collection.name as Family] : uis.find(u => u.name === collection.name)?.implementations;
+    const pool = families.includes(collection.name)
+      ? FAMILY_UI[collection.name as Family]
+      : uis.find(u => u.name === collection.name)?.implementations;
     for (const api of collection.apis) {
       const impl = pool?.find(i => i.name === api.name);
       if (!impl) throw new Error(`No implementation for "${api.name}" (collection "${collection.name}")`);
@@ -60,7 +65,11 @@ export function createBasicCatalog(): WebCatalog<ReactCatalogComponent> {
   return derive(BASIC_CATALOG_ID, BASIC_ADAPTERS.map(basicEntry), basicCatalog.instructions);
 }
 
-function derive(catalogId: string, implementations: ReactComponentImplementation[], instructions: string | undefined): WebCatalog<ReactCatalogComponent> {
+function derive(
+  catalogId: string,
+  implementations: ReactComponentImplementation[],
+  instructions: string | undefined,
+): WebCatalog<ReactCatalogComponent> {
   // derive() types its components as API-or-implementation; every entry here is a React implementation, so cast once.
   return basicCatalog.derive({
     catalogId,

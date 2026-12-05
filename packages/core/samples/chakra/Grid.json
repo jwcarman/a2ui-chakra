@@ -12,14 +12,7 @@
               "id": "root",
               "component": "Grid",
               "columns": 3,
-              "children": [
-                "t0",
-                "t1",
-                "t2",
-                "t3",
-                "t4",
-                "t5"
-              ]
+              "children": ["t0", "t1", "t2", "t3", "t4", "t5"]
             },
             {
               "id": "t0",
@@ -77,12 +70,7 @@
               "id": "root",
               "component": "Grid",
               "gap": "lg",
-              "children": [
-                "t0",
-                "t1",
-                "t2",
-                "t3"
-              ]
+              "children": ["t0", "t1", "t2", "t3"]
             },
             {
               "id": "t0",
@@ -131,12 +119,7 @@
               "component": "Grid",
               "columns": 4,
               "gap": "sm",
-              "children": [
-                "t0",
-                "t1",
-                "t2",
-                "t3"
-              ]
+              "children": ["t0", "t1", "t2", "t3"]
             },
             {
               "id": "t0",

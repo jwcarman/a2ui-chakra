@@ -3,7 +3,8 @@ export const EMAIL_MESSAGE = 'Must be a valid email address';
 export const URL_MESSAGE = 'Must be a web address starting with https://';
 
 // Source must match roux's contracts/email.json pattern; contact.test.ts checks it.
-export const emailPattern = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+export const emailPattern =
+  /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
 const NORTH_AMERICAN = /^(?:\+1|1)?([2-9]\d{2}[2-9]\d{6})$/;
 const INTERNATIONAL = /^\+[2-9]\d{7,14}$/;
 const INTERNATIONAL_ANY = /^\+[1-9]\d{7,14}$/;

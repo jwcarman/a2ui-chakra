@@ -12,11 +12,7 @@
               "id": "root",
               "component": "Row",
               "align": "center",
-              "children": [
-                "a",
-                "b",
-                "c"
-              ]
+              "children": ["a", "b", "c"]
             },
             {
               "id": "a",
@@ -61,12 +57,7 @@
               "id": "root",
               "component": "Row",
               "align": "center",
-              "children": [
-                "a",
-                "b",
-                "c",
-                "d"
-              ]
+              "children": ["a", "b", "c", "d"]
             },
             {
               "id": "a",

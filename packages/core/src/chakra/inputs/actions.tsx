@@ -19,7 +19,6 @@ import {actionOf, objects, optionalText, useSendItemAction} from './shared';
 
 // Fieldset groups inputs; Form submits them with its default Button; Button and Menu send actions. They belong to the inputs family, but have no value to write.
 
-
 const BUTTON_SIZE: Record<string, 'sm' | 'md' | 'lg'> = {sm: 'sm', md: 'md', lg: 'lg'};
 
 /** Related inputs under a title. `disabled` makes every input in it read-only. */
@@ -59,7 +58,12 @@ export const ChakraForm = createComponentImplementation(FormApi, ({props, buildC
     <form noValidate onSubmit={e => e.preventDefault()}>
       <FormErrorsContext.Provider value={errors}>
         <FormSubmitContext.Provider value={isComponentNode(submit) ? submit.componentId : undefined}>
-          <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
+          <ContainerShell
+            title={props.title}
+            description={props.description}
+            actions={props.actions}
+            buildChild={buildChild}
+          >
             {one(props.child as Kid, buildChild)}
           </ContainerShell>
         </FormSubmitContext.Provider>
@@ -80,10 +84,23 @@ type ButtonShellProps = Readonly<{
   children: ReactNode;
 }>;
 
-const BUTTON_VARIANT: Record<string, 'solid' | 'outline' | 'ghost'> = {solid: 'solid', outline: 'outline', ghost: 'ghost'};
+const BUTTON_VARIANT: Record<string, 'solid' | 'outline' | 'ghost'> = {
+  solid: 'solid',
+  outline: 'outline',
+  ghost: 'ghost',
+};
 
 /** The one Button look: the variant (outline by default), the tone's palette, the size, and long labels that wrap. */
-export function ButtonShell({type = 'button', variant, tone, size, disabled, onClick, buttonRef, children}: ButtonShellProps) {
+export function ButtonShell({
+  type = 'button',
+  variant,
+  tone,
+  size,
+  disabled,
+  onClick,
+  buttonRef,
+  children,
+}: ButtonShellProps) {
   const look = BUTTON_VARIANT[String(variant)] ?? 'outline';
   const palette = typeof tone === 'string' ? tone : 'neutral';
   // An overlay's trigger: its props go on this button, and a press sends the button's own action, then opens the overlay.
@@ -117,34 +134,51 @@ export function ButtonShell({type = 'button', variant, tone, size, disabled, onC
  * A button that sends its action. `disabled` blocks it, and so does a failing `@checks` rule, whose message shows
  * under the button (a form's submit that waits for valid fields). The tone picks the colour palette.
  */
-export const ChakraButton = createComponentImplementation(ButtonApi, ({props, accessibilityRef, validationErrorsRef}) => {
-  const Glyph = useIcon(props.icon);
-  const submitId = useContext(FormSubmitContext);
-  const ownId = useComponentNode()?.componentId;
-  const submits = submitId !== undefined && submitId === ownId;
-  const formErrors = useContext(FormErrorsContext);
-  const press = () => {
-    // A Form's submit is held while an input in it has a built-in error: that input is shown instead.
-    const held = submits ? formErrors?.first() : undefined;
-    if (held === undefined) {
-      actionOf(props.action)?.();
-      return;
-    }
-    held.reveal();
-    held.focus();
-  };
-  const failing = props.isValid === false;
-  const message = failing ? props.validationErrors?.[0] : undefined;
-  return (
-    <Stack gap="1" align="flex-start" maxW="100%">
-      <ButtonShell type={submits ? 'submit' : 'button'} variant={props.variant} tone={props.tone} size={props.size} disabled={props.disabled === true || failing} onClick={press} buttonRef={accessibilityRef}>
-        {Glyph ? <Glyph aria-hidden size={16} /> : null}
-        {toText(props.label)}
-      </ButtonShell>
-      <div ref={validationErrorsRef}>{message ? <Text textStyle="xs" color="fg.error">{message}</Text> : null}</div>
-    </Stack>
-  );
-});
+export const ChakraButton = createComponentImplementation(
+  ButtonApi,
+  ({props, accessibilityRef, validationErrorsRef}) => {
+    const Glyph = useIcon(props.icon);
+    const submitId = useContext(FormSubmitContext);
+    const ownId = useComponentNode()?.componentId;
+    const submits = submitId !== undefined && submitId === ownId;
+    const formErrors = useContext(FormErrorsContext);
+    const press = () => {
+      // A Form's submit is held while an input in it has a built-in error: that input is shown instead.
+      const held = submits ? formErrors?.first() : undefined;
+      if (held === undefined) {
+        actionOf(props.action)?.();
+        return;
+      }
+      held.reveal();
+      held.focus();
+    };
+    const failing = props.isValid === false;
+    const message = failing ? props.validationErrors?.[0] : undefined;
+    return (
+      <Stack gap="1" align="flex-start" maxW="100%">
+        <ButtonShell
+          type={submits ? 'submit' : 'button'}
+          variant={props.variant}
+          tone={props.tone}
+          size={props.size}
+          disabled={props.disabled === true || failing}
+          onClick={press}
+          buttonRef={accessibilityRef}
+        >
+          {Glyph ? <Glyph aria-hidden size={16} /> : null}
+          {toText(props.label)}
+        </ButtonShell>
+        <div ref={validationErrorsRef}>
+          {message ? (
+            <Text textStyle="xs" color="fg.error">
+              {message}
+            </Text>
+          ) : null}
+        </div>
+      </Stack>
+    );
+  },
+);
 
 type Entry = {label: string; icon?: string; action?: unknown; error: boolean};
 
@@ -157,7 +191,9 @@ export const ChakraMenu = createComponentImplementation(MenuApi, ({props}) => {
   const entries = keyed(
     objects(props.items).flatMap((i): Entry[] => {
       const label = toText(i.label).trim();
-      return label ? [{label, icon: typeof i.icon === 'string' ? i.icon : undefined, action: i.action, error: i.tone === 'error'}] : [];
+      return label
+        ? [{label, icon: typeof i.icon === 'string' ? i.icon : undefined, action: i.action, error: i.tone === 'error'}]
+        : [];
     }),
   );
   const byValue = new Map(entries.map(({key, item}) => [key, item]));
@@ -176,7 +212,12 @@ export const ChakraMenu = createComponentImplementation(MenuApi, ({props}) => {
             {entries.map(({key, item}) => {
               const Glyph = item.icon !== undefined && Object.hasOwn(icons, item.icon) ? icons[item.icon] : undefined;
               return (
-                <Menu.Item key={key} value={key} data-tone={item.error ? 'error' : undefined} {...(item.error ? errorStyle : {})}>
+                <Menu.Item
+                  key={key}
+                  value={key}
+                  data-tone={item.error ? 'error' : undefined}
+                  {...(item.error ? errorStyle : {})}
+                >
                   {Glyph ? <Glyph aria-hidden size={16} /> : null}
                   {item.label}
                 </Menu.Item>

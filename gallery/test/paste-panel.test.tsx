@@ -49,7 +49,9 @@ describe('parseMessages', () => {
   });
 
   it('accepts an array of messages', () => {
-    expect(parseMessages('[{"version":"1.0","createSurface":{"surfaceId":"p","catalogId":"x","components":[]}}]')).toHaveProperty('messages');
+    expect(
+      parseMessages('[{"version":"1.0","createSurface":{"surfaceId":"p","catalogId":"x","components":[]}}]'),
+    ).toHaveProperty('messages');
   });
 });
 
@@ -74,7 +76,11 @@ describe('PastePanel', () => {
 
   it('renders the gallery catalog (Chakra) components', () => {
     mount();
-    paste(surface(GALLERY_CATALOG_ID, [{id: 'root', component: 'Stat', label: 'Revenue', value: {'@path': '/v'}}], {v: '$1,000'}));
+    paste(
+      surface(GALLERY_CATALOG_ID, [{id: 'root', component: 'Stat', label: 'Revenue', value: {'@path': '/v'}}], {
+        v: '$1,000',
+      }),
+    );
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByText('Revenue')).toBeTruthy();
     expect(screen.getByText('$1,000')).toBeTruthy();
