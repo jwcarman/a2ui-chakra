@@ -45,6 +45,13 @@ const required = (path: string, message: string) => [
 ];
 const PHONE = 'Must have its area code, or + and its country code';
 const changed = {event: {name: 'changed', context: {v: {'@path': '/v'}}}};
+/** Searches a Select or MultiSelect labelled L and picks Large, waiting for the list unless the box is disabled. */
+async function pickLarge() {
+  const box = screen.getByRole<HTMLInputElement>('combobox', {name: 'L'});
+  await userEvent.type(box, 'Lar');
+  if (!box.disabled) await screen.findByRole('option', {name: 'Large'});
+  await userEvent.keyboard('{ArrowDown}{Enter}');
+}
 const OPTIONS = [
   {label: 'Small', value: 'sm'},
   {label: 'Large', value: 'lg'},
@@ -67,6 +74,7 @@ describe('inputs family', () => {
       'Select',
       'SegmentedControl',
       'CheckboxGroup',
+      'MultiSelect',
       'Fieldset',
       'Form',
       'Button',
@@ -200,10 +208,15 @@ const driven: {
     name: 'Select',
     props: {options: OPTIONS},
     model: '',
-    drive: async () => {
-      await userEvent.type(screen.getByRole('combobox', {name: 'L'}), 'Lar{ArrowDown}{Enter}');
-    },
+    drive: pickLarge,
     expected: 'lg',
+  },
+  {
+    name: 'MultiSelect',
+    props: {options: OPTIONS},
+    model: ['sm'],
+    drive: pickLarge,
+    expected: ['sm', 'lg'],
   },
   {
     name: 'SegmentedControl',
@@ -1227,5 +1240,146 @@ describe('Select', () => {
     select({v: ''}, {options: [{label: 'Pro', value: 'pro', description: 'Billed yearly'}]});
     await userEvent.click(box());
     expect(await screen.findByText('Billed yearly')).toBeTruthy();
+  });
+});
+
+describe('MultiSelect', () => {
+  const THREE = [
+    {label: 'Small', value: 'sm'},
+    {label: 'Medium', value: 'md'},
+    {label: 'Large', value: 'lg'},
+  ];
+  const multi = (model: Record<string, unknown>, extra: Record<string, unknown> = {}, messages = {}) =>
+    renderMessages(
+      surface(
+        [{id: 'root', component: 'MultiSelect', label: 'Sizes', options: THREE, value: {'@path': '/v'}, ...extra}],
+        model,
+        ID,
+      ),
+      {catalog, theme: {messages}},
+    );
+  const box = () => screen.getByRole<HTMLInputElement>('combobox', {name: 'Sizes'});
+  const chips = () =>
+    [...document.querySelectorAll('[data-scope="tag"][data-part="label"], .chakra-tag__label')].map(c => c.textContent);
+  const pick = async (name: string) => userEvent.click(await screen.findByRole('option', {name}));
+
+  it('adds in pick order and keeps the list open', async () => {
+    const {processor} = multi({v: []});
+    await userEvent.click(box());
+    await pick('Large');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['lg']));
+    expect(box().value).toBe('');
+    await pick('Small');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['lg', 'sm']));
+  });
+
+  it('clears the search after a pick', async () => {
+    const {processor} = multi({v: []});
+    await userEvent.type(box(), 'lar');
+    await pick('Large');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['lg']));
+    expect(box().value).toBe('');
+  });
+
+  it('removes a ticked option when it is picked again', async () => {
+    const {processor} = multi({v: ['lg']});
+    await userEvent.click(box());
+    await pick('Large');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual([]));
+  });
+
+  it('shows chips with remove buttons', async () => {
+    const {processor} = multi({v: ['sm', 'lg']});
+    expect(chips()).toEqual(['Small', 'Large']);
+    await userEvent.click(screen.getByRole('button', {name: 'Remove Small'}));
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['lg']));
+    cleanup();
+    multi({v: ['lg']}, {}, {remove: 'Drop'});
+    expect(screen.getByRole('button', {name: 'Drop Large'})).toBeTruthy();
+  });
+
+  it('removes the last chip on Backspace in an empty box', async () => {
+    const {processor} = multi({v: ['sm', 'lg']});
+    await userEvent.click(box());
+    await userEvent.keyboard('{Backspace}');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['sm']));
+  });
+
+  it('keeps the chips when Backspace deletes typed text', async () => {
+    const {processor} = multi({v: ['sm', 'lg']});
+    await userEvent.type(box(), 'x{Backspace}');
+    expect(modelValue(processor, '/v')).toEqual(['sm', 'lg']);
+  });
+
+  it('disables unchosen options at max and says so', async () => {
+    const {processor} = multi({v: ['sm', 'md']}, {max: 2});
+    await userEvent.click(box());
+    const large = await screen.findByRole('option', {name: 'Large'});
+    expect(large.getAttribute('aria-disabled') === 'true' || large.hasAttribute('data-disabled')).toBe(true);
+    expect(screen.getByText('Up to 2')).toBeTruthy();
+    await pick('Small');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['md']));
+  });
+
+  it('says the max in the provider text', async () => {
+    multi({v: ['sm', 'md']}, {max: 2}, {maxChoices: 'Max {max}'});
+    await userEvent.click(box());
+    expect(await screen.findByText('Max 2')).toBeTruthy();
+  });
+
+  it('still removes when over max', async () => {
+    const {processor} = multi({v: ['sm', 'lg']}, {max: 1});
+    expect(chips()).toEqual(['Small', 'Large']);
+    await userEvent.click(screen.getByRole('button', {name: 'Remove Large'}));
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['sm']));
+  });
+
+  it('shows an unknown or inactive chosen value', async () => {
+    multi(
+      {v: ['ann', 'zz']},
+      {
+        options: [
+          {label: 'Ann', value: 'ann', inactive: true},
+          {label: 'Ben', value: 'ben'},
+        ],
+      },
+    );
+    expect(chips()).toEqual(['Ann (inactive)', 'zz']);
+    await userEvent.click(box());
+    const options = await screen.findAllByRole('option');
+    expect(options.map(o => o.textContent)).toEqual(['Ben']);
+  });
+
+  it('keeps an unknown value when another is picked', async () => {
+    const {processor} = multi({v: ['zz']});
+    await userEvent.click(box());
+    await pick('Large');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['zz', 'lg']));
+  });
+
+  it('reads a messy bound value', async () => {
+    const {processor} = multi({v: ['sm', 'sm', 3, null]});
+    expect(chips()).toEqual(['Small', '3']);
+    await userEvent.click(box());
+    await pick('Large');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['sm', '3', 'lg']));
+  });
+
+  it('reads a missing value as nothing chosen', () => {
+    multi({});
+    expect(chips()).toEqual([]);
+  });
+
+  it('is disabled, chips included', () => {
+    multi({v: ['sm']}, {disabled: true});
+    expect(box().disabled).toBe(true);
+    expect((screen.getByRole('button', {name: 'Remove Small'}) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('drops typed text that is not picked', async () => {
+    multi({v: []});
+    await userEvent.type(box(), 'xy');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(box().value).toBe(''));
   });
 });

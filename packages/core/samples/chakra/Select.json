@@ -85,6 +85,11 @@
               {
                 "label": "Support",
                 "value": "support"
+              },
+              {
+                "label": "Facilities (closed)",
+                "value": "facilities",
+                "inactive": true
               }
             ]
           }

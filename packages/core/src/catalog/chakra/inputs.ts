@@ -263,6 +263,19 @@ export const CheckboxGroupApi = defineInput(
   'Any number of choices from a list.',
 );
 
+export const MultiSelectApi = defineInput(
+  'MultiSelect',
+  C.DynamicStringList.describe(
+    `${BOUND}the chosen options' values are written there as an array of strings, in the order chosen.`,
+  ),
+  {
+    options: choiceOptions('The choices, in order.'),
+    placeholder: C.DynamicString.optional().describe('Shown in the search box, e.g. "Add a person".'),
+    max: z.number().int().min(1).optional().describe('The most choices allowed.'),
+  },
+  'Several choices from a long list: the chosen ones show as chips above a box the user can search.',
+);
+
 export const FieldsetApi = {
   name: 'Fieldset',
   schema: z
@@ -358,6 +371,7 @@ export const INPUTS_APIS: ComponentApi[] = [
   SelectApi,
   SegmentedControlApi,
   CheckboxGroupApi,
+  MultiSelectApi,
   FieldsetApi,
   FormApi,
   ButtonApi,
@@ -384,6 +398,7 @@ export const INPUTS_GUIDANCE: Record<string, string> = {
   Select: 'for one of many choices.',
   SegmentedControl: 'for a view or mode.',
   CheckboxGroup: 'for several of a few choices.',
+  MultiSelect: 'for several of many choices.',
   Fieldset: 'groups related inputs under a title.',
   Form: 'holds the fields of something the user submits, with its buttons in actions and the main one named as submit, so Enter in a field submits it.',
   Button: 'sends its action; use one or two for separate actions on a thing.',

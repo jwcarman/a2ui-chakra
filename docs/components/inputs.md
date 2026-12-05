@@ -289,6 +289,27 @@ Any number of choices from a list.
 
 [Live example](../../gallery/#/CheckboxGroup){ .md-button }
 
+## MultiSelect
+
+Several choices from a long list: the chosen ones show as chips above a box the user can search.
+
+**When to use it:** for several of many choices.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `label` (required) | string (bindable) | What the input is for, shown above it, e.g. "Email". |
+| `value` (required) | string[] (bindable) | Bind it to the data model, e.g. {"@path": "/form/name"}; the chosen options' values are written there as an array of strings, in the order chosen. |
+| `options` (required) | object[] (bindable) | The choices, in order. Each is {"label", "value", "description"?, "inactive"?}, or a binding like {"@path": "/people"} to such an array. An inactive option is not offered, but still shows when it is already chosen. |
+| `description` | string (bindable) | Helper text shown below the input; the first check error replaces it while the input is invalid. |
+| `disabled` | boolean (bindable) | True to disable the input: it cannot be changed or focused. |
+| `@checks` | object[] | Validation checks. Put the error message in each check. |
+| `@accessibility` | object | Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding. |
+| `action` | object | Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form. |
+| `placeholder` | string (bindable) | Shown in the search box, e.g. "Add a person". |
+| `max` | number | The most choices allowed. |
+
+[Live example](../../gallery/#/MultiSelect){ .md-button }
+
 ## Fieldset
 
 Related inputs grouped under a title.

@@ -140,6 +140,35 @@ describe('Form', () => {
     expect(actions).toEqual([]);
   });
 
+  it.each([
+    ['closed', '{Enter}', ['lg']],
+    ['open', '{ArrowDown}{Enter}', ['lg', 'sm']],
+  ])('does not submit on Enter in a MultiSelect with its list %s', async (_, keys, expected) => {
+    const {actions, processor} = mount(
+      [
+        {id: 'root', component: 'Form', submit: 'save', child: 'sizes', actions: ['save']},
+        {
+          id: 'sizes',
+          component: 'MultiSelect',
+          label: 'Sizes',
+          value: {'@path': '/sizes'},
+          options: [
+            {label: 'Small', value: 'sm'},
+            {label: 'Large', value: 'lg'},
+          ],
+        },
+        {id: 'save', component: 'Button', label: 'Save', action: save},
+      ],
+      {sizes: ['lg']},
+    );
+    const box = screen.getByRole('combobox', {name: 'Sizes'});
+    if (keys.startsWith('{ArrowDown}')) await userEvent.click(box);
+    else box.focus();
+    await userEvent.keyboard(keys);
+    await waitFor(() => expect(processor.model.surfacesMap.get('s1')!.dataModel.get('/sizes')).toEqual(expected));
+    expect(actions).toEqual([]);
+  });
+
   it('adds a tag on Enter in a TagsInput without submitting', async () => {
     const {actions, processor} = mount(
       [

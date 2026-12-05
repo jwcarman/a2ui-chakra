@@ -1,5 +1,5 @@
 import {ChakraCheckbox, ChakraCheckboxGroup, ChakraRadioGroup, ChakraSegmentedControl, ChakraSwitch} from './choices';
-import {ChakraSelect} from './combobox';
+import {ChakraMultiSelect, ChakraSelect} from './combobox';
 import {ChakraButton, ChakraFieldset, ChakraForm, ChakraMenu} from './actions';
 import {
   ChakraDateTimeInput,
@@ -29,6 +29,7 @@ export const INPUTS_UI = [
   ChakraSelect,
   ChakraSegmentedControl,
   ChakraCheckboxGroup,
+  ChakraMultiSelect,
   ChakraFieldset,
   ChakraForm,
   ChakraButton,

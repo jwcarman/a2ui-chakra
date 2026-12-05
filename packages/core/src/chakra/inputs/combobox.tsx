@@ -1,12 +1,12 @@
 import {useState, type KeyboardEvent, type ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import {Combobox, Flex, Portal, Text, createListCollection} from '@chakra-ui/react';
-import {SelectApi} from '../../catalog/chakra/inputs';
+import {Combobox, Flex, Portal, Tag, Text, Wrap, createListCollection} from '@chakra-ui/react';
+import {MultiSelectApi, SelectApi} from '../../catalog/chakra/inputs';
 import {toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
 import {InputShell, useDisabled, useInputValue} from '../shells';
 import type {ViewProps} from '../view';
-import {optionalText, optionsFrom, refAs, type Option} from './shared';
+import {optionalText, optionsFrom, refAs, toNumber, toStringList, type Option} from './shared';
 
 // The searchable choosers: Select (one choice) and MultiSelect (several), both a Chakra Combobox. The box's text is
 // held here rather than by the Combobox, so text typed and not picked is dropped when the list closes, and the box
@@ -143,3 +143,83 @@ export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewP
 };
 
 export const ChakraSelect = createComponentImplementation(SelectApi, SelectView);
+
+/**
+ * Several choices from a long list, searchable. The chosen ones show as chips above the box, each with its own remove
+ * button; picking a ticked option removes it too. Writes the chosen values, in the order chosen.
+ */
+export const MultiSelectView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof MultiSelectApi>) => {
+  const off = useDisabled(props.disabled);
+  const {value, write} = useInputValue(props);
+  const texts = useChooserTexts();
+  const options = optionsFrom(props.options);
+  const chosen = [...new Set(toStringList(value))];
+  const max = toNumber(props.max);
+  const full = max !== undefined && chosen.length >= max;
+  const {typing, bind} = useTyping();
+  const items = matching(options, typing ?? '');
+  const collection = createListCollection({
+    items,
+    itemToString,
+    itemToValue,
+    isItemDisabled: o => full && !chosen.includes(o.value),
+  });
+  const removeLast = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !typing && chosen.length > 0) write(chosen.slice(0, -1));
+  };
+  return (
+    <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
+      {ref => (
+        <Flex direction="column" gap="1.5" width="full">
+          {chosen.length === 0 ? null : (
+            <Wrap gap="1.5">
+              {chosen.map(v => {
+                const text = shownLabel(options, v, texts.inactive);
+                return (
+                  <Tag.Root key={v} size="lg">
+                    <Tag.Label>{text}</Tag.Label>
+                    <Tag.EndElement>
+                      <Tag.CloseTrigger
+                        aria-label={`${texts.remove} ${text}`}
+                        disabled={off}
+                        onClick={() => write(chosen.filter(c => c !== v))}
+                      />
+                    </Tag.EndElement>
+                  </Tag.Root>
+                );
+              })}
+            </Wrap>
+          )}
+          <Combobox.Root
+            multiple
+            closeOnSelect={false}
+            collection={collection}
+            value={chosen}
+            onValueChange={e => write(e.value)}
+            {...bind('')}
+            openOnClick
+            disabled={off}
+            width="full"
+            onKeyDown={keepEnter}
+          >
+            <Combobox.Control>
+              <Combobox.Input ref={refAs(ref)} placeholder={optionalText(props.placeholder)} onKeyDown={removeLast} />
+              <Combobox.IndicatorGroup>
+                <Combobox.Trigger />
+              </Combobox.IndicatorGroup>
+            </Combobox.Control>
+            <ChooserList items={items} noMatches={texts.noMatches}>
+              {full ? (
+                <Text px="2" py="1.5" textStyle="xs" color="fg.muted">
+                  {texts.maxChoices.replace('{max}', String(max))}
+                </Text>
+              ) : null}
+            </ChooserList>
+          </Combobox.Root>
+        </Flex>
+      )}
+    </InputShell>
+  );
+};
+
+export const ChakraMultiSelect = createComponentImplementation(MultiSelectApi, MultiSelectView);

@@ -1,0 +1,135 @@
+[
+  {
+    "title": "Assigned to",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "MultiSelect",
+              "label": "Assigned to",
+              "placeholder": "Add a person",
+              "description": "Ann Lee has left, so she cannot be picked again.",
+              "options": {
+                "@path": "/team"
+              },
+              "value": {
+                "@path": "/assignees"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "assignees": ["ann", "ben"],
+            "team": [
+              {
+                "label": "Ann Lee",
+                "value": "ann",
+                "inactive": true
+              },
+              {
+                "label": "Ben Ortiz",
+                "value": "ben",
+                "description": "Plumber"
+              },
+              {
+                "label": "Cara Nguyen",
+                "value": "cara",
+                "description": "Apprentice"
+              },
+              {
+                "label": "Dev Patel",
+                "value": "dev",
+                "description": "Plumber"
+              },
+              {
+                "label": "Eli Brooks",
+                "value": "eli",
+                "description": "Office"
+              },
+              {
+                "label": "Fay Kim",
+                "value": "fay"
+              },
+              {
+                "label": "Gus Moreno",
+                "value": "gus",
+                "description": "Plumber"
+              },
+              {
+                "label": "Hana Sato",
+                "value": "hana"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Crew (up to 3)",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "MultiSelect",
+              "label": "Crew",
+              "placeholder": "Add a person",
+              "max": 3,
+              "options": [
+                {
+                  "label": "Ben Ortiz",
+                  "value": "ben"
+                },
+                {
+                  "label": "Cara Nguyen",
+                  "value": "cara"
+                },
+                {
+                  "label": "Dev Patel",
+                  "value": "dev"
+                },
+                {
+                  "label": "Gus Moreno",
+                  "value": "gus"
+                },
+                {
+                  "label": "Ivan Petrov",
+                  "value": "ivan"
+                }
+              ],
+              "value": {
+                "@path": "/crew"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "crew": ["cara"]
+          }
+        }
+      }
+    ]
+  }
+]

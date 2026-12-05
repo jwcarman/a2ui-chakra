@@ -36,6 +36,7 @@ Inputs: every input binds its value to the data model and writes it on each chan
 - Select: for one of many choices.
 - SegmentedControl: for a view or mode.
 - CheckboxGroup: for several of a few choices.
+- MultiSelect: for several of many choices.
 - Fieldset: groups related inputs under a title.
 - Form: holds the fields of something the user submits, with its buttons in actions and the main one named as submit, so Enter in a field submits it.
 - Button: sends its action; use one or two for separate actions on a thing.
