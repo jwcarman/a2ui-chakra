@@ -1,6 +1,6 @@
 {
   "name": "@jwcarman/a2ui-chakra-charts",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Chart components for A2UI v1.0, rendered with Chakra UI Charts",
   "license": "Apache-2.0",
   "type": "module",
@@ -57,7 +57,7 @@
     "@chakra-ui/charts": "^3.38.0",
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11",
-    "@jwcarman/a2ui-chakra": "^0.3.0",
+    "@jwcarman/a2ui-chakra": "^0.4.0",
     "react": "^18 || ^19",
     "react-dom": "^18 || ^19",
     "recharts": "^3.11.0"

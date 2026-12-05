@@ -48,6 +48,8 @@ An extension component reads like the catalog's own when its schema follows the 
 
 - `TONE`, `SIZE`, `FORMAT`, `ORIENTATION`: the shared enums. Use them as they are (`TONE.optional().describe(...)`);
   a fresh `z.enum` with the same values fails the rules check.
+- `conditional(TONE)`: a component-level `tone`, a literal or a list of `{"if", "then"}` rules; the rules check
+  reports a plain `TONE` there. Read it in the view with `resolveChoice`, from `@jwcarman/a2ui-chakra`.
 - `listOf(item)`: every `items`, `options` or `data` prop, a literal array or a `{"@path"}` binding.
 - `COMMON`: spread it last into every schema's shape, for the shared `visible` and `weight`. `createChakraCatalog`
   applies `visible` around every implementation, so a component's own view never reads it.

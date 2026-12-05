@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 
-# A release is a published GitHub Release whose tag is the version with a v: v0.3.0 (v0.3.0-rc.1 for a
+# A release is a published GitHub Release whose tag is the version with a v: v0.4.0 (v0.4.0-rc.1 for a
 # pre-release). The version is committed, not taken from the tag: the tag must match the root, core, charts and gallery
 # package.json files and VERSION in packages/core/src/index.ts. Nothing publishes unless verify passes.
 jobs:
@@ -22,7 +22,7 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           if ! [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::release tag '$RELEASE_TAG' must be a version such as v0.3.0 (v, then the version)"
+            echo "::error::release tag '$RELEASE_TAG' must be a version such as v0.4.0 (v, then the version)"
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,7 +56,7 @@ jobs:
       - name: Check the changelog has the release
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        # A pre-release (v0.3.0-rc.1) may still be under "## Unreleased", or already under "## 0.3.0".
+        # A pre-release (v0.4.0-rc.1) may still be under "## Unreleased", or already under "## 0.4.0".
         run: |
           version="${RELEASE_TAG#v}"
           if grep -q "^## $version$" CHANGELOG.md; then exit 0; fi

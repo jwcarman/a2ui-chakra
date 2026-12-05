@@ -1,7 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+- **Conditional choices.** Every component-level `tone` and Stat's `trend` take a literal (as before) or a list of
+  `{"if", "then"}` rules, read in order: the first rule whose `if` is true (a rule with no `if` always matches) gives the
+  value, and none matching leaves the prop as if it were left out. `if` is a data-bound boolean, read as `visible` and
+  `disabled` are. An agent can now colour a Stat or a Callout by the data. Asked for by roux.
+- **Card takes a `tone`** (a coloured border, a literal or rules) and **`actionsPlacement: "header"`**, which puts the
+  Card's actions in its header beside the title. Asked for by roux.
+- **Instant datetimes.** `defineChakraCatalog({dateTime: "instant"})` makes DateTimeInput's date and time a UTC instant,
+  described to the agent and annotated as JSON Schema `date-time`. The new `<A2uiChakraProvider timeZone>` prop chooses
+  the wall clock it is shown and typed in. A time that does not exist in that zone (the clock jumps forward) moves
+  forward; a time that happens twice (the clock falls back) takes the earlier instant. Without the option nothing
+  changes. Values already stored without a zone fail the `date-time` annotation until they are edited. The basic
+  `formatDate` shows an instant in the offset it was written with (a `Z` value shows in UTC), not the provider's zone;
+  see the formats guide. Asked for by roux.
+- **For extension authors:** `conditional(choice)` builds a prop that takes a value or if/then rules, and `resolveChoice`
+  reads one. `checkRules` now requires `conditional(TONE)` for an extension's component-level `tone`; a plain `TONE`
+  there is reported.
 - **Installs beside zod 4.** zod 3 is now a dependency of both packages rather than a peer, as it is of
   `@a2ui/web_core`, so an app on zod 4 installs them without `--legacy-peer-deps`. npm then gives each package its own
   zod 3, so the catalog no longer uses `instanceof` to look inside a schema: it reads the schema's type name, which every
