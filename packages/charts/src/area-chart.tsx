@@ -5,6 +5,7 @@ import {axisLabel, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {AreaChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
 import {Waiting, chartSeries, isPending, textOf, useSeriesChart} from './common';
+import {valueAxis} from './ticks';
 
 /** Up to three areas over an ordered field, optionally stacked into a total. */
 export const ChakraAreaChart = createComponentImplementation(AreaChartApi, ({props}) => {
@@ -12,6 +13,11 @@ export const ChakraAreaChart = createComponentImplementation(AreaChartApi, ({pro
   const {x} = props;
   const {series, tick, tip, data, table} = useSeriesChart(props, 3);
   const chart = useChart({data, series: chartSeries(series, chartColors, props.stacked)});
+  const axis = valueAxis(
+    data,
+    series.map(s => s.key),
+    {integer: props.format === 'integer', zero: true, stacked: props.stacked},
+  );
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} />;
   return (
@@ -20,7 +26,7 @@ export const ChakraAreaChart = createComponentImplementation(AreaChartApi, ({pro
         <RechartsAreaChart responsive data={chart.data} margin={{left: 8, right: 16}}>
           <CartesianGrid stroke={chart.color('border.muted')} vertical={false} />
           <XAxis dataKey={chart.key(x)} axisLine={false} tickLine={false} tickFormatter={axisLabel} />
-          <YAxis axisLine={false} tickLine={false} tickFormatter={tick} width={64} />
+          <YAxis axisLine={false} tickLine={false} tickFormatter={tick} width={64} {...axis} />
           <Tooltip animationDuration={100} cursor={false} content={<Chart.Tooltip formatter={tip} />} />
           {chart.series.map(s => (
             <Area

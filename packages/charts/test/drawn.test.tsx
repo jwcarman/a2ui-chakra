@@ -246,4 +246,88 @@ describe('drawn charts', () => {
       expect(text.indexOf('Won')).toBeLessThan(text.indexOf('Lost'));
     },
   );
+
+  // The value axis takes round steps: no repeated labels under integer, no odd decimal steps (#6).
+  const yTicks = (container: HTMLElement) =>
+    [...container.querySelectorAll('.recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value')].map(
+      t => t.textContent,
+    );
+
+  it('labels an integer value axis 0, 1 when the tallest bar is 1', async () => {
+    const {container} = mount(
+      {
+        component: 'BarChart',
+        x: 'week',
+        format: 'integer',
+        data: {'@path': '/d'},
+        series: [{key: 'jobs', label: 'Jobs'}],
+      },
+      {
+        d: [
+          {week: 'W1', jobs: 1},
+          {week: 'W2', jobs: 0},
+        ],
+      },
+    );
+    await settle();
+    expect(yTicks(container)).toEqual(['0', '1']);
+  });
+
+  it.each(['BarChart', 'AreaChart'])('%s steps a small decimal axis by 0.5', async component => {
+    const {container} = mount(
+      {component, x: 'day', format: 'decimal', data: {'@path': '/d'}, series: [{key: 'hours', label: 'Hours'}]},
+      {
+        d: [
+          {day: 'Mon', hours: 1.2},
+          {day: 'Tue', hours: 2.1},
+        ],
+      },
+    );
+    await settle();
+    expect(yTicks(container)).toEqual(['0', '0.5', '1', '1.5', '2', '2.5']);
+  });
+
+  it('runs a stacked axis to the tallest row total', async () => {
+    const {container} = mount(
+      {
+        component: 'BarChart',
+        x: 'week',
+        format: 'integer',
+        stacked: true,
+        data: {'@path': '/d'},
+        series: [
+          {key: 'a', label: 'A'},
+          {key: 'b', label: 'B'},
+        ],
+      },
+      {
+        d: [
+          {week: 'W1', a: 3, b: 4},
+          {week: 'W2', a: 1, b: 1},
+        ],
+      },
+    );
+    await settle();
+    expect(yTicks(container)).toEqual(['0', '2', '4', '6', '8']);
+  });
+
+  it('keeps a line axis off zero, on round steps', async () => {
+    const {container} = mount(
+      {
+        component: 'LineChart',
+        x: 'day',
+        format: 'integer',
+        data: {'@path': '/d'},
+        series: [{key: 'temp', label: 'Temp'}],
+      },
+      {
+        d: [
+          {day: 'Mon', temp: 96},
+          {day: 'Tue', temp: 104},
+        ],
+      },
+    );
+    await settle();
+    expect(yTicks(container)).toEqual(['96', '98', '100', '102', '104']);
+  });
 });

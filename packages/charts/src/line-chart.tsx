@@ -6,6 +6,7 @@ import {axisLabel, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
 import {LineChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
 import {Waiting, chartSeries, finite, isPending, textOf, useSeriesChart} from './common';
+import {valueAxis} from './ticks';
 
 /** The value a normalized line is indexed from: its first finite, non-zero value; undefined when it has none. */
 export const indexBase = (rows: ReadonlyArray<Record<string, unknown>>, key: string): number | undefined =>
@@ -35,6 +36,12 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
     : real;
   const chart = useChart({data, series: chartSeries(series, chartColors)});
   const yfmt = norm ? (v: unknown) => format(v, 'integer') : tick;
+  // A line need not start at zero: its axis spans the drawn values, on round steps.
+  const axis = valueAxis(
+    data,
+    series.map(s => s.key),
+    {integer: norm || props.format === 'integer', zero: false},
+  );
   // The tooltip shows the real value in the chart's format, like the table. A normalized line draws v / base * 100, so
   // the tooltip reverses that with the base of the series it names (by label, which is what the tooltip passes).
   const baseOf = new Map(series.map(s => [s.label, bases.get(s.key)]));
@@ -55,7 +62,14 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
         <RechartsLineChart responsive data={chart.data} margin={{left: 8, right: 16}}>
           <CartesianGrid stroke={chart.color('border.muted')} vertical={false} />
           <XAxis dataKey={chart.key(x)} axisLine={false} tickLine={false} tickFormatter={axisLabel} />
-          <YAxis axisLine={false} tickLine={false} domain={['auto', 'auto']} tickFormatter={yfmt} width={64} />
+          <YAxis
+            axisLine={false}
+            tickLine={false}
+            domain={['auto', 'auto']}
+            tickFormatter={yfmt}
+            width={64}
+            {...axis}
+          />
           <Tooltip animationDuration={100} cursor={false} content={<Chart.Tooltip formatter={tipfmt} />} />
           {chart.series.map(s => (
             <Line

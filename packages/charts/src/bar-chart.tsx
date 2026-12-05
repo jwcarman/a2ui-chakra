@@ -5,6 +5,7 @@ import {axisLabel, useA2uiTheme} from '@jwcarman/a2ui-chakra';
 import {BarChartApi} from './catalog/apis';
 import {ChartFrame} from './chart-frame';
 import {Waiting, chartSeries, isPending, textOf, useSeriesChart} from './common';
+import {valueAxis} from './ticks';
 
 /** Bars comparing categories, one per series, optionally stacked, as columns or (horizontal) as ranked bars. */
 export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props}) => {
@@ -13,6 +14,11 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
   const {series, tick, tip, data, table} = useSeriesChart(props, 4);
   const horizontal = props.orientation === 'horizontal';
   const chart = useChart({data, series: chartSeries(series, chartColors, props.stacked)});
+  const axis = valueAxis(
+    data,
+    series.map(s => s.key),
+    {integer: props.format === 'integer', zero: true, stacked: props.stacked},
+  );
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} />;
   const labelled = series.length === 1 && !props.stacked;
@@ -40,7 +46,7 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
           <CartesianGrid stroke={grid} horizontal={!horizontal} vertical={horizontal} />
           {horizontal ? (
             <>
-              <XAxis type="number" axisLine={false} tickLine={false} tickFormatter={tick} />
+              <XAxis type="number" axisLine={false} tickLine={false} tickFormatter={tick} {...axis} />
               <YAxis
                 type="category"
                 dataKey={chart.key(x)}
@@ -60,7 +66,7 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
                 tickLine={false}
                 tickFormatter={axisLabel}
               />
-              <YAxis type="number" axisLine={false} tickLine={false} tickFormatter={tick} width={64} />
+              <YAxis type="number" axisLine={false} tickLine={false} tickFormatter={tick} width={64} {...axis} />
             </>
           )}
           <Tooltip
