@@ -312,6 +312,30 @@ describe('TextField tel, email and url', () => {
     await waitFor(() => expect(field().value).toBe('+442071234567'));
   });
 
+  it.each([
+    ['tel', '614-555-0142', '+442071234567', '+16145550142'],
+    ['text', 'abc', 'other', 'abc'],
+  ])('a %s field takes the data model\'s values in turn, even one equal to what it wrote before', async (type, typed, b, a) => {
+    const {processor} = contact(type);
+    await userEvent.type(field(), typed);
+    const set = (value: string) =>
+      act(() => {
+        processor.processMessages([{version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value}}]);
+      });
+    set(b);
+    await waitFor(() => expect(field().value).toBe(b));
+    set(a);
+    await waitFor(() => expect(field().value).toBe(a));
+  });
+
+  it('tel with northAmerican false keeps a valid +1 number valid after blur', async () => {
+    const {processor} = contact('tel', '', {phone: {northAmerican: false}});
+    await userEvent.type(field(), '+16145550142');
+    await leave();
+    expect(screen.queryByText(PHONE)).toBeNull();
+    expect(modelValue(processor, '/v')).toBe('+16145550142');
+  });
+
   it('email writes the trimmed address once valid, and shows the email message for an address that is not', async () => {
     const {processor} = contact('email');
     await userEvent.type(field(), ' ann@example.com ');
@@ -374,6 +398,26 @@ describe('TextField tel, email and url', () => {
       await act(async () => {});
       expect(actions).toHaveLength(0);
       expect(screen.getByText(PHONE)).toBeDefined();
+    });
+
+    it('sends a +1 number on Enter after blur when the provider wants a country code', async () => {
+      const {actions} = renderMessages(
+        surface(
+          [
+            {id: 'root', component: 'Form', submit: 'save', child: 'phone', actions: ['save']},
+            {id: 'phone', component: 'TextField', label: 'Contact', type: 'tel', value: {'@path': '/v'}},
+            {id: 'save', component: 'Button', label: 'Save', action: {event: {name: 'save', context: {v: {'@path': '/v'}}}}},
+          ],
+          {v: ''},
+          ID,
+        ),
+        {catalog, theme: {phone: {northAmerican: false}}},
+      );
+      await userEvent.type(field(), '+16145550142');
+      await leave();
+      await userEvent.type(field(), '{Enter}');
+      await waitFor(() => expect(actions).toHaveLength(1));
+      expect(actions[0]).toMatchObject({name: 'save', context: {v: '+16145550142'}});
     });
 
     it('sends the E.164 number on Enter', async () => {

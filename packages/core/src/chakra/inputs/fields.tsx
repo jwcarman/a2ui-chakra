@@ -35,7 +35,7 @@ function contactError(type: unknown, text: string, contact: Contact): string | u
   if (trimmed === '') return undefined;
   switch (type) {
     case 'tel':
-      return toE164(text, {northAmerican: contact.northAmerican}) === undefined ? (contact.phoneMessage ?? PHONE_MESSAGE) : undefined;
+      return toE164(trimmed, {northAmerican: contact.northAmerican}) === undefined ? (contact.phoneMessage ?? PHONE_MESSAGE) : undefined;
     case 'email':
       return isEmail(trimmed) ? undefined : (contact.emailMessage ?? EMAIL_MESSAGE);
     case 'url':
@@ -64,7 +64,10 @@ export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: Vi
   const [written, setWritten] = useState<string | undefined>(undefined);
   if (seen !== current) {
     setSeen(current);
-    if (written !== current) setText(current);
+    if (written !== current) {
+      setText(current);
+      setWritten(current);
+    }
   }
   const common = {
     value: text,
@@ -78,11 +81,16 @@ export const TextFieldView = ({props, accessibilityRef, validationErrorsRef}: Vi
       write(next);
     },
   };
-  // On leaving, a valid phone number shows in its display form; the model already holds its E.164 form.
+  // On leaving, a valid phone number shows in its display form; the model already holds its E.164 form. The display
+  // form is used only when it reads back as the same number: "(614) 555-0142" has no country code, which a provider
+  // that turns off the North American rule refuses, so there the text stays as typed.
   const onBlur = () => {
     if (props.type !== 'tel') return;
-    const e164 = toE164(text, {northAmerican: contact.northAmerican});
-    if (e164 !== undefined) setText(phoneDisplay(e164));
+    const opts = {northAmerican: contact.northAmerican};
+    const e164 = toE164(text, opts);
+    if (e164 === undefined) return;
+    const display = phoneDisplay(e164);
+    if (toE164(display, opts) === e164) setText(display);
   };
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} builtInError={contactError(props.type, text, contact)}>

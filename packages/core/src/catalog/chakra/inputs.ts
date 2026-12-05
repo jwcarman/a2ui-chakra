@@ -26,7 +26,7 @@ export const TextFieldApi = defineInput(
     type: z
       .enum(['text', 'email', 'password', 'multiline', 'tel', 'url'])
       .optional()
-      .describe('"text" (default), "email", "password" (hides what is typed), "multiline" (a taller box for longer text), "tel" (a phone number, written as E.164 such as "+16145550142") or "url" (a web address starting with http:// or https://). A tel, email or url field checks what is typed and shows a message when it is not one; a form is not sent while it does.'),
+      .describe('"text" (default), "email", "password" (hides what is typed), "multiline" (a taller box for longer text), "tel" (a phone number, written as E.164 such as "+16145550142") or "url" (a web address starting with https://, or http://). A tel, email or url field checks what is typed and shows a message when it is not one; a form is not sent while it does.'),
   },
   'A box the user types text into.',
   valueSchema({value: {mode: 'readWrite', select: '/type', cases: {tel: CONTACT_CASES.phone, email: CONTACT_CASES.email, url: CONTACT_CASES.url}, default: {type: 'string'}}}),
