@@ -6,7 +6,7 @@
   `currency` now shows cents only when there are some ($1,235, $1,234.50). `format: "money"` works on Stat, DataTable
   columns, DataList items and every chart (`CHART_FORMAT`); validators report money or currency values in the wrong shape
   and mixed currencies in one chart. New `MoneyInput` edits a bound `{minorUnits, currency}` (or null), with `min`/`max`
-  in minor units, locale separators (a group mark only between digit groups, a symbol only at either end), and numeric
+  in minor units, locale separators (a group mark only where the locale puts one, a symbol only at either end), and numeric
   `@checks` bound to `/price/minorUnits`; a bound value that is not money is never read as an amount. Asked for by roux.
 - **Phone, email and URL.** DataTable columns and DataList items take `phone`, `email` and `url` (`tel:`, `mailto:`, and
   http/https links in a new tab); DataList items take `format` and a bindable `value`. TextField takes `type: "tel" | "url"`

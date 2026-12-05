@@ -140,10 +140,17 @@ function signedNumber(s: string, marks: string[]): {negative: boolean; number: s
   return {negative, number: s};
 }
 
-/** Digits grouped as a locale groups them: one to three, then groups of one to three, the last of exactly three. */
-function groupedWhole(group: string): RegExp {
-  const g = group.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`^\\d{1,3}(?:${g}\\d{1,3})*${g}\\d{3}$`);
+/**
+ * Whether `whole` is a whole part as `locale` itself writes it: plain digits, or the digits grouped exactly as the
+ * locale groups them. Grouping a four-digit amount counts too, for locales that leave four digits ungrouped. Any
+ * other grouping (en-US "12,34,567", en-IN "1,234,567") is refused rather than read as a different amount.
+ */
+function wholeAsWritten(whole: string, group: string, locale?: string): boolean {
+  if (/^\d*$/.test(whole)) return true;
+  const digits = whole.replaceAll(group, '');
+  if (!/^\d+$/.test(digits)) return false;
+  const written = (useGrouping: 'auto' | 'always') => typed(new Intl.NumberFormat(locale, {useGrouping}).format(BigInt(digits)));
+  return whole === asciiDigits(written('auto'), locale) || whole === asciiDigits(written('always'), locale);
 }
 
 /** Reads typed `text` as an amount of `currency` with `digits` minor-unit digits, in `locale`'s marks. Never throws. */
@@ -154,7 +161,7 @@ export function parseAmount(text: string, opts: {currency: string; digits: numbe
   const {negative, number} = signedNumber(s, currencyMarks(currency, locale));
   const {decimal, group} = numberMarks(locale);
   const [whole = '', fraction = '', ...rest] = asciiDigits(number, locale).split(decimal);
-  const wholeRead = /^\d*$/.test(whole) || groupedWhole(group).test(whole);
+  const wholeRead = wholeAsWritten(whole, group, locale);
   if (rest.length > 0 || !wholeRead || !/^\d*$/.test(fraction) || !/\d/.test(whole + fraction)) return {message: AMOUNT_MESSAGE};
   if (fraction.length > digits) {
     return {message: digits === 0 ? 'Must be a whole amount' : `Must have at most ${digits} decimal places`};

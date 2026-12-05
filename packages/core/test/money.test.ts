@@ -66,6 +66,18 @@ describe('parseAmount locales', () => {
     expect(parseAmount('1,00,000', {currency: 'INR', digits: 2, locale: 'hi-IN'})).toEqual({minorUnits: 10000000});
     expect(parseAmount('12,34,567.89', {currency: 'INR', digits: 2, locale: 'en-IN'})).toEqual({minorUnits: 123456789});
   });
+  it("accepts only the locale's own grouping, so the other convention's is refused rather than read", () => {
+    const refused = {message: 'Must be an amount'};
+    expect(parseAmount('12,34,567', {currency: 'USD', digits: 2, locale: 'en-US'})).toEqual(refused);
+    expect(parseAmount('1,23,456.00', {currency: 'USD', digits: 2, locale: 'en-US'})).toEqual(refused);
+    expect(parseAmount('1,234,567.00', {currency: 'INR', digits: 2, locale: 'en-IN'})).toEqual(refused);
+    expect(parseAmount('0,123', {currency: 'USD', digits: 2, locale: 'en-US'})).toEqual(refused);
+    expect(parseAmount('1,234,567.89', {currency: 'USD', digits: 2, locale: 'en-US'})).toEqual({minorUnits: 123456789});
+  });
+  it('accepts a grouped four-digit amount where the locale leaves four digits ungrouped', () => {
+    expect(parseAmount('1.234', {currency: 'EUR', digits: 2, locale: 'es-ES'})).toEqual({minorUnits: 123400});
+    expect(parseAmount('1234', {currency: 'EUR', digits: 2, locale: 'es-ES'})).toEqual({minorUnits: 123400});
+  });
   it('strips a currency mark only at the start or the end, beside the sign', () => {
     const usd = {currency: 'USD', digits: 2, locale: 'en-US'};
     expect(parseAmount('1$5', usd)).toEqual({message: 'Must be an amount'});

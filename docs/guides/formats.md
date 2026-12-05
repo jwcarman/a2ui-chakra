@@ -47,8 +47,8 @@ or null:
 - **Currency:** the value's own, else the last one the field held, else the `currency` prop, else the provider's.
 - **`min` and `max`** are in minor units. Leave `min` out where the app's own rules (through `A2uiFormProvider`) already
   check the amount.
-- **Typing** is read with the locale's marks: a thousands separator only between groups of digits, a currency symbol
-  only at the start or end. An empty field and text that is not an amount both write null; the latter also shows an
+- **Typing** is read with the locale's marks: a thousands separator only where the locale itself puts one (en-US
+  `1,234,567`, en-IN `12,34,567`; any other grouping is refused), a currency symbol only at the start or end. An empty field and text that is not an amount both write null; the latter also shows an
   error.
 - **A bound value that is not money**, such as a lowercase currency or a bare number, is never read as an amount: the
   field shows the amount message until one is typed.
