@@ -44,6 +44,7 @@ describe('gallery samples', () => {
       'Form',
       'Menu',
       'MoneyInput',
+      'MultiSelect',
       'NumberInput',
       'PinInput',
       'RadioGroup',

@@ -34,7 +34,7 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 | `currency` | The currency of every `currency` format. Default: `USD`. |
 | `currencyDigits` | Minor-unit digits by currency code, overriding Intl's, for example `{HUF: 2}`. See [Money](formats.md#money). |
 | `phone` | Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. |
-| `messages` | Replacement texts for the built-in `email`, `url` and `amount` messages, and the words the `boolean` format shows: `yes` and `no` (default "Yes" and "No"), and `noData`, what a chart with no rows says (default "No data yet"). |
+| `messages` | Replacement texts for the built-in `email`, `url` and `amount` messages, and the words the `boolean` format shows: `yes` and `no` (default "Yes" and "No"), `noData`, what a chart with no rows says (default "No data yet"), and the searchable choosers' texts: `noMatches` (default "No matches"), `remove`, which starts a chip's remove button's name (default "Remove"), `inactive`, the mark after a chosen inactive option (default "(inactive)"), and `maxChoices`, what a MultiSelect at its `max` says (default "Up to {max}"). |
 | `chartColors` | Series colors for the [charts](../components/charts.md), as Chakra color tokens. Default: blue, orange, green, red, purple, cyan, pink and teal, the same in every app. To lead with the app's own palette, put `colorPalette.solid` first, unless the palette is gray, whose solid is near-black. |
 | `icons` | Your own drawings for the agent's icon names; see [Icons](#icons). |
 

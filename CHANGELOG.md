@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Select can be searched.** It is now Chakra's combobox rather than the browser's dropdown: typing filters the options
+  by label, a clear button empties the choice (writing `""`), and Enter picks the highlighted option and still never
+  submits a Form. Its props and value do not change. Options may be `inactive`: not offered, but shown, marked, when
+  already chosen.
+- **MultiSelect** picks several of many choices into an array of strings, in the order chosen. The chosen ones show as
+  chips above a search box, each with a remove button; `max` limits how many. The provider's `messages` gain
+  `noMatches`, `remove`, `inactive` and `maxChoices`. Asked for by roux.
+
 ## 0.5.0
 
 - **Breaking: `accent` is gone; components follow the app's own palette** (#10, #11). `A2uiChakraProvider` no longer

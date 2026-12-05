@@ -55,7 +55,8 @@ A [`Form`](../components/inputs.md#form) is a real `<form>`:
 - Its `submit` Button must be inside it, among its `actions` or under its `child`. `validate` reports one that is not.
   In a Dialog, put the buttons in the Form's actions, not the Dialog's.
 - It is the form's only submit button, so Enter in a one-line field presses it, as in any HTML form. Enter never submits
-  from a multiline TextField, a Select, or a TagsInput, which takes Enter for a new tag.
+  from a multiline TextField, a Select or MultiSelect, which take Enter to pick an option, or a TagsInput, which takes
+  Enter for a new tag.
 - The press is the Button's own: its action is sent through the app's action handler as usual, and its `@checks` still
   hold it back, as does a built-in error above.
 - Its actions sit in one row on the right, in the order given, as do the actions of a Card, Dialog or Drawer.
