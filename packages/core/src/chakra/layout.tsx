@@ -31,6 +31,15 @@ const JUSTIFY: Record<string, string> = {
 };
 const ALIGN: Record<string, string> = {start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch'};
 
+/** The narrowest a Grid column, or an unweighted input sharing a row, becomes before it wraps onto the next line. */
+const MIN_COLUMN = '14rem';
+
+/** True for a child that is an input: its component takes a `label` and a bound `value`, as every `defineInput` does. */
+function isInputNode(node: ComponentNode): boolean {
+  const shape = (node.impl?.schema as {shape?: Record<string, unknown>} | undefined)?.shape;
+  return shape !== undefined && 'label' in shape && 'value' in shape;
+}
+
 // A child's `weight` is a property of the child's own component, but only its parent knows it sits in a flex
 // container. Row and Column therefore render through the node-based `view` of @a2ui/react, which hands the parent each
 // child as a live node, and wrap a weighted child in a flex item that grows by that factor.
@@ -45,7 +54,16 @@ function WeightedChild({
   if (hidden) return null;
   const raw = resolved?.weight;
   const weight = raw instanceof ResolvedBinding ? (raw.value as unknown) : raw;
-  if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) return <>{children}</>;
+  if (typeof weight !== 'number' || Number.isNaN(weight) || weight <= 0) {
+    // An input fills its line, so unweighted inputs in a row would stack; they share it instead, wrapping when narrow.
+    if (axis === 'row' && isInputNode(node))
+      return (
+        <Box flex={`1 1 ${MIN_COLUMN}`} minW="0">
+          {children}
+        </Box>
+      );
+    return <>{children}</>;
+  }
   return (
     <Box
       flexGrow={weight}
@@ -137,7 +155,6 @@ export const ChakraRow = withWeight(createComponentImplementation(RowApi, RowVie
 
 /** The grid track gap as CSS: the same spacing token the gap renders with. */
 const gapVar = (gap: unknown): string => `var(--chakra-spacing-${gapToken(gap)})`;
-const MIN_COLUMN = '14rem';
 
 /**
  * Columns sized by the grid's own width, not the window's, so a grid in a narrow card or side panel still drops to

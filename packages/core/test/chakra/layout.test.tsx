@@ -136,6 +136,61 @@ describe('weight', () => {
   });
 });
 
+// An input fills its line, so two in a Row would stack. Unweighted inputs in a row share it instead, each at least as
+// wide as a Grid column, and wrap onto the next line only when the row is narrower than that.
+describe('inputs in a Row', () => {
+  /** The flex item of the row that holds `el`: the ancestor whose parent is the layout. */
+  const itemOf = (el: HTMLElement): HTMLElement =>
+    [el, ...ancestors(el)].find(a => a.parentElement?.dataset.a2uiLayout !== undefined) as HTMLElement;
+  const field = (label: string) => screen.getByLabelText(label);
+
+  it('share the row, each growing from the width of a Grid column', async () => {
+    mount([
+      {id: 'root', component: 'Row', children: ['city', 'zip']},
+      {id: 'city', component: 'TextField', label: 'City', value: {'@path': '/city'}},
+      {id: 'zip', component: 'TextField', label: 'Postal code', value: {'@path': '/zip'}},
+    ]);
+    await settle();
+    for (const label of ['City', 'Postal code']) {
+      const item = getComputedStyle(itemOf(field(label)));
+      expect(item.flexGrow).toBe('1');
+      expect(item.flexShrink).toBe('1');
+      expect(['14rem', '224px']).toContain(item.flexBasis);
+      expect(item.minWidth).toBe('0px');
+    }
+  });
+
+  it('keeps an explicit weight', async () => {
+    mount([
+      {id: 'root', component: 'Row', children: ['city', 'zip']},
+      {id: 'city', component: 'TextField', label: 'City', value: {'@path': '/city'}, weight: 3},
+      {id: 'zip', component: 'TextField', label: 'Postal code', value: {'@path': '/zip'}},
+    ]);
+    await settle();
+    expect(getComputedStyle(itemOf(field('City'))).flexGrow).toBe('3');
+    expect(getComputedStyle(itemOf(field('City'))).flexBasis).toMatch(/^0(px|%)?$/);
+  });
+
+  it('leaves a Button in the same row at its own width', async () => {
+    mount([
+      {id: 'root', component: 'Row', children: ['city', 'go']},
+      {id: 'city', component: 'TextField', label: 'City', value: {'@path': '/city'}},
+      {id: 'go', component: 'Button', label: 'Search'},
+    ]);
+    await settle();
+    expect(['', '0']).toContain(getComputedStyle(itemOf(screen.getByRole('button', {name: 'Search'}))).flexGrow);
+  });
+
+  it('leaves inputs in a Column alone', async () => {
+    mount([
+      {id: 'root', component: 'Column', children: ['city']},
+      {id: 'city', component: 'TextField', label: 'City', value: {'@path': '/city'}},
+    ]);
+    await settle();
+    expect(['', '0']).toContain(getComputedStyle(itemOf(field('City'))).flexGrow);
+  });
+});
+
 describe('Grid', () => {
   const gridOf = (container: HTMLElement) => container.querySelector<HTMLElement>('[data-a2ui-grid]') as HTMLElement;
 
