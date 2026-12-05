@@ -279,5 +279,105 @@
         }
       }
     ]
+  },
+  {
+    "title": "Dates, badges, lists and booleans",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataTable",
+              "title": "Invoices",
+              "data": {
+                "@path": "/invoices"
+              },
+              "columns": [
+                {
+                  "key": "number",
+                  "label": "Invoice"
+                },
+                {
+                  "key": "issued",
+                  "label": "Issued",
+                  "format": "date"
+                },
+                {
+                  "key": "paidAt",
+                  "label": "Paid at",
+                  "format": "dateTime",
+                  "emptyText": "-"
+                },
+                {
+                  "key": "status",
+                  "label": "Status",
+                  "format": "badge",
+                  "labels": {
+                    "paid": "Paid",
+                    "overdue": "Overdue",
+                    "open": "Open"
+                  },
+                  "tones": {
+                    "paid": "success",
+                    "overdue": "error",
+                    "open": "info"
+                  }
+                },
+                {
+                  "key": "tags",
+                  "label": "Tags",
+                  "format": "list",
+                  "emptyText": "None"
+                },
+                {
+                  "key": "sent",
+                  "label": "Sent",
+                  "format": "boolean"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "invoices": [
+              {
+                "number": "INV-1041",
+                "issued": "2026-11-03",
+                "paidAt": "2026-11-30T14:30:00.000Z",
+                "status": "paid",
+                "tags": ["retail", "net-30"],
+                "sent": true
+              },
+              {
+                "number": "INV-1042",
+                "issued": "2026-11-10",
+                "paidAt": null,
+                "status": "overdue",
+                "tags": ["wholesale"],
+                "sent": true
+              },
+              {
+                "number": "INV-1043",
+                "issued": "2026-12-01",
+                "paidAt": null,
+                "status": "open",
+                "tags": [],
+                "sent": false
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 ]

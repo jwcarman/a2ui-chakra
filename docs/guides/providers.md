@@ -23,7 +23,7 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 | `currency` | The currency of every `currency` format. Default: `USD`. |
 | `currencyDigits` | Minor-unit digits by currency code, overriding Intl's, for example `{HUF: 2}`. See [Money](formats.md#money). |
 | `phone` | Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. |
-| `messages` | Replacement texts for the built-in `email`, `url` and `amount` messages. |
+| `messages` | Replacement texts for the built-in `email`, `url` and `amount` messages, and the words the `boolean` format shows: `yes` and `no` (default "Yes" and "No"). |
 | `chartColors` | Series colors for the [charts](../components/charts.md), as Chakra color tokens. |
 | `icons` | Your own drawings for the agent's icon names; see [Icons](#icons). |
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **Value formats for tables and fact lists.** DataTable columns and DataList items take `date`, `dateTime`, `time`,
+  `badge`, `list` and `boolean` as a `format`. Dates and times follow the provider's `locale` and `timeZone` (an instant
+  shows in the provider's zone, which also answers the `formatDate` mismatch noted for 0.4.0); a value a format cannot
+  read is shown as it is. `list` joins an array with commas, and `boolean` shows the provider's new `messages.yes` and
+  `messages.no` (default "Yes" and "No"). Asked for by roux.
+- **`labels` and `tones`.** A column or fact maps values to display text (`labels`, with `badge` or no format) and
+  badge values to tones (`tones`, with `badge`). `catalogDef.validate` reports one given with a format it does not apply
+  to.
+- **`emptyText`.** A column or fact shows it, muted, for an empty value (null, `""`, an empty list, a number that is
+  not finite). A DataList item with an empty value, including `""`, is now left out unless it has `emptyText`, and
+  `validateText` no longer reports items with empty values. The DataList `/items/*/value` annotation is now nullable.
+- **For extension authors:** `VALUE_FORMAT`, from `@jwcarman/a2ui-chakra/catalog`, now includes the new formats, and
+  `ValueCell` takes `labels`, `tones` and `emptyText`.
 ## 0.4.0
 
 - **Conditional choices.** Every component-level `tone` and Stat's `trend` take a literal (as before) or a list of

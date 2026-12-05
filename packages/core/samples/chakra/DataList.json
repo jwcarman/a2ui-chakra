@@ -144,5 +144,69 @@
         }
       }
     ]
+  },
+  {
+    "title": "Time, labels and an empty fact",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataList",
+              "items": [
+                {
+                  "label": "Pickup",
+                  "value": {
+                    "@path": "/pickup"
+                  },
+                  "format": "time"
+                },
+                {
+                  "label": "Priority",
+                  "value": {
+                    "@path": "/priority"
+                  },
+                  "labels": {
+                    "1": "High",
+                    "2": "Normal"
+                  }
+                },
+                {
+                  "label": "Delivered",
+                  "value": {
+                    "@path": "/deliveredAt"
+                  },
+                  "format": "dateTime",
+                  "emptyText": "Not yet"
+                },
+                {
+                  "label": "Notes",
+                  "value": {
+                    "@path": "/notes"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "pickup": "09:30",
+            "priority": 1,
+            "deliveredAt": null,
+            "notes": ""
+          }
+        }
+      }
+    ]
   }
 ]

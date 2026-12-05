@@ -106,8 +106,73 @@ With `"instant"`:
 !!! note "The `formatDate` function does not use the provider's zone"
     The basic catalog's `formatDate` function, which an agent may call in a Text, shows a time in the offset it was
     written with: `"2026-11-30T14:30:00.000Z"` formatted `HH:mm` is `14:30` (UTC), even where the provider's `timeZone`
-    shows it in a DateTimeInput as 09:30, so the two can disagree on one screen. To keep them in step, have your server
+    shows it in a DateTimeInput as 09:30, so the two can disagree on one screen. For a table or a fact list, use
+    [`format: "dateTime"`](#dates-times-badges-lists-and-booleans), which does show an instant in the provider's zone.
+    Otherwise, to keep them in step, have your server
     write the times a Text formats with the zone's offset: `"2026-11-30T09:30:00-05:00"` formats as `09:30`.
+
+## Dates, times, badges, lists and booleans
+
+DataTable columns and DataList items take six more formats, for values that are not numbers:
+
+| `format` | Value | Shown as (en-US) | Notes |
+| --- | --- | --- | --- |
+| `date` | `"2026-12-03"` | Dec 3, 2026 | A calendar day, an instant, or a zone-less date and time (its own day). |
+| `dateTime` | `"2026-11-30T14:30:00.000Z"` | Nov 30, 2026, 9:30 AM | An instant, shown in the provider's `timeZone`, or a zone-less wall time, shown as it is. |
+| `time` | `"09:30"` | 9:30 AM | `HH:MM` or `HH:MM:SS`, hours 00 to 23. |
+| `badge` | `"overdue"` | a coloured label | The value as a label; see [Labels and tones](#labels-and-tones). |
+| `list` | `["red", "green"]` | red, green | The items joined with commas; empty and null items are skipped. |
+| `boolean` | `true` | Yes | `true` and `false` as the provider's `yes` and `no` words. |
+
+Dates and times follow the provider's `locale`, in the medium date and short time styles of `Intl.DateTimeFormat`. An
+instant is shown in the provider's `timeZone` (default the browser's); a day and a zone-less wall time are shown as
+they are written, whatever the zone. A value the format cannot read (`"soon"`, `"2026-02-30"`) is shown as it is, so
+nothing disappears. `list` is for a bound array: in a DataList, `"value": {"@path": "/tags"}` reaches the item as the
+array. `boolean` reads only `true` and `false`; any other value is shown as it is.
+
+The words come from the provider's `messages`, which default to "Yes" and "No":
+
+```tsx
+<A2uiChakraProvider messages={{yes: 'Oui', no: 'Non'}}>...</A2uiChakraProvider>
+```
+
+```json
+{"component": "DataTable", "id": "root", "data": {"@path": "/invoices"}, "columns": [
+  {"key": "issued", "label": "Issued", "format": "date"},
+  {"key": "paidAt", "label": "Paid", "format": "dateTime", "emptyText": "-"},
+  {"key": "status", "label": "Status", "format": "badge", "labels": {"paid": "Paid", "overdue": "Overdue"},
+   "tones": {"paid": "success", "overdue": "error"}},
+  {"key": "tags", "label": "Tags", "format": "list"},
+  {"key": "sent", "label": "Sent", "format": "boolean"}
+]}
+```
+
+### Labels and tones
+
+- **`labels`** swaps a value for the text to show: `{"paid": "Paid"}`. It applies with `format: "badge"`, and with no
+  `format` at all (the label is shown as plain text). A value not listed is shown as it is. A number or a boolean is
+  looked up by its text: `"3"`, `"true"`.
+- **`tones`** colours a badge by its value: `{"paid": "success", "overdue": "error"}`, each one of `neutral`, `info`,
+  `success`, `warning` or `error`. A value not listed is `neutral`. It applies with `format: "badge"` only.
+- Both are fixed text, not data-bound, and keyed by the value itself (not if/then rules, as a component's `tone` takes).
+  The keys are matched by the value's own keys only, so a key such as `constructor` is never looked up from the
+  prototype.
+- `catalogDef.validate` reports `tones` on a column or fact whose format is not `badge`, and `labels` on one whose
+  format is neither `badge` nor left out, because they would be ignored.
+
+### Empty values
+
+`emptyText` is shown, muted, in place of an empty value, with any format: `null`, `""`, an empty list (or one of only
+empty items), and a number that is not finite. Without `emptyText` an empty table cell is blank, and **an empty fact
+is left out of a DataList** altogether, including a value of `""`. `validateText` no longer reports DataList items whose
+values are empty.
+
+```json
+{"component": "DataList", "id": "root", "items": [
+  {"label": "Shipped", "value": {"@path": "/shippedAt"}, "format": "dateTime", "emptyText": "Not yet"},
+  {"label": "Status", "value": {"@path": "/status"}, "format": "badge", "tones": {"open": "info"}}
+]}
+```
 
 ## Dates on chart axes
 
