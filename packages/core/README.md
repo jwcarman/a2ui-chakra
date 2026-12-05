@@ -50,4 +50,4 @@ is `money`); `MoneyInput` edits `{minorUnits, currency}`; TextField takes `type:
 checks; the provider takes `currencyDigits`, `phone` and `messages`. The helpers `formatMoney`, `parseAmount`, `isMoney`,
 `digitsOf`, `toE164`, `phoneDisplay`, `isEmail`, `isWebUrl` and `ValueCell` are exported from `@jwcarman/a2ui-chakra`.
 
-Theming, icons, charts and the full guide: <https://github.com/jwcarman/a2ui-chakra#readme>
+Theming, icons, charts and the full guide, on the docs site: <https://jwcarman.github.io/a2ui-chakra/>

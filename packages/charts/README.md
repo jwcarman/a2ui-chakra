@@ -30,4 +30,4 @@ const catalog = createChakraCatalog(myCatalog, [chartsUi]);
 - `@jwcarman/a2ui-chakra-charts/catalog` (React-free): the `charts` extension with the zod APIs, model instructions and a validator for the fields each chart names.
 
 Series colors come from the provider's `chartColors`; keep that a stable reference. Full guide:
-<https://github.com/jwcarman/a2ui-chakra#readme>
+<https://jwcarman.github.io/a2ui-chakra/>
