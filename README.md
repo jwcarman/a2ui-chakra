@@ -81,6 +81,7 @@ npm ci
 npm run build      # first: tests and the gallery import the built packages
 npm run typecheck
 npm run lint
+npm run format:check   # npm run format fixes it
 npm test
 npm run dev -w gallery
 ```

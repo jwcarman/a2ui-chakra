@@ -31,6 +31,7 @@ Before opening a feature request, check whether one already exists. If not, open
    npm run build      # first: tests and the gallery import the built packages
    npm run typecheck
    npm run lint
+   npm run format:check   # npm run format fixes it
    npm test
    ```
 4. If you added or changed a component, add or update its gallery samples (`packages/*/samples/`) and regenerate the
@@ -67,6 +68,7 @@ The component pages in `docs/components/` are generated from the catalog; after 
 ## Code Style and Conventions
 
 - **TypeScript, strict**: `npm run typecheck` must pass with no errors
+- **Formatting is Prettier's**: run `npm run format`; CI checks it with `npm run format:check`
 - **No suppressions**: no `@ts-ignore`, `@ts-expect-error` or `eslint-disable`; fix the underlying issue instead
 - **No star imports**: no `import * as`; import each name you use
 - **The catalog stays React-free**: `packages/core/src/catalog` must not import from `src/chakra` (a test enforces it),

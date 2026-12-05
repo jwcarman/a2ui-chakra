@@ -28,7 +28,7 @@ Fixes #(issue number)
 <!-- Describe the tests you ran and how to reproduce them -->
 
 - [ ] Unit tests added/updated
-- [ ] `npm run build`, `npm run typecheck`, `npm run lint` and `npm test` pass locally
+- [ ] `npm run build`, `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm test` pass locally
 - [ ] Gallery samples added or updated (if a component or its props changed)
 
 ## Documentation
