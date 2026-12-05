@@ -6,7 +6,8 @@
   `currency` now shows cents only when there are some ($1,235, $1,234.50). `format: "money"` works on Stat, DataTable
   columns, DataList items and every chart (`CHART_FORMAT`); validators report money or currency values in the wrong shape
   and mixed currencies in one chart. New `MoneyInput` edits a bound `{minorUnits, currency}` (or null), with `min`/`max`
-  in minor units, locale separators, and numeric `@checks` bound to `/price/minorUnits`. Asked for by roux.
+  in minor units, locale separators (a group mark only between digit groups, a symbol only at either end), and numeric
+  `@checks` bound to `/price/minorUnits`; a bound value that is not money is never read as an amount. Asked for by roux.
 - **Phone, email and URL.** DataTable columns and DataList items take `phone`, `email` and `url` (`tel:`, `mailto:`, and
   http/https links in a new tab); DataList items take `format` and a bindable `value`. TextField takes `type: "tel" | "url"`
   beside email, with built-in checks (roux's rules and messages), canonical writes (E.164, trimmed) and a (614) 555-0142
@@ -15,8 +16,8 @@
   `@jwcarman/a2ui-surface-schema` (0.3.0) leaves its path out of a derived data-model schema: the extension cannot yet
   annotate a binding inside a literal array item. Stat, DataTable, chart, TextField and MoneyInput bindings are annotated.
 - **Built-in messages and Forms.** A built-in message shows once the field has been left once. Inside a Form, submit and
-  Enter are held while an input shows a built-in or parse error and focus moves to the first; a held submit also starts the
-  app's own `validate` on it. Order: host error, parse error, host `validate`, built-in, `@checks`. Asked for by roux.
+  Enter are held while an enabled input shows a built-in or parse error and focus moves to the first, selecting its Tab and
+  opening its Accordion section first; a held submit also starts the app's own `validate` on it. Order: host error, parse error, host `validate`, built-in, `@checks`. Asked for by roux.
 - **Provider settings:** `currencyDigits` (used before `Intl`, which disagrees with ISO 4217 for HUF, COP, IDR and
   others), `phone: {northAmerican, message}` and `messages: {email, url, amount}`.
 - **For extension authors, exported:** `InputShell`'s `builtInError` and `parseError` props, `ValueCell`, `formatMoney`,
