@@ -2,7 +2,7 @@ import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
 import {DATA_APIS, DATA_INSTRUCTIONS, validateData} from './data';
-import {INPUTS_APIS, INPUTS_INSTRUCTIONS} from './inputs';
+import {INPUTS_APIS, INPUTS_INSTRUCTIONS, validateInputs} from './inputs';
 import {LAYOUT_APIS, LAYOUT_INSTRUCTIONS} from './layout';
 import {NAVIGATION_APIS, NAVIGATION_INSTRUCTIONS} from './navigation';
 import {OVERLAYS_APIS, OVERLAYS_INSTRUCTIONS} from './overlays';
@@ -22,7 +22,7 @@ export const ALL_FAMILIES: Family[] = ['layout', 'text', 'inputs', 'overlays', '
 export const FAMILIES: Record<Family, FamilyDef> = {
   layout: {name: 'layout', apis: LAYOUT_APIS, instructions: LAYOUT_INSTRUCTIONS},
   text: {name: 'text', apis: TEXT_APIS, instructions: TEXT_INSTRUCTIONS, validate: validateText},
-  inputs: {name: 'inputs', apis: INPUTS_APIS, instructions: INPUTS_INSTRUCTIONS},
+  inputs: {name: 'inputs', apis: INPUTS_APIS, instructions: INPUTS_INSTRUCTIONS, validate: validateInputs},
   overlays: {name: 'overlays', apis: OVERLAYS_APIS, instructions: OVERLAYS_INSTRUCTIONS},
   navigation: {name: 'navigation', apis: NAVIGATION_APIS, instructions: NAVIGATION_INSTRUCTIONS},
   status: {name: 'status', apis: STATUS_APIS, instructions: STATUS_INSTRUCTIONS},

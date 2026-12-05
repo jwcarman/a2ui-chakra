@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **`Form`** (inputs family): a real `<form>` whose `submit` names its default Button. Enter in a one-line field
+  presses that Button, following HTML's implicit submission (not in a multiline TextField, a Select or a TagsInput);
+  the press sends the Button's own action and respects its `@checks`. The catalog's validator reports a `submit` that
+  names no component, or one that is not a Button. Asked for by roux.
+- **Dialog and Drawer take a bindable `open`.** Bound to a path, the overlay opens and closes as the path changes and
+  writes it when the user opens or closes it; while bound, its actions no longer close it, so the app closes it once
+  the work succeeded. Unbound, nothing changes. Asked for by roux.
 - **`FormProvider`: rules and errors from outside the surface.** A form library or contract gives each input rules and
   its current error, keyed by the absolute data-model path its `value` is bound to (a templated row's field resolves
   against its row; a literal value asks nothing). `rulesFor(path)` returns `{required?, maxLength?, validate?}`:

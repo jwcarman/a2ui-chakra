@@ -48,7 +48,7 @@ const OPTIONS = [
 
 describe('inputs family', () => {
   it('registers every input component with an implementation', () => {
-    const names = ['TextField', 'NumberInput', 'Slider', 'DateTimeInput', 'Checkbox', 'Switch', 'PinInput', 'Rating', 'TagsInput', 'RadioGroup', 'Select', 'SegmentedControl', 'CheckboxGroup', 'Fieldset', 'Button', 'Menu'];
+    const names = ['TextField', 'NumberInput', 'Slider', 'DateTimeInput', 'Checkbox', 'Switch', 'PinInput', 'Rating', 'TagsInput', 'RadioGroup', 'Select', 'SegmentedControl', 'CheckboxGroup', 'Fieldset', 'Form', 'Button', 'Menu'];
     expect(FAMILIES.inputs.apis.map(a => a.name)).toEqual(names);
     expect(FAMILY_UI.inputs.map(i => i.name)).toEqual(names);
     expect(FAMILIES.inputs.instructions).not.toBe('');
@@ -56,7 +56,7 @@ describe('inputs family', () => {
 
   it('passes the rules check, and every input is built with defineInput', () => {
     expect(checkRules(FAMILIES.inputs.apis)).toEqual([]);
-    const plain = new Set(['Fieldset', 'Button', 'Menu']);
+    const plain = new Set(['Fieldset', 'Form', 'Button', 'Menu']);
     for (const api of FAMILIES.inputs.apis) expect(isInputApi(api), api.name).toBe(!plain.has(api.name));
   });
 });

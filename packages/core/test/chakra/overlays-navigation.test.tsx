@@ -70,8 +70,8 @@ describe('overlay title', () => {
       expect(api.schema.safeParse({trigger: 'open', child: 'body'}).success, api.name).toBe(false);
       expect(api.schema.safeParse({trigger: 'open', title: 'Order 1042', child: 'body'}).success, api.name).toBe(true);
     }
-    expect(Object.keys(shape(dialog!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'weight']);
-    expect(Object.keys(shape(drawer!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'placement', 'weight']);
+    expect(Object.keys(shape(dialog!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'open', 'weight']);
+    expect(Object.keys(shape(drawer!))).toEqual(['trigger', 'title', 'child', 'description', 'actions', 'placement', 'open', 'weight']);
   });
   it('stays optional on Card', () => {
     const card = FAMILIES.layout.apis.find(a => a.name === 'Card')!;
@@ -165,6 +165,65 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
   });
 });
 
+describe.each(['Dialog', 'Drawer'])('%s with open bound to the data model', name => {
+  // The app owns the overlay's state through a path, as an agent or a form host would: it opens and closes it by
+  // writing the path, and every way the user opens or closes it writes the path too.
+  const components = (): A2uiComponent[] => [
+    {id: 'root', component: name, trigger: 'open', title: 'Invite', child: 'body', actions: ['send'], open: {'@path': '/ui/invite'}},
+    {id: 'open', component: 'Button', label: 'Invite someone'},
+    {id: 'body', component: 'Text', text: 'Who should join?'},
+    {id: 'send', component: 'Button', label: 'Send', action: {event: {name: 'invite'}}},
+  ];
+  const set = (processor: Processor, path: string, value: unknown) =>
+    act(() => {
+      processor.model.surfacesMap.get('s1')!.dataModel.set(path, value);
+    });
+  const state = () => screen.queryByRole('dialog')?.getAttribute('data-state') ?? 'closed';
+
+  it('opens when the path is true at the start', async () => {
+    mount(components(), {ui: {invite: true}});
+    await waitFor(() => expect(state()).toBe('open'));
+  });
+
+  it('opens and closes when the app writes the path', async () => {
+    const {processor} = mount(components(), {ui: {invite: false}});
+    expect(state()).toBe('closed');
+    await set(processor, '/ui/invite', true);
+    await waitFor(() => expect(state()).toBe('open'));
+    await set(processor, '/ui/invite', false);
+    await waitFor(() => expect(state()).toBe('closed'));
+  });
+
+  it('writes true when the trigger opens it, and false on Escape and on the close button', async () => {
+    const {processor} = mount(components(), {ui: {invite: false}});
+    await userEvent.click(screen.getByRole('button', {name: 'Invite someone'}));
+    await waitFor(() => expect(modelValue(processor, '/ui/invite')).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(modelValue(processor, '/ui/invite')).toBe(false));
+    await userEvent.click(screen.getByRole('button', {name: 'Invite someone'}));
+    await userEvent.click(await screen.findByRole('button', {name: 'Close'}));
+    await waitFor(() => expect(modelValue(processor, '/ui/invite')).toBe(false));
+    expect(state()).toBe('closed');
+  });
+
+  it('stays open after an action Button is pressed: closing is left to whoever owns the path', async () => {
+    const {processor, actions} = mount(components(), {ui: {invite: true}});
+    await userEvent.click(await screen.findByRole('button', {name: 'Send'}));
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(state()).toBe('open');
+    expect(modelValue(processor, '/ui/invite')).toBe(true);
+    await set(processor, '/ui/invite', false);
+    await waitFor(() => expect(state()).toBe('closed'));
+  });
+
+  it('opens from a literal true and can still be closed by the user', async () => {
+    mount(components().map(c => (c.id === 'root' ? {...c, open: true} : c)));
+    await waitFor(() => expect(state()).toBe('open'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(state()).toBe('closed'));
+  });
+});
+
 describe('useCloseOverlay', () => {
   // An app's own component, e.g. a form that closes its Dialog once its command succeeds.
   const CloserApi = {name: 'Closer', schema: z.object({...COMMON}).strict().describe('Closes the overlay it is in.')};
@@ -188,6 +247,17 @@ describe('useCloseOverlay', () => {
     await userEvent.click(screen.getByRole('button', {name: 'Done'}));
     await waitFor(() => expect(overlay.getAttribute('data-state')).toBe('closed'));
     expect(actions).toEqual([]);
+  });
+
+  it('writes false to a bound open path', async () => {
+    const {processor} = mountExt([
+      {id: 'root', component: 'Dialog', trigger: 'open', title: 'Edit order', child: 'closer', open: {'@path': '/ui/edit'}},
+      {id: 'open', component: 'Button', label: 'Edit'},
+      {id: 'closer', component: 'Closer'},
+    ]);
+    await userEvent.click(screen.getByRole('button', {name: 'Edit'}));
+    await userEvent.click(await screen.findByRole('button', {name: 'Done'}));
+    await waitFor(() => expect(modelValue(processor, '/ui/edit')).toBe(false));
   });
 
   it('gives nothing to content outside an overlay', () => {

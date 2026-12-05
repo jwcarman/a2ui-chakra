@@ -41,9 +41,8 @@ describe('the bound path', () => {
       h,
     );
     expect(h.asked).toEqual(expect.arrayContaining(['/items/0/qty', '/items/1/qty']));
-    const [first, second] = screen.getAllByLabelText('Qty');
-    expect(first.getAttribute('aria-invalid')).toBeNull();
-    expect(second.getAttribute('aria-invalid')).toBe('true');
+    const rows = screen.getAllByLabelText('Qty');
+    expect(rows.map(r => r.getAttribute('aria-invalid'))).toEqual([null, 'true']);
     expect(screen.getAllByText('Too many.')).toHaveLength(1);
   });
 

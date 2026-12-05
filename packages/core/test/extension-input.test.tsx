@@ -40,7 +40,7 @@ const Cents = createComponentImplementation(CentsApi, ({props, context, accessib
 const ID = 'https://example.test/extension-input/v1';
 const def = defineChakraCatalog({id: ID, extensions: [{name: 'money', apis: [CentsApi], instructions: ''}]});
 const catalog = createChakraCatalog(def, [{name: 'money', implementations: [Cents]}]);
-const mount = (components: A2uiComponent[], model: Record<string, unknown>, wrap?: Parameters<typeof renderMessages>[1]['wrap']) =>
+const mount = (components: A2uiComponent[], model: Record<string, unknown>, wrap?: NonNullable<Parameters<typeof renderMessages>[1]>['wrap']) =>
   renderMessages(surface(components, model, ID), {catalog, wrap});
 const modelValue = (processor: ReturnType<typeof mount>['processor'], path: string) => processor.model.surfacesMap.get('s1')!.dataModel.get(path);
 

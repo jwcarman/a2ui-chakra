@@ -1,0 +1,166 @@
+[
+  {
+    "title": "New customer, Enter saves",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Form",
+              "submit": "save",
+              "title": "New customer",
+              "description": "Press Enter in a field to save.",
+              "child": "fields",
+              "actions": [
+                "cancel",
+                "save"
+              ]
+            },
+            {
+              "id": "fields",
+              "component": "Column",
+              "children": [
+                "name",
+                "email"
+              ]
+            },
+            {
+              "id": "name",
+              "component": "TextField",
+              "label": "Name",
+              "value": {
+                "@path": "/name"
+              }
+            },
+            {
+              "id": "email",
+              "component": "TextField",
+              "label": "Email",
+              "type": "email",
+              "value": {
+                "@path": "/email"
+              }
+            },
+            {
+              "id": "cancel",
+              "component": "Button",
+              "label": "Cancel",
+              "variant": "ghost",
+              "action": {
+                "event": {
+                  "name": "cancel"
+                }
+              }
+            },
+            {
+              "id": "save",
+              "component": "Button",
+              "label": "Save",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "saveCustomer",
+                  "context": {
+                    "name": {
+                      "@path": "/name"
+                    },
+                    "email": {
+                      "@path": "/email"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "name": "",
+            "email": ""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Submit waits for a valid field",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Form",
+              "submit": "send",
+              "child": "note",
+              "actions": [
+                "send"
+              ]
+            },
+            {
+              "id": "note",
+              "component": "TextField",
+              "label": "Note",
+              "type": "multiline",
+              "description": "Enter adds a line here; the button sends it.",
+              "value": {
+                "@path": "/note"
+              }
+            },
+            {
+              "id": "send",
+              "component": "Button",
+              "label": "Send",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "sendNote",
+                  "context": {
+                    "note": {
+                      "@path": "/note"
+                    }
+                  }
+                }
+              },
+              "@checks": [
+                {
+                  "condition": {
+                    "@call": "required",
+                    "args": {
+                      "value": {
+                        "@path": "/note"
+                      }
+                    }
+                  },
+                  "message": "Write a note first."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "note": ""
+          }
+        }
+      }
+    ]
+  }
+]

@@ -35,9 +35,9 @@ export function FormProvider({rulesFor, errors, clearError, children}: FormProvi
   return <FormHostContext.Provider value={host}>{children}</FormHostContext.Provider>;
 }
 
-/** The absolute data-model path a component's `value` is bound to; undefined for a literal value or no context. */
-export function boundPath(context: ComponentContext | undefined): string | undefined {
-  const raw: unknown = context?.componentModel.properties.value;
+/** The absolute data-model path a component's `prop` (`value` by default) is bound to; undefined for a literal value or no context. */
+export function boundPath(context: ComponentContext | undefined, prop = 'value'): string | undefined {
+  const raw: unknown = context?.componentModel.properties[prop];
   if (raw == null || typeof raw !== 'object') return undefined;
   const path = (raw as Record<string, unknown>)['@path'] ?? (raw as Record<string, unknown>).path;
   return typeof path === 'string' ? context?.dataContext.resolvePath(path) : undefined;

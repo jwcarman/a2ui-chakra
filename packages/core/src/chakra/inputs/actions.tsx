@@ -1,14 +1,14 @@
-import {useContext, type ReactNode} from 'react';
+import {createContext, useContext, type ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Button, Fieldset, Menu, Portal, Stack, Text} from '@chakra-ui/react';
 import {LuChevronDown} from 'react-icons/lu';
-import {ButtonApi, FieldsetApi, MenuApi} from '../../catalog/chakra/inputs';
-import {many} from '../children';
+import {ButtonApi, FieldsetApi, FormApi, MenuApi} from '../../catalog/chakra/inputs';
+import {many, one} from '../children';
 import type {Kid} from '../children';
 import {keyed, toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
 import type {IconComponent} from '../../icons';
-import {FieldsetDisabledContext} from '../shells';
+import {ContainerShell, FieldsetDisabledContext} from '../shells';
 import {paletteFor} from '../tone';
 import {actionOf, objects, optionalText, sendItemAction} from './shared';
 
@@ -40,7 +40,31 @@ export const ChakraFieldset = createComponentImplementation(FieldsetApi, ({props
   );
 });
 
+const stringOr = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+
+/** The id of the Button that submits the Form a component is in; undefined outside a Form. */
+const FormSubmitContext = createContext<string | undefined>(undefined);
+
+/**
+ * A real form. Its `submit` Button is its only submit button, so the browser's implicit submission presses it when the
+ * user presses Enter in a one-line field: the press is that Button's own, its action and its checks unchanged. A
+ * multiline field, a Select or a control that handles Enter itself (TagsInput) does not submit, as in any HTML form.
+ * The form never submits itself: the Button's action is what is sent.
+ */
+export const ChakraForm = createComponentImplementation(FormApi, ({props, buildChild, context}) => (
+  <form noValidate onSubmit={e => e.preventDefault()}>
+    {/* The binder hands a component-id prop over as its own node id, so the Button's id is read as the agent wrote it. */}
+    <FormSubmitContext.Provider value={stringOr(context.componentModel.properties.submit)}>
+      <ContainerShell title={props.title} description={props.description} actions={props.actions} buildChild={buildChild}>
+        {one(props.child as Kid, buildChild)}
+      </ContainerShell>
+    </FormSubmitContext.Provider>
+  </form>
+));
+
 type ButtonShellProps = Readonly<{
+  /** "submit" for the Button that submits its Form; every other Button is a plain button. */
+  type?: 'submit' | 'button';
   variant?: unknown;
   tone?: unknown;
   size?: unknown;
@@ -53,12 +77,13 @@ type ButtonShellProps = Readonly<{
 const BUTTON_VARIANT: Record<string, 'solid' | 'outline' | 'ghost'> = {solid: 'solid', outline: 'outline', ghost: 'ghost'};
 
 /** The one Button look: the variant (outline by default), the tone's palette, the size, and long labels that wrap. */
-export function ButtonShell({variant, tone, size, disabled, onClick, buttonRef, children}: ButtonShellProps) {
+export function ButtonShell({type = 'button', variant, tone, size, disabled, onClick, buttonRef, children}: ButtonShellProps) {
   const look = BUTTON_VARIANT[String(variant)] ?? 'outline';
   const palette = typeof tone === 'string' ? tone : 'neutral';
   return (
     <Button
       ref={buttonRef}
+      type={type}
       variant={look}
       colorPalette={palette === 'neutral' && look === 'solid' ? undefined : paletteFor(palette)}
       size={BUTTON_SIZE[String(size)] ?? 'md'}
@@ -78,13 +103,14 @@ export function ButtonShell({variant, tone, size, disabled, onClick, buttonRef, 
  * A button that sends its action. `disabled` blocks it, and so does a failing `@checks` rule, whose message shows
  * under the button (a form's submit that waits for valid fields). The tone picks the colour palette.
  */
-export const ChakraButton = createComponentImplementation(ButtonApi, ({props, accessibilityRef, validationErrorsRef}) => {
+export const ChakraButton = createComponentImplementation(ButtonApi, ({props, context, accessibilityRef, validationErrorsRef}) => {
   const Glyph = useIcon(props.icon);
+  const submits = useContext(FormSubmitContext) === context.componentModel.id;
   const failing = props.isValid === false;
   const message = failing ? props.validationErrors?.[0] : undefined;
   return (
     <Stack gap="1" align="flex-start" maxW="100%">
-      <ButtonShell variant={props.variant} tone={props.tone} size={props.size} disabled={props.disabled === true || failing} onClick={() => actionOf(props.action)?.()} buttonRef={accessibilityRef}>
+      <ButtonShell type={submits ? 'submit' : 'button'} variant={props.variant} tone={props.tone} size={props.size} disabled={props.disabled === true || failing} onClick={() => actionOf(props.action)?.()} buttonRef={accessibilityRef}>
         {Glyph ? <Glyph aria-hidden size={16} /> : null}
         {toText(props.label)}
       </ButtonShell>

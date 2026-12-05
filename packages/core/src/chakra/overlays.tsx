@@ -3,9 +3,11 @@ import type {ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Box, Button, Dialog, Drawer, Flex, Portal} from '@chakra-ui/react';
 import type {ButtonProps} from '@chakra-ui/react';
+import type {ComponentContext} from '@a2ui/web_core/v1_0';
 import {LuX} from 'react-icons/lu';
 import {DialogApi, DrawerApi} from '../catalog/chakra/overlays';
 import {many, one} from './children';
+import {boundPath} from './form';
 import type {Build, Kid} from './children';
 import {optionalText} from './inputs/shared';
 import type {ViewProps} from './view';
@@ -37,20 +39,46 @@ function CloseButton(props: Readonly<ButtonProps>) {
 }
 
 /** The footer holding the action buttons, or nothing when there are none. */
-function footerOf(actions: unknown, buildChild: Build, onPress: () => void): ReactNode {
+function footerOf(actions: unknown, buildChild: Build, onPress: (() => void) | undefined): ReactNode {
   const buttons = many(actions as Kid[] | undefined, buildChild);
   // A press inside bubbles up here after the button has sent its own action, so the overlay closes once it has fired.
   return buttons.length ? <Flex gap="2" wrap="wrap" onClick={onPress}>{buttons}</Flex> : null;
 }
 
+type OpenProps = {open?: unknown; setOpen?: (open: boolean) => void};
+
+/**
+ * Whether the overlay is open, and how to open or close it. It starts from `open` and follows it when it changes, so a
+ * bound path opens and closes the overlay; every change the user makes is written back through `setOpen`. `bound` is
+ * true when `open` is bound to a path: then the path's owner decides when the overlay closes.
+ */
+function useOpen(props: OpenProps, context: ComponentContext | undefined): {open: boolean; setOpen: (open: boolean) => void; bound: boolean} {
+  const given = props.open === true;
+  const [open, setLocal] = useState(given);
+  const [seen, setSeen] = useState(given);
+  if (seen !== given) {
+    setSeen(given);
+    setLocal(given);
+  }
+  const write = props.setOpen;
+  const setOpen = useCallback(
+    (next: boolean) => {
+      setLocal(next);
+      write?.(next);
+    },
+    [write],
+  );
+  return {open, setOpen, bound: boundPath(context, 'open') !== undefined};
+}
+
 /** A centred window over the page. */
-export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+export const DialogView = ({props, buildChild, context}: ViewProps<typeof DialogApi>) => {
+  const {open, setOpen, bound} = useOpen(props, context);
+  const close = useCallback(() => setOpen(false), [setOpen]);
   const wrapper = useRef<HTMLDivElement>(null);
   const titleText = textOrNothing(props.title);
   const descriptionText = textOrNothing(props.description);
-  const footer = footerOf(props.actions, buildChild, close);
+  const footer = footerOf(props.actions, buildChild, bound ? undefined : close);
   return (
     <Dialog.Root open={open} onOpenChange={e => setOpen(e.open)} placement="center" scrollBehavior="inside" finalFocusEl={() => buttonIn(wrapper.current)}>
       <Dialog.Trigger asChild>
@@ -90,13 +118,13 @@ const PLACEMENTS = new Set(['start', 'end', 'bottom']);
 const placementOf = (v: unknown): 'start' | 'end' | 'bottom' => (typeof v === 'string' && PLACEMENTS.has(v) ? (v as 'start' | 'end' | 'bottom') : 'end');
 
 /** A panel that slides in from an edge. */
-export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, buildChild}) => {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, buildChild, context}) => {
+  const {open, setOpen, bound} = useOpen(props, context);
+  const close = useCallback(() => setOpen(false), [setOpen]);
   const wrapper = useRef<HTMLDivElement>(null);
   const titleText = textOrNothing(props.title);
   const descriptionText = textOrNothing(props.description);
-  const footer = footerOf(props.actions, buildChild, close);
+  const footer = footerOf(props.actions, buildChild, bound ? undefined : close);
   return (
     <Drawer.Root open={open} onOpenChange={e => setOpen(e.open)} placement={placementOf(props.placement)} size="md" finalFocusEl={() => buttonIn(wrapper.current)}>
       <Drawer.Trigger asChild>

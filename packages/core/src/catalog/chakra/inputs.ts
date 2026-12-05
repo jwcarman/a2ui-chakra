@@ -1,8 +1,8 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
-import type {ComponentApi} from '../define';
+import type {A2uiComponent, ComponentApi, Validator} from '../define';
 import {iconNames} from './text';
-import {COMMON, FORMAT, SIZE, TONE, defineInput, listOf, valueSchema} from './rules';
+import {COMMON, FORMAT, SIZE, TONE, defineContainer, defineInput, listOf, valueSchema} from './rules';
 
 // The inputs family: everything the user types into, picks from or presses. Only Zod schemas live here (no React).
 
@@ -162,6 +162,12 @@ export const FieldsetApi = {
     .describe('Related inputs grouped under a title.'),
 };
 
+export const FormApi = defineContainer(
+  'Form',
+  {submit: C.ComponentId.describe('Id of the Button that submits the form: pressing Enter in a one-line field presses it. Usually one of its actions.')},
+  'A form: its fields in child and its Buttons in actions. Pressing Enter in a one-line field presses the submit Button, which sends that Button\'s action.',
+);
+
 export const ButtonApi = {
   name: 'Button',
   schema: z
@@ -217,6 +223,7 @@ export const INPUTS_APIS: ComponentApi[] = [
   SegmentedControlApi,
   CheckboxGroupApi,
   FieldsetApi,
+  FormApi,
   ButtonApi,
   MenuApi,
 ];
@@ -225,4 +232,16 @@ export const INPUTS_INSTRUCTIONS =
   'Inputs: every input binds its value to the data model and writes it on each change, so leave an input\'s action out and send the form with a Button whose action context reads the bound paths. ' +
   'Give an input an action only when each change should reach you at once; it is sent right after the write. Choose by the answer: TextField for text, NumberInput for an exact number, Slider for a rough amount, DateTimeInput for a date or time, ' +
   'Checkbox for agreeing, Switch for a setting, RadioGroup for one of a few, Select for one of many, SegmentedControl for a view or mode, CheckboxGroup for several of a few, TagsInput for free-form entries, ' +
-  'PinInput for a short code, Rating for stars. Use Fieldset to group related inputs under a title. Button sends its action; use Menu for several actions on one thing and Buttons when there are one or two.';
+  'PinInput for a short code, Rating for stars. Use Fieldset to group related inputs under a title. Put the fields of something the user submits in a Form, with its Buttons in actions and the main one named as submit, so Enter submits it. Button sends its action; use Menu for several actions on one thing and Buttons when there are one or two.';
+
+/** Checks that every Form's submit names a Button in the surface. */
+export const validateInputs: Validator = (components: A2uiComponent[]) => {
+  const byId = new Map(components.map(c => [c.id, c]));
+  return components.flatMap(c => {
+    if (c.component !== 'Form' || typeof c.submit !== 'string') return [];
+    const target = byId.get(c.submit);
+    if (target === undefined) return [`Form "${c.id}" submits with "${c.submit}", but there is no component with that id (name the id of one of its Buttons)`];
+    if (target.component !== 'Button') return [`Form "${c.id}" submits with "${c.submit}", which is a ${target.component}, not a Button`];
+    return [];
+  });
+};

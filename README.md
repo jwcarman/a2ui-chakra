@@ -82,7 +82,7 @@ Agent server (imports only `./catalog` entry points, never React). `@a2ui/agent`
 import {A2uiGenerator, CatalogConfig} from '@a2ui/agent';
 
 new A2uiGenerator([new CatalogConfig(catalogDef.catalog)]);
-catalogDef.validate(components, dataModel);   // the field checks of tables and charts, returns problem strings
+catalogDef.validate(components, dataModel);   // the field checks of tables and charts, a Form's submit id; returns problem strings
 ```
 
 ### Charts
@@ -194,6 +194,23 @@ the absolute data-model path each input's `value` is bound to (a field in a temp
 
 A field shows one message at a time: the error from `errors`, then `validate`'s, then its first failing `@checks`.
 Without a `FormProvider` nothing changes. Every input in the catalog, and an extension input built as above, takes part.
+
+### Submitting, and closing a Dialog when it worked
+
+A `Form` is a real `<form>`: `{"component": "Form", "submit": "save", "child": "fields", "actions": ["cancel", "save"]}`.
+Its `submit` Button is its only submit button, so Enter in a one-line field presses it, as in any HTML form (never in
+a multiline TextField, a Select, or a TagsInput, which takes Enter for a new tag). The press is the Button's own: its
+action is sent through the app's action handler as usual, and its `@checks` still hold it back.
+
+Submitting is the action handler's job, not the renderer's. Every `event` action reaches the `MessageProcessor`'s
+handler with its `surfaceId`, `sourceComponentId` and resolved context; on the submit's event the app checks the
+values, fills the `FormProvider`'s `errors` and sends nothing when they fail, or sends the command and puts the
+server's field errors in `errors`.
+
+A Dialog or Drawer whose `open` is bound to a path (`"open": {"@path": "/ui/invite"}`) opens and closes when the path
+changes, and writes the path when the user opens or closes it. While bound, pressing one of its actions does not close
+it: the app writes `false` once the command succeeded, and leaves it open, with the field errors showing, when it
+failed. Unbound, an overlay opens from its trigger and closes after an action, as before.
 
 ## Development
 

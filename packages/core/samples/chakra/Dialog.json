@@ -136,5 +136,81 @@
         }
       }
     ]
+  },
+  {
+    "title": "Opened and closed from the data model",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "s1",
+          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Dialog",
+              "trigger": "open",
+              "title": "Invite a member",
+              "child": "form",
+              "open": {
+                "@path": "/ui/invite"
+              }
+            },
+            {
+              "id": "open",
+              "component": "Button",
+              "label": "Invite"
+            },
+            {
+              "id": "form",
+              "component": "Form",
+              "submit": "send",
+              "child": "email",
+              "actions": [
+                "send"
+              ]
+            },
+            {
+              "id": "email",
+              "component": "TextField",
+              "label": "Email",
+              "type": "email",
+              "value": {
+                "@path": "/email"
+              }
+            },
+            {
+              "id": "send",
+              "component": "Button",
+              "label": "Send invite",
+              "variant": "solid",
+              "action": {
+                "event": {
+                  "name": "invite",
+                  "context": {
+                    "email": {
+                      "@path": "/email"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateDataModel": {
+          "surfaceId": "s1",
+          "path": "/",
+          "value": {
+            "email": "",
+            "ui": {
+              "invite": false
+            }
+          }
+        }
+      }
+    ]
   }
 ]
