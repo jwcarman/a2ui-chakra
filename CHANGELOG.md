@@ -13,9 +13,19 @@
 - **`emptyText`.** A column or fact shows it, muted, for an empty value (null, `""`, an empty list, a number that is
   not finite). A DataList item with an empty value, including `""`, is now left out unless it has `emptyText`, and
   `catalogDef.validate` no longer reports items with empty values. The DataList `/items/*/value` annotation is now nullable.
+- **Charts colour a series by meaning.** A series of a BarChart, AreaChart, LineChart or RadarChart may take a `tone`
+  (e.g. `"success"` for won, `"error"` for lost); series without one take the next chart colour.
+- **Charts with no rows say so.** In place of empty axes, every chart shows its new `emptyText`, else the provider's new
+  `messages.noData` (default "No data yet"), with no Chart/Table toggle. A chart whose data is not bound yet still shows
+  its loading placeholder.
+- **Bar charts look tidier.** Only a bar's far end is rounded, and in a stack only the top segment, so bars meet the
+  baseline square; every category is labelled, however many there are.
+- **Value axes take round steps** (#6): ticks are 1, 2, 2.5 or 5 times a power of ten, about five of them, and whole
+  numbers under the `integer` format, so labels no longer repeat or land on odd decimals.
+- **Chart legends follow the series order** (#7), not the alphabet.
 - **For extension authors:** `VALUE_FORMAT`, from `@jwcarman/a2ui-chakra/catalog`, now includes the new formats, and
   `ValueCell` takes `labels`, `tones` and `emptyText`. The `ValueFormat` type and `A2uiTheme['messages']` (now with
-  `yes` and `no`) are wider, so an exhaustive `switch` over `ValueFormat` in your code needs the new cases.
+  `yes`, `no` and `noData`) are wider, so an exhaustive `switch` over `ValueFormat` in your code needs the new cases.
 
 ## 0.4.0
 

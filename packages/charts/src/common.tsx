@@ -1,11 +1,20 @@
 import {useMemo} from 'react';
 import {Box, Heading, Skeleton} from '@chakra-ui/react';
-import {digitsOf, formatMoney, isMoney, readList, toText, useA2uiTheme, useFormatter} from '@jwcarman/a2ui-chakra';
+import {
+  digitsOf,
+  formatMoney,
+  isMoney,
+  paletteFor,
+  readList,
+  toText,
+  useA2uiTheme,
+  useFormatter,
+} from '@jwcarman/a2ui-chakra';
 import type {NumberFormat} from '@jwcarman/a2ui-chakra';
 import type {ChartTable} from './chart-frame';
 
 export type Row = Record<string, unknown>;
-export type SeriesDef = {key: string; label: string};
+export type SeriesDef = {key: string; label: string; tone?: unknown};
 
 const isObject = (v: unknown): v is Row => v != null && typeof v === 'object' && !Array.isArray(v);
 
@@ -145,11 +154,15 @@ export function useSeriesChart(
   };
 }
 
+/** A series' colour: its tone's palette when it names one, else the theme's chart colour at its place. */
+export const seriesColor = (s: SeriesDef, colors: readonly string[], i: number): string =>
+  typeof s.tone === 'string' ? `${paletteFor(s.tone)}.solid` : colorAt(colors, i);
+
 /** The `useChart` series for `series`: one theme colour each, in order, all in one stack when `stacked`. */
 export const chartSeries = (series: SeriesDef[], colors: readonly string[], stacked?: boolean) =>
   series.map((s, i) => ({
     name: s.key,
-    color: colorAt(colors, i),
+    color: seriesColor(s, colors, i),
     label: s.label,
     stackId: stacked ? 'a' : undefined,
   }));

@@ -20,6 +20,10 @@ const TITLE = C.DynamicString.optional().describe('Title shown above the chart.'
 const DESCRIPTION = C.DynamicString.optional().describe(
   'Supporting text under the title, e.g. what the figures cover.',
 );
+const EMPTY_TEXT = z
+  .string()
+  .optional()
+  .describe('Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet".');
 const DATA = (example: string) =>
   listOf(z.record(z.string(), z.unknown())).describe(
     `The rows, one per category or point: an array of objects, or a binding like {"@path": "${example}"} to such an array in the data model.`,
@@ -51,6 +55,9 @@ const SERIES = (max: number) =>
         .object({
           key: z.string().describe('The field of each row that holds this number.'),
           label: z.string().describe('Legend and column name for this series.'),
+          tone: TONE.optional().describe(
+            'Colours the series by what it means, e.g. "success" for won and "error" for lost. Leave it out to take the next chart colour.',
+          ),
         })
         .strict(),
     )
@@ -66,6 +73,7 @@ export const BarChartApi = {
       series: SERIES(4),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       stacked: z.boolean().optional().describe('True to stack the series so each bar is their total.'),
       orientation: ORIENTATION.optional().describe(
         '"vertical" draws columns (default); "horizontal" draws bars from the left, best for long names.',
@@ -87,6 +95,7 @@ export const DonutChartApi = {
       y: Y('Field of each row that holds the slice size, a number that is not negative.'),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -104,6 +113,7 @@ export const LineChartApi = {
       series: SERIES(3),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       normalize: z
         .boolean()
         .optional()
@@ -127,6 +137,7 @@ export const AreaChartApi = {
       series: SERIES(3),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       stacked: z
         .boolean()
         .optional()
@@ -150,6 +161,7 @@ export const BarListApi = {
       y: Y("Field of each row that holds the item's number. Items are shown largest first; 15 or fewer."),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -167,6 +179,7 @@ export const BarSegmentApi = {
       y: Y("Field of each row that holds the part's size, a number that is not negative. 2 to 6 parts."),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -184,6 +197,7 @@ export const ScatterChartApi = {
       y: Y('Field of each row with the number on the vertical axis.'),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       pointLabel: z
         .string()
         .optional()
@@ -206,6 +220,7 @@ export const RadarChartApi = {
       series: SERIES(3),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       format: FORMAT_OF('values'),
       ...COMMON,
     })
@@ -222,6 +237,7 @@ export const SparklineApi = {
       y: Y('Field of each row that holds the number to draw.'),
       title: TITLE,
       description: DESCRIPTION,
+      emptyText: EMPTY_TEXT,
       x: z.string().optional().describe('Field of each row that orders the points, e.g. "month"; shown in the table.'),
       tone: conditional(TONE)
         .optional()

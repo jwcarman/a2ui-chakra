@@ -15,7 +15,7 @@ import {ChartFrame} from './chart-frame';
 import {
   Waiting,
   cap,
-  colorAt,
+  seriesColor,
   isPending,
   rowsOf,
   seriesData,
@@ -39,12 +39,13 @@ export const ChakraRadarChart = createComponentImplementation(RadarChartApi, ({p
   const data = seriesData(rows, x, series, plot);
   const chart = useChart({
     data,
-    series: series.map((s, i) => ({name: s.key, color: colorAt(chartColors, i), label: s.label})),
+    series: series.map((s, i) => ({name: s.key, color: seriesColor(s, chartColors, i), label: s.label})),
   });
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} h="320px" />;
   return (
     <ChartFrame
+      emptyText={textOf(props.emptyText)}
       title={title}
       description={textOf(props.description)}
       table={{

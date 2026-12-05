@@ -44,6 +44,7 @@ Bars comparing categories, with one or more series.
 | `series` (required) | object[] | The number fields to draw (at most 4): the row field and a label for each. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `stacked` | boolean | True to stack the series so each bar is their total. |
 | `orientation` | "horizontal", "vertical" | "vertical" draws columns (default); "horizontal" draws bars from the left, best for long names. |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
@@ -61,6 +62,7 @@ A ring showing how one whole splits into 6 slices or fewer.
 | `y` (required) | string | Field of each row that holds the slice size, a number that is not negative. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
 
 [Live example](../../gallery/#/DonutChart){ .md-button }
@@ -76,6 +78,7 @@ Lines showing how one to three numbers change across an ordered field such as ti
 | `series` (required) | object[] | The number fields to draw (at most 3): the row field and a label for each. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `normalize` | boolean | True to index every line to 100 at its first non-zero value, so measures on different scales can be compared by trend. The table still shows the real values. |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
 
@@ -92,6 +95,7 @@ Filled areas showing how numbers change across an ordered field such as time, op
 | `series` (required) | object[] | The number fields to draw (at most 3): the row field and a label for each. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `stacked` | boolean | True to stack the series so the top edge is their total: use it for how a total is made up over time. |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
 
@@ -108,6 +112,7 @@ A ranking: items with a bar each, largest first.
 | `y` (required) | string | Field of each row that holds the item's number. Items are shown largest first; 15 or fewer. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
 
 [Live example](../../gallery/#/BarList){ .md-button }
@@ -123,6 +128,7 @@ One bar split into the parts of a whole, with a legend of each value and share.
 | `y` (required) | string | Field of each row that holds the part's size, a number that is not negative. 2 to 6 parts. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
 
 [Live example](../../gallery/#/BarSegment){ .md-button }
@@ -138,6 +144,7 @@ Points on two number axes, to see whether two measures move together.
 | `y` (required) | string | Field of each row with the number on the vertical axis. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `pointLabel` | string | Field of each row that names its point (shown on hover), e.g. "name". |
 | `xFormat` | "integer", "decimal", "currency", "percent", "compact", "money" | How x values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How y values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
@@ -155,6 +162,7 @@ Up to three series compared across 4 to 8 spokes that share one scale.
 | `series` (required) | object[] | The number fields to draw (at most 3): the row field and a label for each. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |
 
 [Live example](../../gallery/#/RadarChart){ .md-button }
@@ -169,6 +177,7 @@ A tiny trend line with no axes, for next to a headline number.
 | `y` (required) | string | Field of each row that holds the number to draw. |
 | `title` | string (bindable) | Title shown above the chart. |
 | `description` | string (bindable) | Supporting text under the title, e.g. what the figures cover. |
+| `emptyText` | string | Shown in place of the chart when it has no rows, e.g. "No deals closed yet". Defaults to "No data yet". |
 | `x` | string | Field of each row that orders the points, e.g. "month"; shown in the table. |
 | `tone` | "neutral", "info", "success", "warning", "error" or object[] | Line color: "success" when the trend is favourable, "error" when not, "warning" for attention. Default "neutral". |
 | `format` | "integer", "decimal", "currency", "percent", "compact", "money" | How values are shown. "percent" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {"minorUnits", "currency"}, e.g. {"minorUnits": 15000, "currency": "USD"} is $150.00. Under money every value of the chart is money in one currency. |

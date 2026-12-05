@@ -17,7 +17,12 @@ export const ChakraDonutChart = createComponentImplementation(DonutChartApi, ({p
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} h="200px" />;
   return (
-    <ChartFrame title={title} description={textOf(props.description)} table={{columns, rows: data}}>
+    <ChartFrame
+      emptyText={textOf(props.emptyText)}
+      title={title}
+      description={textOf(props.description)}
+      table={{columns, rows: data}}
+    >
       <Flex gap="6" align="center" wrap="wrap">
         <Chart.Root boxSize="48" chart={chart}>
           <PieChart responsive>

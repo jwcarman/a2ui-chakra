@@ -18,7 +18,12 @@ export const ChakraBarSegment = createComponentImplementation(BarSegmentApi, ({p
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} h="80px" />;
   return (
-    <ChartFrame title={title} description={textOf(props.description)} table={{columns, rows: data}}>
+    <ChartFrame
+      emptyText={textOf(props.emptyText)}
+      title={title}
+      description={textOf(props.description)}
+      table={{columns, rows: data}}
+    >
       <BarSegment.Root chart={chart}>
         <BarSegment.Content>
           <HStack>

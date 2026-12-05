@@ -21,6 +21,7 @@ export const ChakraSparkline = createComponentImplementation(SparklineApi, ({pro
   if (isPending(props.data)) return <Waiting title={title} h="40px" />;
   return (
     <ChartFrame
+      emptyText={textOf(props.emptyText)}
       title={title}
       description={textOf(props.description)}
       table={{columns: [...(x ? [{key: x, label: cap(x)}] : []), {key: y, label: cap(y), format: tip}], rows}}

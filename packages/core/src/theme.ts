@@ -23,8 +23,11 @@ export type A2uiTheme = {
   currencyDigits?: Record<string, number>;
   /** Phone entry: `northAmerican` (default true) reads ten digits as +1; `message` replaces the invalid-number text. */
   phone?: {northAmerican?: boolean; message?: string};
-  /** Replacement texts: the email, url and amount validation messages, and the words `boolean` shows ("Yes", "No"). */
-  messages?: {email?: string; url?: string; amount?: string; yes?: string; no?: string};
+  /**
+   * Replacement texts: the email, url and amount validation messages, the words `boolean` shows ("Yes", "No"), and what
+   * a chart with no rows says ("No data yet").
+   */
+  messages?: {email?: string; url?: string; amount?: string; yes?: string; no?: string; noData?: string};
   /** Icon components by catalog name. */
   icons: IconSet;
 };

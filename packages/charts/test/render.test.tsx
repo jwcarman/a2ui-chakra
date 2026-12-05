@@ -45,6 +45,22 @@ describe.each(Object.entries(components))('%s', (name, props) => {
     expect(container.querySelector('[aria-busy]')).toBeNull();
   });
 
+  // No rows is a real answer, not a loading chart: it says so instead of drawing empty axes, and has no table to switch to.
+  it('says there is nothing to show when its rows are empty', () => {
+    mount([comp], {d: []});
+    expect(screen.getByText('No data yet')).toBeTruthy();
+    expect(screen.queryByRole('radiogroup', {name: 'View as'})).toBeNull();
+    expect(document.querySelector('.recharts-wrapper')).toBeNull();
+  });
+
+  it("shows its emptyText, or the provider's noData message, in place of the default", () => {
+    mount([{...comp, emptyText: 'No deals closed yet'}], {d: []});
+    expect(screen.getByText('No deals closed yet')).toBeTruthy();
+    cleanup();
+    mount([comp], {d: []}, {messages: {noData: 'Rien'}});
+    expect(screen.getByText('Rien')).toBeTruthy();
+  });
+
   it.each([
     ['a string', 'oops'],
     ['an object', {a: 1}],

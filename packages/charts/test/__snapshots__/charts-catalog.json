@@ -36,6 +36,17 @@
             "label": {
               "type": "string",
               "description": "Legend and column name for this series."
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "error"
+              ],
+              "description": "Colours the series by what it means, e.g. \"success\" for won and \"error\" for lost. Leave it out to take the next chart colour."
             }
           },
           "required": [
@@ -76,6 +87,10 @@
           }
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
       },
       "stacked": {
         "type": "boolean",
@@ -237,6 +252,10 @@
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
+      },
       "format": {
         "type": "string",
         "enum": [
@@ -363,6 +382,17 @@
             "label": {
               "type": "string",
               "description": "Legend and column name for this series."
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "error"
+              ],
+              "description": "Colours the series by what it means, e.g. \"success\" for won and \"error\" for lost. Leave it out to take the next chart colour."
             }
           },
           "required": [
@@ -403,6 +433,10 @@
           }
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
       },
       "normalize": {
         "type": "boolean",
@@ -534,6 +568,17 @@
             "label": {
               "type": "string",
               "description": "Legend and column name for this series."
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "error"
+              ],
+              "description": "Colours the series by what it means, e.g. \"success\" for won and \"error\" for lost. Leave it out to take the next chart colour."
             }
           },
           "required": [
@@ -574,6 +619,10 @@
           }
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
       },
       "stacked": {
         "type": "boolean",
@@ -727,6 +776,10 @@
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
+      },
       "format": {
         "type": "string",
         "enum": [
@@ -875,6 +928,10 @@
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
+      },
       "format": {
         "type": "string",
         "enum": [
@@ -1022,6 +1079,10 @@
           }
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
       },
       "pointLabel": {
         "type": "string",
@@ -1186,6 +1247,17 @@
             "label": {
               "type": "string",
               "description": "Legend and column name for this series."
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "error"
+              ],
+              "description": "Colours the series by what it means, e.g. \"success\" for won and \"error\" for lost. Leave it out to take the next chart colour."
             }
           },
           "required": [
@@ -1226,6 +1298,10 @@
           }
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
       },
       "format": {
         "type": "string",
@@ -1370,6 +1446,10 @@
           }
         ],
         "description": "Supporting text under the title, e.g. what the figures cover."
+      },
+      "emptyText": {
+        "type": "string",
+        "description": "Shown in place of the chart when it has no rows, e.g. \"No deals closed yet\". Defaults to \"No data yet\"."
       },
       "x": {
         "type": "string",

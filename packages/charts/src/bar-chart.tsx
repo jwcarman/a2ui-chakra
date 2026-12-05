@@ -31,11 +31,14 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
       }
     : false;
   const grid = chart.color('border.muted');
+  // Only a bar's far end is rounded, and in a stack only the top segment's, so every bar meets its baseline square.
+  const end: [number, number, number, number] = horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0];
+  const last = chart.series.length - 1;
   // A horizontal chart grows with its bars: one band per row, one bar per series unless they stack.
   const barsPerRow = props.stacked ? 1 : Math.max(1, series.length);
   const height = horizontal ? `${Math.max(160, data.length * 36 * barsPerRow)}px` : '280px';
   return (
-    <ChartFrame title={title} description={textOf(props.description)} table={table}>
+    <ChartFrame emptyText={textOf(props.emptyText)} title={title} description={textOf(props.description)} table={table}>
       <Chart.Root chart={chart} h={height}>
         <RechartsBarChart
           responsive
@@ -64,6 +67,7 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
                 dataKey={chart.key(x)}
                 axisLine={false}
                 tickLine={false}
+                interval={0}
                 tickFormatter={axisLabel}
               />
               <YAxis type="number" axisLine={false} tickLine={false} tickFormatter={tick} width={64} {...axis} />
@@ -74,14 +78,14 @@ export const ChakraBarChart = createComponentImplementation(BarChartApi, ({props
             animationDuration={100}
             content={<Chart.Tooltip formatter={tip} />}
           />
-          {chart.series.map(s => (
+          {chart.series.map((s, i) => (
             <Bar
               key={String(s.name)}
               isAnimationActive={false}
               dataKey={chart.key(String(s.name))}
               stackId={s.stackId}
               fill={chart.color(s.color)}
-              radius={props.stacked ? 0 : 4}
+              radius={!props.stacked || i === last ? end : 0}
               label={label}
             />
           ))}

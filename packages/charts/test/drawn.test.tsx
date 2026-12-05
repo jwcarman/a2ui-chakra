@@ -330,4 +330,59 @@ describe('drawn charts', () => {
     await settle();
     expect(yTicks(container)).toEqual(['96', '98', '100', '102', '104']);
   });
+
+  // A series may name a tone, so a chart says what its colours mean: won green, lost red. Series without one take the
+  // theme's chart colours in order.
+  it.each(['BarChart', 'AreaChart', 'LineChart', 'RadarChart'])('%s colours a series by its tone', async component => {
+    const {container} = mount(
+      {
+        component,
+        x: 'month',
+        data: {'@path': '/d'},
+        series: [
+          {key: 'won', label: 'Won', tone: 'success'},
+          {key: 'lost', label: 'Lost', tone: 'error'},
+          {key: 'open', label: 'Open'},
+        ],
+      },
+      {
+        d: [
+          {month: 'Jan', won: 3, lost: 1, open: 2},
+          {month: 'Feb', won: 4, lost: 2, open: 1},
+        ],
+      },
+    );
+    await settle();
+    const html = container.innerHTML;
+    expect(html).toContain('var(--chakra-colors-green-solid)');
+    expect(html).toContain('var(--chakra-colors-red-solid)');
+  });
+
+  // Recharts draws a rounded corner as an arc ("A") in the bar's path.
+  const rounded = (container: HTMLElement, series: number) =>
+    [
+      ...([...container.querySelectorAll('.recharts-bar')][series]?.querySelectorAll('.recharts-bar-rectangle path') ??
+        []),
+    ].map(p => (p.getAttribute('d') ?? '').includes('A'));
+
+  it('rounds only the top of a stack, and only the far end of a plain bar', async () => {
+    const two = [
+      {key: 'a', label: 'A'},
+      {key: 'b', label: 'B'},
+    ];
+    const d = [
+      {w: 'W1', a: 3, b: 4},
+      {w: 'W2', a: 2, b: 5},
+    ];
+    const stacked = mount({component: 'BarChart', x: 'w', stacked: true, series: two, data: {'@path': '/d'}}, {d});
+    await settle();
+    expect(rounded(stacked.container, 0)).toEqual([false, false]);
+    expect(rounded(stacked.container, 1)).toEqual([true, true]);
+    stacked.unmount();
+    const plain = mount({component: 'BarChart', x: 'w', series: two, data: {'@path': '/d'}}, {d});
+    await settle();
+    const path = plain.container.querySelector('.recharts-bar-rectangle path')?.getAttribute('d') ?? '';
+    // Two arcs at the top, none at the baseline.
+    expect(path.match(/A/g)).toHaveLength(2);
+  });
 });

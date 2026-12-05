@@ -31,7 +31,12 @@ export const ChakraScatterChart = createComponentImplementation(ScatterChartApi,
     {key: y, label: cap(y), format: ys.tip},
   ];
   return (
-    <ChartFrame title={title} description={textOf(props.description)} table={{columns, rows}}>
+    <ChartFrame
+      emptyText={textOf(props.emptyText)}
+      title={title}
+      description={textOf(props.description)}
+      table={{columns, rows}}
+    >
       <Chart.Root chart={chart} h="320px">
         <RechartsScatterChart responsive margin={{left: 8, right: 16, bottom: 16}}>
           <CartesianGrid stroke={chart.color('border.muted')} />

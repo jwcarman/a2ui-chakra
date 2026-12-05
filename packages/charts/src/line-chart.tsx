@@ -52,7 +52,7 @@ export const ChakraLineChart = createComponentImplementation(LineChartApi, ({pro
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} />;
   return (
-    <ChartFrame title={title} description={textOf(props.description)} table={table}>
+    <ChartFrame emptyText={textOf(props.emptyText)} title={title} description={textOf(props.description)} table={table}>
       {norm ? (
         <Text fontSize="sm" color="fg.muted" mb="1">
           Each line indexed to 100 at its first non-zero value

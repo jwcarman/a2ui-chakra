@@ -24,6 +24,7 @@ export const ChakraBarList = createComponentImplementation(BarListApi, ({props})
   if (isPending(props.data)) return <Waiting title={title} h="160px" />;
   return (
     <ChartFrame
+      emptyText={textOf(props.emptyText)}
       title={title}
       description={textOf(props.description)}
       table={{columns, rows: [...data].sort((a, b) => b.value - a.value)}}

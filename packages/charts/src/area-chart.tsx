@@ -21,7 +21,7 @@ export const ChakraAreaChart = createComponentImplementation(AreaChartApi, ({pro
   const title = textOf(props.title);
   if (isPending(props.data)) return <Waiting title={title} />;
   return (
-    <ChartFrame title={title} description={textOf(props.description)} table={table}>
+    <ChartFrame emptyText={textOf(props.emptyText)} title={title} description={textOf(props.description)} table={table}>
       <Chart.Root chart={chart} h="280px">
         <RechartsAreaChart responsive data={chart.data} margin={{left: 8, right: 16}}>
           <CartesianGrid stroke={chart.color('border.muted')} vertical={false} />
