@@ -97,12 +97,18 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          # The current LTS ships an npm new enough for trusted publishing, so nothing is installed outside the lockfile.
+          node-version: 'lts/*'
           registry-url: https://registry.npmjs.org
           # no restored cache in a publishing job
           package-manager-cache: false
-      # Trusted publishing needs npm 11.5.1 or newer; pinned so the release toolchain is reproducible
-      - run: npm install -g --ignore-scripts npm@11.21.3
+      - name: Check npm supports trusted publishing
+        run: |
+          v="$(npm --version)"
+          if ! printf '11.5.1\n%s\n' "$v" | sort -V -C; then
+            echo "::error::npm $v is too old for trusted publishing (needs 11.5.1 or later)"
+            exit 1
+          fi
       - run: npm ci --ignore-scripts
       - run: npm run build -w packages/core -w packages/charts
       # Packed once: the tarballs npm publishes are the ones attached to the release, byte for byte.
