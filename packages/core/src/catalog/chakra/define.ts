@@ -76,14 +76,14 @@ function asCollection(f: FamilyDef, dropped: ReadonlySet<string>): Collection {
 
 /**
  * Builds the Chakra catalog: every family not excluded plus the extensions, the conventions and family guidance as
- * instructions, and a combined validator. Keeps the basic catalog's functions, not its components. `exclude` leaves
+ * instructions, and a combined validator. Keeps the basic catalog's functions, not its components. `excludeFamilies` leaves
  * whole families out; `excludeComponents` leaves single components out, with their guidance and checks, so an
  * extension can supply its own component of that name. Throws when two owners define the same component, or when
  * `excludeComponents` names a component no family defines.
  */
 export function defineChakraCatalog(opts: {
   id: string;
-  exclude?: Family[];
+  excludeFamilies?: Family[];
   excludeComponents?: string[];
   extensions?: Collection[];
   instructions?: string;
@@ -92,7 +92,11 @@ export function defineChakraCatalog(opts: {
   const known = new Set(ALL_FAMILIES.flatMap(f => FAMILIES[f].apis.map(a => a.name)));
   for (const name of dropped) if (!known.has(name)) throw new Error(`Cannot exclude "${name}": no family defines a component of that name`);
   // A family whose every component is excluded is left out, as if the family were.
-  const families = ALL_FAMILIES.filter(f => !opts.exclude?.includes(f) && FAMILIES[f].apis.some(a => !dropped.has(a.name)));
+  const families = ALL_FAMILIES.filter(f => !opts.excludeFamilies?.includes(f) && FAMILIES[f].apis.some(a => !dropped.has(a.name)));
+  // An extension named like an included family would be rendered with that family's implementations, not its own.
+  for (const e of opts.extensions ?? []) {
+    if ((families as string[]).includes(e.name)) throw new Error(`Extension "${e.name}" has the name of an included family; give it another name`);
+  }
   const collections: Collection[] = [...families.map(f => asCollection(FAMILIES[f], dropped)), ...(opts.extensions ?? [])];
   assertUniqueNames(collections);
   const instructions = [

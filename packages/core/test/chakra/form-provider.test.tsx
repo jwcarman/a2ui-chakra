@@ -9,7 +9,7 @@ import {BASIC_CATALOG_ID} from '../../src/catalog/define';
 import {hostIn, hosting} from './form-host';
 import type {Hosting} from './form-host';
 
-// A FormProvider lets an app outside the surface (a form library, a contract) supply each field's rules and its current
+// A A2uiFormProvider lets an app outside the surface (a form library, a contract) supply each field's rules and its current
 // error, keyed by the absolute data-model path the field is bound to.
 
 afterEach(cleanup);
@@ -21,7 +21,7 @@ const mount = (components: A2uiComponent[], model: Record<string, unknown>, h?: 
 const field = (extra: Record<string, unknown> = {}): A2uiComponent[] => [{id: 'root', component: 'TextField', label: 'Title', value: {'@path': '/title'}, description: 'Short and clear.', ...extra}];
 const notEmpty = (message: string) => [{condition: {'@call': 'required', args: {value: {'@path': '/title'}}}, message}];
 
-describe('without a FormProvider', () => {
+describe('without an A2uiFormProvider', () => {
   it('a field behaves as before', () => {
     mount(field(), {title: ''});
     expect(screen.getByText('Short and clear.')).toBeTruthy();

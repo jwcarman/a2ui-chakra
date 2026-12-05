@@ -14,7 +14,7 @@ export const StatApi = {
       value: z
         .union([C.DynamicString, C.DynamicNumber])
         .describe('The headline: a number, shown with format, or short text of 16 characters max such as "6.1 days". Never a sentence. May be bound with {"@path": "/some/path"} to a number or string in the data model.'),
-      format: FORMAT.optional().describe('How to show a number value. Text values are shown as they are.'),
+      format: FORMAT.optional().describe('How to show a number value. A value that is not a number is shown as it is.'),
       description: C.DynamicString.optional().describe('Supporting line under the value, e.g. "Since Monday".'),
       change: C.DynamicString.optional().describe('A short comparison with its own figure, shown with an arrow under the value: "vs 1,110 last year", "+12.4% vs 2024". Never a single word like "up", and do not repeat the value. Set trend with it.'),
       trend: z.enum(['up', 'down', 'flat']).optional().describe('Arrow direction for change. Its colour follows tone: up with tone "success" is green, down with tone "error" is red.'),
@@ -30,9 +30,9 @@ export const StatApi = {
 const COLUMN = z
   .object({
     key: z.string().describe('The field of each row to show in this column.'),
-    label: z.string().describe('Column heading.'),
+    label: z.string().describe('The heading shown above the column.'),
     align: z.enum(['left', 'right']).optional().describe('Use "right" for numbers. Default left, or right when format is set.'),
-    format: FORMAT.optional().describe('How to show numeric cells in this column. Text cells are shown as they are.'),
+    format: FORMAT.optional().describe('How to show numeric cells in this column. Other cells are shown as they are.'),
   })
   .strict();
 
@@ -81,10 +81,11 @@ export const validateData: Validator = (components: A2uiComponent[], dataModel: 
     if (typeof ref !== 'string' || !ref) continue;
     const name = `DataTable "${c.id}" reads ${ref}`;
     const rows = rowsAt(dataModel, ref);
-    if (!Array.isArray(rows) || rows.length === 0) {
+    if (!Array.isArray(rows)) {
       out.push(`${name}, but nothing was ever put there`);
       continue;
     }
+    if (rows.length === 0) continue; // no rows is a real answer; there are no fields to check yet
     const first = isObject(rows[0]) ? rows[0] : {};
     const have = Object.keys(first).join(', ');
     const wanted = (Array.isArray(c.columns) ? (c.columns as unknown[]) : []).flatMap(col => (isObject(col) && typeof col.key === 'string' ? [col.key] : []));

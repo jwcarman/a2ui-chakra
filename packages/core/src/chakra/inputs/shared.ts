@@ -70,7 +70,6 @@ const isThenable = (v: unknown): v is PromiseLike<unknown> => v != null && typeo
  * path arrive raw from the data model. Either way this resolves the action through the component's data context, with
  * user activation: a function call (such as openUrl) runs there and sends nothing; an event is resolved (its context
  * read from the data model, relative to the component's row) and then sent to the agent.
- *
  */
 export async function sendItemAction(target: ItemActionTarget, action: unknown): Promise<void> {
   if (typeof action === 'function') {

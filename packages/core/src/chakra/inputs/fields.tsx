@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import {Input, NumberInput, PinInput, RatingGroup, Slider, TagsInput, Textarea} from '@chakra-ui/react';
+import {Field, Input, NumberInput, PinInput, RatingGroup, Slider, TagsInput, Textarea} from '@chakra-ui/react';
 import {DateTimeInputApi, NumberInputApi, PinInputApi, RatingApi, SliderApi, TagsInputApi, TextFieldApi} from '../../catalog/chakra/inputs';
 import {useFormatter} from '../../format';
 import {useA2uiTheme} from '../../theme';
@@ -116,7 +116,7 @@ export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewP
   const label = toText(props.label);
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={props.showValue === true ? undefined : props.label}>
-      {() => (
+      {ref => (
         <Slider.Root
           min={min}
           max={props.max}
@@ -135,7 +135,11 @@ export const SliderView = ({props, accessibilityRef, validationErrorsRef}: ViewP
             <Slider.Track>
               <Slider.Range />
             </Slider.Track>
-            <Slider.Thumbs aria-label={label} />
+            {/* The thumb is named by its aria-label (the label, or @accessibility's): Ark's aria-labelledby would override it, and
+                without showValue it points at a label that is not rendered. An empty value is ignored when the name is computed. */}
+            <Slider.Thumb index={0} ref={refAs(ref)} aria-label={label} aria-labelledby="">
+              <Slider.HiddenInput />
+            </Slider.Thumb>
           </Slider.Control>
         </Slider.Root>
       )}
@@ -286,7 +290,10 @@ export const TagsInputView = ({props, accessibilityRef, validationErrorsRef}: Vi
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef} label={undefined}>
       {ref => (
         <TagsInput.Root value={toStringList(value)} max={toNumber(props.max)} blurBehavior="add" addOnPaste disabled={off} onValueChange={e => write(e.value)}>
-          <TagsInput.Label>{props.label}</TagsInput.Label>
+          <TagsInput.Label>
+            {props.label}
+            <Field.RequiredIndicator />
+          </TagsInput.Label>
           <TagsInput.Control>
             <TagsInput.Items />
             <TagsInput.Input ref={refAs(ref)} placeholder={optionalText(props.placeholder)} />

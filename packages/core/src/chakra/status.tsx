@@ -6,18 +6,13 @@ import {many} from './children';
 import type {Kid} from './children';
 import {keyed, toText} from '../text';
 import {useA2uiTheme} from '../theme';
-import type {IconComponent} from '../icons';
+import {useIcon} from './icon';
 import {objects, optionalText, toNumber} from './inputs/shared';
 import {paletteFor} from './tone';
 
 // The status family. Bound lists and numbers come straight from the data model, so everything is read defensively:
 // malformed entries are skipped, never thrown on.
 
-/** The icon for a catalog icon name, or nothing for a missing or unknown name. */
-function useIcon(name: unknown): IconComponent | undefined {
-  const icons = useA2uiTheme().icons as Partial<Record<string, IconComponent>>;
-  return typeof name === 'string' && Object.hasOwn(icons, name) ? icons[name] : undefined;
-}
 
 /** A non-empty string, or undefined. */
 const text = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);

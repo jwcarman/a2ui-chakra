@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import type {ComponentApi} from '../define';
-import {COMMON, ORIENTATION, SIZE, defineContainer, listOf} from './rules';
+import {COMMON, ORIENTATION, SIZE, childItems, defineContainer} from './rules';
 
 // The layout family: containers that arrange other components. Only Zod schemas live here (no React).
 
@@ -69,7 +69,7 @@ export const TabsApi = {
   name: 'Tabs',
   schema: z
     .object({
-      items: listOf(SECTION).describe('The tabs, each {"title", "child"}, or a binding like {"@path": "/tabs"} to such an array. Each child id is used once.'),
+      items: childItems(SECTION).describe('The tabs, each {"title", "child"}, as a literal array. Each child id is used once.'),
       ...COMMON,
     })
     .strict()
@@ -80,7 +80,7 @@ export const AccordionApi = {
   name: 'Accordion',
   schema: z
     .object({
-      items: listOf(SECTION).describe('The sections, each {"title", "child"}, or a binding like {"@path": "/sections"} to such an array. Each child id is used once.'),
+      items: childItems(SECTION).describe('The sections, each {"title", "child"}, as a literal array. Each child id is used once.'),
       multiple: z.boolean().optional().describe('true lets several sections be open at once; by default opening one closes the others.'),
       ...COMMON,
     })

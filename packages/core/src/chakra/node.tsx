@@ -1,4 +1,4 @@
-import {createContext, useContext} from 'react';
+import {createContext, useContext, useMemo} from 'react';
 import {useA2uiSurface} from '@a2ui/react';
 import type {NodeViewProps, ReactComponentImplementation} from '@a2ui/react';
 import {DataContext, WritableBinding, peekValue} from '@a2ui/web_core';
@@ -18,7 +18,7 @@ export function useComponentNode(): ComponentNode | undefined {
 /** `impl` with its node available to `useComponentNode` in its view and everything it renders. */
 export function withNode(impl: ReactComponentImplementation): ReactComponentImplementation {
   const BaseView = impl.view;
-  if (!BaseView) throw new Error(`${impl.name} has no node view`);
+  if (!BaseView) throw new Error(`${impl.name} has no node view: build it with createComponentImplementation from @a2ui/react`);
   const View = (props: NodeViewProps) => (
     <NodeContext.Provider value={props.node}>
       <BaseView {...props} />
@@ -32,7 +32,8 @@ export function withNode(impl: ReactComponentImplementation): ReactComponentImpl
 export function useNodeDataContext(): DataContext | undefined {
   const node = useComponentNode();
   const surface = useA2uiSurface();
-  return node && surface ? new DataContext(surface, node.dataPath) : undefined;
+  const dataPath = node?.dataPath;
+  return useMemo(() => (surface && dataPath !== undefined ? new DataContext(surface, dataPath) : undefined), [surface, dataPath]);
 }
 
 /** The absolute data-model path the component's `prop` (`value` by default) is bound to; undefined for a literal or outside a surface. */

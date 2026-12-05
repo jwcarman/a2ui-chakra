@@ -48,7 +48,7 @@ describe('useInputValue', () => {
       </button>
     );
   });
-  const def = defineChakraCatalog({id: 'https://example.test/probe', exclude: ALL_FAMILIES, extensions: [{name: 'probe', apis: [ProbeApi]}]});
+  const def = defineChakraCatalog({id: 'https://example.test/probe', excludeFamilies: ALL_FAMILIES, extensions: [{name: 'probe', apis: [ProbeApi]}]});
   const catalog = createChakraCatalog(def, [{name: 'probe', implementations: [Probe]}]);
 
   it('writes the bound value before the action leaves', async () => {
@@ -78,9 +78,9 @@ describe('useInputValue', () => {
 describe('createChakraCatalog with a Chakra definition', () => {
   it('has no basic components and throws when an extension has no implementation', () => {
     const ProbeApi = defineInput('Probe', C.DynamicString.describe('The text.'), {}, 'A probe input.');
-    const def = defineChakraCatalog({id: 'https://example.test/p2', exclude: ALL_FAMILIES, extensions: [{name: 'probe', apis: [ProbeApi]}]});
+    const def = defineChakraCatalog({id: 'https://example.test/p2', excludeFamilies: ALL_FAMILIES, extensions: [{name: 'probe', apis: [ProbeApi]}]});
     expect(() => createChakraCatalog(def, [])).toThrow('No implementation for "Probe" (collection "probe")');
-    expect([...createChakraCatalog(defineChakraCatalog({id: 'https://example.test/p3', exclude: ALL_FAMILIES})).components.keys()]).toEqual([]);
+    expect([...createChakraCatalog(defineChakraCatalog({id: 'https://example.test/p3', excludeFamilies: ALL_FAMILIES})).components.keys()]).toEqual([]);
   });
 });
 

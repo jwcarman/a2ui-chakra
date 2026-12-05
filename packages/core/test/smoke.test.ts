@@ -8,3 +8,11 @@ const manifest = JSON.parse(readFileSync(resolve(import.meta.dirname, '../packag
 it('exports the package version from package.json', () => {
   expect(VERSION).toBe(manifest.version);
 });
+
+it('exports the hooks an extension builds on, and not the built-in implementations', async () => {
+  const root: Record<string, unknown> = await import('../src');
+  for (const hook of ['useComponentNode', 'useBoundPath', 'useSendItemAction', 'useHostedField']) expect(typeof root[hook], hook).toBe('function');
+  expect(root.FAMILY_UI).toBeUndefined();
+  expect(root.FormProvider).toBeUndefined();
+  expect(typeof root.A2uiFormProvider).toBe('function');
+});

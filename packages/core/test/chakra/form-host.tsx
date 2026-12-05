@@ -1,5 +1,5 @@
 import {useState, type ReactNode} from 'react';
-import {FormProvider} from '../../src/index';
+import {A2uiFormProvider} from '../../src/index';
 import type {FieldRules} from '../../src/index';
 
 /** What a test sets up for a hosted surface, and what it reads back: the paths asked about and the errors cleared. */
@@ -11,7 +11,7 @@ export const hosting = (rules: Record<string, FieldRules> = {}, errors: Record<s
 function Host({hosting: h, children}: Readonly<{hosting: Hosting; children: ReactNode}>) {
   const [errors, setErrors] = useState<Record<string, string>>(h.errors ?? {});
   return (
-    <FormProvider
+    <A2uiFormProvider
       rulesFor={path => {
         h.asked.push(path);
         return h.rules?.[path];
@@ -23,7 +23,7 @@ function Host({hosting: h, children}: Readonly<{hosting: Hosting; children: Reac
       }}
     >
       {children}
-    </FormProvider>
+    </A2uiFormProvider>
   );
 }
 

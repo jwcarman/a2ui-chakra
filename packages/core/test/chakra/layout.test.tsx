@@ -202,21 +202,21 @@ describe('Tabs', () => {
     {id: 'b', component: 'Text', text: 'Second body'},
   ];
 
-  it('reads items from a literal array', async () => {
+  it('reads items from a literal array and shows the chosen tab\'s child', async () => {
     mount([{id: 'root', component: 'Tabs', items: [{title: 'One', child: 'a'}, {title: 'Two', child: 'b'}]}, ...kids]);
     await settle();
     expect(screen.getByRole('tab', {name: 'One'})).toBeTruthy();
     expect(screen.getByRole('tab', {name: 'Two'})).toBeTruthy();
+    expect(within(screen.getByRole('tabpanel')).getByText('First body')).toBeTruthy();
   });
 
-  it('reads items from a binding and skips malformed items', async () => {
-    mount([{id: 'root', component: 'Tabs', items: {'@path': '/tabs'}}, ...kids], {tabs: [{title: 'One', child: 'a'}, 5, null, {title: 'No child'}, {child: 'b'}, {title: 'Two', child: 'b'}]});
-    await settle();
-    expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['One', 'Two']);
+  // A child id read from the data model is never resolved to a component, so a bound list could only show empty panels.
+  it('takes only a literal array: a binding is not accepted', () => {
+    expect(FAMILIES.layout.apis.find(a => a.name === 'Tabs')!.schema.safeParse({items: {'@path': '/tabs'}}).success).toBe(false);
   });
 
   it('renders an empty tab list when there are no sections', async () => {
-    mount([{id: 'root', component: 'Tabs', items: {'@path': '/tabs'}}, ...kids], {tabs: []});
+    mount([{id: 'root', component: 'Tabs', items: []}, ...kids]);
     await settle();
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
   });
@@ -228,10 +228,14 @@ describe('Accordion', () => {
     {id: 'b', component: 'Text', text: 'Second body'},
   ];
 
-  it('reads items from a binding and skips malformed items', async () => {
-    mount([{id: 'root', component: 'Accordion', items: {'@path': '/sections'}}, ...kids], {sections: [{title: 'Shipping', child: 'a'}, 'oops', {title: 'x'}, {title: 'Returns', child: 'b'}]});
+  it('reads items from a literal array', async () => {
+    mount([{id: 'root', component: 'Accordion', items: [{title: 'Shipping', child: 'a'}, {title: 'Returns', child: 'b'}]}, ...kids]);
     await settle();
     expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Shipping', 'Returns']);
+  });
+
+  it('takes only a literal array: a binding is not accepted', () => {
+    expect(FAMILIES.layout.apis.find(a => a.name === 'Accordion')!.schema.safeParse({items: {'@path': '/sections'}}).success).toBe(false);
   });
 
   it('opens a section when its heading is clicked', async () => {

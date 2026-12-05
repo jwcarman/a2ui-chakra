@@ -1,6 +1,6 @@
 import {z} from 'zod';
 // The rule-checking helpers are internal: they come from the rules module, not the public `./catalog` entry.
-import {FORMAT, ORIENTATION, SIZE, TONE, isInputApi, isListOf, isSharedEnum, isSharedVisible, isSharedWeight, unwrapSchema} from './catalog/chakra/rules';
+import {FORMAT, ORIENTATION, SIZE, TONE, isChildItems, isInputApi, isListOf, isSharedEnum, isSharedVisible, isSharedWeight, unwrapSchema} from './catalog/chakra/rules';
 import type {ComponentApi} from './catalog/index';
 
 const SHARED_ENUMS: Record<string, z.ZodTypeAny> = {tone: TONE, size: SIZE, gap: SIZE, format: FORMAT, orientation: ORIENTATION};
@@ -78,13 +78,23 @@ function orderProblems(name: string, shape: Record<string, z.ZodTypeAny>, props:
     .map(prop => `${name}: required "${prop}" follows optional "${ordered[first]}"; required props come first`);
 }
 
+/** The object each entry of a list prop is, when it is one: the array of `listOf(...)` or `childItems(...)`. */
+function itemObject(schema: z.ZodTypeAny): z.ZodObject<z.ZodRawShape> | undefined {
+  const inner = unwrapSchema(schema);
+  const array = inner instanceof z.ZodUnion ? (inner.options as z.ZodTypeAny[])[0] : inner;
+  const element = array instanceof z.ZodArray ? unwrapSchema(array.element as z.ZodTypeAny) : undefined;
+  return element instanceof z.ZodObject ? element : undefined;
+}
+
 /** One prop: the shared enums, banned names, lists built with listOf, and its describe text. */
 function propProblems(name: string, prop: string, schema: z.ZodTypeAny): string[] {
   const problems: string[] = [];
   const shared = SHARED_ENUMS[prop];
   if (shared && !isSharedEnum(schema, shared)) problems.push(`${name}: "${prop}" is not the shared ${prop === 'gap' ? 'size' : prop} enum`);
   if (BANNED.has(prop) || (prop === 'text' && !TEXT_COMPONENTS.has(name))) problems.push(`${name}: "${prop}" is a banned prop name`);
-  if (LIST_PROPS.has(prop) && !isListOf(schema)) problems.push(`${name}: "${prop}" must be built with listOf`);
+  const item = itemObject(schema);
+  if (item) problems.push(...orderProblems(`${name} ${prop}`, item.shape, Object.keys(item.shape)));
+  if (LIST_PROPS.has(prop) && !isListOf(schema) && !isChildItems(schema)) problems.push(`${name}: "${prop}" must be built with listOf (or childItems, for items that name child components)`);
   return [...problems, ...describeProblems(`${name}: "${prop}"`, `${name}: "${prop}"`, describedAs(schema))];
 }
 

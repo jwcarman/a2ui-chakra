@@ -23,7 +23,7 @@ export const AlertApi = {
   name: 'Alert',
   schema: z
     .object({
-      title: C.DynamicString.describe('A message about this screen or something the user just did, one short sentence: "Your changes were saved.", "This cannot be undone." Not for the state of one item; use Badge for that.'),
+      title: C.DynamicString.describe('A message about this screen or something the user just did, one short sentence: "Your changes were saved.", "This cannot be undone." Not for the state of one item.'),
       description: C.DynamicString.optional().describe('One or two supporting sentences: what happens next, or what to do about it.'),
       tone: TONE.optional().describe('"success" when something succeeded, "warning" before a risky or irreversible step, "error" when something failed, else "info". Default "info".'),
       ...COMMON,

@@ -66,8 +66,9 @@ const pageSizeOf = (v: unknown): number => {
 export const ChakraPagination = createComponentImplementation(PaginationApi, ({props}) => {
   // A literal page has a writer that does nothing, so the component also remembers the page the user chose. That
   // choice holds while `value` still has the value it had then; once `value` changes (the write landed, or the agent
-  // sent a new one), `value` wins.
+  // sent a new one), the choice is dropped for good, so `value` wins even if it later returns to the old value.
   const [chosen, setChosen] = useState<{page: number; over: unknown} | undefined>(undefined);
+  if (chosen !== undefined && !Object.is(chosen.over, props.value)) setChosen(undefined);
   const {write} = useInputValue(props);
   const total = Math.max(0, Math.floor(toNumber(props.total) ?? 0));
   const pageSize = pageSizeOf(props.pageSize);

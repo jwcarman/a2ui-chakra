@@ -89,7 +89,7 @@ describe('an extension input built from the exported building blocks', () => {
     expect((screen.getByLabelText('Total') as HTMLInputElement).disabled).toBe(true);
   });
 
-  it('takes rules and errors from a FormProvider with nothing passed on', async () => {
+  it('takes rules and errors from an A2uiFormProvider with nothing passed on', async () => {
     const h = hosting({'/total': {required: true}}, {'/total': 'Over the limit.'});
     mount([{id: 'root', component: 'Cents', label: 'Total', value: {'@path': '/total'}}], {total: 1250}, hostIn(h));
     const field = screen.getByLabelText(/Total/);

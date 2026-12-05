@@ -12,7 +12,7 @@ export type FieldRules = {
   validate?: (value: unknown) => string | undefined;
 };
 
-export type FormProviderProps = Readonly<{
+export type A2uiFormProviderProps = Readonly<{
   /** The rules of the field bound to `path`, an absolute data-model path ("/items/3/qty"); undefined for none. */
   rulesFor?: (path: string) => FieldRules | undefined;
   /** Current errors by absolute path: the server's, or the host's own check at submit. Each shows until its field is edited. */
@@ -22,7 +22,7 @@ export type FormProviderProps = Readonly<{
   children: ReactNode;
 }>;
 
-type FormHost = Omit<FormProviderProps, 'children'>;
+type FormHost = Omit<A2uiFormProviderProps, 'children'>;
 
 const FormHostContext = createContext<FormHost | undefined>(undefined);
 
@@ -30,7 +30,7 @@ const FormHostContext = createContext<FormHost | undefined>(undefined);
  * Lets an app outside the surface (a form library, a contract) give every input it contains rules and errors, keyed
  * by the absolute data-model path each input's `value` is bound to. Without one, inputs behave as they always have.
  */
-export function FormProvider({rulesFor, errors, clearError, children}: FormProviderProps) {
+export function A2uiFormProvider({rulesFor, errors, clearError, children}: A2uiFormProviderProps) {
   const host = useMemo<FormHost>(() => ({rulesFor, errors, clearError}), [rulesFor, errors, clearError]);
   return <FormHostContext.Provider value={host}>{children}</FormHostContext.Provider>;
 }
@@ -43,7 +43,9 @@ export function useHostedField(): HostedField {
   const host = useContext(FormHostContext);
   const bound = useBoundPath();
   const path = host ? bound : undefined;
-  const rules = useMemo(() => (path === undefined ? undefined : host?.rulesFor?.(path)), [host, path]);
+  // Keyed on rulesFor alone, so the rules stay put while errors come and go.
+  const rulesFor = host?.rulesFor;
+  const rules = useMemo(() => (path === undefined ? undefined : rulesFor?.(path)), [rulesFor, path]);
   const error = path === undefined ? undefined : host?.errors?.[path];
   return {
     path,

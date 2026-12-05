@@ -19,7 +19,7 @@ const mount = (components: A2uiComponent[], model: Record<string, unknown> = {},
 // with a tone the catalog does not know, the same implementations are mounted under permissive schemas.
 const loose = z.object({}).passthrough();
 const laxId = 'https://example.test/chakra/status-lax/v1';
-const laxDef = defineChakraCatalog({id: laxId, exclude: ['status'], extensions: [{name: 'status', apis: FAMILIES.status.apis.map(a => ({name: a.name, schema: loose}))}]});
+const laxDef = defineChakraCatalog({id: laxId, excludeFamilies: ['status'], extensions: [{name: 'status', apis: FAMILIES.status.apis.map(a => ({name: a.name, schema: loose}))}]});
 const laxCatalog = createChakraCatalog(laxDef, [{name: 'status', implementations: FAMILY_UI.status.map(i => ({...i, schema: loose}))}]);
 
 /** The CSS rules that apply to an element through its generated class names. */

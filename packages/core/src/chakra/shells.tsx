@@ -15,7 +15,7 @@ export function useDisabled(disabled: unknown): true | undefined {
 }
 
 type InputShellProps = Readonly<{
-  /** The bound value, which a FormProvider's `validate` checks. */
+  /** The bound value, which an A2uiFormProvider's `validate` checks. */
   value?: unknown;
   label?: ReactNode;
   description?: ReactNode;
@@ -35,12 +35,15 @@ function assignRef<T>(ref: Ref<T> | undefined, element: T | null): void {
   else if (ref) (ref as {current: T | null}).current = element;
 }
 
+/** Roles that ARIA gives no aria-required. */
+const NO_ARIA_REQUIRED = new Set(['slider', 'group']);
+
 /** The description under a control, or nothing when there is none. */
 const helperOf = (description: ReactNode): ReactNode => (description == null ? null : <Field.HelperText>{description}</Field.HelperText>);
 
 /**
  * The one layout every Chakra catalog input shares: label above, the control, then the description below. One message
- * at a time replaces the description and marks the control invalid: the FormProvider's error for the field, then its
+ * at a time replaces the description and marks the control invalid: the A2uiFormProvider's error for the field, then its
  * `validate` (once the field has been left once), then the first failing `@checks`.
  */
 export function InputShell({value, label, description, isValid, disabled, validationErrors, accessibilityRef, validationErrorsRef, children}: InputShellProps) {
@@ -53,11 +56,12 @@ export function InputShell({value, label, description, isValid, disabled, valida
   const inDisabledFieldset = useContext(FieldsetDisabledContext);
   const off = disabled === true || inDisabledFieldset;
   const required = hosted.rules?.required === true;
-  // Chakra marks a native control `required` but sets no aria-required, and a composite control (a radio group, a
-  // slider) gets neither; so the control the accessibility ref reaches is marked here.
+  // Chakra marks a native control `required` but sets no aria-required, and a radio group gets neither; so the control
+  // the accessibility ref reaches is marked here. ARIA allows no aria-required on a slider or a group: those show the
+  // indicator on their label only.
   const controlRef = useCallback(
     (element: HTMLElement | null) => {
-      if (required) element?.setAttribute('aria-required', 'true');
+      if (required && !NO_ARIA_REQUIRED.has(element?.getAttribute('role') ?? '')) element?.setAttribute('aria-required', 'true');
       assignRef(accessibilityRef, element);
     },
     [accessibilityRef, required],
@@ -88,7 +92,7 @@ type InputProps = {value?: unknown; setValue?: (value: unknown) => void; action?
 
 /**
  * The bound value and a `write` that sets it first, then sends the action, so the action's context carries the new value.
- * A write also clears the FormProvider's error for the field: the user has edited it.
+ * A write also clears the A2uiFormProvider's error for the field: the user has edited it.
  */
 export function useInputValue(props: InputProps): {value: unknown; write: (next: unknown) => void} {
   const hosted = useHostedField();

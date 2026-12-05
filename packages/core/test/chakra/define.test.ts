@@ -9,13 +9,13 @@ const probe = (name: string) => ({name, schema: z.object({label: z.string()})});
 
 describe('defineChakraCatalog', () => {
   it('builds a catalog with no basic components', () => {
-    const def = defineChakraCatalog({id: 'x', exclude: ALL_FAMILIES});
+    const def = defineChakraCatalog({id: 'x', excludeFamilies: ALL_FAMILIES});
     expect([...def.catalog.components.keys()]).toEqual([]);
     expect([...def.catalog.functions.keys()]).toEqual([...basicCatalog.functions.keys()]);
   });
 
   it('starts its instructions with the conventions, then one paragraph per included family', () => {
-    const def = defineChakraCatalog({id: 'x', exclude: ['overlays']});
+    const def = defineChakraCatalog({id: 'x', excludeFamilies: ['overlays']});
     expect(def.instructions.startsWith(CONVENTIONS)).toBe(true);
     expect(def.instructions).not.toContain('Dialog');
     expect(def.families).toEqual(ALL_FAMILIES.filter(f => f !== 'overlays'));
@@ -37,6 +37,11 @@ describe('defineChakraCatalog', () => {
     }
     expect(FAMILIES.overlays.instructions).toMatch(/leave the trigger button's action out/);
     expect(FAMILIES.inputs.instructions).toMatch(/leave an input's action out/);
+  });
+
+  it('throws when an extension takes the name of an included family, whose implementations would be looked up instead', () => {
+    expect(() => defineChakraCatalog({id: 'x', extensions: [{name: 'data', apis: [probe('Mine')]}]})).toThrow(/Extension "data".*family/);
+    expect(() => defineChakraCatalog({id: 'x', excludeFamilies: ['data'], extensions: [{name: 'data', apis: [probe('Mine')]}]})).not.toThrow();
   });
 
   it('throws naming both owners when an extension redefines a family component', () => {
@@ -61,7 +66,7 @@ describe('defineChakraCatalog', () => {
   });
 });
 
-describe('exclude', () => {
+describe('excludeFamilies', () => {
   it('leaves an excluded family out of components, instructions and validation', () => {
     const {apis, intro, guidance, validators} = FAMILIES.overlays;
     FAMILIES.overlays.apis = [probe('Dialog')];
@@ -69,7 +74,7 @@ describe('exclude', () => {
     FAMILIES.overlays.guidance = {Dialog: 'a centred window.'};
     FAMILIES.overlays.validators = {Dialog: () => ['from overlays']};
     try {
-      const without = defineChakraCatalog({id: 'x', exclude: ['overlays']});
+      const without = defineChakraCatalog({id: 'x', excludeFamilies: ['overlays']});
       expect([...without.catalog.components.keys()]).not.toContain('Dialog');
       expect(without.instructions).not.toContain('Overlays open');
       expect(without.validate([], {})).toEqual([]);
@@ -104,8 +109,26 @@ describe('family guidance', () => {
     for (const [name, line] of Object.entries(f.guidance)) expect(names(line), name).toEqual([]);
   });
 
+  // A description that sends the agent to another component ("use Slider for a rough amount") points at nothing once
+  // that component is excluded. Only structural names stay: an id that must name a Button, and weight's Row or Column.
+  const STRUCTURAL = new Set(['Button', 'Row', 'Column']);
+  const descriptions = (s: z.ZodTypeAny): string[] => {
+    const own = s.description ? [s.description] : [];
+    if (s instanceof z.ZodObject) return [...own, ...Object.values(s.shape as z.ZodRawShape).flatMap(descriptions)];
+    if (s instanceof z.ZodOptional || s instanceof z.ZodNullable) return [...own, ...descriptions(s.unwrap() as z.ZodTypeAny)];
+    if (s instanceof z.ZodArray) return [...own, ...descriptions(s.element as z.ZodTypeAny)];
+    if (s instanceof z.ZodUnion) return [...own, ...(s.options as z.ZodTypeAny[]).flatMap(descriptions)];
+    return own;
+  };
+
+  it.each(ALL_FAMILIES)('%s describes its props without sending the agent to another component', family => {
+    for (const api of FAMILIES[family].apis) {
+      for (const text of descriptions(api.schema)) expect(names(text).filter(n => n !== api.name && !STRUCTURAL.has(n)), `${api.name}: ${text}`).toEqual([]);
+    }
+  });
+
   it('renders a family as its intro, then a line per component', () => {
-    const def = defineChakraCatalog({id: 'x', exclude: ALL_FAMILIES.filter(f => f !== 'navigation')});
+    const def = defineChakraCatalog({id: 'x', excludeFamilies: ALL_FAMILIES.filter(f => f !== 'navigation')});
     const paragraph = def.instructions.split('\n').slice(2).join('\n');
     expect(paragraph).toBe(`${FAMILIES.navigation.intro}\n- Breadcrumb: ${FAMILIES.navigation.guidance.Breadcrumb}\n- Pagination: ${FAMILIES.navigation.guidance.Pagination}`);
     expect(FAMILIES.navigation.instructions).toBe(paragraph);

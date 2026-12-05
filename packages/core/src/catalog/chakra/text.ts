@@ -63,7 +63,7 @@ export const BlockquoteApi = {
   name: 'Blockquote',
   schema: z
     .object({
-      text: C.DynamicString.describe('The quoted words, one to three sentences. Use Text for your own prose.'),
+      text: C.DynamicString.describe('The quoted words, one to three sentences, someone else\'s, not your own prose.'),
       source: C.DynamicString.optional().describe('Who said it or where it comes from, e.g. "Maria Lopez, customer review".'),
       ...COMMON,
     })
@@ -95,7 +95,7 @@ export const ImageApi = {
       ...COMMON,
     })
     .strict()
-    .describe('A picture that is content. Use Avatar for a person or organisation.'),
+    .describe('A picture that is content, not a person\'s or organisation\'s small round picture.'),
 };
 
 export const AvatarApi = {
@@ -178,7 +178,7 @@ export const DataListApi = {
       ...COMMON,
     })
     .strict()
-    .describe('Labelled facts about one thing, instead of several lines of Text.'),
+    .describe('Labelled facts about one thing, each a label and its value.'),
 };
 
 export const TEXT_APIS: ComponentApi[] = [HeadingApi, TextApi, LinkApi, BlockquoteApi, CodeBlockApi, ImageApi, AvatarApi, IconApi, QrCodeApi, VideoApi, AudioApi, DataListApi];

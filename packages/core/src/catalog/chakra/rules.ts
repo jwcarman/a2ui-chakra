@@ -75,6 +75,19 @@ export function listOf<T extends z.ZodTypeAny>(item: T): z.ZodUnion<[z.ZodArray<
   return z.union([z.array(item), C.DataBinding]);
 }
 
+/**
+ * A list of items that each name a child component (Tabs' and Accordion's sections): a literal array only. A child id
+ * read from the data model is never resolved to a component, so a bound list could only show empty bodies.
+ */
+export function childItems<T extends z.ZodTypeAny>(item: T): z.ZodArray<T> {
+  return shared('childItems', z.array(item));
+}
+
+/** True when the schema was built with `childItems`, however it was wrapped with `.optional()` or `.describe()`. */
+export function isChildItems(schema: z.ZodTypeAny): boolean {
+  return (unwrapSchema(schema)._def as Record<string, unknown>)[MARKER] === 'childItems';
+}
+
 /** Strips `.optional()`, `.nullable()` and `.default()` wrappers; `.describe()` keeps the type, so it needs no stripping. */
 export function unwrapSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
   let current = schema;
@@ -141,7 +154,7 @@ export function defineInput<V extends z.ZodTypeAny, E extends z.ZodRawShape>(
         label: C.DynamicString.describe('What the input is for, shown above it, e.g. "Email".'),
         value: valueSchema,
         description: C.DynamicString.optional().describe('Helper text shown below the input; the first check error replaces it while the input is invalid.'),
-        disabled: C.DynamicBoolean.optional().describe('True to make the input read-only.'),
+        disabled: C.DynamicBoolean.optional().describe('True to disable the input: it cannot be changed or focused.'),
         '@checks': z.array(C.CheckRule).optional().describe('Validation checks. Put the error message in each check.'),
         '@accessibility': C.AccessibilityAttributes.optional(),
         action: C.Action.optional().describe('Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form.'),
@@ -169,7 +182,7 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
     schema: z
       .object(requiredFirst({
         ...(lead as Partial<E>),
-        title: C.DynamicString.optional().describe('Heading of the container.'),
+        title: C.DynamicString.optional().describe('The container\'s heading.'),
         description: C.DynamicString.optional().describe('Supporting text under the title.'),
         child: C.ComponentId.describe('Id of the one component shown inside.'),
         actions: C.ChildList.optional().describe('Ids of Buttons shown as the container\'s actions.'),
@@ -187,8 +200,7 @@ export function defineContainer<E extends z.ZodRawShape>(name: string, extra: E,
 export const CONVENTIONS =
   'Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). ' +
   'size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact. ' +
-  'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model. ' +
-  'Charts and tables name the fields they read: x for categories, y for one number field, series for several, columns for table columns. ' +
-  'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. ' +
+  'Every items, options or data prop is either a literal array or {"@path": "/..."} read from the data model, except items that name child components, which are always literal. ' +
+    'Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. ' +
   'action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a "click" event that nothing needs. ' +
   'Every component takes visible: false leaves it, and everything inside it, off the screen; bind it to a path or a function such as not to show it only while the data says so. A hidden input keeps its value, and checks that read that value still apply.';

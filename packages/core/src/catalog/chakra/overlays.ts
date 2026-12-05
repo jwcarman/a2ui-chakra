@@ -6,9 +6,9 @@ import {defineContainer} from './rules';
 // The overlays family: content that opens over the page when a trigger is pressed. Only Zod schemas live here (no React).
 
 const TRIGGER = C.ComponentId.describe('Id of the Button the user presses to open it. The trigger stays on the page; do not also list it elsewhere.');
-const TITLE = C.DynamicString.describe('Heading of the overlay, required: it names the overlay for screen readers.');
+const TITLE = C.DynamicString.describe('The overlay\'s heading, required: it names the overlay for screen readers.');
 const OPEN = C.DynamicBoolean.optional().describe(
-  'Bind it, e.g. {"@path": "/ui/invite/open"}, to open and close the overlay from the data model; opening and closing it writes the path. While bound, pressing one of its actions does not close it: write false when it should close. Leave it out to open it only from its trigger.',
+  'Bind it to a path, e.g. {"@path": "/ui/invite/open"}, to open and close the overlay from the data model; opening and closing it writes the path. While bound, pressing one of its actions does not close it: write false when it should close. Use a path, not a function, which cannot be written. Leave it out to open it only from its trigger.',
 );
 
 export const DialogApi = defineContainer(
@@ -25,7 +25,7 @@ export const DrawerApi = defineContainer(
     placement: z.enum(['start', 'end', 'bottom']).optional().describe('The edge it slides in from: "end" (default), "start" or "bottom".'),
     open: OPEN,
   },
-  'A panel that slides in from an edge when its trigger is pressed, for longer detail than a Dialog. Escape or the close button closes it.',
+  'A panel that slides in from an edge when its trigger is pressed, for longer detail than a centred window holds. Escape or the close button closes it.',
 );
 
 export const OVERLAYS_APIS: ComponentApi[] = [DialogApi, DrawerApi];

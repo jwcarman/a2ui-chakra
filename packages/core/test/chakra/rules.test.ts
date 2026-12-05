@@ -4,7 +4,7 @@ import {z} from 'zod';
 import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import {COMMON, FORMAT, ORIENTATION, SIZE, TONE, WEIGHT, defineContainer, defineInput, listOf} from '../../src/catalog/index';
 import {checkRules} from '../../src/rules';
-import {isContainerApi, isInputApi, isListOf, isSharedEnum, unwrapSchema} from '../../src/catalog/chakra/rules';
+import {childItems, isContainerApi, isInputApi, isListOf, isSharedEnum, unwrapSchema} from '../../src/catalog/chakra/rules';
 
 const api = (name: string, shape: z.ZodRawShape, describe: string | null = 'A probe component.') => {
   const schema = z.object({...shape, ...COMMON}).strict();
@@ -41,7 +41,13 @@ describe('checkRules', () => {
     expect(checkRules([api('Probe', {gap: z.enum(['sm', 'md', 'lg']).optional().describe('Gap.')})])).toEqual(['Probe: "gap" is not the shared size enum']);
     expect(checkRules([api('Probe', {tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional().describe('T.')})])).toEqual(['Probe: "tone" is not the shared tone enum']);
     expect(checkRules([api('Probe', {legend: text})])).toEqual(['Probe: "legend" is a banned prop name']);
-    expect(checkRules([api('Probe', {options: z.array(z.string()).describe('O.')})])).toEqual(['Probe: "options" must be built with listOf']);
+    expect(checkRules([api('Probe', {options: z.array(z.string()).describe('O.')})])).toEqual(['Probe: "options" must be built with listOf (or childItems, for items that name child components)']);
+    expect(checkRules([api('Probe', {items: childItems(z.object({title: z.string(), child: C.ComponentId})).describe('I.')})])).toEqual([]);
+  });
+
+  it('checks that a list\'s items list their required fields first, as agents may write them positionally too', () => {
+    const items = listOf(z.object({icon: z.string().optional(), action: z.string()})).describe('I.');
+    expect(checkRules([api('Probe', {items})])).toEqual(['Probe items: required "action" follows optional "icon"; required props come first']);
     expect(checkRules([api('Probe', {a: z.string()})])).toEqual(['Probe: "a" has no describe text']);
     expect(checkRules([api('Probe', {a: z.string().describe('The sql rows.')})])).toEqual(['Probe: "a" describe text uses analytics or SQL wording']);
     expect(checkRules([api('Probe', {a: text}, null)])).toEqual(['Probe: the component has no describe text']);

@@ -71,7 +71,9 @@ describe('charts.validate', () => {
     expect(validate([c('BarChart', {x: 'm', series})], {d: [{m: 'x', a: 'n'}]})).toEqual([
       'BarChart "c" reads /d, but a is not a number in every row (rows have fields [m, a]; y and every series key must hold numbers)',
     ]);
-    expect(validate([c('BarChart', {x: 'm', series})], {d: []})).toEqual(['BarChart "c" reads /d, but nothing was ever put there']);
+    // An empty list is a real answer (no results), so there is nothing to check yet.
+    expect(validate([c('BarChart', {x: 'm', series})], {d: []})).toEqual([]);
+    expect(validate([c('BarChart', {x: 'm', series})], {d: 'oops'})).toEqual(['BarChart "c" reads /d, but nothing was ever put there']);
     expect(validate([c('BarChart', {x: 'm', series, format: 'percent'})], {d: [{m: 'x', a: 25}]})).toEqual([
       'BarChart "c" reads /d, but format is "percent" and every value of a is above 1: percent reads fractions; 0.25 means 25%',
     ]);

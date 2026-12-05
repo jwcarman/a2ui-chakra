@@ -16,7 +16,7 @@ describe('surface', () => {
 
   it('renderMessages renders an extension component from a custom catalog', () => {
     const StatApi = {name: 'Stat', schema: z.object({label: z.string()})};
-    const def = defineChakraCatalog({id: 'https://example.test/cat/v1', exclude: ALL_FAMILIES, extensions: [{name: 'a', apis: [StatApi]}]});
+    const def = defineChakraCatalog({id: 'https://example.test/cat/v1', excludeFamilies: ALL_FAMILIES, extensions: [{name: 'a', apis: [StatApi]}]});
     const Stat = createComponentImplementation(StatApi, ({props}) => <span>{String(props.label)}</span>);
     const catalog = createChakraCatalog(def, [{name: 'a', implementations: [Stat]}]);
     const {actions, processor} = renderMessages(surface([{id: 'root', component: 'Stat', label: 'Revenue'}], {}, def.id), {catalog});

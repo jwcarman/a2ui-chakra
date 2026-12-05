@@ -159,6 +159,10 @@ describe('data validation', () => {
     expect(message).toContain('nothing was ever put there');
   });
 
+  it('accepts a bound path holding an empty list: no rows is a real answer', () => {
+    expect(validate?.(table({'@path': '/rows'}), {rows: []})).toEqual([]);
+  });
+
   it('names the missing keys and the fields that exist', () => {
     const [message] = validate?.(table({'@path': '/rows'}), {rows: [{name: 'Ada', amount: 3}]}) ?? [];
     expect(message).toContain('fields [name, amount]');

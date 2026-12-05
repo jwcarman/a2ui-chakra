@@ -40,7 +40,8 @@ export const validate: Validator = (components: A2uiComponent[], dataModel: unkn
 function checkChart(c: A2uiComponent, ref: string, dataModel: unknown): string[] {
   const name = `${c.component} "${c.id}" reads ${ref}`;
   const rows = rowsAt(dataModel, ref);
-  if (!Array.isArray(rows) || rows.length === 0) return [`${name}, but nothing was ever put there`];
+  if (!Array.isArray(rows)) return [`${name}, but nothing was ever put there`];
+  if (rows.length === 0) return []; // no rows is a real answer; there are no fields to check yet
   const out: string[] = [];
   const first = isObject(rows[0]) ? rows[0] : {};
   const have = Object.keys(first).join(', ');

@@ -72,7 +72,7 @@ export const LineChartApi = {
       series: SERIES(3),
       title: TITLE,
       description: DESCRIPTION,
-      normalize: z.boolean().optional().describe('True to index every line to 100 at its first point, so measures on different scales can be compared by trend. The table still shows the real values.'),
+      normalize: z.boolean().optional().describe('True to index every line to 100 at its first non-zero value, so measures on different scales can be compared by trend. The table still shows the real values.'),
       format: FORMAT_OF('values'),
       ...COMMON,
     })

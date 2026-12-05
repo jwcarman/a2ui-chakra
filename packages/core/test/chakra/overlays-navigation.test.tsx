@@ -127,15 +127,32 @@ describe.each(['Dialog', 'Drawer'])('%s', name => {
     await waitFor(() => expect(dialog.getAttribute('data-state')).toBe('closed'));
   });
 
-  it('wires the trigger through the overlay\'s Trigger part and returns focus to it on Escape', async () => {
+  it('makes the trigger button itself the overlay\'s trigger, tells assistive tech, and returns focus to it on Escape', async () => {
     mount(components());
     const trigger = screen.getByRole('button', {name: 'Details'});
-    expect(trigger.closest('[data-scope="dialog"][data-part="trigger"]')).not.toBeNull();
+    expect(trigger.getAttribute('data-part')).toBe('trigger');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
     await userEvent.click(trigger);
     const dialog = await screen.findByRole('dialog');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(trigger.getAttribute('aria-controls')).toBe(dialog.id);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog.getAttribute('data-state')).toBe('closed'));
     await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it('stays open after a click beside its action buttons, or on a disabled one\'s message', async () => {
+    mount([
+      ...components({actions: ['confirm', 'blocked']}),
+      {id: 'blocked', component: 'Button', label: 'Ship', action: {event: {name: 'ship'}}, '@checks': [{condition: {'@call': 'required', args: {value: {'@path': '/address'}}}, message: 'Add an address first'}]},
+    ]);
+    await userEvent.click(screen.getByRole('button', {name: 'Details'}));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(screen.getByRole('button', {name: 'Confirm'}).parentElement!.parentElement!);
+    expect(dialog.getAttribute('data-state')).toBe('open');
+    await userEvent.click(screen.getByText('Add an address first'));
+    expect(dialog.getAttribute('data-state')).toBe('open');
   });
 
   it('closes on Escape and with the close button', async () => {
@@ -395,6 +412,23 @@ describe('Pagination', () => {
     const {container} = mount(pager({total: 0}), {page: 1});
     expect(container.querySelector('nav')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('follows the model back to a page it held before, after the user moved', async () => {
+    const {processor} = mount(pager(), {page: 1});
+    await userEvent.click(screen.getByRole('button', {name: 'Page 2'}));
+    expect(screen.getByRole('button', {name: 'Page 2'}).getAttribute('aria-current')).toBe('page');
+    // The agent resets the page, say after a filter change.
+    await act(() => {
+      processor.model.surfacesMap.get('s1')!.dataModel.set('/page', 1);
+    });
+    expect(screen.getByRole('button', {name: 'Page 1'}).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('keeps the chosen page when its value is a literal, which nothing writes', async () => {
+    mount(pager({value: 1}));
+    await userEvent.click(screen.getByRole('button', {name: 'Page 3'}));
+    expect(screen.getByRole('button', {name: 'Page 3'}).getAttribute('aria-current')).toBe('page');
   });
 
   it('defaults pageSize to 10 and marks the current page', () => {

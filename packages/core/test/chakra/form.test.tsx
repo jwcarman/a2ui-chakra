@@ -123,6 +123,13 @@ describe('Form', () => {
     expect(actions).toEqual([]);
   });
 
+  it('sends nothing on Enter while its submit Button is hidden', async () => {
+    const {actions} = mount(form().map(c => (c.id === 'save' ? {...c, visible: false} : c)), {title: ''});
+    await userEvent.type(screen.getByRole('textbox', {name: 'Title'}), 'Lunch{Enter}');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(actions).toEqual([]);
+  });
+
   it('works as the content of a Dialog', async () => {
     const {actions} = mount(
       [
@@ -148,6 +155,28 @@ describe('Form validation', () => {
 
   it('reports a submit that names no component', () => {
     expect(check(form({}, {submit: 'sav'}))).toEqual([expect.stringContaining('Form "root"')]);
+  });
+
+  it('accepts a submit Button anywhere under the Form\'s child', () => {
+    const nested: A2uiComponent[] = [
+      {id: 'root', component: 'Form', submit: 'save', child: 'body'},
+      {id: 'body', component: 'Column', children: ['field', 'row']},
+      {id: 'field', component: 'TextField', label: 'Title', value: {'@path': '/title'}},
+      {id: 'row', component: 'Row', children: ['save']},
+      {id: 'save', component: 'Button', label: 'Save', action: save},
+    ];
+    expect(check(nested)).toEqual([]);
+  });
+
+  it('reports a submit Button outside the Form, such as in its Dialog\'s actions, where Enter cannot reach it', () => {
+    const outside: A2uiComponent[] = [
+      {id: 'root', component: 'Dialog', trigger: 'open', title: 'New item', child: 'form', actions: ['save']},
+      {id: 'open', component: 'Button', label: 'Add'},
+      {id: 'form', component: 'Form', submit: 'save', child: 'field'},
+      {id: 'field', component: 'TextField', label: 'Title', value: {'@path': '/title'}},
+      {id: 'save', component: 'Button', label: 'Save', action: save},
+    ];
+    expect(check(outside)).toEqual([expect.stringMatching(/Form "form" submits with "save", which is not inside it/)]);
   });
 
   it('reports a submit that names something other than a Button', () => {

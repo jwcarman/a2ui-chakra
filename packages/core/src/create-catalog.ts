@@ -8,6 +8,27 @@ import {FAMILY_UI} from './chakra/index';
 import {withNode} from './chakra/node';
 import {withVisible} from './chakra/visible';
 
+// Wrapped once per implementation: @a2ui/react registers a custom element per implementation object, so a fresh
+// wrapper on every createChakraCatalog call would register a fresh set of elements each time.
+type Wrap = (impl: ReactComponentImplementation) => ReactComponentImplementation;
+
+/** `wrap` applied to each implementation once, then the same object every time. */
+function cached(wrap: Wrap): Wrap {
+  const seen = new WeakMap<ReactComponentImplementation, ReactComponentImplementation>();
+  return impl => {
+    const hit = seen.get(impl);
+    if (hit) return hit;
+    const entry = wrap(impl);
+    seen.set(impl, entry);
+    return entry;
+  };
+}
+
+/** A Chakra catalog entry: its node for the hooks, and the shared `visible`. */
+const chakraEntry = cached(impl => withVisible(withNode(impl)));
+/** A basic catalog entry: its node for the hooks; the basic catalog has no `visible`. */
+const basicEntry = cached(withNode);
+
 /** The React implementations of one extension's components, matched to the extension by name. */
 export type CollectionUi = {name: string; implementations: ReactComponentImplementation[]};
 
@@ -24,7 +45,7 @@ export function createChakraCatalog(def: ChakraCatalogDefinition, uis: Collectio
     for (const api of collection.apis) {
       const impl = pool?.find(i => i.name === api.name);
       if (!impl) throw new Error(`No implementation for "${api.name}" (collection "${collection.name}")`);
-      implementations.push(withVisible(withNode(impl)));
+      implementations.push(chakraEntry(impl));
     }
   }
   return derive(def.id, implementations, def.instructions);
@@ -36,7 +57,7 @@ export function createChakraCatalog(def: ChakraCatalogDefinition, uis: Collectio
  * surfaces written for the basic catalog.
  */
 export function createBasicCatalog(): WebCatalog<ReactCatalogComponent> {
-  return derive(BASIC_CATALOG_ID, BASIC_ADAPTERS.map(withNode), basicCatalog.instructions);
+  return derive(BASIC_CATALOG_ID, BASIC_ADAPTERS.map(basicEntry), basicCatalog.instructions);
 }
 
 function derive(catalogId: string, implementations: ReactComponentImplementation[], instructions: string | undefined): WebCatalog<ReactCatalogComponent> {

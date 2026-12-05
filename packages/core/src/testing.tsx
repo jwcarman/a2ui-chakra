@@ -23,7 +23,7 @@ export function surface(components: A2uiComponent[], data: Record<string, unknow
 /**
  * Mounts the provider and a message processor (the basic catalog unless `opts.catalog` is given), feeds it `messages`,
  * and renders every surface. `actions` collects what the user triggers. Markdown is wired to `@a2ui/markdown-it`.
- * `opts.wrap` puts something around the surfaces, inside the provider (a `FormProvider`, say).
+ * `opts.wrap` puts something around the surfaces, inside the provider (a `A2uiFormProvider`, say).
  */
 export function renderMessages(
   messages: unknown[],

@@ -195,8 +195,8 @@ describe.each(driven)('$name', ({name, props, model, drive, expected}) => {
 
   it('is marked required when the form host\'s rules require it', () => {
     renderMessages(surface(comp(), {v: model}, ID), {catalog, wrap: hostIn(hosting({'/v': {required: true}}))});
-    // ARIA has no aria-required for a slider or a group of checkboxes: their label's required indicator says it instead.
-    if (name === 'Slider' || name === 'CheckboxGroup') expect(document.querySelector('.chakra-field__requiredIndicator')).not.toBeNull();
+    // ARIA has no aria-required for a slider or a group (of checkboxes, of PIN boxes): their label's indicator says it.
+    if (name === 'Slider' || name === 'CheckboxGroup' || name === 'PinInput') expect(document.querySelector('.chakra-field__requiredIndicator')).not.toBeNull();
     else expect(document.querySelector('[aria-required="true"]')).not.toBeNull();
   });
 

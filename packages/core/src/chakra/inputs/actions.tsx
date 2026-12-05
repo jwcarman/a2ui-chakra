@@ -7,20 +7,17 @@ import {many, one} from '../children';
 import type {Kid} from '../children';
 import {keyed, toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
+import {useIcon} from '../icon';
 import type {IconComponent} from '../../icons';
 import {ContainerShell, FieldsetDisabledContext} from '../shells';
+import {useOverlayTrigger} from '../trigger';
 import {paletteFor} from '../tone';
 import {isComponentNode, peekValue} from '@a2ui/web_core';
 import {useComponentNode} from '../node';
 import {actionOf, objects, optionalText, useSendItemAction} from './shared';
 
-// Fieldset groups inputs; Button and Menu send actions. They belong to the inputs family, but have no value to write.
+// Fieldset groups inputs; Form submits them with its default Button; Button and Menu send actions. They belong to the inputs family, but have no value to write.
 
-/** The icon for a catalog icon name, or nothing for a missing or unknown name. */
-function useIcon(name: unknown): IconComponent | undefined {
-  const icons = useA2uiTheme().icons as Partial<Record<string, IconComponent>>;
-  return typeof name === 'string' && Object.hasOwn(icons, name) ? icons[name] : undefined;
-}
 
 const BUTTON_SIZE: Record<string, 'sm' | 'md' | 'lg'> = {sm: 'sm', md: 'md', lg: 'lg'};
 
@@ -84,15 +81,23 @@ const BUTTON_VARIANT: Record<string, 'solid' | 'outline' | 'ghost'> = {solid: 's
 export function ButtonShell({type = 'button', variant, tone, size, disabled, onClick, buttonRef, children}: ButtonShellProps) {
   const look = BUTTON_VARIANT[String(variant)] ?? 'outline';
   const palette = typeof tone === 'string' ? tone : 'neutral';
+  // An overlay's trigger: its props go on this button, and a press sends the button's own action, then opens the overlay.
+  const {onClick: open, ...trigger} = useOverlayTrigger() ?? {};
   return (
     <Button
+      {...trigger}
       ref={buttonRef}
       type={type}
       variant={look}
       colorPalette={palette === 'neutral' && look === 'solid' ? undefined : paletteFor(palette)}
       size={BUTTON_SIZE[String(size)] ?? 'md'}
       disabled={disabled === true}
-      onClick={onClick}
+      onClick={e => {
+        onClick();
+        if (open === undefined) return;
+        open(e);
+        e.preventDefault(); // handled: the overlay's fallback for a trigger that is not a Button leaves it alone
+      }}
       whiteSpace="normal" // long labels wrap instead of running off a narrow screen
       textAlign="start"
       maxW="100%"

@@ -70,8 +70,8 @@ Text is Markdown, rendered by an app-supplied renderer exactly as with the stock
 
 ## The Chakra catalog
 
-`defineChakraCatalog({id, exclude?, excludeComponents?, extensions?, instructions?})` includes every family unless
-`exclude` leaves some out (`'layout' | 'text' | 'inputs' | 'overlays' | 'navigation' | 'status' | 'data'`) to shrink
+`defineChakraCatalog({id, excludeFamilies?, excludeComponents?, extensions?, instructions?})` includes every family unless
+`excludeFamilies` leaves some out (`'layout' | 'text' | 'inputs' | 'overlays' | 'navigation' | 'status' | 'data'`) to shrink
 the prompt. `excludeComponents` leaves single components out by name (`['DataTable']`), with their guidance line and
 their surface checks, so an extension can bring its own component of that name; naming a component no family defines
 throws. `extensions` is how charts, or an app's own components, join. The definition carries the agent instructions (one
@@ -170,7 +170,20 @@ with model-facing `.describe()` text) passed to `defineChakraCatalog({extensions
 (`{name, implementations}`, matched by name) passed to `createChakraCatalog`. `checkRules` from
 `@jwcarman/a2ui-chakra/testing` checks an extension's APIs against the catalog's rules; the charts package is the
 worked example. Spread `COMMON` at the end of each schema for the shared `visible` and `weight`; `createChakraCatalog`
-applies `visible` around every implementation, so a component's own view never reads it.
+applies `visible` around every implementation, so a component's own view never reads it. Build each implementation with
+`createComponentImplementation` from `@a2ui/react`: `createChakraCatalog` wraps its node view, and throws for one
+without. An extension may not take the name of an included family.
+
+A view reads its own component through hooks, never the deprecated `context` prop:
+
+- `useComponentNode()` is the component's node: its `componentId`, its data scope (`dataPath`) and its resolved props.
+- `useBoundPath(prop?)` is the absolute data-model path `prop` (`value` by default) is bound to, or undefined.
+- `useSendItemAction()` sends the action of an entry in a list prop (a menu item, a row action), resolved at the
+  component's row and sent with its id, as the binder sends a Button's.
+- `useHostedField()` is what an `A2uiFormProvider` says about the input: its path, rules, current error and `clear`.
+
+The helpers the charts package uses are there for any extension: `toText`, `keyed`, `readList`, `paletteFor`,
+`axisLabel`, `useFormatter` and `useA2uiTheme`.
 
 An extension input looks and behaves like the catalog's own when it is built from the same parts:
 
@@ -178,7 +191,7 @@ An extension input looks and behaves like the catalog's own when it is built fro
 - `InputShell` lays it out (label, control, description) and shows the first failing `@checks` message in place of the
   description. Put a Chakra control (`Input`, `NumberInput.Root`, ...) inside it: the control reads the field
   `InputShell` sets up, which is how the label, the invalid state and the disabled state reach it. Pass the ref it
-  hands its children (the `accessibilityRef`) to the control. A `FormProvider`'s rules and errors reach it without
+  hands its children (the `accessibilityRef`) to the control. An `A2uiFormProvider`'s rules and errors reach it without
   anything passed on: `createChakraCatalog` gives every implementation its node, and the shell finds the field by it.
 - `useInputValue(props)` returns the bound `value` and a `write(next)` that sets it, then sends the input's
   `action`.
@@ -189,14 +202,14 @@ a form that closes its Dialog once its command succeeds. It sends nothing to the
 
 ## Form rules and errors from the app
 
-A form library or a contract outside the surface can give its inputs rules and errors with `FormProvider`, keyed by
+A form library or a contract outside the surface can give its inputs rules and errors with `A2uiFormProvider`, keyed by
 the absolute data-model path each input's `value` is bound to (a field in a template resolves against its row, so a
 `qty` field in the fourth item is `/items/3/qty`; a literal value is never asked about):
 
 ```tsx
-<FormProvider rulesFor={path => contract.rulesFor(path)} errors={errors} clearError={path => drop(path)}>
+<A2uiFormProvider rulesFor={path => contract.rulesFor(path)} errors={errors} clearError={path => drop(path)}>
   <A2uiSurface surface={surface} />
-</FormProvider>
+</A2uiFormProvider>
 ```
 
 - `rulesFor(path)` returns the field's fixed rules, `{required?, maxLength?, validate?}`, or undefined. `required`
@@ -206,21 +219,22 @@ the absolute data-model path each input's `value` is bound to (a field in a temp
   edits its field, which calls `clearError(path)`.
 
 A field shows one message at a time: the error from `errors`, then `validate`'s, then its first failing `@checks`.
-Without a `FormProvider` nothing changes. Every input in the catalog, and an extension input built as above, takes part.
+Without an `A2uiFormProvider` nothing changes. Every input in the catalog, and an extension input built as above, takes part.
 
 ### Submitting, and closing a Dialog when it worked
 
 A `Form` is a real `<form>`: `{"component": "Form", "submit": "save", "child": "fields", "actions": ["cancel", "save"]}`.
-Its `submit` Button is its only submit button, so Enter in a one-line field presses it, as in any HTML form (never in
+Its `submit` Button must be inside it, among its `actions` or under its `child` (`validate` reports one that is not;
+in a Dialog, put the buttons in the Form's actions, not the Dialog's). It is the form's only submit button, so Enter in a one-line field presses it, as in any HTML form (never in
 a multiline TextField, a Select, or a TagsInput, which takes Enter for a new tag). The press is the Button's own: its
 action is sent through the app's action handler as usual, and its `@checks` still hold it back.
 
 Submitting is the action handler's job, not the renderer's. Every `event` action reaches the `MessageProcessor`'s
 handler with its `surfaceId`, `sourceComponentId` and resolved context; on the submit's event the app checks the
-values, fills the `FormProvider`'s `errors` and sends nothing when they fail, or sends the command and puts the
+values, fills the `A2uiFormProvider`'s `errors` and sends nothing when they fail, or sends the command and puts the
 server's field errors in `errors`.
 
-A Dialog or Drawer whose `open` is bound to a path (`"open": {"@path": "/ui/invite"}`) opens and closes when the path
+A Dialog or Drawer whose `open` is bound to a path (`"open": {"@path": "/ui/invite"}`; a function cannot be written, so it must be a path) opens and closes when the path
 changes, and writes the path when the user opens or closes it. While bound, pressing one of its actions does not close
 it: the app writes `false` once the command succeeded, and leaves it open, with the field errors showing, when it
 failed. Unbound, an overlay opens from its trigger and closes after an action, as before.

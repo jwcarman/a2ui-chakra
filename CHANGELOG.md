@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- **Breaking renames before 0.3.0.** `FormProvider` is now `A2uiFormProvider` (and `FormProviderProps`
+  `A2uiFormProviderProps`); `defineChakraCatalog`'s `exclude` is now `excludeFamilies`; `FAMILY_UI` is no longer
+  exported; `useHostedField()` takes no argument (it reads the bound path itself).
+- **Tabs and Accordion `items` are literal only**, built with the new `childItems`. A child id read from the data model
+  is never resolved to a component, so a bound list could only show empty sections. `checkRules` accepts `childItems`
+  where it asks for `listOf`.
+- **List items follow the required-first rule** too: `checkRules` checks the props of a list's item objects, and a
+  Menu item is now `label`, `action`, `icon`, `tone`.
+- **Hooks for extension views**, exported: `useComponentNode`, `useBoundPath`, `useSendItemAction` and
+  `useHostedField`. The README lists the helpers extensions may use (`toText`, `keyed`, `readList`, `paletteFor`,
+  `axisLabel`).
+- **A Form's submit Button must be inside it.** `validate` reports one that is not (a Dialog's own actions are outside
+  its Form). A hidden submit Button no longer submits on Enter.
+- **Dialog and Drawer triggers** carry Ark's trigger ARIA (`aria-haspopup`, `aria-expanded`, `aria-controls`) on the
+  trigger Button itself, with no wrapper element; a click in the footer closes only when it lands on an enabled
+  button.
+- **Accessibility:** the required indicator shows on TagsInput, Checkbox and Switch; Slider's thumb is named by its
+  label; RadioGroup, CheckboxGroup and chips take the field's ref, and the slider and group roles no longer carry
+  `aria-required`.
+- **Fixes:** Pagination drops a stale chosen page when its bound page changes; a line chart with `normalize` indexes
+  each line to its first non-zero value (a line with none is not drawn); empty data lists pass the data and chart
+  validators; Menu and Breadcrumb item actions resolve at their row and report a failed resolution on the surface's
+  `onError`; an extension with the name of an included family throws; an implementation without a view throws a clear
+  error; wrapped implementations are cached, so two catalogs share them.
+- Component and prop descriptions reworded so no description names another component.
+
 - **Off the deprecated `context` prop.** @a2ui/react 0.17 deprecates a view's `context` and will remove it. Every
   catalog implementation, the basic catalog's included, is now wrapped once to hand its node to the hooks its view
   calls, and nothing reads `context`: a Form's submit Button is matched by component id, bound paths come from the
@@ -15,7 +41,7 @@
   `checkRules` reports a component without the shared `visible` or with it out of place. `createChakraCatalog` applies
   it around every implementation, extensions included, so no view reads it.
 
-- **`excludeComponents` on `defineChakraCatalog`** leaves single components out by name, apart from `exclude`'s
+- **`excludeComponents` on `defineChakraCatalog`** leaves single components out by name, apart from `excludeFamilies`'
   families. An excluded component takes its guidance line and its surface checks with it, so an extension can supply
   its own component of that name (an app's own `DataTable`, say); a name defined twice otherwise still throws, and
   excluding a name no family defines throws. A family whose every component is excluded is left out. Asked for by roux.
@@ -33,7 +59,7 @@
 - **Dialog and Drawer take a bindable `open`.** Bound to a path, the overlay opens and closes as the path changes and
   writes it when the user opens or closes it; while bound, its actions no longer close it, so the app closes it once
   the work succeeded. Unbound, nothing changes. Asked for by roux.
-- **`FormProvider`: rules and errors from outside the surface.** A form library or contract gives each input rules and
+- **`A2uiFormProvider`: rules and errors from outside the surface.** A form library or contract gives each input rules and
   its current error, keyed by the absolute data-model path its `value` is bound to (a templated row's field resolves
   against its row; a literal value asks nothing). `rulesFor(path)` returns `{required?, maxLength?, validate?}`:
   `required` shows Chakra's indicator and sets `aria-required`, `maxLength` caps a TextField, and `validate` runs once
@@ -45,7 +71,7 @@
   outside one. Asked for by roux.
 - **`useDisabled` is exported** beside `InputShell`, `useInputValue` and `ContainerShell`, so an app's own input
   behaves like the catalog's; the README shows how to build one.
-- `renderMessages` from `/testing` takes `wrap`, to put something (a `FormProvider`) around the surfaces.
+- `renderMessages` from `/testing` takes `wrap`, to put something (an `A2uiFormProvider`) around the surfaces.
 
 - **Value-schema annotations.** Components whose bound paths inference can't type now say what they hold, under
   `metadata.extensions.com_jwcarman_valueSchema` ([a2ui-surface-schema](https://jwcarman.github.io/a2ui-surface-schema/)): a

@@ -52,12 +52,20 @@ describe('createChakraCatalog', () => {
   });
 });
 
+describe('createChakraCatalog called twice', () => {
+  it('hands out the same implementation objects, so a renderer that caches by implementation registers each once', () => {
+    const def = defineChakraCatalog({id: 'x'});
+    expect(createChakraCatalog(def).components.get('Button')).toBe(createChakraCatalog(def).components.get('Button'));
+    expect(createBasicCatalog().components.get('Button')).toBe(createBasicCatalog().components.get('Button'));
+  });
+});
+
 describe('createChakraCatalog with an implementation that has no node view', () => {
   it('throws naming it, since its node and visible could not be applied', () => {
     const NoteApi = {name: 'Note', schema: z.object({text: z.string().describe('The note.')}).strict().describe('A note.')};
     const Note = {...createComponentImplementation(NoteApi, () => null), view: undefined};
     const def = defineChakraCatalog({id: 'x', extensions: [{name: 'notes', apis: [NoteApi]}]});
-    expect(() => createChakraCatalog(def, [{name: 'notes', implementations: [Note]}])).toThrow(/Note has no node view/);
+    expect(() => createChakraCatalog(def, [{name: 'notes', implementations: [Note]}])).toThrow(/Note has no node view: build it with createComponentImplementation/);
   });
 });
 

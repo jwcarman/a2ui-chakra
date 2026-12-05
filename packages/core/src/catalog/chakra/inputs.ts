@@ -30,7 +30,7 @@ export const TextFieldApi = defineInput(
 
 export const NumberInputApi = defineInput(
   'NumberInput',
-  C.DynamicNumber.describe(`${BOUND}a number is written there, and null when the box is emptied. Use it for an exact number with steppers; use Slider for a rough amount.`),
+  C.DynamicNumber.describe(`${BOUND}a number is written there, and null when the box is emptied. Use it for an exact number, typed or stepped.`),
   {
     min: z.number().optional().describe('The smallest allowed value.'),
     max: z.number().optional().describe('The largest allowed value.'),
@@ -75,21 +75,21 @@ export const DateTimeInputApi = defineInput(
 
 export const CheckboxApi = defineInput(
   'Checkbox',
-  C.DynamicBoolean.describe(`${BOUND}true is ticked. Use it for agreeing to something or ticking an item in a form that is submitted; use Switch for a setting.`),
+  C.DynamicBoolean.describe(`${BOUND}true is ticked. Use it for agreeing to something or ticking an item in a form that is submitted.`),
   {},
   'A tick box for a yes or no answer.',
 );
 
 export const SwitchApi = defineInput(
   'Switch',
-  C.DynamicBoolean.describe(`${BOUND}true is on. Use it for a setting that applies at once; use Checkbox for an answer sent with a form.`),
+  C.DynamicBoolean.describe(`${BOUND}true is on. Use it for a setting that applies at once.`),
   {},
   'An on/off setting.',
 );
 
 export const PinInputApi = defineInput(
   'PinInput',
-  C.DynamicString.describe(`${BOUND}the characters typed so far are written there as one string. Use it only for a short code; use TextField for anything else.`),
+  C.DynamicString.describe(`${BOUND}the characters typed so far are written there as one string. Use it only for a short code, such as a one-time password.`),
   {
     length: z.number().int().min(4).max(8).optional().describe('How many characters the code has, 4 to 8; default 6.'),
     mask: z.boolean().optional().describe('true hides the characters as they are typed.'),
@@ -106,7 +106,7 @@ export const RatingApi = defineInput(
 
 export const TagsInputApi = defineInput(
   'TagsInput',
-  C.DynamicStringList.describe(`${BOUND}the entries are written there as an array of strings. Use it for a free-form list of short entries; use CheckboxGroup when the choices are known.`),
+  C.DynamicStringList.describe(`${BOUND}the entries are written there as an array of strings. Use it for a free-form list of short entries, when the choices are not known in advance.`),
   {
     placeholder: C.DynamicString.optional().describe('Shown in the empty box, e.g. "Add a label".'),
     max: z.number().int().min(1).optional().describe('The most entries allowed.'),
@@ -123,7 +123,7 @@ export const RadioGroupApi = defineInput(
 
 export const SelectApi = defineInput(
   'Select',
-  C.DynamicString.describe(`${BOUND}the chosen option's value is written there. Use it for a long list (more than 6 choices); use RadioGroup for a short one.`),
+  C.DynamicString.describe(`${BOUND}the chosen option's value is written there. Use it for a long list of choices (more than 6).`),
   {
     options: options('The choices, in order.'),
     placeholder: C.DynamicString.optional().describe('Shown while nothing is chosen, e.g. "Choose a country".'),
@@ -155,7 +155,7 @@ export const FieldsetApi = {
       title: C.DynamicString.describe('The heading of the group, e.g. "Shipping address".'),
       children: C.ChildList.describe('The ids of the related inputs to group, in order.'),
       description: C.DynamicString.optional().describe('One short sentence under the title that explains the group.'),
-      disabled: C.DynamicBoolean.optional().describe('true makes every input in the group read-only.'),
+      disabled: C.DynamicBoolean.optional().describe('true disables every input in the group: none can be changed or focused.'),
       ...COMMON,
     })
     .strict()
@@ -164,7 +164,7 @@ export const FieldsetApi = {
 
 export const FormApi = defineContainer(
   'Form',
-  {submit: C.ComponentId.describe('Id of the Button that submits the form: pressing Enter in a one-line field presses it. Usually one of its actions.')},
+  {submit: C.ComponentId.describe('Id of the Button that submits the form: pressing Enter in a one-line field presses it. It must be inside the form, usually one of its actions; in an overlay, put the buttons in the form\'s actions, not the overlay\'s.')},
   'A form: its fields in child and its Buttons in actions. Pressing Enter in a one-line field presses the submit Button, which sends that Button\'s action.',
 );
 
@@ -174,7 +174,7 @@ export const ButtonApi = {
     .object({
       // action follows label: agents may call Button(label, action) positionally, so it must be the second prop.
       label: C.DynamicString.describe('What pressing it does, a short phrase, e.g. "Save".'),
-      action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out unless something should be sent, as on the trigger of a Dialog or Drawer, which opens the overlay by itself.'),
+      action: C.Action.optional().describe('Sent when the button is pressed. Put the data it needs in its context. Leave it out unless something should be sent, as on the trigger of an overlay, which opens it by itself.'),
       icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
       variant: z.enum(['solid', 'outline', 'ghost']).optional().describe('"solid" for the main action, "outline" (default) or "ghost" for a quiet one.'),
       tone: TONE.optional().describe('Colours the button; "error" for an action that deletes or cancels something. Default "neutral".'),
@@ -190,9 +190,9 @@ export const ButtonApi = {
 const MENU_ITEM = z
   .object({
     label: z.string().describe('What the item does, e.g. "Duplicate order".'),
+    action: C.Action.describe('Sent when the user chooses this item.'),
     icon: iconNames.optional().describe('An icon name from the shared list, shown before the label.'),
     tone: TONE.optional().describe('"error" colours an item that deletes or cancels something.'),
-    action: C.Action.describe('Sent when the user chooses this item.'),
   })
   .strict();
 
@@ -201,7 +201,7 @@ export const MenuApi = {
   schema: z
     .object({
       label: C.DynamicString.describe('The text of the button that opens the menu, e.g. "Actions".'),
-      items: listOf(MENU_ITEM).describe('The actions, 8 or fewer, in order, each {"label", "icon"?, "tone"?, "action"}.'),
+      items: listOf(MENU_ITEM).describe('The actions, 8 or fewer, in order, each {"label", "action", "icon"?, "tone"?}, or a binding like {"@path": "/actions"} to such an array.'),
       ...COMMON,
     })
     .strict()
@@ -253,7 +253,31 @@ export const INPUTS_GUIDANCE: Record<string, string> = {
   Menu: 'several actions on one thing, behind one button.',
 };
 
-/** Checks that every Form's submit names a Button in the surface. */
+/** The props that name child components; a template's componentId and a section's child are found by the same keys. */
+const REF_KEYS = new Set(['child', 'children', 'actions', 'trigger', 'componentId']);
+
+/** The component ids `value` names, read under `key`. */
+function refsOf(value: unknown, key?: string): string[] {
+  if (typeof value === 'string') return key !== undefined && REF_KEYS.has(key) ? [value] : [];
+  if (Array.isArray(value)) return value.flatMap(v => refsOf(v, key));
+  if (value != null && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => refsOf(v, k));
+  return [];
+}
+
+/** Every component id under `from`: its child and actions, and theirs in turn. */
+function inside(from: A2uiComponent, byId: Map<string, A2uiComponent>): Set<string> {
+  const seen = new Set<string>();
+  const queue = refsOf({child: from.child, actions: from.actions});
+  for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+    const next = byId.get(id);
+    if (seen.has(id) || next === undefined) continue;
+    seen.add(id);
+    queue.push(...refsOf(next)); // its id and type are not under a reference key, so only what it names is read
+  }
+  return seen;
+}
+
+/** Checks that every Form's submit names a Button inside the Form, where Enter in its fields can press it. */
 export const validateInputs: Validator = (components: A2uiComponent[]) => {
   const byId = new Map(components.map(c => [c.id, c]));
   return components.flatMap(c => {
@@ -261,6 +285,7 @@ export const validateInputs: Validator = (components: A2uiComponent[]) => {
     const target = byId.get(c.submit);
     if (target === undefined) return [`Form "${c.id}" submits with "${c.submit}", but there is no component with that id (name the id of one of its Buttons)`];
     if (target.component !== 'Button') return [`Form "${c.id}" submits with "${c.submit}", which is a ${target.component}, not a Button`];
+    if (!inside(c, byId).has(c.submit)) return [`Form "${c.id}" submits with "${c.submit}", which is not inside it: put that Button in the Form's actions (a Dialog's own actions are outside its Form)`];
     return [];
   });
 };

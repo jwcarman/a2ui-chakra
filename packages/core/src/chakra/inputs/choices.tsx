@@ -1,9 +1,8 @@
 import {useId} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import {Button, Checkbox, CheckboxGroup, Flex, NativeSelect, RadioGroup, SegmentGroup, Switch, Text, Wrap} from '@chakra-ui/react';
+import {Button, Checkbox, CheckboxGroup, Field, Flex, NativeSelect, RadioGroup, SegmentGroup, Switch, Text, Wrap} from '@chakra-ui/react';
 import {CheckboxApi, CheckboxGroupApi, RadioGroupApi, SegmentedControlApi, SelectApi, SwitchApi} from '../../catalog/chakra/inputs';
 import {toText} from '../../text';
-import {useHostedField} from '../form';
 import {InputShell, useDisabled, useInputValue} from '../shells';
 import type {ViewProps} from '../view';
 import {optionalText, optionsFrom, refAs, toStringList} from './shared';
@@ -22,7 +21,10 @@ export const CheckboxView = ({props, accessibilityRef, validationErrorsRef}: Vie
         <Checkbox.Root checked={value === true} disabled={off} onCheckedChange={e => write(e.checked === true)}>
           <Checkbox.HiddenInput ref={refAs(ref)} />
           <Checkbox.Control />
-          <Checkbox.Label>{props.label}</Checkbox.Label>
+          <Checkbox.Label>
+            {props.label}
+            <Field.RequiredIndicator />
+          </Checkbox.Label>
         </Checkbox.Root>
       )}
     </InputShell>
@@ -43,7 +45,10 @@ export const SwitchView = ({props, accessibilityRef, validationErrorsRef}: ViewP
           <Switch.Control>
             <Switch.Thumb />
           </Switch.Control>
-          <Switch.Label>{props.label}</Switch.Label>
+          <Switch.Label>
+            {props.label}
+            <Field.RequiredIndicator />
+          </Switch.Label>
         </Switch.Root>
       )}
     </InputShell>
@@ -56,17 +61,18 @@ export const ChakraSwitch = createComponentImplementation(SwitchApi, SwitchView)
 export const RadioGroupView = ({props, accessibilityRef, validationErrorsRef}: ViewProps<typeof RadioGroupApi>) => {
   const off = useDisabled(props.disabled);
   const {value, write} = useInputValue(props);
-  const {rules} = useHostedField();
   const options = optionsFrom(props.options);
   const current = toText(value);
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
-      {() => (
+      {ref => (
+        // Ark points aria-labelledby at a RadioGroup.Label, which is not rendered: empty, it leaves the aria-label to name the group.
         <RadioGroup.Root
+          ref={refAs(ref)}
+          aria-labelledby=""
           value={options.some(o => o.value === current) ? current : null}
           disabled={off}
           aria-label={toText(props.label)}
-          aria-required={rules?.required === true || undefined}
           onValueChange={e => write(e.value ?? '')}
         >
           <Flex direction="column" gap="2">
@@ -167,9 +173,9 @@ export const CheckboxGroupView = ({props, accessibilityRef, validationErrorsRef}
   const toggle = (v: string) => write(selected.includes(v) ? selected.filter(s => s !== v) : [...selected, v]);
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
-      {() =>
+      {ref =>
         props.variant === 'chips' ? (
-          <Wrap role="group" aria-label={toText(props.label)}>
+          <Wrap ref={refAs(ref)} role="group" aria-label={toText(props.label)}>
             {options.map(o => {
               const on = selected.includes(o.value);
               return (
@@ -180,10 +186,10 @@ export const CheckboxGroupView = ({props, accessibilityRef, validationErrorsRef}
             })}
           </Wrap>
         ) : (
-          <CheckboxGroup value={selected} disabled={off} onValueChange={write}>
+          <CheckboxGroup ref={refAs(ref)} value={selected} disabled={off} onValueChange={write}>
             <Flex direction="column" gap="2">
               {options.map(o => (
-                <Checkbox.Root key={o.value} value={o.value} alignItems="flex-start" ids={{hiddenInput: `${uid}-${o.value}`}}>
+                <Checkbox.Root key={o.value} value={o.value} alignItems="flex-start" ids={{hiddenInput: `${uid}-${o.value}`}} required={false}>
                   <Checkbox.HiddenInput />
                   <Checkbox.Control />
                   <Flex direction="column">

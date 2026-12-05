@@ -41,7 +41,7 @@ describe('item actions in a templated row', () => {
     const {actions} = mount(crumbRows([{label: 'Open', action: open}, {label: 'Here'}]), {orders});
     await userEvent.click(screen.getAllByRole('button', {name: 'Open'})[1]!);
     await waitFor(() => expect(actions).toHaveLength(1));
-    expect(actions[0]).toMatchObject({name: 'open', context: {id: 'B-2', row: 1}});
+    expect(actions[0]).toMatchObject({name: 'open', sourceComponentId: 'row', context: {id: 'B-2', row: 1}});
   });
 
   it('Breadcrumb with items bound to a relative path sends its own row\'s values', async () => {
@@ -49,7 +49,7 @@ describe('item actions in a templated row', () => {
     const {actions} = mount(crumbRows({'@path': 'trail'}), {orders: rows});
     await userEvent.click(screen.getAllByRole('button', {name: 'Open'})[2]!);
     await waitFor(() => expect(actions).toHaveLength(1));
-    expect(actions[0]).toMatchObject({name: 'open', context: {id: 'C-3', row: 2}});
+    expect(actions[0]).toMatchObject({name: 'open', sourceComponentId: 'row', context: {id: 'C-3', row: 2}});
   });
 
   it('Menu with literal items sends its own row\'s values', async () => {
@@ -57,7 +57,7 @@ describe('item actions in a templated row', () => {
     await userEvent.click(screen.getByRole('button', {name: 'Second'}));
     await userEvent.click(await screen.findByRole('menuitem', {name: /Open order/}));
     await waitFor(() => expect(actions).toHaveLength(1));
-    expect(actions[0]).toMatchObject({name: 'open', context: {id: 'B-2', row: 1}});
+    expect(actions[0]).toMatchObject({name: 'open', sourceComponentId: 'row', context: {id: 'B-2', row: 1}});
   });
 
   it('Menu with items bound to a relative path sends its own row\'s values', async () => {
@@ -66,7 +66,7 @@ describe('item actions in a templated row', () => {
     await userEvent.click(screen.getByRole('button', {name: 'First'}));
     await userEvent.click(await screen.findByRole('menuitem', {name: /Open order/}));
     await waitFor(() => expect(actions).toHaveLength(1));
-    expect(actions[0]).toMatchObject({name: 'open', context: {id: 'A-1', row: 0}});
+    expect(actions[0]).toMatchObject({name: 'open', sourceComponentId: 'row', context: {id: 'A-1', row: 0}});
   });
 });
 
@@ -87,7 +87,7 @@ describe('item actions in a template inside a template', () => {
     // Two rows in the first group, three in the second: the fifth button is the second group's last row.
     await userEvent.click(screen.getAllByRole('button', {name: 'Open'})[4]!);
     await waitFor(() => expect(actions).toHaveLength(1));
-    expect(actions[0]).toMatchObject({name: 'open', context: {id: 'E-5', row: 2}});
+    expect(actions[0]).toMatchObject({name: 'open', sourceComponentId: 'row', context: {id: 'E-5', row: 2}});
   });
 
   it('Breadcrumb with items bound to a relative path sends the inner row\'s values and index', async () => {
@@ -97,6 +97,22 @@ describe('item actions in a template inside a template', () => {
     const {actions} = mount(bound, {groups: withTrails});
     await userEvent.click(screen.getAllByRole('button', {name: 'Open'})[3]!);
     await waitFor(() => expect(actions).toHaveLength(1));
-    expect(actions[0]).toMatchObject({name: 'open', context: {id: 'D-4', row: 1}});
+    expect(actions[0]).toMatchObject({name: 'open', sourceComponentId: 'row', context: {id: 'D-4', row: 1}});
+  });
+});
+
+describe('an item action that fails to resolve', () => {
+  it('is reported on the surface\'s errors, not left as an unhandled rejection', async () => {
+    const broken = {event: {name: 'open', context: {id: {'@call': 'noSuchFunction', args: {}}}}};
+    // Items bound to a path arrive raw, so their actions are resolved when chosen.
+    const {actions, processor} = mount([{id: 'root', component: 'Menu', label: 'Actions', items: {'@path': '/menu'}}], {menu: [{label: 'Open', action: broken}]});
+    const errors: unknown[] = [];
+    processor.model.surfacesMap.get('s1')!.onError.subscribe(e => {
+      errors.push(e);
+    });
+    await userEvent.click(screen.getByRole('button', {name: 'Actions'}));
+    await userEvent.click(await screen.findByRole('menuitem', {name: 'Open'}));
+    await waitFor(() => expect(errors).toHaveLength(1));
+    expect(actions).toEqual([]);
   });
 });
