@@ -88,8 +88,13 @@ function WeightedChild({
       return <RowInput inline={INLINE_LABEL.has(node.type)}>{children}</RowInput>;
     return <>{children}</>;
   }
+  // A one-cell grid: the wrapper is what the layout stretches, and its one item fills it, so weighted Cards side by side
+  // are as tall as each other. Under a Row aligned to start, center or end, the wrapper takes its child's own height.
+  // A minmax(0, 1fr) column lets a wide child (a table) shrink with the wrapper, as it did in a block.
   return (
     <Box
+      display="grid"
+      gridTemplateColumns="minmax(0, 1fr)"
       flexGrow={weight}
       flexBasis="0"
       minW={axis === 'row' ? '0' : undefined}

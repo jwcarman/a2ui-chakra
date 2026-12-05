@@ -112,6 +112,23 @@ describe('weight', () => {
     expect(getComputedStyle(grower).flexBasis).toMatch(/^0(px|%)$/);
   });
 
+  // The wrapper is the row's flex item, so it stretches across the row; as a one-cell grid it stretches the child with
+  // it, so weighted Cards side by side are as tall as each other. A row aligned to start leaves each its own height.
+  it.each(['Row', 'Column'])('%s: a weighted child fills its flex item', async component => {
+    mount([
+      {id: 'root', component, children: ['a', 'b']},
+      {id: 'a', component: 'Card', child: 'ta', weight: 2},
+      {id: 'ta', component: 'Text', text: 'Details'},
+      {id: 'b', component: 'Card', child: 'tb', weight: 1},
+      {id: 'tb', component: 'Text', text: 'Totals'},
+    ]);
+    await settle();
+    // The row's flex item holding `text`: the ancestor whose parent is the layout.
+    const grower = (text: string) =>
+      ancestors(screen.getByText(text)).find(el => el.parentElement?.dataset.a2uiLayout !== undefined) as HTMLElement;
+    for (const text of ['Details', 'Totals']) expect(getComputedStyle(grower(text)).display).toBe('grid');
+  });
+
   // A catalog's schemas reject these, so a stand-in component with a permissive schema carries them to the layout.
   it.each([0, -1, 'heavy', null])('ignores a weight of %j', async weight => {
     mount([
