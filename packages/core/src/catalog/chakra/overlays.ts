@@ -30,7 +30,12 @@ export const DrawerApi = defineContainer(
 
 export const OVERLAYS_APIS: ComponentApi[] = [DialogApi, DrawerApi];
 
-export const OVERLAYS_INSTRUCTIONS =
-  'Overlays: Dialog and Drawer stay closed until their trigger (the id of a Button) is pressed; leave the trigger Button\'s action out, since pressing it opens the overlay by itself, and a placeholder action would also send an event. Use Dialog for a short task or a confirmation and Drawer for longer secondary detail. ' +
-  'Give each a title, which is required; put the main content in child and its Buttons in actions; pressing one of those sends its action and then closes the overlay. ' +
-  'To open or close one yourself, bind its open to a path and write true or false there; while open is bound, its actions no longer close it, so write false once the work is done.';
+/** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
+export const OVERLAYS_INTRO =
+  'Overlays: each stays closed until its trigger (the id of a button) is pressed; leave the trigger button\'s action out, since pressing it opens the overlay by itself, and a placeholder action would also send an event. Give each a title, which is required; put the main content in child and its buttons in actions; pressing one of those sends its action and then closes the overlay. To open or close one yourself, bind its open to a path and write true or false there; while open is bound, its actions no longer close it, so write false once the work is done.';
+
+/** One line per component, dropped with it when it is excluded. A line names no other component. */
+export const OVERLAYS_GUIDANCE: Record<string, string> = {
+  Dialog: 'a centred window, for a short task or a confirmation.',
+  Drawer: 'a panel from an edge, for longer secondary detail.',
+};

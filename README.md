@@ -70,9 +70,11 @@ Text is Markdown, rendered by an app-supplied renderer exactly as with the stock
 
 ## The Chakra catalog
 
-`defineChakraCatalog({id, exclude?, extensions?, instructions?})` includes every family unless `exclude` leaves some
-out (`'layout' | 'text' | 'inputs' | 'overlays' | 'navigation' | 'status' | 'data'`) to shrink the prompt.
-`extensions` is how charts, or an app's own components, join. The definition carries the agent instructions (one
+`defineChakraCatalog({id, exclude?, excludeComponents?, extensions?, instructions?})` includes every family unless
+`exclude` leaves some out (`'layout' | 'text' | 'inputs' | 'overlays' | 'navigation' | 'status' | 'data'`) to shrink
+the prompt. `excludeComponents` leaves single components out by name (`['DataTable']`), with their guidance line and
+their surface checks, so an extension can bring its own component of that name; naming a component no family defines
+throws. `extensions` is how charts, or an app's own components, join. The definition carries the agent instructions (one
 conventions paragraph, then one per family and extension), a combined `validate` and the derived `catalog`. It keeps
 the basic catalog's functions (formatting, `required` and the other checks), not its components.
 

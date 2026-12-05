@@ -104,9 +104,16 @@ export const EmptyStateApi = {
 
 export const STATUS_APIS: ComponentApi[] = [BadgeApi, AlertApi, ProgressApi, StepsApi, TimelineApi, EmptyStateApi];
 
-export const STATUS_INSTRUCTIONS =
-  'Status: say where things stand with these instead of writing it as Text. Badge is a short state ("Shipped", "Overdue") inline with other content. ' +
-  'Alert is a message about the screen or the user\'s last action (saved, failed, cannot be undone), one per message, placed above the content it is about. ' +
-  'Progress is how far along one task is: one per task, with value left out while the amount is unknown. ' +
-  'Steps shows where the user is in a multi-step process and Timeline what happened, in order. ' +
-  'EmptyState replaces an empty list or table, saying why nothing is shown, with Buttons in actions for what to do next.';
+/** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
+export const STATUS_INTRO =
+  'Status: say where things stand with these instead of writing it as prose.';
+
+/** One line per component, dropped with it when it is excluded. A line names no other component. */
+export const STATUS_GUIDANCE: Record<string, string> = {
+  Badge: 'a short state ("Shipped", "Overdue") inline with other content.',
+  Alert: 'a message about the screen or the user\'s last action (saved, failed, cannot be undone), one per message, placed above the content it is about.',
+  Progress: 'how far along one task is: one per task, with value left out while the amount is unknown.',
+  Steps: 'where the user is in a multi-step process.',
+  Timeline: 'what happened, in order.',
+  EmptyState: 'replaces an empty list or table, saying why nothing is shown, with buttons in actions for what to do next.',
+};

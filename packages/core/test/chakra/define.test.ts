@@ -35,7 +35,7 @@ describe('defineChakraCatalog', () => {
         expect(action.description, api.name).toMatch(/Leave it out unless/);
       }
     }
-    expect(FAMILIES.overlays.instructions).toMatch(/leave the trigger Button's action out/);
+    expect(FAMILIES.overlays.instructions).toMatch(/leave the trigger button's action out/);
     expect(FAMILIES.inputs.instructions).toMatch(/leave an input's action out/);
   });
 
@@ -50,36 +50,102 @@ describe('defineChakraCatalog', () => {
   });
 
   it('combines every family and extension validator', () => {
-    const saved = FAMILIES.data.validate;
-    FAMILIES.data.validate = () => ['from data'];
+    const saved = FAMILIES.data.validators;
+    FAMILIES.data.validators = {DataTable: () => ['from data']};
     try {
       const def = defineChakraCatalog({id: 'x', extensions: [{name: 'mine', apis: [probe('Mine')], validate: () => ['from mine']}]});
       expect(def.validate([], {})).toEqual(['from data', 'from mine']);
     } finally {
-      FAMILIES.data.validate = saved;
+      FAMILIES.data.validators = saved;
     }
   });
 });
 
 describe('exclude', () => {
   it('leaves an excluded family out of components, instructions and validation', () => {
-    const saved = {...FAMILIES.overlays};
+    const {apis, intro, guidance, validators} = FAMILIES.overlays;
     FAMILIES.overlays.apis = [probe('Dialog')];
-    FAMILIES.overlays.instructions = 'Dialog opens over the page.';
-    FAMILIES.overlays.validate = () => ['from overlays'];
+    FAMILIES.overlays.intro = 'Overlays open over the page.';
+    FAMILIES.overlays.guidance = {Dialog: 'a centred window.'};
+    FAMILIES.overlays.validators = {Dialog: () => ['from overlays']};
     try {
       const without = defineChakraCatalog({id: 'x', exclude: ['overlays']});
       expect([...without.catalog.components.keys()]).not.toContain('Dialog');
-      expect(without.instructions).not.toContain('Dialog opens');
+      expect(without.instructions).not.toContain('Overlays open');
       expect(without.validate([], {})).toEqual([]);
       const withIt = defineChakraCatalog({id: 'x'});
       expect([...withIt.catalog.components.keys()]).toContain('Dialog');
-      expect(withIt.instructions.indexOf('Dialog opens over the page.')).toBeGreaterThan(CONVENTIONS.length);
+      expect(withIt.instructions.indexOf('Overlays open over the page.')).toBeGreaterThan(CONVENTIONS.length);
       expect(withIt.validate([], {})).toEqual(['from overlays']);
     } finally {
-      Object.assign(FAMILIES.overlays, saved);
-      delete FAMILIES.overlays.validate; // `saved` has no validate key, so assign would leave the test's one behind
+      Object.assign(FAMILIES.overlays, {apis, intro, guidance, validators});
     }
+  });
+});
+
+describe('family guidance', () => {
+  const allNames = Object.values(FAMILIES).flatMap(f => f.apis.map(a => a.name));
+  const names = (text: string) => allNames.filter(n => new RegExp(`\\b${n}\\b`).test(text));
+
+  it.each(ALL_FAMILIES)('%s has an intro and one single-line guidance entry per component', family => {
+    const f = FAMILIES[family];
+    expect(f.intro.trim()).not.toBe('');
+    expect(Object.keys(f.guidance)).toEqual(f.apis.map(a => a.name));
+    for (const [name, line] of Object.entries(f.guidance)) {
+      expect(line.trim(), name).not.toBe('');
+      expect(line, name).not.toContain('\n');
+    }
+    expect(Object.keys(f.validators ?? {}).every(n => f.apis.some(a => a.name === n))).toBe(true);
+  });
+
+  it.each(ALL_FAMILIES)('%s names no component in its intro, and each line names only its own', family => {
+    const f = FAMILIES[family];
+    expect(names(f.intro)).toEqual([]);
+    for (const [name, line] of Object.entries(f.guidance)) expect(names(line), name).toEqual([]);
+  });
+
+  it('renders a family as its intro, then a line per component', () => {
+    const def = defineChakraCatalog({id: 'x', exclude: ALL_FAMILIES.filter(f => f !== 'navigation')});
+    const paragraph = def.instructions.split('\n').slice(2).join('\n');
+    expect(paragraph).toBe(`${FAMILIES.navigation.intro}\n- Breadcrumb: ${FAMILIES.navigation.guidance.Breadcrumb}\n- Pagination: ${FAMILIES.navigation.guidance.Pagination}`);
+    expect(FAMILIES.navigation.instructions).toBe(paragraph);
+  });
+});
+
+describe('excludeComponents', () => {
+  it('leaves one component out of the catalog, the instructions and validation, and keeps the rest of its family', () => {
+    const def = defineChakraCatalog({id: 'x', excludeComponents: ['DataTable']});
+    expect([...def.catalog.components.keys()]).not.toContain('DataTable');
+    expect([...def.catalog.components.keys()]).toContain('Stat');
+    expect(def.instructions).not.toMatch(/\bDataTable\b/);
+    expect(def.instructions).toContain(`- Stat: ${FAMILIES.data.guidance.Stat}`);
+    expect(def.instructions).toContain(FAMILIES.data.intro);
+    // The data family's DataTable check goes with it.
+    expect(def.validate([{id: 't', component: 'DataTable', data: {'@path': '/rows'}, columns: []}], {})).toEqual([]);
+    expect(defineChakraCatalog({id: 'x'}).validate([{id: 't', component: 'DataTable', data: {'@path': '/rows'}, columns: []}], {})).not.toEqual([]);
+  });
+
+  it('drops a family whose every component is excluded', () => {
+    const def = defineChakraCatalog({id: 'x', excludeComponents: ['Dialog', 'Drawer']});
+    expect(def.instructions).not.toContain(FAMILIES.overlays.intro);
+    expect(def.collections.map(c => c.name)).not.toContain('overlays');
+    expect(def.families).not.toContain('overlays');
+  });
+
+  it('lets an extension supply its own component of an excluded name', () => {
+    const mine = {name: 'DataTable', schema: z.object({rows: z.string()})};
+    const def = defineChakraCatalog({id: 'x', excludeComponents: ['DataTable'], extensions: [{name: 'mine', apis: [mine], instructions: 'DataTable: my own table.'}]});
+    expect(def.catalog.components.get('DataTable')).toBeDefined();
+    expect(def.instructions).toContain('DataTable: my own table.');
+    expect(def.validate([{id: 't', component: 'DataTable', rows: 'x'}], {})).toEqual([]);
+  });
+
+  it('still throws when an extension redefines a component that is not excluded', () => {
+    expect(() => defineChakraCatalog({id: 'x', extensions: [{name: 'mine', apis: [probe('DataTable')]}]})).toThrow(/"DataTable".*"data".*"mine"/);
+  });
+
+  it('throws on a name no family defines, so a typo fails loudly', () => {
+    expect(() => defineChakraCatalog({id: 'x', excludeComponents: ['DataTabel']})).toThrow(/"DataTabel"/);
   });
 });
 

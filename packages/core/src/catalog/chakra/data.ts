@@ -60,10 +60,15 @@ export const DataTableApi = {
 
 export const DATA_APIS: ComponentApi[] = [StatApi, DataTableApi];
 
-export const DATA_INSTRUCTIONS =
-  'Data: Stat is one headline figure with a label, for a row of key numbers; give it a number value and a format rather than pre-formatted text, and use change with trend for a comparison. ' +
-  'DataTable shows rows of records: put the rows in the data model and bind data to them with {"@path": "/..."}, then list columns as {key, label, align?, format?} where every key is a field of the rows. ' +
-  'Format numeric columns with format and right-align them.';
+/** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
+export const DATA_INTRO =
+  'Data: show numbers and records from the data model.';
+
+/** One line per component, dropped with it when it is excluded. A line names no other component. */
+export const DATA_GUIDANCE: Record<string, string> = {
+  Stat: 'one headline figure with a label, for a row of key numbers; give it a number value and a format rather than pre-formatted text, and use change with trend for a comparison.',
+  DataTable: 'rows of records: put the rows in the data model and bind data to them with {"@path": "/..."}, then list columns as {key, label, align?, format?} where every key is a field of the rows; format numeric columns with format and right-align them.',
+};
 
 const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object';
 

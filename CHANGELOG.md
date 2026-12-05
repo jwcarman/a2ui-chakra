@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **`excludeComponents` on `defineChakraCatalog`** leaves single components out by name, apart from `exclude`'s
+  families. An excluded component takes its guidance line and its surface checks with it, so an extension can supply
+  its own component of that name (an app's own `DataTable`, say); a name defined twice otherwise still throws, and
+  excluding a name no family defines throws. A family whose every component is excluded is left out. Asked for by roux.
+- **Family guidance is an intro plus one line per component.** The instructions an agent reads now give each family
+  an intro that names no component, then `- Name: ...` for each component, and no line names another component. The
+  wording is otherwise the same.
+- Breaking for code that reads `FAMILIES`: a `FamilyDef` now has `intro`, `guidance` (a line per component) and
+  `validators` (keyed by the component each checks) in place of `validate`; `instructions` is still there, rendered
+  from them.
+
 - **`Form`** (inputs family): a real `<form>` whose `submit` names its default Button. Enter in a one-line field
   presses that Button, following HTML's implicit submission (not in a multiline TextField, a Select or a TagsInput);
   the press sends the Button's own action and respects its `@checks`. The catalog's validator reports a `submit` that

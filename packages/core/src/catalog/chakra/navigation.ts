@@ -44,6 +44,12 @@ export const PaginationApi = {
 
 export const NAVIGATION_APIS: ComponentApi[] = [BreadcrumbApi, PaginationApi];
 
-export const NAVIGATION_INSTRUCTIONS =
-  'Navigation: Breadcrumb shows where this screen sits, with the last item as the current page. Pagination pages through a long list served one page at a time: ' +
-  'bind its value to a page number, give total as the count of items, and refill the list when its action arrives.';
+/** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
+export const NAVIGATION_INTRO =
+  'Navigation: show where the user is and move through long content.';
+
+/** One line per component, dropped with it when it is excluded. A line names no other component. */
+export const NAVIGATION_GUIDANCE: Record<string, string> = {
+  Breadcrumb: 'where this screen sits, with the last item as the current page.',
+  Pagination: 'pages through a long list served one page at a time: bind its value to a page number, give total as the count of items, and refill the list when its action arrives.',
+};

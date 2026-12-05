@@ -183,10 +183,25 @@ export const DataListApi = {
 
 export const TEXT_APIS: ComponentApi[] = [HeadingApi, TextApi, LinkApi, BlockquoteApi, CodeBlockApi, ImageApi, AvatarApi, IconApi, QrCodeApi, VideoApi, AudioApi, DataListApi];
 
-export const TEXT_INSTRUCTIONS =
-  'Text and media: use Heading to title a section and Text for prose (Markdown works). Use Link only for an external page; to move around inside the app use a Button with an action. ' +
-  'Use Blockquote for words someone else said, CodeBlock for code or commands kept exactly as written, Image for a picture that is content and Avatar for a person or organisation. ' +
-  'Use DataList for the labelled facts of one thing (status, date, total) and a table for many records. QrCode holds something a phone should scan. Icon, Video and Audio are what their names say.';
+/** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
+export const TEXT_INTRO =
+  'Content and media: put content in these rather than describing it.';
+
+/** One line per component, dropped with it when it is excluded. A line names no other component. */
+export const TEXT_GUIDANCE: Record<string, string> = {
+  Heading: 'titles a section.',
+  Text: 'prose; Markdown works.',
+  Link: 'only for an external page; to move around inside the app, send an action from a button instead.',
+  Blockquote: 'words someone else said.',
+  CodeBlock: 'code or commands kept exactly as written.',
+  Image: 'a picture that is content.',
+  Avatar: 'a person or organisation.',
+  Icon: 'a small symbol from the shared icon list.',
+  QrCode: 'something a phone should scan.',
+  Video: 'a video to play.',
+  Audio: 'a sound recording to play.',
+  DataList: 'the labelled facts of one thing (status, date, total); many records belong in a table.',
+};
 
 const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === 'object';
 const isFact = (v: unknown): boolean => isObject(v) && typeof v.label === 'string' && v.label !== '' && v.value != null;

@@ -228,9 +228,9 @@ describe('DataList', () => {
 
   it('validation reports a bound path with no array, and items without label and value', () => {
     const components: A2uiComponent[] = [{id: 'f', component: 'DataList', items: {'@path': '/facts'}}];
-    expect(FAMILIES.text.validate?.(components, {})[0]).toContain('no array there');
-    expect(FAMILIES.text.validate?.(components, {facts: [{label: 'a'}]})[0]).toContain('label and a value');
-    expect(FAMILIES.text.validate?.(components, {facts: [{label: 'a', value: 1}]})).toEqual([]);
+    expect(FAMILIES.text.validators?.DataList?.(components, {})[0]).toContain('no array there');
+    expect(FAMILIES.text.validators?.DataList?.(components, {facts: [{label: 'a'}]})[0]).toContain('label and a value');
+    expect(FAMILIES.text.validators?.DataList?.(components, {facts: [{label: 'a', value: 1}]})).toEqual([]);
   });
 });
 

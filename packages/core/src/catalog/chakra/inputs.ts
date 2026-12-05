@@ -228,11 +228,30 @@ export const INPUTS_APIS: ComponentApi[] = [
   MenuApi,
 ];
 
-export const INPUTS_INSTRUCTIONS =
-  'Inputs: every input binds its value to the data model and writes it on each change, so leave an input\'s action out and send the form with a Button whose action context reads the bound paths. ' +
-  'Give an input an action only when each change should reach you at once; it is sent right after the write. Choose by the answer: TextField for text, NumberInput for an exact number, Slider for a rough amount, DateTimeInput for a date or time, ' +
-  'Checkbox for agreeing, Switch for a setting, RadioGroup for one of a few, Select for one of many, SegmentedControl for a view or mode, CheckboxGroup for several of a few, TagsInput for free-form entries, ' +
-  'PinInput for a short code, Rating for stars. Use Fieldset to group related inputs under a title. Put the fields of something the user submits in a Form, with its Buttons in actions and the main one named as submit, so Enter submits it. Button sends its action; use Menu for several actions on one thing and Buttons when there are one or two.';
+/** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
+export const INPUTS_INTRO =
+  'Inputs: every input binds its value to the data model and writes it on each change, so leave an input\'s action out and send the form with a button whose action context reads the bound paths. Give an input an action only when each change should reach you at once; it is sent right after the write. Choose an input by the answer it takes.';
+
+/** One line per component, dropped with it when it is excluded. A line names no other component. */
+export const INPUTS_GUIDANCE: Record<string, string> = {
+  TextField: 'for text, on one line or several.',
+  NumberInput: 'for an exact number.',
+  Slider: 'for a rough amount on a scale.',
+  DateTimeInput: 'for a date, a time, or both.',
+  Checkbox: 'for agreeing to one thing.',
+  Switch: 'for turning a setting on or off.',
+  PinInput: 'for a short code.',
+  Rating: 'for stars.',
+  TagsInput: 'for free-form entries.',
+  RadioGroup: 'for one of a few choices, all shown.',
+  Select: 'for one of many choices.',
+  SegmentedControl: 'for a view or mode.',
+  CheckboxGroup: 'for several of a few choices.',
+  Fieldset: 'groups related inputs under a title.',
+  Form: 'holds the fields of something the user submits, with its buttons in actions and the main one named as submit, so Enter in a field submits it.',
+  Button: 'sends its action; use one or two for separate actions on a thing.',
+  Menu: 'several actions on one thing, behind one button.',
+};
 
 /** Checks that every Form's submit names a Button in the surface. */
 export const validateInputs: Validator = (components: A2uiComponent[]) => {

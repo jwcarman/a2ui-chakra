@@ -1,50 +1,99 @@
 import {basicCatalog} from '@a2ui/web_core/v1_0';
 import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
-import {DATA_APIS, DATA_INSTRUCTIONS, validateData} from './data';
-import {INPUTS_APIS, INPUTS_INSTRUCTIONS, validateInputs} from './inputs';
-import {LAYOUT_APIS, LAYOUT_INSTRUCTIONS} from './layout';
-import {NAVIGATION_APIS, NAVIGATION_INSTRUCTIONS} from './navigation';
-import {OVERLAYS_APIS, OVERLAYS_INSTRUCTIONS} from './overlays';
+import {DATA_APIS, DATA_GUIDANCE, DATA_INTRO, validateData} from './data';
+import {INPUTS_APIS, INPUTS_GUIDANCE, INPUTS_INTRO, validateInputs} from './inputs';
+import {LAYOUT_APIS, LAYOUT_GUIDANCE, LAYOUT_INTRO} from './layout';
+import {NAVIGATION_APIS, NAVIGATION_GUIDANCE, NAVIGATION_INTRO} from './navigation';
+import {OVERLAYS_APIS, OVERLAYS_GUIDANCE, OVERLAYS_INTRO} from './overlays';
 import {CONVENTIONS} from './rules';
-import {STATUS_APIS, STATUS_INSTRUCTIONS} from './status';
-import {TEXT_APIS, TEXT_INSTRUCTIONS, validateText} from './text';
+import {STATUS_APIS, STATUS_GUIDANCE, STATUS_INTRO} from './status';
+import {TEXT_APIS, TEXT_GUIDANCE, TEXT_INTRO, validateText} from './text';
 
 export type Family = 'layout' | 'text' | 'inputs' | 'overlays' | 'navigation' | 'status' | 'data';
 
-export type FamilyDef = {name: Family; apis: ComponentApi[]; instructions: string; validate?: Validator};
+/**
+ * A family: its components, the guidance an agent reads about them and the checks of surfaces that use them. The
+ * guidance is an intro that names no component plus one line per component, and each check belongs to the component it
+ * checks, so leaving a component out (`excludeComponents`) takes its line and its check with it.
+ */
+export type FamilyDef = {
+  name: Family;
+  apis: ComponentApi[];
+  intro: string;
+  guidance: Record<string, string>;
+  validators?: Partial<Record<string, Validator>>;
+  /** The family's guidance as an agent reads it: the intro, then a line per component. */
+  readonly instructions: string;
+};
 
 export type ChakraCatalogDefinition = CatalogDefinition & {families: Family[]};
 
 export const ALL_FAMILIES: Family[] = ['layout', 'text', 'inputs', 'overlays', 'navigation', 'status', 'data'];
 
+/** The intro, then "- Name: line" for each of `apis` that has a line. */
+const render = (f: Pick<FamilyDef, 'intro' | 'guidance'>, apis: ComponentApi[]): string =>
+  [f.intro, ...apis.flatMap(a => (f.guidance[a.name] === undefined ? [] : [`- ${a.name}: ${f.guidance[a.name]}`]))].join('\n');
+
+function family(name: Family, apis: ComponentApi[], intro: string, guidance: Record<string, string>, validators?: Partial<Record<string, Validator>>): FamilyDef {
+  return {
+    name,
+    apis,
+    intro,
+    guidance,
+    ...(validators ? {validators} : {}),
+    get instructions() {
+      return render(this, this.apis);
+    },
+  };
+}
+
 /** The families. The component modules define each family's APIs; they do not import this file, so there is no cycle. */
 export const FAMILIES: Record<Family, FamilyDef> = {
-  layout: {name: 'layout', apis: LAYOUT_APIS, instructions: LAYOUT_INSTRUCTIONS},
-  text: {name: 'text', apis: TEXT_APIS, instructions: TEXT_INSTRUCTIONS, validate: validateText},
-  inputs: {name: 'inputs', apis: INPUTS_APIS, instructions: INPUTS_INSTRUCTIONS, validate: validateInputs},
-  overlays: {name: 'overlays', apis: OVERLAYS_APIS, instructions: OVERLAYS_INSTRUCTIONS},
-  navigation: {name: 'navigation', apis: NAVIGATION_APIS, instructions: NAVIGATION_INSTRUCTIONS},
-  status: {name: 'status', apis: STATUS_APIS, instructions: STATUS_INSTRUCTIONS},
-  data: {name: 'data', apis: DATA_APIS, instructions: DATA_INSTRUCTIONS, validate: validateData},
+  layout: family('layout', LAYOUT_APIS, LAYOUT_INTRO, LAYOUT_GUIDANCE),
+  text: family('text', TEXT_APIS, TEXT_INTRO, TEXT_GUIDANCE, {DataList: validateText}),
+  inputs: family('inputs', INPUTS_APIS, INPUTS_INTRO, INPUTS_GUIDANCE, {Form: validateInputs}),
+  overlays: family('overlays', OVERLAYS_APIS, OVERLAYS_INTRO, OVERLAYS_GUIDANCE),
+  navigation: family('navigation', NAVIGATION_APIS, NAVIGATION_INTRO, NAVIGATION_GUIDANCE),
+  status: family('status', STATUS_APIS, STATUS_INTRO, STATUS_GUIDANCE),
+  data: family('data', DATA_APIS, DATA_INTRO, DATA_GUIDANCE, {DataTable: validateData}),
 };
+
+/** A family as a collection, without the components in `dropped`: their guidance lines and checks go with them. */
+function asCollection(f: FamilyDef, dropped: ReadonlySet<string>): Collection {
+  const apis = f.apis.filter(a => !dropped.has(a.name));
+  const checks = apis.flatMap(a => {
+    const check = f.validators?.[a.name];
+    return check ? [check] : [];
+  });
+  return {
+    name: f.name,
+    apis,
+    instructions: render(f, apis),
+    ...(checks.length ? {validate: (components, dataModel) => checks.flatMap(check => check(components, dataModel))} : {}),
+  };
+}
 
 /**
  * Builds the Chakra catalog: every family not excluded plus the extensions, the conventions and family guidance as
- * instructions, and a combined validator. Keeps the basic catalog's functions, not its components. Throws when two
- * owners define the same component.
+ * instructions, and a combined validator. Keeps the basic catalog's functions, not its components. `exclude` leaves
+ * whole families out; `excludeComponents` leaves single components out, with their guidance and checks, so an
+ * extension can supply its own component of that name. Throws when two owners define the same component, or when
+ * `excludeComponents` names a component no family defines.
  */
 export function defineChakraCatalog(opts: {
   id: string;
   exclude?: Family[];
+  excludeComponents?: string[];
   extensions?: Collection[];
   instructions?: string;
 }): ChakraCatalogDefinition {
-  const families = ALL_FAMILIES.filter(f => !opts.exclude?.includes(f));
-  const collections: Collection[] = [
-    ...families.map(f => ({name: FAMILIES[f].name, apis: FAMILIES[f].apis, instructions: FAMILIES[f].instructions, validate: FAMILIES[f].validate})),
-    ...(opts.extensions ?? []),
-  ];
+  const dropped = new Set(opts.excludeComponents ?? []);
+  const known = new Set(ALL_FAMILIES.flatMap(f => FAMILIES[f].apis.map(a => a.name)));
+  for (const name of dropped) if (!known.has(name)) throw new Error(`Cannot exclude "${name}": no family defines a component of that name`);
+  // A family whose every component is excluded is left out, as if the family were.
+  const families = ALL_FAMILIES.filter(f => !opts.exclude?.includes(f) && FAMILIES[f].apis.some(a => !dropped.has(a.name)));
+  const collections: Collection[] = [...families.map(f => asCollection(FAMILIES[f], dropped)), ...(opts.extensions ?? [])];
   assertUniqueNames(collections);
   const instructions = [
     CONVENTIONS,

@@ -1,4 +1,6 @@
 import {describe, expect, it} from 'vitest';
+import {z} from 'zod';
+import {createComponentImplementation} from '@a2ui/react';
 import type {ReactCatalogComponent} from '@a2ui/react';
 import {MessageProcessor, basicCatalog} from '@a2ui/web_core/v1_0';
 import type {ProcessableMessagePayload} from '@a2ui/web_core/v1_0';
@@ -47,5 +49,16 @@ describe('createChakraCatalog', () => {
       {version: '1.0', createSurface: {surfaceId: 'chakra', catalogId: def.id, components: [{id: 'root', component: 'Heading', text: 'Hi'}]}},
     ] as ProcessableMessagePayload);
     expect([...processor.model.surfacesMap.keys()]).toEqual(['basic', 'chakra']);
+  });
+});
+
+describe('createChakraCatalog with a component excluded', () => {
+  it('renders an extension\'s own component in place of the excluded one', () => {
+    const MyTableApi = {name: 'DataTable', schema: z.object({caption: z.string()}).strict().describe('My own table.')};
+    const MyTable = createComponentImplementation(MyTableApi, ({props}) => <p>my table: {String(props.caption)}</p>);
+    const def = defineChakraCatalog({id: 'https://example.test/own-table/v1', excludeComponents: ['DataTable'], extensions: [{name: 'mine', apis: [MyTableApi]}]});
+    const catalog = createChakraCatalog(def, [{name: 'mine', implementations: [MyTable]}]);
+    renderMessages(surface([{id: 'root', component: 'DataTable', caption: 'Orders'}], {}, def.id), {catalog});
+    expect(screen.getByText('my table: Orders')).toBeTruthy();
   });
 });

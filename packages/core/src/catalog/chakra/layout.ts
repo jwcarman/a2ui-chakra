@@ -101,7 +101,17 @@ export const DividerApi = {
 
 export const LAYOUT_APIS: ComponentApi[] = [RowApi, ColumnApi, GridApi, CardApi, TabsApi, AccordionApi, DividerApi];
 
-export const LAYOUT_INSTRUCTIONS =
-  'Layout: use Column to stack and Row to line up a few items; Row and Column also repeat one child per item of a data list. ' +
-  'Use Grid for many like items (tiles, cards) in even columns. Use Card to group related content under a title, with actions as its footer buttons. ' +
-  'Use Tabs when exactly one section shows at a time and Accordion for secondary detail the user opens on demand; show short content directly. Divider separates groups.';
+/** What holds for the whole family. It names no component, so excluding one leaves nothing that points at it. */
+export const LAYOUT_INTRO =
+  'Layout: arrange content with these, and show short content directly rather than tucking it away.';
+
+/** One line per component, dropped with it when it is excluded. A line names no other component. */
+export const LAYOUT_GUIDANCE: Record<string, string> = {
+  Row: 'lines up a few items side by side; it can also repeat one child per item of a data list.',
+  Column: 'stacks items top to bottom; it can also repeat one child per item of a data list.',
+  Grid: 'many like items (tiles, cards) in even columns.',
+  Card: 'groups related content under a title, with its buttons in actions as its footer.',
+  Tabs: 'sections of which exactly one shows at a time.',
+  Accordion: 'secondary detail the user opens on demand.',
+  Divider: 'separates groups.',
+};

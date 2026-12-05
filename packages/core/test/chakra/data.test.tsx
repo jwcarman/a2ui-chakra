@@ -18,7 +18,7 @@ describe('data family', () => {
     expect(FAMILIES.data.apis.map(a => a.name)).toEqual(['Stat', 'DataTable']);
     expect(FAMILY_UI.data.map(i => i.name)).toEqual(['Stat', 'DataTable']);
     expect(FAMILIES.data.instructions).not.toBe('');
-    expect(FAMILIES.data.validate).toBeDefined();
+    expect(FAMILIES.data.validators?.DataTable).toBeDefined();
   });
 
   it('passes the rules check', () => {
@@ -147,7 +147,7 @@ describe('DataTable', () => {
 describe('data validation', () => {
   const columns = [{key: 'name', label: 'Customer'}, {key: 'total', label: 'Total'}];
   const table = (data: unknown): A2uiComponent[] => [{id: 't', component: 'DataTable', data, columns} as A2uiComponent];
-  const validate = FAMILIES.data.validate;
+  const validate = FAMILIES.data.validators?.DataTable;
 
   it('says nothing for a table with literal data', () => {
     expect(validate?.(table([{name: 'a'}]), {})).toEqual([]);
