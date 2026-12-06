@@ -4,7 +4,7 @@
 
 - **DateTimeInput's date is a calendar.** A date (the default type) is now Chakra's DatePicker rather than the
   browser's date box: shown and typed in the provider's `locale` (or the browser's), picked from a calendar, cleared
-  with a button. Its props and value (`YYYY-MM-DD`) do not change. Typed text is written only when it is a real date;
+  with a button. Its props and value (`YYYY-MM-DD`) do not change. It is always shown in the Gregorian calendar, in the locale's own digits. Typed text is written only when it is a real date between `min` and `max`;
   anything else writes nothing and the chosen date comes back. Enter still submits a Form. In a Dialog or Drawer the
   calendar opens inside it. A time, and a date and time, are as before. `@internationalized/date` is a new dependency.
 
