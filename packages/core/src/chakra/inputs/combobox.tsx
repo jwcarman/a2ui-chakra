@@ -1,9 +1,11 @@
-import {useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type SyntheticEvent} from 'react';
+import {useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type SyntheticEvent} from 'react';
+import {flushSync} from 'react-dom';
 import {createComponentImplementation} from '@a2ui/react';
 import {Combobox, Flex, Portal, Tag, Text, Wrap, createListCollection} from '@chakra-ui/react';
 import {MultiSelectApi, SelectApi} from '../../catalog/chakra/inputs';
 import {toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
+import {OverlayContentContext} from '../overlays';
 import {InputShell, useDisabled, useInputValue} from '../shells';
 import type {ViewProps} from '../view';
 import {optionalText, optionsFrom, refAs, toNumber, toStringList, type Option} from './shared';
@@ -68,28 +70,54 @@ export function useChooserTexts() {
 }
 
 /**
- * The text being typed, or null when the box is idle; `bind` wires it to a Combobox. Every change that is not typing
- * (a pick, the clear button, leaving the box) and every close of the list ends the typing.
+ * The text being typed, or null when the box is idle, and the option the list highlights; `bind` wires both to a
+ * Combobox. Every change that is not typing (a pick, the clear button, leaving the box) and every close of the list ends
+ * the typing. Each key highlights the first match the user can pick, in the same update as the text, so Enter right
+ * after typing picks it. Both updates are flushed at once: the Combobox writes the box's text in an effect, which
+ * otherwise could run a key late and write over the newest key.
  */
-export function useTyping() {
+export function useTyping(options: Option[], chosen: string[], unavailable: (o: Option) => boolean = () => false) {
   const [typing, setTyping] = useState<string | null>(null);
+  const [highlighted, setHighlighted] = useState<string | null>(null);
+  // Opening the list highlights the chosen option a frame later. If the user has typed by then, that highlight is stale:
+  // it would make Enter pick the old choice rather than the match. The one highlight that frame makes is dropped.
+  const openingHighlight = useRef(false);
   return {
     typing,
+    items: matching(options, typing ?? ''),
     /** Selects the box's idle text, a chosen label, so what the user types next replaces it and searches afresh. */
     selectIdle: (e: SyntheticEvent<HTMLInputElement>) => {
       if (typing === null) e.currentTarget.select();
     },
     bind: (idle: string) => ({
       inputValue: typing ?? idle,
+      highlightedValue: highlighted,
+      onHighlightChange: (e: {highlightedValue: string | null}) => {
+        const stale = openingHighlight.current && typing !== null;
+        openingHighlight.current = false;
+        if (!stale) setHighlighted(e.highlightedValue);
+      },
       onInputValueChange: (e: {inputValue: string; reason?: string}) => {
-        if (e.reason !== 'input-change') setTyping(null);
+        if (e.reason !== 'input-change') {
+          setTyping(null);
+          return;
+        }
         // Typing after a chosen label starts a new search rather than extending the label.
-        else if (typing === null && idle !== '' && e.inputValue.startsWith(idle))
-          setTyping(e.inputValue.slice(idle.length));
-        else setTyping(e.inputValue);
+        const next =
+          typing === null && idle !== '' && e.inputValue.startsWith(idle)
+            ? e.inputValue.slice(idle.length)
+            : e.inputValue;
+        const first = matching(options, next).find(o => !unavailable(o));
+        flushSync(() => {
+          setTyping(next);
+          setHighlighted(first?.value ?? null);
+        });
       },
       onOpenChange: (e: {open: boolean}) => {
-        if (!e.open) setTyping(null);
+        openingHighlight.current = e.open && chosen.length > 0;
+        if (e.open) return;
+        setTyping(null);
+        setHighlighted(null);
       },
     }),
   };
@@ -100,10 +128,11 @@ const itemToValue = (o: Option) => o.value;
 
 type ListProps = Readonly<{items: Option[]; noMatches: string; children?: ReactNode}>;
 
-/** The open list, in a portal so a dialog or a scrolling parent does not clip it. */
+/** The open list, in a portal so a scrolling parent does not clip it: the page's body, or the Dialog or Drawer it is in. */
 export function ChooserList({items, noMatches, children}: ListProps) {
+  const overlay = useContext(OverlayContentContext);
   return (
-    <Portal>
+    <Portal container={overlay}>
       <Combobox.Positioner>
         <Combobox.Content>
           {children}
@@ -123,8 +152,7 @@ export const SelectView = ({props, accessibilityRef, validationErrorsRef}: ViewP
   const current = toText(value);
   // "" is nothing chosen, unless an option has it as its value (an "Any" choice).
   const picked = current !== '' || options.some(o => o.value === '');
-  const {typing, bind, selectIdle} = useTyping();
-  const items = matching(options, typing ?? '');
+  const {items, bind, selectIdle} = useTyping(options, picked ? [current] : []);
   const collection = createListCollection({items, itemToString, itemToValue});
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
@@ -173,14 +201,9 @@ export const MultiSelectView = ({props, accessibilityRef, validationErrorsRef}: 
   const chosen = [...new Set(toStringList(value))];
   const max = toNumber(props.max);
   const full = max !== undefined && chosen.length >= max;
-  const {typing, bind} = useTyping();
-  const items = matching(options, typing ?? '');
-  const collection = createListCollection({
-    items,
-    itemToString,
-    itemToValue,
-    isItemDisabled: o => full && !chosen.includes(o.value),
-  });
+  const unavailable = (o: Option) => full && !chosen.includes(o.value);
+  const {typing, items, bind} = useTyping(options, chosen, unavailable);
+  const collection = createListCollection({items, itemToString, itemToValue, isItemDisabled: unavailable});
   const removeLast = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !typing && chosen.length > 0) write(chosen.slice(0, -1));
   };

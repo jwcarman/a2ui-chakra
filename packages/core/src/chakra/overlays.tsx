@@ -1,4 +1,4 @@
-import {createContext, useCallback, useContext, useState} from 'react';
+import {createContext, useCallback, useContext, useRef, useState, type RefObject} from 'react';
 import type {MouseEvent, ReactNode} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {Box, Button, Dialog, Drawer, Flex, Portal} from '@chakra-ui/react';
@@ -17,6 +17,12 @@ import type {ViewProps} from './view';
 // rendered in place; the overlay itself renders in a portal.
 
 const CloseOverlayContext = createContext<(() => void) | undefined>(undefined);
+
+/**
+ * The content of the Dialog or Drawer a component is in. A popup inside one (a Select's list) portals here rather than
+ * to the page's body, so picking from it is a click inside the overlay, not outside it.
+ */
+export const OverlayContentContext = createContext<RefObject<HTMLDivElement | null> | undefined>(undefined);
 
 /**
  * Closes the Dialog or Drawer this component is inside (the innermost one), or undefined outside any overlay. For an
@@ -100,6 +106,7 @@ export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => 
   const titleText = optionalText(props.title);
   const descriptionText = optionalText(props.description);
   const footer = footerOf(props.actions, buildChild, bound ? undefined : close);
+  const content = useRef<HTMLDivElement>(null);
   return (
     <Dialog.Root open={open} onOpenChange={e => setOpen(e.open)} placement="center" scrollBehavior="inside">
       <Dialog.Context>
@@ -115,22 +122,24 @@ export const DialogView = ({props, buildChild}: ViewProps<typeof DialogApi>) => 
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
-          <Dialog.Content>
-            <CloseOverlayContext.Provider value={close}>
-              {titleText === undefined && descriptionText === undefined ? null : (
-                <Dialog.Header flexDirection="column" alignItems="flex-start" gap="1">
-                  {titleText === undefined ? null : <Dialog.Title>{titleText}</Dialog.Title>}
-                  {descriptionText === undefined ? null : <Dialog.Description>{descriptionText}</Dialog.Description>}
-                </Dialog.Header>
-              )}
-              <Dialog.Body pt={titleText === undefined && descriptionText === undefined ? '6' : undefined}>
-                {one(props.child as Kid, buildChild)}
-              </Dialog.Body>
-              {footer === null ? null : <Dialog.Footer>{footer}</Dialog.Footer>}
-              <Dialog.CloseTrigger asChild>
-                <CloseButton />
-              </Dialog.CloseTrigger>
-            </CloseOverlayContext.Provider>
+          <Dialog.Content ref={content}>
+            <OverlayContentContext.Provider value={content}>
+              <CloseOverlayContext.Provider value={close}>
+                {titleText === undefined && descriptionText === undefined ? null : (
+                  <Dialog.Header flexDirection="column" alignItems="flex-start" gap="1">
+                    {titleText === undefined ? null : <Dialog.Title>{titleText}</Dialog.Title>}
+                    {descriptionText === undefined ? null : <Dialog.Description>{descriptionText}</Dialog.Description>}
+                  </Dialog.Header>
+                )}
+                <Dialog.Body pt={titleText === undefined && descriptionText === undefined ? '6' : undefined}>
+                  {one(props.child as Kid, buildChild)}
+                </Dialog.Body>
+                {footer === null ? null : <Dialog.Footer>{footer}</Dialog.Footer>}
+                <Dialog.CloseTrigger asChild>
+                  <CloseButton />
+                </Dialog.CloseTrigger>
+              </CloseOverlayContext.Provider>
+            </OverlayContentContext.Provider>
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>
@@ -153,6 +162,7 @@ export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, bu
   const titleText = optionalText(props.title);
   const descriptionText = optionalText(props.description);
   const footer = footerOf(props.actions, buildChild, bound ? undefined : close);
+  const content = useRef<HTMLDivElement>(null);
   return (
     <Drawer.Root open={open} onOpenChange={e => setOpen(e.open)} placement={placementOf(props.placement)} size="md">
       <Drawer.Context>
@@ -168,20 +178,22 @@ export const ChakraDrawer = createComponentImplementation(DrawerApi, ({props, bu
       <Portal>
         <Drawer.Backdrop />
         <Drawer.Positioner>
-          <Drawer.Content>
-            <CloseOverlayContext.Provider value={close}>
-              {titleText === undefined && descriptionText === undefined ? null : (
-                <Drawer.Header flexDirection="column" alignItems="flex-start" gap="1">
-                  {titleText === undefined ? null : <Drawer.Title>{titleText}</Drawer.Title>}
-                  {descriptionText === undefined ? null : <Drawer.Description>{descriptionText}</Drawer.Description>}
-                </Drawer.Header>
-              )}
-              <Drawer.Body>{one(props.child as Kid, buildChild)}</Drawer.Body>
-              {footer === null ? null : <Drawer.Footer>{footer}</Drawer.Footer>}
-              <Drawer.CloseTrigger asChild>
-                <CloseButton />
-              </Drawer.CloseTrigger>
-            </CloseOverlayContext.Provider>
+          <Drawer.Content ref={content}>
+            <OverlayContentContext.Provider value={content}>
+              <CloseOverlayContext.Provider value={close}>
+                {titleText === undefined && descriptionText === undefined ? null : (
+                  <Drawer.Header flexDirection="column" alignItems="flex-start" gap="1">
+                    {titleText === undefined ? null : <Drawer.Title>{titleText}</Drawer.Title>}
+                    {descriptionText === undefined ? null : <Drawer.Description>{descriptionText}</Drawer.Description>}
+                  </Drawer.Header>
+                )}
+                <Drawer.Body>{one(props.child as Kid, buildChild)}</Drawer.Body>
+                {footer === null ? null : <Drawer.Footer>{footer}</Drawer.Footer>}
+                <Drawer.CloseTrigger asChild>
+                  <CloseButton />
+                </Drawer.CloseTrigger>
+              </CloseOverlayContext.Provider>
+            </OverlayContentContext.Provider>
           </Drawer.Content>
         </Drawer.Positioner>
       </Portal>

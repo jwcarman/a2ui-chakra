@@ -1260,6 +1260,33 @@ describe('Select', () => {
     await waitFor(() => expect(modelValue(processor, '/v')).toBe('lg'));
   });
 
+  it('keeps every key when the user types fast', async () => {
+    // Ark writes the box's text in an effect; in jsdom it ran a key late and wrote over the newest one ("larg" → "lag").
+    const user = userEvent.setup();
+    select({v: ''});
+    await user.click(box());
+    await user.keyboard('larg');
+    expect(box().value).toBe('larg');
+  });
+
+  it('picks the match, not the old choice, on Enter right after typing', async () => {
+    // Opening the list highlights the chosen option a frame later; keys typed within that frame must win over it.
+    // Frames are held back until the keys are in, as when a machine is slow or the typing fast.
+    const held: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(cb => held.push(cb));
+    try {
+      const user = userEvent.setup();
+      const {processor} = select({v: 'sm'});
+      await user.click(box());
+      await user.keyboard('lar');
+      act(() => held.splice(0).forEach(cb => cb(0)));
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(modelValue(processor, '/v')).toBe('lg'));
+    } finally {
+      raf.mockRestore();
+    }
+  });
+
   it('shows an unknown value as itself', () => {
     select({v: 'zz'});
     expect(box().value).toBe('zz');
@@ -1316,6 +1343,16 @@ describe('MultiSelect', () => {
     await screen.findByRole('option', {name: 'Large'});
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['sm', 'lg']));
+  });
+
+  it('keeps every key when the user types fast, and Enter adds the match', async () => {
+    const user = userEvent.setup();
+    const {processor} = multi({v: []});
+    await user.click(box());
+    await user.keyboard('larg');
+    expect(box().value).toBe('larg');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(modelValue(processor, '/v')).toEqual(['lg']));
   });
 
   it('removes a ticked option when it is picked again', async () => {

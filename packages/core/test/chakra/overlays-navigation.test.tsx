@@ -568,3 +568,45 @@ describe('samples', () => {
     },
   );
 });
+
+describe('a chooser in a Dialog', () => {
+  // Its list is portalled into the dialog: from the page's body, a pick after an Escape counted as a click outside, and
+  // in jsdom (no animation events) the dismissed dialog stayed on screen, unclickable.
+  it.each([
+    ['Select', ''],
+    ['MultiSelect', []],
+  ])('%s: Escape, reopen and pick leave the dialog open and clickable', async (component, empty) => {
+    const user = userEvent.setup();
+    const {actions} = mount(
+      [
+        {id: 'root', component: 'Dialog', trigger: 'open', title: 'On my way', child: 'form'},
+        {id: 'open', component: 'Button', label: 'Open'},
+        {id: 'form', component: 'Column', children: ['drive', 'go']},
+        {
+          id: 'drive',
+          component,
+          label: 'Drive',
+          options: [
+            {label: 'About 15 minutes', value: '15'},
+            {label: 'About 30 minutes', value: '30'},
+          ],
+          value: {'@path': '/d'},
+        },
+        {id: 'go', component: 'Button', label: 'Send text', action: {event: {name: 'send', context: {}}}},
+      ],
+      {d: empty},
+    );
+    await user.click(screen.getByRole('button', {name: 'Open'}));
+    const dialog = await screen.findByRole('dialog', {name: 'On my way'});
+    const box = screen.getByRole('combobox', {name: 'Drive'});
+    await user.click(box);
+    expect(dialog.contains(await screen.findByRole('option', {name: 'About 30 minutes'}))).toBe(true);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(box.getAttribute('aria-expanded')).toBe('false'));
+    await user.click(box);
+    await user.click(await screen.findByRole('option', {name: 'About 30 minutes'}));
+    await user.click(screen.getByRole('button', {name: 'Send text'}));
+    expect(dialog.getAttribute('data-state')).toBe('open');
+    expect(actions).toHaveLength(1);
+  });
+});
