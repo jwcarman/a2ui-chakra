@@ -102,6 +102,30 @@ describe('Form', () => {
     expect(actions[0]).toMatchObject({name: 'save', context: {title: '2026-12-20'}});
   });
 
+  it("presses the Form's own submit Button on Enter in a date field, not a host's submit button ahead of it", async () => {
+    let hostPressed = 0;
+    const {actions} = renderMessages(
+      surface(form({component: 'DateTimeInput', label: 'Title'}, {actions: ['save']}), {title: ''}, ID),
+      {
+        catalog,
+        wrap: surfaces => (
+          <FormExtraActionsContext.Provider
+            value={
+              <button type="submit" onClick={() => hostPressed++}>
+                Host
+              </button>
+            }
+          >
+            {surfaces}
+          </FormExtraActionsContext.Provider>
+        ),
+      },
+    );
+    await userEvent.type(screen.getByLabelText('Title'), '12/3/2026{Enter}');
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(hostPressed).toBe(0);
+  });
+
   it('does not submit on Enter in a date field whose text is not a date', async () => {
     const {actions} = mount(form({component: 'DateTimeInput', label: 'Title'}), {title: ''});
     await userEvent.type(screen.getByLabelText('Title'), '12/45/2026{Enter}');

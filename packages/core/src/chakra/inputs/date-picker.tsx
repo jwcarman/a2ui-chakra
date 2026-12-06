@@ -6,6 +6,7 @@ import {LuCalendar} from 'react-icons/lu';
 import {toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
 import {OverlayContentContext} from '../overlays';
+import {usePressFormSubmit} from './actions';
 
 // DateTimeInput's date: Chakra's DatePicker, a box typed in the locale's format beside a calendar. The bound value is
 // `YYYY-MM-DD`, read and written as a calendar date, never through a JS Date, so no time zone can move it a day.
@@ -39,9 +40,20 @@ const latinDigits = (text: string, locale: string): string => {
 };
 
 /**
+ * The year a two-digit year means: the one in the 100 years from 49 before this year to 50 after it, so a birth year
+ * (`77`) is in the past and a booking (`27`) in the future.
+ */
+const fullYear = (twoDigits: number): number => {
+  const now = new Date().getFullYear();
+  const year = now - (now % 100) + twoDigits;
+  if (year > now + 50) return year - 100;
+  return year < now - 49 ? year + 100 : year;
+};
+
+/**
  * A typed date: exactly a day, a month and a year, in the locale's order, that make a real day. Anything else, a part
  * missing or a 13th month, reads as nothing, so nothing is written (the DatePicker's own reading guesses, filling in a
- * missing year and rolling an impossible day into another month). A two-digit year is in the 2000s.
+ * missing year and rolling an impossible day into another month). A two-digit year is the one nearest today.
  */
 export const parseTyped = (text: string, locale: string): CalendarDate | undefined => {
   const numbers = latinDigits(text, locale).match(/\d+/g)?.map(Number) ?? [];
@@ -49,7 +61,7 @@ export const parseTyped = (text: string, locale: string): CalendarDate | undefin
   const order = fieldOrder(locale);
   const part = (name: string) => numbers[order.indexOf(name)] ?? 0;
   const [day, month] = [part('day'), part('month')];
-  const year = part('year') < 100 ? part('year') + 2000 : part('year');
+  const year = part('year') < 100 ? fullYear(part('year')) : part('year');
   const date = new CalendarDate(year, month, day);
   // CalendarDate clamps an impossible day or month; a date that changed was not a real day.
   return date.year === year && date.month === month && date.day === day ? date : undefined;
@@ -98,6 +110,7 @@ type BoxProps = Readonly<{
  */
 function DateBox({inputRef, shownIn, current, min, max, write, describedBy, invalid, required}: BoxProps) {
   const picker = useDatePickerContext();
+  const pressSubmit = usePressFormSubmit();
   /** The date typed, "" for an empty box, or undefined when the text is not a date between min and max. */
   const typed = (text: string) => {
     if (text.trim() === '') return '';
@@ -123,9 +136,9 @@ function DateBox({inputRef, shownIn, current, min, max, write, describedBy, inva
     }
     // Rendered at once, so the submit Button pressed below already sees the new date (its @checks may read it).
     if (next !== current) flushSync(() => write(next));
-    // The DatePicker takes Enter for itself, which stops the browser pressing the Form's submit button, as it would from
+    // The DatePicker takes Enter for itself, which stops the browser pressing the Form's submit Button, as it would from
     // a native date box. With the calendar closed, it is pressed here, after the date is written.
-    if (!picker.open) e.currentTarget.form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    if (!picker.open) pressSubmit();
   };
   return (
     <DatePicker.Input

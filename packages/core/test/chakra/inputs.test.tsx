@@ -864,6 +864,57 @@ describe('DateTimeInput', () => {
     expect(box().value).toBe('12/03/2026');
   });
 
+  it.each([
+    ['12/3/26', '2026-12-03'],
+    ['12/3/76', '2076-12-03'],
+    ['12/3/77', '1977-12-03'],
+    ['12/3/99', '1999-12-03'],
+  ])('reads %s with the century nearest today', async (text, written) => {
+    vi.useFakeTimers({toFake: ['Date'], now: new Date(2026, 11, 5)});
+    try {
+      const {processor} = mountDate({}, {v: ''});
+      await userEvent.type(box(), text);
+      await userEvent.tab();
+      expect(modelValue(processor, '/v')).toBe(written);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('writes and sends its action once for a typed date, on Enter and on leaving', async () => {
+    const enter = mountDate({action: changed}, {v: ''});
+    await userEvent.type(box(), '12/20/2026{Enter}');
+    await userEvent.tab();
+    expect(enter.actions).toHaveLength(1);
+    cleanup();
+    const leave = mountDate({action: changed}, {v: ''});
+    await userEvent.type(box(), '12/20/2026');
+    await userEvent.tab();
+    box().focus();
+    await userEvent.tab();
+    expect(leave.actions).toHaveLength(1);
+  });
+
+  it('is disabled by a disabled Fieldset', async () => {
+    const {processor} = renderMessages(
+      surface(
+        [
+          {id: 'root', component: 'Fieldset', title: 'Booking', disabled: true, children: ['when']},
+          {id: 'when', component: 'DateTimeInput', label: 'When', value: {'@path': '/v'}},
+        ],
+        {v: '2026-12-03'},
+        ID,
+      ),
+      {catalog, theme: {locale: 'en-US'}},
+    );
+    expect(box().disabled).toBe(true);
+    expect((part('trigger') as HTMLButtonElement).disabled).toBe(true);
+    expect(part('clear-trigger')).toBeNull();
+    await userEvent.click(part('trigger') as HTMLElement);
+    expect(part('content')?.dataset.state).not.toBe('open');
+    expect(modelValue(processor, '/v')).toBe('2026-12-03');
+  });
+
   it('clears to an empty string', async () => {
     const {processor} = mountDate({}, {v: '2026-12-03'});
     await userEvent.click(part('clear-trigger') as HTMLElement);
