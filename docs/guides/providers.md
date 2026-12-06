@@ -29,7 +29,7 @@ const mySystem = createA2uiSystem({theme: {tokens: {fonts: {body: {value: 'Inter
 | Prop | What it sets |
 | --- | --- |
 | `system` | Your own Chakra system. `createA2uiSystem(overrides)` is Chakra's `defaultConfig` plus your overrides. |
-| `locale` | The locale numbers are formatted in, through `Intl.NumberFormat`. Default: the browser's. See [Formats](formats.md). |
+| `locale` | The locale numbers are formatted in, through `Intl.NumberFormat`, and a DateTimeInput's date is shown and typed in (`12/03/2026` in `en-US`, `03/12/2026` in `en-GB`). Default: the browser's. See [Formats](formats.md). |
 | `timeZone` | The IANA time zone, such as `"America/New_York"`, whose wall clock shows and takes datetime instants (a catalog defined with `dateTime: "instant"`). Default: the browser's. A name `Intl` does not know throws a `RangeError`. See [Dates and times](formats.md#dates-and-times). |
 | `currency` | The currency of every `currency` format. Default: `USD`. |
 | `currencyDigits` | Minor-unit digits by currency code, overriding Intl's, for example `{HUF: 2}`. See [Money](formats.md#money). |

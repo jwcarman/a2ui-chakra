@@ -12,7 +12,7 @@ export type A2uiTheme = {
    * `colorPalette.solid` here itself.
    */
   chartColors: string[];
-  /** BCP 47 locale for numbers; undefined uses the browser's. */
+  /** BCP 47 locale for numbers, and for a DateTimeInput's date; undefined uses the browser's. */
   locale?: string;
   /**
    * IANA time zone, e.g. "America/New_York", whose wall clock shows and takes datetime instants (a catalog defined with
