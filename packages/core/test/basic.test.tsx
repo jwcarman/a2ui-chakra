@@ -181,13 +181,14 @@ describe('input components write to the data model', () => {
         when: '',
       }),
     );
-    await userEvent.type(screen.getByLabelText('When'), '2026-12-03');
+    await userEvent.type(screen.getByLabelText('When'), '12/3/2026');
+    await userEvent.tab();
     expect(modelValue(processor, '/when')).toBe('2026-12-03');
   });
 
   it.each([
-    ['date', {enableDate: true}, '2026-12-03T09:30:00Z', '2026-12-03'],
-    ['date from a timestamp with offset', {enableDate: true}, '2026-12-03T09:30:00+02:00', '2026-12-03'],
+    ['date', {enableDate: true}, '2026-12-03T09:30:00Z', '12/03/2026'],
+    ['date from a timestamp with offset', {enableDate: true}, '2026-12-03T09:30:00+02:00', '12/03/2026'],
     ['time', {enableTime: true}, '2026-12-03T09:30:00Z', '09:30'],
     ['time that is already HH:MM:SS', {enableTime: true}, '09:30:15', '09:30'],
     [
@@ -345,9 +346,9 @@ describe('input variants', () => {
             id: 'root',
             component: 'DateTimeInput',
             label: 'When',
-            enableDate: true,
-            min: '2026-01-01',
-            max: '2026-12-31',
+            enableTime: true,
+            min: '08:00',
+            max: '18:00',
             value: {'@path': '/w'},
           },
         ],
@@ -355,8 +356,8 @@ describe('input variants', () => {
       ),
     );
     const input = screen.getByLabelText('When') as HTMLInputElement;
-    expect(input.min).toBe('2026-01-01');
-    expect(input.max).toBe('2026-12-31');
+    expect(input.min).toBe('08:00');
+    expect(input.max).toBe('18:00');
   });
 
   it.each([

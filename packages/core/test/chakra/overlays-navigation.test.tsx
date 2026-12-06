@@ -664,3 +664,32 @@ describe('popups inside an overlay', () => {
     expect(dialog.contains(await screen.findByRole('option', {name: 'About 30 minutes'}))).toBe(true);
   });
 });
+
+describe('a date in a Dialog', () => {
+  it('opens its calendar inside the Dialog, and a pick leaves the Dialog open', async () => {
+    const user = userEvent.setup();
+    const {processor} = mount(
+      [
+        {id: 'root', component: 'Dialog', trigger: 'open', title: 'Book', child: 'when'},
+        {id: 'open', component: 'Button', label: 'Open'},
+        {id: 'when', component: 'DateTimeInput', label: 'Day', value: {'@path': '/d'}},
+      ],
+      {d: '2026-12-03'},
+    );
+    await user.click(screen.getByRole('button', {name: 'Open'}));
+    const dialog = await screen.findByRole('dialog', {name: 'Book'});
+    await user.click(dialog.querySelector<HTMLElement>('[data-scope="date-picker"][data-part="trigger"]')!);
+    const content = await waitFor(() => {
+      const c = document.querySelector<HTMLElement>('[data-scope="date-picker"][data-part="content"]');
+      expect(c).not.toBeNull();
+      return c!;
+    });
+    expect(dialog.contains(content)).toBe(true);
+    const day = [...content.querySelectorAll<HTMLElement>('[data-part="table-cell-trigger"]')].find(
+      c => c.textContent === '15' && !c.hasAttribute('data-outside-range'),
+    )!;
+    await user.click(day);
+    expect(processor.model.surfacesMap.get('s1')!.dataModel.get('/d')).toBe('2026-12-15');
+    expect(dialog.getAttribute('data-state')).toBe('open');
+  });
+});

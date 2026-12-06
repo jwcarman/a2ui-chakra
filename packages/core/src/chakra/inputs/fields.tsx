@@ -19,6 +19,7 @@ import {instantOf, wallTime} from '../../zone';
 import {useHostedField} from '../form';
 import {InputShell, useDisabled, useInputValue} from '../shells';
 import type {ViewProps} from '../view';
+import {DatePickerDate} from './date-picker';
 import {clampInt, optionalText, refAs, toNumber, toStringList} from './shared';
 
 // The inputs that take typed or dragged values. Each one renders through InputShell and writes through useInputValue.
@@ -302,18 +303,29 @@ export const DateTimeInputView = ({
   const bound = (v: unknown) => (zoned ? optionalText(shown(v)) : optionalText(v));
   return (
     <InputShell {...props} accessibilityRef={accessibilityRef} validationErrorsRef={validationErrorsRef}>
-      {ref => (
-        <Input
-          ref={refAs(ref)}
-          type={type}
-          value={shown(value)}
-          min={bound(props.min)}
-          max={bound(props.max)}
-          disabled={off}
-          // Written only here, on an edit: showing a value, or leaving the field unchanged, never rewrites it.
-          onChange={e => write(zoned ? (instantOf(e.target.value, timeZone) ?? e.target.value) : e.target.value)}
-        />
-      )}
+      {ref =>
+        type === 'date' ? (
+          <DatePickerDate
+            value={value}
+            write={write}
+            min={optionalText(props.min)}
+            max={optionalText(props.max)}
+            disabled={off}
+            inputRef={refAs(ref)}
+          />
+        ) : (
+          <Input
+            ref={refAs(ref)}
+            type={type}
+            value={shown(value)}
+            min={bound(props.min)}
+            max={bound(props.max)}
+            disabled={off}
+            // Written only here, on an edit: showing a value, or leaving the field unchanged, never rewrites it.
+            onChange={e => write(zoned ? (instantOf(e.target.value, timeZone) ?? e.target.value) : e.target.value)}
+          />
+        )
+      }
     </InputShell>
   );
 };

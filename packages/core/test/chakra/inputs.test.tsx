@@ -143,7 +143,8 @@ const driven: {
     props: {},
     model: '',
     drive: async () => {
-      await userEvent.type(screen.getByLabelText('L'), '2026-12-03');
+      await userEvent.type(screen.getByLabelText('L'), '12/3/2026');
+      await userEvent.tab();
     },
     expected: '2026-12-03',
   },
@@ -740,48 +741,139 @@ describe('Slider', () => {
 });
 
 describe('DateTimeInput', () => {
-  it('renders a date input by default, a time input for time and a local date-time for datetime', () => {
-    const typeOf = (type?: string) => {
-      mount(
-        [{id: 'root', component: 'DateTimeInput', label: 'When', ...(type ? {type} : {}), value: {'@path': '/v'}}],
-        {v: ''},
-      );
-      const t = screen.getByLabelText('When').getAttribute('type');
-      cleanup();
-      return t;
-    };
-    expect(typeOf()).toBe('date');
-    expect(typeOf('time')).toBe('time');
-    expect(typeOf('datetime')).toBe('datetime-local');
+  const when = (props: Record<string, unknown> = {}): A2uiComponent[] => [
+    {id: 'root', component: 'DateTimeInput', label: 'When', value: {'@path': '/v'}, ...props},
+  ];
+  const mountDate = (props: Record<string, unknown>, model: Record<string, unknown>, locale = 'en-US') =>
+    renderMessages(surface(when(props), model, ID), {catalog, theme: {locale}});
+  const box = () => screen.getByLabelText('When') as HTMLInputElement;
+  const part = (name: string) => document.querySelector<HTMLElement>(`[data-scope="date-picker"][data-part="${name}"]`);
+  const dayCell = (day: number) =>
+    [...document.querySelectorAll<HTMLElement>('[data-scope="date-picker"][data-part="table-cell-trigger"]')].find(
+      c => c.textContent === String(day) && !c.hasAttribute('data-outside-range'),
+    );
+
+  it('draws a date with the DatePicker, a time and a date and time natively', () => {
+    mountDate({}, {v: ''});
+    expect(part('root')).not.toBeNull();
+    cleanup();
+    mountDate({type: 'time'}, {v: ''});
+    expect(box().type).toBe('time');
+    cleanup();
+    mountDate({type: 'datetime'}, {v: ''});
+    expect(box().type).toBe('datetime-local');
+  });
+
+  it("shows a bound date in the locale's format", () => {
+    mountDate({}, {v: '2026-12-03'});
+    expect(box().value).toBe('12/03/2026');
+    cleanup();
+    mountDate({}, {v: '2026-12-03'}, 'en-GB');
+    expect(box().value).toBe('03/12/2026');
+  });
+
+  it.each(['2026-12-03T09:30:00Z', '2026-12-03T23:30:00-05:00'])('shows the date of %s', v => {
+    mountDate({}, {v});
+    expect(box().value).toBe('12/03/2026');
   });
 
   it.each([
-    ['date', '2026-12-03T09:30:00Z', '2026-12-03'],
     ['time', '09:30', '09:30'],
     ['datetime', '2026-12-03T09:30:00', '2026-12-03T09:30'],
   ])('shows an ISO value in %s mode', (type, value, shown) => {
-    mount([{id: 'root', component: 'DateTimeInput', label: 'When', type, value: {'@path': '/v'}}], {v: value});
-    expect((screen.getByLabelText('When') as HTMLInputElement).value).toBe(shown);
+    mountDate({type}, {v: value});
+    expect(box().value).toBe(shown);
   });
 
-  it('leaves an unreadable value blank and passes min and max', () => {
-    mount(
-      [
-        {
-          id: 'root',
-          component: 'DateTimeInput',
-          label: 'When',
-          min: '2026-01-01',
-          max: '2026-12-31',
-          value: {'@path': '/v'},
-        },
-      ],
-      {v: 'soon'},
+  it('picks a day from the calendar', async () => {
+    const {processor} = mountDate({}, {v: '2026-12-03'});
+    await userEvent.click(part('trigger') as HTMLElement);
+    await waitFor(() => expect(dayCell(15)).toBeTruthy());
+    await userEvent.click(dayCell(15) as HTMLElement);
+    expect(modelValue(processor, '/v')).toBe('2026-12-15');
+    await waitFor(() =>
+      expect(part('content')?.hasAttribute('data-state') && part('content')?.dataset.state).not.toBe('open'),
     );
-    const input = screen.getByLabelText('When') as HTMLInputElement;
-    expect(input.value).toBe('');
-    expect(input.min).toBe('2026-01-01');
-    expect(input.max).toBe('2026-12-31');
+  });
+
+  it('writes a typed date', async () => {
+    const {processor} = mountDate({}, {v: ''});
+    await userEvent.type(box(), '12/20/2026');
+    await userEvent.tab();
+    expect(modelValue(processor, '/v')).toBe('2026-12-20');
+  });
+
+  it('writes nothing for an incomplete or wrong date, and puts the date back on leaving', async () => {
+    const {processor} = mountDate({}, {v: '2026-12-03'});
+    const retype = async (text: string) => {
+      await userEvent.type(box(), text, {initialSelectionStart: 0, initialSelectionEnd: box().value.length});
+      await userEvent.tab();
+    };
+    await retype('13/45/2026');
+    expect(modelValue(processor, '/v')).toBe('2026-12-03');
+    expect(box().value).toBe('12/03/2026');
+    await retype('12/3');
+    expect(modelValue(processor, '/v')).toBe('2026-12-03');
+  });
+
+  it('writes nothing for text that is not a date in an empty field', async () => {
+    const {processor} = mountDate({}, {v: ''});
+    await userEvent.type(box(), 'tomorrow');
+    await userEvent.tab();
+    expect(modelValue(processor, '/v')).toBe('');
+    expect(box().value).toBe('');
+  });
+
+  it('writes an empty string when the box is emptied', async () => {
+    const {processor} = mountDate({}, {v: '2026-12-03'});
+    await userEvent.clear(box());
+    await userEvent.tab();
+    expect(modelValue(processor, '/v')).toBe('');
+  });
+
+  it('clears to an empty string', async () => {
+    const {processor} = mountDate({}, {v: '2026-12-03'});
+    await userEvent.click(part('clear-trigger') as HTMLElement);
+    expect(modelValue(processor, '/v')).toBe('');
+  });
+
+  it('greys out days outside min and max', async () => {
+    mountDate({min: '2026-12-05', max: '2026-12-20'}, {v: '2026-12-10'});
+    await userEvent.click(part('trigger') as HTMLElement);
+    await waitFor(() => expect(dayCell(10)).toBeTruthy());
+    expect(dayCell(4)?.hasAttribute('data-disabled')).toBe(true);
+    expect(dayCell(21)?.hasAttribute('data-disabled')).toBe(true);
+    expect(dayCell(10)?.hasAttribute('data-disabled')).toBe(false);
+  });
+
+  it('leaves an unreadable value blank', () => {
+    mountDate({}, {v: 'soon'});
+    expect(box().value).toBe('');
+    cleanup();
+    mountDate({}, {v: '2026-02-30'});
+    expect(box().value).toBe('');
+  });
+
+  it('takes a new date from the data model', async () => {
+    const {processor} = mountDate({}, {v: '2026-12-03'});
+    act(() => {
+      processor.processMessages([
+        {version: '1.0', updateDataModel: {surfaceId: 's1', path: '/v', value: '2027-01-02'}},
+      ]);
+    });
+    await waitFor(() => expect(box().value).toBe('01/02/2027'));
+  });
+
+  it('writes nothing on mount', () => {
+    const {processor} = mountDate({}, {v: '2026-12-03T09:30:00Z'});
+    expect(modelValue(processor, '/v')).toBe('2026-12-03T09:30:00Z');
+  });
+
+  it('is disabled with the field', async () => {
+    mountDate({disabled: true}, {v: '2026-12-03'});
+    expect(box().disabled).toBe(true);
+    expect((part('trigger') as HTMLButtonElement).disabled).toBe(true);
+    expect((part('clear-trigger') as HTMLButtonElement | null)?.disabled ?? true).toBe(true);
   });
 });
 

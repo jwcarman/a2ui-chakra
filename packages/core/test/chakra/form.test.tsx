@@ -85,6 +85,19 @@ describe('Form', () => {
     expect(actions[0]).toMatchObject({name: 'save', context: {title: 'Lunch'}});
   });
 
+  it('presses the submit Button on Enter in a date field, with the date typed', async () => {
+    const {actions} = mount(form({component: 'DateTimeInput', label: 'Title'}), {title: ''});
+    await userEvent.type(screen.getByLabelText('Title'), '12/3/2026{Enter}');
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(actions[0]).toMatchObject({name: 'save', context: {title: '2026-12-03'}});
+  });
+
+  it('does not submit on Enter in a date field whose text is not a date', async () => {
+    const {actions} = mount(form({component: 'DateTimeInput', label: 'Title'}), {title: ''});
+    await userEvent.type(screen.getByLabelText('Title'), '12/45/2026{Enter}');
+    expect(actions).toEqual([]);
+  });
+
   it('sends the action once when the submit Button is clicked', async () => {
     const {actions} = mount(form(), {title: 'Lunch'});
     await userEvent.click(screen.getByRole('button', {name: 'Save'}));

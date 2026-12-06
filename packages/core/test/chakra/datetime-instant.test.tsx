@@ -70,10 +70,12 @@ describe('DateTimeInput with dateTime: "instant"', () => {
     expect(field().max).toBe('2026-12-31T17:59');
   });
 
-  it('leaves a date or a time as they are', () => {
+  it('leaves a date or a time as they are', async () => {
     const {processor} = mount(picker({type: 'date'}), {v: '2026-12-03'}, {timeZone: NY});
-    expect(field().value).toBe('2026-12-03');
-    fireEvent.change(field(), {target: {value: '2026-12-04'}});
+    expect(field().value).toBe('12/03/2026');
+    await userEvent.clear(field());
+    await userEvent.type(field(), '12/4/2026');
+    await userEvent.tab();
     expect(modelValue(processor, '/v')).toBe('2026-12-04');
     cleanup();
     const time = mount(picker({type: 'time'}), {v: '09:30'}, {timeZone: NY});
