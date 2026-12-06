@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 - **Select can be searched.** It is now Chakra's combobox rather than the browser's dropdown: typing filters the options
   by label, a clear button empties the choice (writing `""`), and Enter picks the highlighted option and still never

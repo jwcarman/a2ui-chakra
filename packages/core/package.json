@@ -1,6 +1,6 @@
 {
   "name": "@jwcarman/a2ui-chakra",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Chakra UI renderer for A2UI v1.0",
   "license": "Apache-2.0",
   "type": "module",
