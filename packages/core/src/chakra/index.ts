@@ -12,7 +12,7 @@ export {INSTANT_INPUTS_UI} from './inputs/index';
 export {paletteFor} from './tone';
 export {readList} from './lists';
 export {ContainerShell, InputShell, useDisabled, useInputValue} from './shells';
-export {useCloseOverlay} from './overlays';
+export {OverlayContentContext, useCloseOverlay} from './overlays';
 export {FormExtraActionsContext} from './inputs/actions';
 export {ValueCell} from './value';
 

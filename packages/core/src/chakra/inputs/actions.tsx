@@ -16,6 +16,7 @@ import {resolveChoice} from '../conditional';
 import {paletteFor} from '../tone';
 import {isComponentNode, peekValue} from '@a2ui/web_core';
 import {useComponentNode} from '../node';
+import {OverlayContentContext} from '../overlays';
 import {actionOf, objects, optionalText, useSendItemAction} from './shared';
 
 // Fieldset groups inputs; Form submits them with its default Button; Button and Menu send actions. They belong to the inputs family, but have no value to write.
@@ -209,6 +210,8 @@ export const ChakraMenu = createComponentImplementation(MenuApi, ({props}) => {
   );
   const byValue = new Map(entries.map(({key, item}) => [key, item]));
   const send = useSendItemAction();
+  // In a Dialog or Drawer the list opens inside it, so choosing an item is not a click outside the overlay.
+  const overlay = useContext(OverlayContentContext);
   return (
     <Menu.Root onSelect={d => send(byValue.get(d.value)?.action)}>
       <Menu.Trigger asChild>
@@ -217,7 +220,7 @@ export const ChakraMenu = createComponentImplementation(MenuApi, ({props}) => {
           <LuChevronDown />
         </Button>
       </Menu.Trigger>
-      <Portal>
+      <Portal container={overlay}>
         <Menu.Positioner>
           <Menu.Content>
             {entries.map(({key, item}) => {

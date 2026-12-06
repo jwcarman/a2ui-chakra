@@ -13,7 +13,9 @@ import {checkRules, renderMessages, surface} from '../../src/testing';
 import {z} from 'zod';
 import {createComponentImplementation} from '@a2ui/react';
 import {COMMON} from '../../src/catalog/index';
-import {useCloseOverlay} from '../../src/index';
+import {OverlayContentContext, useCloseOverlay} from '../../src/index';
+import {useRef, type ReactNode} from 'react';
+import {Dialog} from '@chakra-ui/react';
 
 afterEach(cleanup);
 
@@ -608,5 +610,57 @@ describe('a chooser in a Dialog', () => {
     await user.click(screen.getByRole('button', {name: 'Send text'}));
     expect(dialog.getAttribute('data-state')).toBe('open');
     expect(actions).toHaveLength(1);
+  });
+});
+
+describe('popups inside an overlay', () => {
+  it("opens a Menu's list inside the Dialog it is in", async () => {
+    const user = userEvent.setup();
+    mount([
+      {id: 'root', component: 'Dialog', trigger: 'open', title: 'Job', child: 'menu'},
+      {id: 'open', component: 'Button', label: 'Open'},
+      {id: 'menu', component: 'Menu', label: 'More', items: [{label: 'Archive', action: {event: {name: 'archive'}}}]},
+    ]);
+    await user.click(screen.getByRole('button', {name: 'Open'}));
+    const dialog = await screen.findByRole('dialog', {name: 'Job'});
+    await user.click(screen.getByRole('button', {name: 'More'}));
+    expect(dialog.contains(await screen.findByRole('menuitem', {name: 'Archive'}))).toBe(true);
+  });
+
+  /** An app's own Chakra dialog around a surface, providing the overlay's content as the package's guide says. */
+  function OwnDialog({children}: Readonly<{children: ReactNode}>) {
+    const content = useRef<HTMLDivElement>(null);
+    return (
+      <Dialog.Root open>
+        <Dialog.Positioner>
+          <Dialog.Content ref={content} aria-label="Own dialog">
+            <OverlayContentContext.Provider value={content}>{children}</OverlayContentContext.Provider>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Dialog.Root>
+    );
+  }
+
+  it("opens a Select's list inside an app's own Dialog that provides OverlayContentContext", async () => {
+    const user = userEvent.setup();
+    renderMessages(
+      surface(
+        [
+          {
+            id: 'root',
+            component: 'Select',
+            label: 'Drive',
+            options: [{label: 'About 30 minutes', value: '30'}],
+            value: {'@path': '/d'},
+          },
+        ],
+        {d: ''},
+        ID,
+      ),
+      {catalog, wrap: surfaces => <OwnDialog>{surfaces}</OwnDialog>},
+    );
+    const dialog = screen.getByRole('dialog', {name: 'Own dialog'});
+    await user.click(screen.getByRole('combobox', {name: 'Drive'}));
+    expect(dialog.contains(await screen.findByRole('option', {name: 'About 30 minutes'}))).toBe(true);
   });
 });

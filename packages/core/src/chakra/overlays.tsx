@@ -19,8 +19,10 @@ import type {ViewProps} from './view';
 const CloseOverlayContext = createContext<(() => void) | undefined>(undefined);
 
 /**
- * The content of the Dialog or Drawer a component is in. A popup inside one (a Select's list) portals here rather than
- * to the page's body, so picking from it is a click inside the overlay, not outside it.
+ * The content of the Dialog or Drawer a component is in. A popup inside one (the list of a Select, MultiSelect or Menu)
+ * portals here rather than to the page's body, so picking from it is a click inside the overlay, not outside it. The
+ * catalog's Dialog and Drawer provide it; an app that shows surfaces in its own Chakra Dialog or Drawer provides it around
+ * the content: `<Dialog.Content ref={content}><OverlayContentContext.Provider value={content}>…`.
  */
 export const OverlayContentContext = createContext<RefObject<HTMLDivElement | null> | undefined>(undefined);
 

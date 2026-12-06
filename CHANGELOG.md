@@ -9,6 +9,9 @@
 - **MultiSelect** picks several of many choices into an array of strings, in the order chosen. The chosen ones show as
   chips above a search box, each with a remove button; `max` limits how many. The provider's `messages` gain
   `noMatches`, `remove`, `inactive` and `maxChoices`. Asked for by roux.
+- **`OverlayContentContext`.** In the catalog's Dialog and Drawer, the lists of a Select, MultiSelect and Menu now open
+  inside the overlay rather than in the page's body. An app that shows surfaces in its own Chakra Dialog or Drawer
+  provides its content through the new `OverlayContentContext` to get the same.
 
 ## 0.5.0
 

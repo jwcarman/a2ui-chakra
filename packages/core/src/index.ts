@@ -18,6 +18,7 @@ export {
   ContainerShell,
   FormExtraActionsContext,
   InputShell,
+  OverlayContentContext,
   ValueCell,
   paletteFor,
   readList,

@@ -77,6 +77,27 @@ import {FormExtraActionsContext} from '@jwcarman/a2ui-chakra';
 They come before the Form's own actions. They are the app's own elements: pressing one sends nothing to the agent and
 does not submit the form.
 
+### Showing a surface in the app's own Dialog or Drawer
+
+The lists of a Select, MultiSelect and Menu open in a portal. In the catalog's Dialog and Drawer they open inside the
+overlay, so choosing from one is not a click outside it. An app that shows a surface in its own Chakra Dialog or Drawer
+gives its content to `OverlayContentContext`, so the lists open inside that too:
+
+```tsx
+import {OverlayContentContext} from '@jwcarman/a2ui-chakra';
+
+const content = useRef<HTMLDivElement>(null);
+
+<Dialog.Content ref={content}>
+  <OverlayContentContext.Provider value={content}>
+    <A2uiSurface surface={surface} />
+  </OverlayContentContext.Provider>
+</Dialog.Content>
+```
+
+Without it a list opens in the page's body. A real browser copes, but a test in jsdom, which runs no closing animation,
+can be left with a dialog that was dismissed by the pick and still shows, unclickable.
+
 Submitting is the action handler's job, not the renderer's. Every `event` action reaches the `MessageProcessor`'s
 handler with its `surfaceId`, `sourceComponentId` and resolved context. On the submit's event the app checks the
 values and fills the `A2uiFormProvider`'s `errors`, sending nothing, when they fail. Otherwise it sends the command,
