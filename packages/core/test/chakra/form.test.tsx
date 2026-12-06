@@ -92,6 +92,16 @@ describe('Form', () => {
     expect(actions[0]).toMatchObject({name: 'save', context: {title: '2026-12-03'}});
   });
 
+  it('submits on Enter in a date field whose typed date is what the submit Button checks for', async () => {
+    const components = form({component: 'DateTimeInput', label: 'Title'});
+    const save = components.find(c => c.id === 'save')!;
+    save['@checks'] = [{condition: {'@call': 'required', args: {value: {'@path': '/title'}}}, message: 'Pick a day'}];
+    const {actions} = mount(components, {title: ''});
+    await userEvent.type(screen.getByLabelText('Title'), '12/20/2026{Enter}');
+    await waitFor(() => expect(actions).toHaveLength(1));
+    expect(actions[0]).toMatchObject({name: 'save', context: {title: '2026-12-20'}});
+  });
+
   it('does not submit on Enter in a date field whose text is not a date', async () => {
     const {actions} = mount(form({component: 'DateTimeInput', label: 'Title'}), {title: ''});
     await userEvent.type(screen.getByLabelText('Title'), '12/45/2026{Enter}');

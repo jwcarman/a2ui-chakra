@@ -831,6 +831,39 @@ describe('DateTimeInput', () => {
     expect(modelValue(processor, '/v')).toBe('');
   });
 
+  it('shows and reads the date in the Gregorian calendar whatever the locale', async () => {
+    const {processor, actions} = mountDate({action: changed}, {v: '2026-12-03'}, 'th-TH');
+    expect(box().value).toContain('2026');
+    box().focus();
+    await userEvent.tab();
+    expect(modelValue(processor, '/v')).toBe('2026-12-03');
+    expect(actions).toHaveLength(0);
+  });
+
+  it("reads a date typed in the locale's own digits", async () => {
+    const {processor} = mountDate({}, {v: ''}, 'ar-EG');
+    await userEvent.type(box(), '٢٠/١٢/٢٠٢٦');
+    await userEvent.tab();
+    expect(modelValue(processor, '/v')).toBe('2026-12-20');
+  });
+
+  it('keeps a bound date outside min and max, and writes nothing when the box is only left', async () => {
+    const {processor, actions} = mountDate({max: '2026-12-31', action: changed}, {v: '2027-01-15'});
+    expect(box().value).toBe('01/15/2027');
+    box().focus();
+    await userEvent.tab();
+    expect(modelValue(processor, '/v')).toBe('2027-01-15');
+    expect(actions).toHaveLength(0);
+  });
+
+  it('writes nothing for a typed date outside min and max', async () => {
+    const {processor} = mountDate({min: '2026-12-01', max: '2026-12-31'}, {v: '2026-12-03'});
+    await userEvent.type(box(), '01/15/2027', {initialSelectionStart: 0, initialSelectionEnd: box().value.length});
+    await userEvent.tab();
+    expect(modelValue(processor, '/v')).toBe('2026-12-03');
+    expect(box().value).toBe('12/03/2026');
+  });
+
   it('clears to an empty string', async () => {
     const {processor} = mountDate({}, {v: '2026-12-03'});
     await userEvent.click(part('clear-trigger') as HTMLElement);

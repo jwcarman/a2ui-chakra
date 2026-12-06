@@ -1,6 +1,7 @@
 import {useContext, type FocusEvent, type KeyboardEvent, type Ref} from 'react';
+import {flushSync} from 'react-dom';
 import {DatePicker, Portal, useDatePickerContext, useFieldContext} from '@chakra-ui/react';
-import {CalendarDate, parseDate} from '@internationalized/date';
+import {CalendarDate, parseDate, type DateValue} from '@internationalized/date';
 import {LuCalendar} from 'react-icons/lu';
 import {toText} from '../../text';
 import {useA2uiTheme} from '../../theme';
@@ -30,13 +31,20 @@ const fieldOrder = (locale: string | undefined): string[] =>
     .map(p => p.type)
     .filter(t => t === 'day' || t === 'month' || t === 'year');
 
+/** Latin digits for the locale's own (Arabic-Indic, Persian and others), so `٢٠٢٦` reads as `2026`. */
+const latinDigits = (text: string, locale: string): string => {
+  const own = new Intl.NumberFormat(locale, {useGrouping: false});
+  const digits = new Map(Array.from({length: 10}, (_, d) => [own.format(d), String(d)]));
+  return [...text].map(c => digits.get(c) ?? c).join('');
+};
+
 /**
  * A typed date: exactly a day, a month and a year, in the locale's order, that make a real day. Anything else, a part
  * missing or a 13th month, reads as nothing, so nothing is written (the DatePicker's own reading guesses, filling in a
  * missing year and rolling an impossible day into another month). A two-digit year is in the 2000s.
  */
-export const parseTyped = (text: string, locale: string | undefined): CalendarDate | undefined => {
-  const numbers = text.match(/\d+/g)?.map(Number) ?? [];
+export const parseTyped = (text: string, locale: string): CalendarDate | undefined => {
+  const numbers = latinDigits(text, locale).match(/\d+/g)?.map(Number) ?? [];
   if (numbers.length !== 3) return undefined;
   const order = fieldOrder(locale);
   const part = (name: string) => numbers[order.indexOf(name)] ?? 0;
@@ -47,8 +55,19 @@ export const parseTyped = (text: string, locale: string | undefined): CalendarDa
   return date.year === year && date.month === month && date.day === day ? date : undefined;
 };
 
-/** The locale dates are shown and typed in: the provider's, else the browser's. */
-const browserLocale = () => (typeof navigator === 'undefined' ? undefined : navigator.language);
+/**
+ * The locale dates are shown and typed in: the provider's, else the browser's, always with the Gregorian calendar. The
+ * value is a Gregorian date, and a locale whose own calendar differs (th-TH's Buddhist years) would show and read
+ * another year.
+ */
+const gregorian = (locale: string | undefined): string => {
+  const base = locale ?? (typeof navigator === 'undefined' ? undefined : navigator.language);
+  return new Intl.Locale(base ?? new Intl.DateTimeFormat().resolvedOptions().locale, {calendar: 'gregory'}).toString();
+};
+
+/** Whether a date is outside min and max. */
+const outside = (date: DateValue, min?: CalendarDate, max?: CalendarDate) =>
+  (min !== undefined && date.compare(min) < 0) || (max !== undefined && date.compare(max) > 0);
 
 type Props = Readonly<{
   value: unknown;
@@ -61,8 +80,10 @@ type Props = Readonly<{
 
 type BoxProps = Readonly<{
   inputRef?: Ref<HTMLInputElement>;
-  shownIn: string | undefined;
+  shownIn: string;
   current: string;
+  min?: CalendarDate;
+  max?: CalendarDate;
   write: (value: string) => void;
   describedBy?: string;
   invalid?: boolean;
@@ -75,24 +96,33 @@ type BoxProps = Readonly<{
  * any one-line field. (The DatePicker's own handling would choose the calendar's focused day,
  * today in an empty field, for text it cannot read.)
  */
-function DateBox({inputRef, shownIn, current, write, describedBy, invalid, required}: BoxProps) {
+function DateBox({inputRef, shownIn, current, min, max, write, describedBy, invalid, required}: BoxProps) {
   const picker = useDatePickerContext();
-  /** The date typed, "" for an empty box, or undefined when the text is not a date. */
-  const typed = (text: string) => (text.trim() === '' ? '' : parseTyped(text, shownIn)?.toString());
+  /** The date typed, "" for an empty box, or undefined when the text is not a date between min and max. */
+  const typed = (text: string) => {
+    if (text.trim() === '') return '';
+    const date = parseTyped(text, shownIn);
+    return date && !outside(date, min, max) ? date.toString() : undefined;
+  };
+  /** The text the box shows for the bound date: left as it is, it writes nothing, even for a date outside min and max. */
+  const shown = () => picker.valueAsString[0] ?? '';
   const commit = (e: FocusEvent<HTMLInputElement>) => {
+    if (e.currentTarget.value === shown()) return;
     const next = typed(e.currentTarget.value);
-    if (next === undefined) e.currentTarget.value = picker.valueAsString[0] ?? '';
+    if (next === undefined) e.currentTarget.value = shown();
     else if (next !== current) write(next);
   };
   const enter = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
-    const next = typed(e.currentTarget.value);
+    const text = e.currentTarget.value;
+    const next = text === shown() ? current : typed(text);
     // Unreadable text: the DatePicker skips a prevented Enter, and the Form is not submitted with it.
     if (next === undefined) {
       e.preventDefault();
       return;
     }
-    if (next !== current) write(next);
+    // Rendered at once, so the submit Button pressed below already sees the new date (its @checks may read it).
+    if (next !== current) flushSync(() => write(next));
     // The DatePicker takes Enter for itself, which stops the browser pressing the Form's submit button, as it would from
     // a native date box. With the calendar closed, it is pressed here, after the date is written.
     if (!picker.open) e.currentTarget.form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
@@ -118,13 +148,15 @@ export function DatePickerDate({value, write, min, max, disabled, inputRef}: Pro
   // it, and the Field's description, error and required state.
   const field = useFieldContext();
   const date = toCalendarDate(value);
-  const shownIn = locale ?? browserLocale();
+  const shownIn = gregorian(locale);
+  const [from, to] = [toCalendarDate(min), toCalendarDate(max)];
   return (
     <DatePicker.Root
       value={date ? [date] : []}
       onValueChange={e => write(e.value[0]?.toString() ?? '')}
-      min={toCalendarDate(min)}
-      max={toCalendarDate(max)}
+      // Days outside min and max cannot be picked. Not the DatePicker's own min and max, which would clamp a bound date
+      // outside them, showing and then writing another day.
+      isDateUnavailable={date => outside(date, from, to)}
       locale={shownIn}
       parse={text => parseTyped(text, shownIn)}
       ids={field ? {input: () => field.ids.control, label: () => field.ids.label} : undefined}
@@ -136,6 +168,8 @@ export function DatePickerDate({value, write, min, max, disabled, inputRef}: Pro
           inputRef={inputRef}
           shownIn={shownIn}
           current={date?.toString() ?? ''}
+          min={from}
+          max={to}
           write={write}
           describedBy={field?.ariaDescribedby}
           invalid={field?.invalid}
