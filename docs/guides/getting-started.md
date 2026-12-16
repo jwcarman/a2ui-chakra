@@ -108,5 +108,5 @@ It keeps the basic catalog's functions (formatting, `required` and the other che
 
 ## Next
 
-- Browse the [components](../components/layout.md), or the [live gallery](https://jwcarman.github.io/a2ui-chakra/gallery/).
+- Browse the [components](../components/layout.md), or the [live gallery](https://jwcarman.org/a2ui-chakra/gallery/).
 - Collect input with [forms](forms.md).

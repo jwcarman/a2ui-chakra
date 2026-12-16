@@ -1,6 +1,6 @@
 <p align="center">
-  <a href="https://jwcarman.github.io/a2ui-chakra/">
-    <img src="https://jwcarman.github.io/a2ui-chakra/assets/favicon.svg" alt="a2ui-chakra logo" width="160">
+  <a href="https://jwcarman.org/a2ui-chakra/">
+    <img src="https://jwcarman.org/a2ui-chakra/assets/favicon.svg" alt="a2ui-chakra logo" width="160">
   </a>
 </p>
 
@@ -10,8 +10,8 @@
 [![npm @jwcarman/a2ui-chakra](https://img.shields.io/npm/v/@jwcarman/a2ui-chakra?label=%40jwcarman%2Fa2ui-chakra)](https://www.npmjs.com/package/@jwcarman/a2ui-chakra)
 [![npm @jwcarman/a2ui-chakra-charts](https://img.shields.io/npm/v/@jwcarman/a2ui-chakra-charts?label=%40jwcarman%2Fa2ui-chakra-charts)](https://www.npmjs.com/package/@jwcarman/a2ui-chakra-charts)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Docs](https://img.shields.io/badge/docs-site-blue)](https://jwcarman.github.io/a2ui-chakra/)
-[![Gallery](https://img.shields.io/badge/gallery-live-teal)](https://jwcarman.github.io/a2ui-chakra/gallery/)
+[![Docs](https://img.shields.io/badge/docs-site-blue)](https://jwcarman.org/a2ui-chakra/)
+[![Gallery](https://img.shields.io/badge/gallery-live-teal)](https://jwcarman.org/a2ui-chakra/gallery/)
 [![CodeQL](https://github.com/jwcarman/a2ui-chakra/actions/workflows/codeql.yml/badge.svg)](https://github.com/jwcarman/a2ui-chakra/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jwcarman/a2ui-chakra/badge)](https://scorecard.dev/viewer/?uri=github.com/jwcarman/a2ui-chakra)
 
@@ -25,7 +25,7 @@ A [Chakra UI](https://chakra-ui.com) renderer for [A2UI](https://a2ui.org) v1.0.
 follow one set of rules (the same prop names, tones, sizes, number formats and data binding everywhere), plus the
 stock A2UI basic catalog, which still renders through adapters onto the same Chakra components.
 
-**Documentation:** <https://jwcarman.github.io/a2ui-chakra/> · **Live gallery:** <https://jwcarman.github.io/a2ui-chakra/gallery/>
+**Documentation:** <https://jwcarman.org/a2ui-chakra/> · **Live gallery:** <https://jwcarman.org/a2ui-chakra/gallery/>
 
 | Package | What it is |
 |---|---|
@@ -74,11 +74,11 @@ import {A2uiGenerator, CatalogConfig} from '@a2ui/agent';
 new A2uiGenerator([new CatalogConfig(catalogDef.catalog)]);
 ```
 
-Next: [providers and theming](https://jwcarman.github.io/a2ui-chakra/guides/providers/),
-[the components](https://jwcarman.github.io/a2ui-chakra/components/layout/),
-[forms and validation](https://jwcarman.github.io/a2ui-chakra/guides/forms/),
-[charts](https://jwcarman.github.io/a2ui-chakra/components/charts/) and
-[extending the catalog](https://jwcarman.github.io/a2ui-chakra/guides/extending/).
+Next: [providers and theming](https://jwcarman.org/a2ui-chakra/guides/providers/),
+[the components](https://jwcarman.org/a2ui-chakra/components/layout/),
+[forms and validation](https://jwcarman.org/a2ui-chakra/guides/forms/),
+[charts](https://jwcarman.org/a2ui-chakra/components/charts/) and
+[extending the catalog](https://jwcarman.org/a2ui-chakra/guides/extending/).
 
 ## Development
 

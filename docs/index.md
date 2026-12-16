@@ -41,7 +41,7 @@ Chakra components, so an agent that speaks the basic catalog works unchanged.
 
     Field rules and errors from your app, submitting a Form, and closing a Dialog when it worked.
 
-- **[Live gallery](https://jwcarman.github.io/a2ui-chakra/gallery/)**
+- **[Live gallery](https://jwcarman.org/a2ui-chakra/gallery/)**
 
     Every component's samples, rendered live, in light and dark, with the JSON beside them.
 
@@ -67,5 +67,5 @@ their components are in the Chakra catalog.
 
 ## For coding agents
 
-This site publishes [`llms.txt`](https://jwcarman.github.io/a2ui-chakra/llms.txt) (an index of every page) and [`llms-full.txt`](https://jwcarman.github.io/a2ui-chakra/llms-full.txt) (every page in
+This site publishes [`llms.txt`](https://jwcarman.org/a2ui-chakra/llms.txt) (an index of every page) and [`llms-full.txt`](https://jwcarman.org/a2ui-chakra/llms-full.txt) (every page in
 one file), and a Markdown copy beside each page.
