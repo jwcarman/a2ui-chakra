@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- **The gallery's catalog id is `https://jwcarman.org/a2ui-chakra/gallery/v1`**, in place of
+  `https://jwcarman.github.io/a2ui-chakra/gallery/v1`, now that the docs and the gallery are served from jwcarman.org.
+  The gallery's paste panel still renders messages that name the old id, which is deprecated: change a message's
+  `createSurface.catalogId` to the new one. The Chakra samples' placeholder id is now
+  `https://jwcarman.org/a2ui-chakra/gallery/chakra/v1` (the gallery points them at its own id, so nothing matches it).
+
+### Changed
+
 - **DateTimeInput's date is a calendar.** A date (the default type) is now Chakra's DatePicker rather than the
   browser's date box: shown and typed in the provider's `locale` (or the browser's), picked from a calendar, cleared
   with a button. Its props and value (`YYYY-MM-DD`) do not change. It is always shown in the Gregorian calendar, in the locale's own digits. Typed text is written only when it is a real date between `min` and `max` (a two-digit year is the one nearest today: `77` is 1977);

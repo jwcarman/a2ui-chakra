@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Button, Field, HStack, Stack, Text, Textarea} from '@chakra-ui/react';
 import {ErrorNotice, Rendered} from './Rendered';
-import type {ActionListener} from './catalog';
+import {GALLERY_CATALOG_ID, type ActionListener} from './catalog';
 
 /** Parses pasted text into an array of A2UI messages, or says what is wrong with it. */
 export function parseMessages(text: string): {messages: unknown[]} | {error: string} {
@@ -35,8 +35,9 @@ export function PastePanel({initialText, onAction}: Readonly<{initialText: strin
           placeholder='[{"version":"1.0","createSurface":{...}}, {"version":"1.0","updateDataModel":{...}}]'
         />
         <Field.HelperText>
-          A JSON array of A2UI v1.0 messages. Use the gallery's catalog id for the Chakra catalog and the charts, or the
-          basic catalog id.
+          A JSON array of A2UI v1.0 messages. Use the gallery's catalog id ({GALLERY_CATALOG_ID}) for the Chakra catalog
+          and the charts, or the basic catalog id. The old jwcarman.github.io gallery id still renders but is
+          deprecated.
         </Field.HelperText>
       </Field.Root>
       <HStack>
