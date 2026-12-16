@@ -9,7 +9,7 @@ Thanks for your interest in contributing! Pull requests, issues, and feedback ar
 If you find a bug, please open an issue and include:
 - A clear description of the problem
 - The A2UI messages (components and data model) that show it, trimmed to the smallest set that still does. The
-  [gallery](https://jwcarman.github.io/a2ui-chakra/gallery/)'s paste panel is a quick way to check them
+  [gallery](https://jwcarman.org/a2ui-chakra/gallery/)'s paste panel is a quick way to check them
 - Expected vs actual behavior
 - The a2ui-chakra version (and a2ui-chakra-charts, for a chart), React, Chakra UI and `@a2ui/react` versions, and the
   provider's locale if numbers, money, dates or phone numbers are involved

@@ -111,4 +111,4 @@ Register it beside a Chakra catalog to render surfaces written for either:
 new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(catalogDef), createBasicCatalog()], onAction);
 ```
 
-The basic catalog's samples are in the [gallery](https://jwcarman.github.io/a2ui-chakra/gallery/) too, under Basic.
+The basic catalog's samples are in the [gallery](https://jwcarman.org/a2ui-chakra/gallery/) too, under Basic.

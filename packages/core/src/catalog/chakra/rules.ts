@@ -134,7 +134,7 @@ export const CURRENCY_OR_MONEY =
 
 /**
  * A component's `com_jwcarman_valueSchema` metadata: what the paths its props bind hold, as JSON Schema, for tools that derive a
- * surface's data-model schema (https://jwcarman.github.io/a2ui-surface-schema/). Inference covers most props; these
+ * surface's data-model schema (https://jwcarman.org/a2ui-surface-schema/). Inference covers most props; these
  * annotations steer the rest (a table's rows, a date's format, a page number the user changes).
  */
 export function valueSchema(binds: Record<string, unknown>): {

@@ -1,6 +1,6 @@
 site_name: a2ui-chakra
 site_description: React and Chakra UI components for A2UI surfaces, with a catalog an agent can build from.
-site_url: https://jwcarman.github.io/a2ui-chakra/
+site_url: https://jwcarman.org/a2ui-chakra/
 repo_url: https://github.com/jwcarman/a2ui-chakra
 repo_name: jwcarman/a2ui-chakra
 edit_uri: edit/main/docs/
@@ -127,4 +127,4 @@ nav:
       - Forms & Validation: guides/forms.md
       - Extending the Catalog: guides/extending.md
   - Changelog: changelog.md
-  - Gallery: https://jwcarman.github.io/a2ui-chakra/gallery/
+  - Gallery: https://jwcarman.org/a2ui-chakra/gallery/
