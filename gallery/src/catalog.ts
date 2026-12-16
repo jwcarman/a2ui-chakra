@@ -7,12 +7,21 @@ import {chartsUi} from '@jwcarman/a2ui-chakra-charts';
 import {charts} from '@jwcarman/a2ui-chakra-charts/catalog';
 
 /** The gallery's catalog: the Chakra catalog, every family plus the charts extension. */
-export const GALLERY_CATALOG_ID = 'https://jwcarman.github.io/a2ui-chakra/gallery/v1';
+export const GALLERY_CATALOG_ID = 'https://jwcarman.org/a2ui-chakra/gallery/v1';
 
-const galleryDefinition = defineChakraCatalog({id: GALLERY_CATALOG_ID, extensions: [charts]});
+/**
+ * The gallery catalog's id before the docs moved to jwcarman.org. Deprecated: it still renders, so messages written
+ * for it keep working, but use `GALLERY_CATALOG_ID`.
+ */
+export const LEGACY_GALLERY_CATALOG_ID = 'https://jwcarman.github.io/a2ui-chakra/gallery/v1';
 
-/** The gallery's catalog and the basic catalog (`BASIC_CATALOG_ID`, rendered through the adapters), so either id renders. */
-const CATALOGS = [createChakraCatalog(galleryDefinition, [chartsUi]), createBasicCatalog()];
+const galleryCatalog = (id: string) => createChakraCatalog(defineChakraCatalog({id, extensions: [charts]}), [chartsUi]);
+
+/**
+ * The gallery's catalog (under its id and the deprecated one) and the basic catalog (`BASIC_CATALOG_ID`, rendered
+ * through the adapters), so any of those ids renders.
+ */
+const CATALOGS = [galleryCatalog(GALLERY_CATALOG_ID), galleryCatalog(LEGACY_GALLERY_CATALOG_ID), createBasicCatalog()];
 
 export type ActionListener = (action: unknown) => void;
 

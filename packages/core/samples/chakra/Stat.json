@@ -6,7 +6,7 @@
         "version": "1.0",
         "createSurface": {
           "surfaceId": "s1",
-          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "catalogId": "https://jwcarman.org/a2ui-chakra/gallery/chakra/v1",
           "components": [
             {
               "id": "root",
@@ -43,7 +43,7 @@
         "version": "1.0",
         "createSurface": {
           "surfaceId": "s1",
-          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "catalogId": "https://jwcarman.org/a2ui-chakra/gallery/chakra/v1",
           "components": [
             {
               "id": "root",
@@ -75,7 +75,7 @@
         "version": "1.0",
         "createSurface": {
           "surfaceId": "s1",
-          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "catalogId": "https://jwcarman.org/a2ui-chakra/gallery/chakra/v1",
           "components": [
             {
               "id": "root",
@@ -105,7 +105,7 @@
         "version": "1.0",
         "createSurface": {
           "surfaceId": "s1",
-          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "catalogId": "https://jwcarman.org/a2ui-chakra/gallery/chakra/v1",
           "components": [
             {
               "id": "root",
@@ -158,7 +158,7 @@
         "version": "1.0",
         "createSurface": {
           "surfaceId": "s1",
-          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "catalogId": "https://jwcarman.org/a2ui-chakra/gallery/chakra/v1",
           "components": [
             {
               "id": "root",
@@ -198,7 +198,7 @@
         "version": "1.0",
         "createSurface": {
           "surfaceId": "s1",
-          "catalogId": "https://jwcarman.github.io/a2ui-chakra/gallery/chakra/v1",
+          "catalogId": "https://jwcarman.org/a2ui-chakra/gallery/chakra/v1",
           "components": [
             {
               "id": "root",

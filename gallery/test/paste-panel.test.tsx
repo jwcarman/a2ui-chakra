@@ -4,7 +4,7 @@ import type {ComponentProps} from 'react';
 import {A2uiChakraProvider} from '@jwcarman/a2ui-chakra';
 import {BASIC_CATALOG_ID} from '@jwcarman/a2ui-chakra/catalog';
 import {PastePanel, parseMessages} from '../src/PastePanel';
-import {GALLERY_CATALOG_ID} from '../src/catalog';
+import {GALLERY_CATALOG_ID, LEGACY_GALLERY_CATALOG_ID} from '../src/catalog';
 
 // Forces a render-time throw for surface "boom", standing in for a component that crashes while rendering.
 vi.mock('@a2ui/react', async importOriginal => {
@@ -84,6 +84,14 @@ describe('PastePanel', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByText('Revenue')).toBeTruthy();
     expect(screen.getByText('$1,000')).toBeTruthy();
+  });
+
+  it('still renders the deprecated jwcarman.github.io gallery catalog id', () => {
+    mount();
+    paste(surface(LEGACY_GALLERY_CATALOG_ID, [{id: 'root', component: 'Stat', label: 'Legacy', value: 'kept'}]));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Legacy')).toBeTruthy();
+    expect(screen.getByText('kept')).toBeTruthy();
   });
 
   it('shows a render-time error, then renders a valid paste', () => {
