@@ -1,17 +1,18 @@
 {
   "BarChart": {
     "type": "object",
+    "description": "Bars comparing categories, with one or more series.",
     "properties": {
       "component": {
         "const": "BarChart"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -59,33 +60,11 @@
         "description": "The number fields to draw (at most 4): the row field and a label for each."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -117,25 +96,10 @@
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [
@@ -195,17 +159,18 @@
   },
   "DonutChart": {
     "type": "object",
+    "description": "A ring showing how one whole splits into 6 slices or fewer.",
     "properties": {
       "component": {
         "const": "DonutChart"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -223,33 +188,11 @@
         "description": "Field of each row that holds the slice size, a number that is not negative."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -269,25 +212,10 @@
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [
@@ -347,17 +275,18 @@
   },
   "LineChart": {
     "type": "object",
+    "description": "Lines showing how one to three numbers change across an ordered field such as time.",
     "properties": {
       "component": {
         "const": "LineChart"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -405,33 +334,11 @@
         "description": "The number fields to draw (at most 3): the row field and a label for each."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -455,25 +362,10 @@
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [
@@ -533,17 +425,18 @@
   },
   "AreaChart": {
     "type": "object",
+    "description": "Filled areas showing how numbers change across an ordered field such as time, optionally stacked.",
     "properties": {
       "component": {
         "const": "AreaChart"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -591,33 +484,11 @@
         "description": "The number fields to draw (at most 3): the row field and a label for each."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -641,25 +512,10 @@
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [
@@ -719,17 +575,18 @@
   },
   "BarList": {
     "type": "object",
+    "description": "A ranking: items with a bar each, largest first.",
     "properties": {
       "component": {
         "const": "BarList"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -747,33 +604,11 @@
         "description": "Field of each row that holds the item's number. Items are shown largest first; 15 or fewer."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -793,25 +628,10 @@
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [
@@ -871,17 +691,18 @@
   },
   "BarSegment": {
     "type": "object",
+    "description": "One bar split into the parts of a whole, with a legend of each value and share.",
     "properties": {
       "component": {
         "const": "BarSegment"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -899,33 +720,11 @@
         "description": "Field of each row that holds the part's size, a number that is not negative. 2 to 6 parts."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -945,25 +744,10 @@
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [
@@ -1023,17 +807,18 @@
   },
   "ScatterChart": {
     "type": "object",
+    "description": "Points on two number axes, to see whether two measures move together.",
     "properties": {
       "component": {
         "const": "ScatterChart"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -1051,33 +836,11 @@
         "description": "Field of each row with the number on the vertical axis."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -1113,25 +876,10 @@
         "description": "How y values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [
@@ -1212,17 +960,18 @@
   },
   "RadarChart": {
     "type": "object",
+    "description": "Up to three series compared across 4 to 8 spokes that share one scale.",
     "properties": {
       "component": {
         "const": "RadarChart"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -1270,33 +1019,11 @@
         "description": "The number fields to draw (at most 3): the row field and a label for each."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -1316,25 +1043,10 @@
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [
@@ -1394,17 +1106,18 @@
   },
   "Sparkline": {
     "type": "object",
+    "description": "A tiny trend line with no axes, for next to a headline number.",
     "properties": {
       "component": {
         "const": "Sparkline"
       },
       "data": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {}
             }
           },
           {
@@ -1418,33 +1131,11 @@
         "description": "Field of each row that holds the number to draw."
       },
       "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Title shown above the chart."
       },
       "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
+        "$ref": "#/$defs/DynamicString",
         "description": "Supporting text under the title, e.g. what the figures cover."
       },
       "emptyText": {
@@ -1456,7 +1147,7 @@
         "description": "Field of each row that orders the points, e.g. \"month\"; shown in the table."
       },
       "tone": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "string",
             "enum": [
@@ -1473,8 +1164,7 @@
               "type": "object",
               "properties": {
                 "if": {
-                  "$ref": "common_types.json#/$defs/DynamicBoolean",
-                  "description": "A boolean value that can be a literal, a path, or a function call returning a boolean or a validation result object (coerced to its 'valid' boolean)."
+                  "$ref": "#/$defs/DynamicBoolean"
                 },
                 "then": {
                   "type": "string",
@@ -1510,25 +1200,10 @@
         "description": "How values are shown. \"percent\" reads fractions: 0.25 is shown as 25%. currency is a plain number in the app's currency; for an amount with its own currency, use money, which reads {\"minorUnits\", \"currency\"}, e.g. {\"minorUnits\": 15000, \"currency\": \"USD\"} is $150.00. Under money every value of the chart is money in one currency."
       },
       "visible": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "$ref": "common_types.json#/$defs/DataBinding"
-          },
-          {
-            "$ref": "common_types.json#/$defs/FunctionCall",
-            "description": "Invokes a named function, combining common function properties with the catalog function definition."
-          }
-        ],
-        "description": "false leaves the component out of the screen, with everything inside it; bind it, e.g. {\"@path\": \"/order/canCancel\"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out."
+        "$ref": "#/$defs/Visible"
       },
       "weight": {
-        "type": "number",
-        "exclusiveMinimum": true,
-        "minimum": 0,
-        "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+        "$ref": "#/$defs/Weight"
       }
     },
     "required": [

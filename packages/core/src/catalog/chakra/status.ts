@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import {C} from './common';
 import type {ComponentApi} from '../define';
 import {iconNames} from './text';
 import {COMMON, TONE, conditional, listOf} from './rules';

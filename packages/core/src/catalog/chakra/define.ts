@@ -1,4 +1,4 @@
-import {basicCatalog} from '@a2ui/web_core/v1_0';
+import {basicCatalog, spec} from '@a2ui/web_core/v1_0';
 import {assertUniqueNames} from '../define';
 import type {CatalogDefinition, Collection, ComponentApi, Validator} from '../define';
 import {DATA_APIS, DATA_GUIDANCE, DATA_INTRO, validateData, validateStatMoney, validateTableMoney} from './data';
@@ -156,9 +156,12 @@ export function defineChakraCatalog(opts: {
     ...collections.flatMap(c => (c.instructions ? [c.instructions] : [])),
     ...(opts.instructions ? [opts.instructions] : []),
   ].join('\n');
+  // `spec(…, {mixins: []})` has toJson write each component the way A2UI's own catalogs are written, rather than through a
+  // plain zod-to-JSON-Schema pass that inlines every shared schema: a prop built on one of `C`'s named schemas (see
+  // ./common) becomes a `$ref` to it, the component's own description is kept, and nothing about validation changes.
   const catalog = basicCatalog.derive({
     catalogId: opts.id,
-    components: collections.flatMap(c => c.apis),
+    components: collections.flatMap(c => c.apis).map(a => ({...a, schema: spec(a.schema, {mixins: []})})),
     functions: [...basicCatalog.functions.keys()],
     instructions,
   });

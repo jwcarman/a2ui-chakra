@@ -11,6 +11,7 @@ it('exports the extension-author API and no rule-checking internals', async () =
       'BASIC_CATALOG_ID',
       'CHART_FORMAT',
       'COMMON',
+      'CommonSchemas',
       'CONTACT_CASES',
       'CONVENTIONS',
       'CURRENCY_OR_MONEY',

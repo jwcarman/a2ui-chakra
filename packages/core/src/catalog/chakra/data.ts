@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import {C} from './common';
 import {rowsAt} from '../define';
 import type {A2uiComponent, ComponentApi, Validator} from '../define';
 import {

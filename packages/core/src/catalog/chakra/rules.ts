@@ -1,5 +1,6 @@
 import {z} from 'zod';
-import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
+import {specDef} from '@a2ui/web_core/v1_0';
+import {C} from './common';
 import type {ComponentApi} from '../define';
 
 /** The zod classes the catalog looks inside, by the name every zod 3 copy gives them. */
@@ -170,23 +171,29 @@ export const CONTACT_CASES = {
 /** Direction, wherever direction is chosen. */
 export const ORIENTATION = shared('orientation', z.enum(['horizontal', 'vertical']));
 
-const WEIGHT_NUMBER = shared(
-  'weight',
-  z
-    .number()
-    .positive()
-    .describe(
-      'Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else.',
-    ),
+const WEIGHT_NUMBER = specDef(
+  'Weight',
+  shared(
+    'weight',
+    z
+      .number()
+      .positive()
+      .describe(
+        'Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else.',
+      ),
+  ),
 );
 
 /** The optional `weight` every component accepts. */
 export const WEIGHT = WEIGHT_NUMBER.optional();
 
-const VISIBLE_BOOLEAN = shared(
-  'visible',
-  C.DynamicBoolean.describe(
-    'false leaves the component out of the screen, with everything inside it; bind it, e.g. {"@path": "/order/canCancel"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out.',
+const VISIBLE_BOOLEAN = specDef(
+  'Visible',
+  shared(
+    'visible',
+    C.DynamicBoolean.describe(
+      'false leaves the component out of the screen, with everything inside it; bind it, e.g. {"@path": "/order/canCancel"}, or use a function such as not, to show it only while the data says so; a path that holds nothing hides it. Shown when left out.',
+    ),
   ),
 );
 
