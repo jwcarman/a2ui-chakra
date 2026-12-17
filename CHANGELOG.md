@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The catalog an agent reads is about half the size.** `toJson` used to write every shared schema out in full at
+  every prop that used it: `visible`'s description 59 times, a whole `Action` union on every input. Shared schemas are now
+  written once under `$defs` (`Visible`, `Weight`) or as references to A2UI's common types (`DynamicString`, `Action`,
+  `CheckRule` and the rest), with each prop keeping its own description. The full catalog with charts drops from about
+  86,000 tokens to about 48,000 as pretty-printed JSON, and from about 53,000 to about 28,000 minified. Each component
+  also now carries its own description, which the old output left out. Validation does not change: every schema checks
+  exactly what it did. Unions are written as `oneOf` and fixed choices as `const`s, as A2UI's own catalogs are.
+  `CommonSchemas` is now exported from `@jwcarman/a2ui-chakra/catalog`: an extension that builds its props from it gets
+  the same references.
 - **DateTimeInput's date is a calendar.** A date (the default type) is now Chakra's DatePicker rather than the
   browser's date box: shown and typed in the provider's `locale` (or the browser's), picked from a calendar, cleared
   with a button. Its props and value (`YYYY-MM-DD`) do not change. It is always shown in the Gregorian calendar, in the locale's own digits. Typed text is written only when it is a real date between `min` and `max` (a two-digit year is the one nearest today: `77` is 1977);

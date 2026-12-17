@@ -1,8 +1,8 @@
 import {z} from 'zod';
-import {CommonSchemas as C} from '@a2ui/web_core/v1_0';
 import {
   CHART_FORMAT,
   COMMON,
+  CommonSchemas as C,
   CURRENCY_OR_MONEY,
   MONEY_SCHEMA,
   ORIENTATION,
