@@ -1,0 +1,27 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/jwcarman/a2ui-chakra",
+  "public_key": "pk_teuqTJ1f9Z3tSlPtgF1K9",
+  "projectTitle": "a2ui-chakra (Chakra UI renderer for A2UI v1.0)",
+  "description": "a2ui-chakra (@jwcarman/a2ui-chakra on npm) renders surfaces that an agent writes in A2UI v1.0 with Chakra UI 3 and React. It brings one catalog of layout, text, input, overlay, navigation, status and data components that share prop names, tones, formats and data binding, charts in a second package, and adapters for A2UI's basic catalog.",
+  "folders": ["docs"],
+  "excludeFolders": ["docs/stylesheets", "docs/assets", "docs/superpowers"],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "changelog.md",
+    "LICENSE.md",
+    "CODE_OF_CONDUCT.md",
+    "LAUNCH-CHECKLIST.md",
+    "collections-design.md",
+    "design.md",
+    "notes-a2ui-0.17.md",
+    "plan.md"
+  ],
+  "rules": [
+    "Install @jwcarman/a2ui-chakra with its peers @a2ui/react, @a2ui/web_core (0.17), @chakra-ui/react 3, @emotion/react and react-icons. Charts need @jwcarman/a2ui-chakra-charts, @chakra-ui/charts and recharts.",
+    "Define the catalog once with defineChakraCatalog({id}) from @jwcarman/a2ui-chakra/catalog, in a module without React, and import it in both the browser and the agent server. A server imports only the /catalog entry points.",
+    "In the browser, pass createChakraCatalog(catalogDef) to MessageProcessor and mount A2uiChakraProvider once, above every A2uiSurface. An app with its own Chakra theme passes it as system, and keeps Chakra's preflight on.",
+    "Pass the provider's object props (icons, chartColors, currencyDigits, phone, messages) as module constants or from useMemo: an inline literal rebuilds the theme on every render.",
+    "visible and the if of a tone rule take a boolean, a path, or a function such as not. There are no comparisons, so the server supplies each condition as a boolean. A hidden input keeps its value, and checks still apply."
+  ]
+}
